@@ -1,0 +1,10 @@
+# Only the website goes into the repo.
+# The planning files in this folder (PDF, Word essay, PNGs, old HTML drafts) stay local.
+/*
+!/site/
+!/README.md
+!/.gitignore
+
+# Secrets never go into the repo (Airtable tokens live in Netlify's environment settings)
+.env
+.env.*
