@@ -13,6 +13,10 @@ Website for **Make Break Create 2027**, a Maker's Asylum festival in Moira, Goa 
 - Forms post to Airtable through a server-side Netlify Function. Airtable tokens live only in Netlify's environment settings, never in this repo.
 - Free, open-source analytics only.
 
+## Licence
+
+Code is released under the [Apache License 2.0](LICENSE). Everyone taking part is asked to follow the [Code of conduct](CODE_OF_CONDUCT.md).
+
 ## Status
 
 This is a design draft. Names, venues, leads and speakers are placeholders.
