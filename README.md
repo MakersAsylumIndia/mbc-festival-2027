@@ -23,6 +23,10 @@ Netlify environment variables (Site configuration → Environment variables). No
 | `MBC_COUPONS` | coupon codes as JSON, e.g. `{"SCHOOL33":{"pct":33}}` |
 | `AIRTABLE_TOKEN` | Airtable personal access token, scopes `data.records:read` + `data.records:write`, access to the MBC Festival 2027 base only |
 
+Policy pages for Razorpay's review: `site/terms.html`, `refunds.html`, `delivery.html`, `privacy.html`, `contact.html` (shared styles in `site/legal.css`). Details still to confirm (legal name, address, GSTIN, contact email and phone) are wrapped in `<mark class="tbc">` and show with an orange dashed box and "TBC". Replace them before Razorpay reviews the site.
+
+Ticket emails are Airtable automations in the same base (order confirmation + GST invoice to the buyer, a pass to each resident and day-pass holder). The organiser details on the invoice come from the "Seller details" formula field in Orders, and are dummy values for now.
+
 In Airtable you can rename columns and add new ones freely. Don't delete or change the type of the existing columns: the website writes to them.
 
 ## Plan
