@@ -1,0 +1,14 @@
+# Netlify settings for the MBC 2027 site.
+# The website is the site/ folder; the payment functions are in netlify/functions.
+[build]
+  publish = "site"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# The confirmation page is private to whoever just paid: keep it out of search engines.
+[[headers]]
+  for = "/confirmed.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"

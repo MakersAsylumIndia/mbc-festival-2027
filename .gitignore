@@ -6,6 +6,10 @@
 !/.gitignore
 !/LICENSE
 !/CODE_OF_CONDUCT.md
+!/netlify/
+!/netlify.toml
+!/package.json
+node_modules/
 
 # Secrets never go into the repo (Airtable tokens live in Netlify's environment settings)
 .env

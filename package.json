@@ -1,0 +1,12 @@
+{
+  "name": "mbc-festival-2027",
+  "private": true,
+  "description": "Make Break Create 2027 website and its payment functions (Netlify).",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node netlify/test/payments.test.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

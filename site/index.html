@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make Break Create 2027</title>
 <meta name="description" content="Make Break Create, a Maker's Asylum festival. 18–24 Jan 2027, Moira, Goa. Five days of Studio Experiments, then The Festival: two days of market, talks, music and awards.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -484,18 +488,21 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 
 /* ===== Responsive ===== */
 @media (max-width:1100px){
-  .links{gap:14px}.nav{gap:16px}.mem{display:none}
+  .links{gap:12px}.links a{font-size:13px}.nav{gap:16px}.mem{display:none}
   .res{grid-template-columns:repeat(3,minmax(0,1fr))}
   .inv{grid-template-columns:repeat(4,minmax(0,1fr))}
   .spk{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@media (max-width:900px){
+/* header switches to the menu button below 1000px, so the links, log in and tickets never crowd */
+@media (max-width:1000px){
   .links{display:none;position:absolute;top:70px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:2px solid var(--line);padding:8px 24px 16px}
   .links.open{display:flex}
   .links a{padding:12px 0;font-size:16px}
   .menu{display:grid}
   .mem{display:none}
   .nav-r{margin-left:auto}
+}
+@media (max-width:900px){
   .hero-g,.duo,.mapwrap{grid-template-columns:1fr}
   .hero{padding-top:40px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -536,7 +543,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
         <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
         <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
       </button>
-      <a class="mem mono" href="#">MEMBERS</a>
+      <button class="lg" type="button" data-login aria-label="Log in"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>LOG IN</span></button>
       <a class="btn y sm" href="#tickets">GET TICKETS</a>
       <button class="ib menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -556,7 +563,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
       <p class="date mono">18–24 JAN 2027 <span>//</span> MOIRA, BARDEZ, GOA</p>
       <p class="pitch">Seven days of making with people who build things. Five days of hands-on Studio Experiments, then The Festival: two days of market, talks, music and awards.</p>
       <div class="ctas">
-        <a class="btn y" href="#tickets">RESIDENT PASS · ₹25K <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn y" href="tickets.html?pass=resident">RESIDENT PASS · ₹25K <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn" href="#open">THE FESTIVAL · ₹300</a>
       </div>
       <p class="cd-line mono">EARLY BIRD ENDS IN <b data-cd-short>—</b></p>
@@ -713,17 +720,17 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ TICKETS ============ -->
 <section class="sec alt" id="tickets">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 06 · TICKETS</span><h2 class="u">Get your pass</h2></div><p>Buy for yourself or a group, and add your kids. Early-bird prices end 20 Dec.</p></div>
+    <div class="sh rv"><div><span class="kick">// 06 · TICKETS</span><h2 class="u">Get your pass</h2></div><p>Buy for yourself or a group, and add your kids. Early-bird prices end 15 Dec.</p></div>
     <div class="tks">
       <div class="tk tilt rv" style="--c:var(--y)">
         <span class="chip" style="align-self:flex-start">RESIDENT PASS · ALL 7 DAYS</span>
         <div class="price">₹25,000<s>₹35,000</s></div>
-        <small>Early bird till 20 Dec, then ₹35,000. Pick a Studio Experiment at checkout. Stay and meals not included.</small>
+        <small>Early bird till 15 Dec, then ₹35,000. Pick a Studio Experiment at checkout. Stay and meals not included.</small>
         <span class="notch l"></span><span class="notch r"></span><span class="perf"></span>
         <div class="foot">
           <span class="kick">EARLY BIRD ENDS IN</span>
           <div class="cd" data-cd><div><b data-u="d">00</b><span>DAYS</span></div><div><b data-u="h">00</b><span>HRS</span></div><div><b data-u="m">00</b><span>MIN</span></div><div><b data-u="s">00</b><span>SEC</span></div></div>
-          <a class="btn y" href="#" style="justify-content:center">BUY RESIDENT PASS</a>
+          <a class="btn y" href="tickets.html?pass=resident" style="justify-content:center">BUY RESIDENT PASS</a>
         </div>
       </div>
       <div class="tk tilt rv" style="--c:var(--sh);--i:1">
@@ -731,12 +738,12 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
         <div class="price">₹300</div>
         <small>₹500 for both days. Market, showcases, workshops and a free LED badge kit. Also sold at the gate.</small>
         <span class="notch l"></span><span class="notch r"></span><span class="perf"></span>
-        <div class="foot"><a class="btn" href="#" style="justify-content:center">BUY DAY PASS</a></div>
+        <div class="foot"><a class="btn" href="tickets.html?pass=day" style="justify-content:center">BUY DAY PASS</a></div>
       </div>
       <div class="tk tilt rv" style="--c:var(--sh);--i:2">
         <span class="chip" style="align-self:flex-start">ADD-ONS</span>
-        <div class="addon"><span class="sw" style="--c:var(--br);width:44px;height:44px"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></span><div><b>Stay with the founders · ₹35,000</b><span class="kick">20 BEDS · <span data-beds>12</span> LEFT</span></div></div>
-        <div class="addon"><span class="sw" style="--c:var(--mk);width:44px;height:44px"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4"/></svg></span><div><b>Meal pass · ₹7,000</b><span class="kick">BREAKFAST + LUNCH, ALL 7 DAYS</span></div></div>
+        <div class="addon"><span class="sw" style="--c:var(--br);width:44px;height:44px"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></span><div><b>Stay with the founders · ₹35,000</b><span class="kick">20 BEDS · <span data-beds>20</span> LEFT</span></div></div>
+        <div class="addon"><span class="sw" style="--c:var(--mk);width:44px;height:44px"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4"/></svg></span><div><b>Meal pass · ₹4,200</b><span class="kick">BREAKFAST + LUNCH, ALL 7 DAYS</span></div></div>
         <span class="notch l"></span><span class="notch r"></span><span class="perf"></span>
         <div class="foot"><small>Stay closes when all 20 beds are booked.</small></div>
       </div>
@@ -787,8 +794,8 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
    token stays on the server; the page only ever sees this JSON.
    ========================================================== */
 var CONTENT = {
-  earlyBirdEnds: '2026-12-20T23:59:59+05:30',
-  bedsLeft: 12,
+  earlyBirdEnds: '2026-12-15T23:59:59+05:30',
+  bedsLeft: 20,
   stats: [
     { n: 7, label: 'Days', icon: 'sun', c: 'mk' },
     { n: 5, label: 'Studio Experiments', icon: 'wrench', c: 'br' },
@@ -800,20 +807,27 @@ var CONTENT = {
     { date: '18–22 Jan', tag: 'Nodes', pre: 'Studio', hl: 'Experiments', text: 'Multidisciplinary experiments in studios across Moira and Aldona.' },
     { date: '23–24 Jan', tag: 'Day pass', pre: 'The', hl: 'Festival', text: 'Maker Market, open-hardware talks, music and the Maker Awards.' }
   ],
-  week: (function () {
-    // kept short so it reads on the back of a hexagon
-    var res = [['10 AM–5 PM', 'Studio Experiments'], ['5–10 PM', 'Evening socials']];
-    return [
-      { day: 'MON 18', title: 'Opening day', icon: 'cut', rows: [['10 AM–1 PM', 'Check-in + opening'], ['2:30–5 PM', 'Studio Experiments begin'], ['5–10 PM', 'Evening socials']] },
-      { day: 'TUE 19', title: 'Studio Experiments', icon: 'wrench', rows: res },
-      { day: 'WED 20', title: 'Studio Experiments', icon: 'chip', rows: res },
-      { day: 'THU 21', title: 'Studio Experiments', icon: 'gear', rows: res },
-      { day: 'FRI 22', title: 'Studio Experiments', icon: 'bulb', rows: res },
-      { day: 'SAT 23', title: 'Festival day 1', icon: 'tent', open: true, rows: [['FROM 10 AM', 'Market + workshops'], ['NIGHT', 'Music stage']] },
-      { day: 'SUN 24', title: 'Festival day 2', icon: 'trophy', open: true, rows: [['FROM 10 AM', 'Market + Maker Awards'], ['NIGHT', 'Headliner · TBA']] }
-    ];
-  })(),
-  /* Studio Experiments (called residencies in code). CMS (Airtable) fields, one row per experiment:
+  // From the Festival Agenda (Richa, 4 Dec 2026). Kept short so it reads on the back of a hexagon;
+  // venues are still to confirm, so they stay off the site for now.
+  week: [
+    { day: 'MON 18', title: 'Opening day', icon: 'cut', rows: [['6:30 AM', 'Sunrise hike'], ['9:30 AM–5:30 PM', 'Kickoff + studio loop'], ['7:30 PM', 'Studio dinners']] },
+    { day: 'TUE 19', title: 'Studio Experiments', icon: 'wrench', rows: [['6:30 AM', 'Yoga'], ['9:30 AM–5:30 PM', 'Studio Experiments'], ['5:30 PM', 'Pickle social']] },
+    { day: 'WED 20', title: 'Studio swap', icon: 'chip', rows: [['6:30 AM', 'Meditation'], ['9:30 AM–5:30 PM', 'Studio swap'], ['7:30 PM', 'Community dinner']] },
+    { day: 'THU 21', title: 'Studio Experiments', icon: 'gear', rows: [['7 AM', 'Neighbourhood walk'], ['9:30 AM–5:30 PM', 'Studio Experiments'], ['7 PM', 'Pub quiz']] },
+    { day: 'FRI 22', title: 'Residencies wrap', icon: 'bulb', rows: [['6:30 AM', 'Yoga'], ['9:30 AM–5:30 PM', 'Residencies wrap'], ['7:30 PM', 'Alliance dinner + club']] },
+    { day: 'SAT 23', title: 'Festival day 1', icon: 'tent', open: true, rows: [['10 AM–6 PM', 'Market, workshops + round tables'], ['7 PM', 'Live gig + after-party']] },
+    { day: 'SUN 24', title: 'Festival day 2', icon: 'trophy', open: true, rows: [['10 AM–5 PM', 'Demo day, talks + panels'], ['6 PM', 'Maker Awards + farewell dinner']] }
+  ],
+  // The daily rhythm of a residency day, from the same agenda. Not shown yet: it's for the Programme page.
+  dailyFlow: [
+    { time: '06:30', what: 'Move', note: 'Hike, yoga or meditation' },
+    { time: '08:30', what: 'Community breakfast', note: 'Shared tables, no assigned seats' },
+    { time: '09:30', what: 'Studio Experiments', note: 'With your host studio' },
+    { time: '13:00', what: 'Community lunch', note: 'Three-minute show-and-tell per studio' },
+    { time: '14:30', what: 'Studio Experiments', note: 'Build, test, break, repeat' },
+    { time: '18:00', what: 'Evening social', note: 'One shared plan, every studio invited' },
+    { time: '20:00', what: 'Dinner', note: 'Community dinner or a free night' }
+  ],  /* Studio Experiments (called residencies in code). CMS (Airtable) fields, one row per experiment:
      name, theme, host (venue), km (distance from Maker's Asylum), icon (fallback when there's no photo),
      image   → a real photo (Airtable attachment URL). Landscape, about 4:3, at least 1200px wide.
                Shown on the card and as the banner in the details pop-up. Leave empty to show the icon.
@@ -824,19 +838,19 @@ var CONTENT = {
      bring   → materials participants should bring, one item per line.
      taken / cap → seats taken / total. x, y → pin position on the illustrated map (0–600, 0–400). */
   residencies: [
-    { name: 'Experiment 01', theme: 'Electronics + light', host: 'HOST · VENUE', km: '~1 km', icon: 'chip', image: '', imageAlt: '', taken: 4, cap: 12, x: 150, y: 95,
+    { name: 'Experiment 01', theme: 'Electronics + light', host: 'HOST · VENUE', km: '~1 km', icon: 'chip', image: '', imageAlt: '', taken: 0, cap: 12, x: 150, y: 95,
       desc: 'Placeholder. Five days building circuits that light up, blink and react, from first solder joint to a finished piece for The Festival.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None. Beginners welcome.', bring: ['Laptop (if you have one)', 'Closed shoes', 'A notebook'] },
-    { name: 'Experiment 02', theme: 'Textiles + soft circuits', host: 'HOST · VENUE', km: '~2 km', icon: 'needle', image: '', imageAlt: '', taken: 9, cap: 10, x: 470, y: 95,
+    { name: 'Experiment 02', theme: 'Textiles + soft circuits', host: 'HOST · VENUE', km: '~2 km', icon: 'needle', image: '', imageAlt: '', taken: 0, cap: 10, x: 470, y: 95,
       desc: 'Placeholder. Stitching, weaving and conductive thread: make fabric that senses and responds.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }, { name: 'Co-lead name', role: 'Discipline' }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'] },
-    { name: 'Experiment 03', theme: 'Clay + fire', host: 'HOST · VENUE', km: '~1.5 km', icon: 'pot', image: '', imageAlt: '', taken: 8, cap: 8, x: 120, y: 260,
+    { name: 'Experiment 03', theme: 'Clay + fire', host: 'HOST · VENUE', km: '~1.5 km', icon: 'pot', image: '', imageAlt: '', taken: 0, cap: 8, x: 120, y: 260,
       desc: 'Placeholder. Local clay, hand building and a wood-fired kiln at the end of the week.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None.', bring: ['Clothes that can get muddy', 'Apron'] },
-    { name: 'Experiment 04', theme: 'Kinetic machines', host: 'HOST · VENUE', km: '~3 km', icon: 'gear', image: '', imageAlt: '', taken: 2, cap: 15, x: 505, y: 225,
+    { name: 'Experiment 04', theme: 'Kinetic machines', host: 'HOST · VENUE', km: '~3 km', icon: 'gear', image: '', imageAlt: '', taken: 0, cap: 15, x: 505, y: 225,
       desc: 'Placeholder. Gears, cams and linkages: design and build a machine that moves.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'Comfort with hand tools.', bring: ['Laptop with any CAD tool', 'Safety glasses'] },
-    { name: 'Experiment 05', theme: 'Repair + rebuild', host: 'HOST · VENUE', km: '~2.5 km', icon: 'wrench', image: '', imageAlt: '', taken: 6, cap: 12, x: 360, y: 325,
+    { name: 'Experiment 05', theme: 'Repair + rebuild', host: 'HOST · VENUE', km: '~2.5 km', icon: 'wrench', image: '', imageAlt: '', taken: 0, cap: 12, x: 360, y: 325,
       desc: 'Placeholder. Take broken things apart, fix them, and turn the leftovers into something new.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None.', bring: ['Something broken to fix', 'Screwdriver set (if you have one)'] }
   ],
@@ -963,7 +977,7 @@ var openRes = (function () {
         '</div>' +
         '<div class="rd-f"><div class="meter"><div class="bar"><i style="width:' + Math.min(100, r.taken / r.cap * 100) + '%"></i></div><span>' +
           (full ? 'FULL · ' + r.cap + ' / ' + r.cap : left + ' OF ' + r.cap + ' SEATS LEFT') + '</span></div>' +
-          (full ? '<a class="btn" href="#involve" data-close>JOIN THE WAITLIST</a>' : '<a class="btn y" href="#tickets" data-close>CHOOSE THIS EXPERIMENT ' + ic('arrow') + '</a>') + '</div>' +
+          (full ? '<a class="btn" href="#involve" data-close>JOIN THE WAITLIST</a>' : '<a class="btn y" href="tickets.html?pass=resident&exp=' + (i + 1) + '" data-close>CHOOSE THIS EXPERIMENT ' + ic('arrow') + '</a>') + '</div>' +
       '</div>';
     lastFocus = document.activeElement;
     dlg.showModal();
@@ -1328,5 +1342,6 @@ $('#menu').addEventListener('click', function () {
 });
 document.querySelectorAll('#links a').forEach(function (a) { a.addEventListener('click', function () { $('#links').classList.remove('open'); }); });
 </script>
+<script src="login.js"></script>
 </body>
 </html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You're in · Make Break Create 2027</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>
+(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}
+if(t!=='dark')t='light';
+var h=document.documentElement;h.setAttribute('data-theme',t);h.classList.add('js')})();
+</script>
+<style>
+/* ===== Tokens: same as the homepage ===== */
+:root,[data-theme=light]{--bg:#FFFFFF;--bg2:#F3F3EE;--card:#FFFFFF;--ink:#0D0D12;--ink2:#50505C;--line:#1A1A20;--bar:#1A1A20;--bar-ink:#F2F2EC;--sh:#1A1A20;--grid:rgba(13,13,18,.08);
+  --y:#FFD60A;--or:#FF7A00;--rd:#FF2E4D;--pu:#B14DFF;--gr:#00C46A;--bl:#2F5BFF;
+  --mk:var(--y);--br:var(--rd);--cr:var(--pu);--br-t:#6E22C9;--err:#C4102C}
+[data-theme=dark]{--bg:#1A1A20;--bg2:#202028;--card:#24242C;--ink:#EDEDE6;--ink2:#A9A9B4;--line:#EDEDE6;--bar:#F2F2EC;--bar-ink:#1A1A20;--sh:#EDEDE6;--grid:rgba(237,237,230,.08);--br-t:#C98BFF;--err:#FF6B80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.u{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wm{display:inline-flex;align-items:center;gap:.45em;font-family:Unbounded,sans-serif;font-weight:800;line-height:1;margin:0}
+.w{position:relative;isolation:isolate;display:inline-block;color:var(--bar-ink);padding:.08em .22em}
+.w::before{content:"";position:absolute;inset:0;background:var(--bar);transform:skewX(-14deg);box-shadow:.09em .09em 0 var(--c);z-index:-1}
+.w.m{--c:var(--mk)}.w.b{--c:var(--br)}.w.c{--c:var(--cr)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--sh);transition:transform .15s,box-shadow .15s;cursor:pointer;white-space:nowrap}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+.btn.y{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.btn .ic{width:16px;height:16px}
+@media (hover:hover){.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:6px 9px;background:var(--bar);color:var(--bar-ink);box-shadow:2px 2px 0 var(--c,var(--mk))}
+.chip.y{background:var(--y);color:#0D0D12;box-shadow:none}
+.kick{font:400 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink2)}
+
+.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+.nav{display:flex;align-items:center;gap:24px;height:68px}
+.logo{font-size:13px}
+.back{margin-left:auto;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.back .ic{width:16px;height:16px}
+.ib{width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);cursor:pointer;transition:transform .3s}
+@media (hover:hover){.ib:hover{transform:rotate(-12deg)}}
+[data-theme=light] .i-sun,[data-theme=dark] .i-moon{display:none}
+
+/* hero */
+.hero{padding:56px 0 40px;background-image:radial-gradient(var(--grid) 1.5px,transparent 1.5px);background-size:24px 24px;border-bottom:2px solid var(--line)}
+.hero h1{margin:14px 0 12px;font-size:clamp(38px,6vw,72px)}
+.hero h1 .hl{background:linear-gradient(transparent 82%,var(--y) 82% 95%,transparent 95%)}
+.hero p{margin:0;max-width:640px;color:var(--ink2);font-size:17px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.test{margin-top:18px;display:inline-flex;gap:10px;align-items:center;padding:10px 14px;border:2px dashed var(--line);font:700 12px 'JetBrains Mono',monospace;letter-spacing:.04em}
+
+/* body */
+.cg{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start;padding-top:44px;padding-bottom:96px}
+h2{margin:0 0 18px;font-size:clamp(20px,2.4vw,26px)}
+.next{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;counter-reset:n}
+.next li{position:relative;border:2px solid var(--line);background:var(--card);padding:18px 18px 18px 70px;box-shadow:4px 4px 0 var(--sh)}
+.next li::before{counter-increment:n;content:counter(n);position:absolute;left:18px;top:18px;width:34px;height:34px;display:grid;place-items:center;background:var(--y);color:#0D0D12;font:800 15px/1 Unbounded,sans-serif;transform:skewX(-10deg)}
+.next h3{margin:0 0 4px;font:800 16px/1.3 Unbounded,sans-serif}
+.next p{margin:0;color:var(--ink2);font-size:15px}
+.next p+p{margin-top:6px}
+.next b{color:var(--ink)}
+.acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+
+.sum{border:2px solid var(--line);background:var(--card);padding:22px;box-shadow:6px 6px 0 var(--sh);position:sticky;top:92px}
+.sum h2{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:16px}
+.sum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.sum li{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.sum li span{color:var(--ink2)}
+.sum li b{white-space:nowrap}
+.sum li small{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.sum li.disc b{color:var(--gr)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed var(--line);margin-top:18px;padding-top:16px}
+.tot span{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.05em}
+.tot b{font:800 26px/1 Unbounded,sans-serif}
+.fine2{margin:14px 0 0;font:400 11.5px/1.5 'JetBrains Mono',monospace;color:var(--ink2);word-break:break-all}
+.who{margin-top:22px;border-top:2px solid var(--line);padding-top:16px}
+.who h3{margin:0 0 10px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink2)}
+.who p{margin:0 0 10px;font-size:14px}
+.who p span{display:block;color:var(--ink2);font-size:12.5px}
+
+.empty{border:2px dashed var(--line);padding:28px;max-width:640px}
+.empty p{margin:0 0 10px;color:var(--ink2)}
+
+footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px solid var(--line)}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.ft .wm{font-size:20px}
+.ft nav{display:flex;gap:20px;flex-wrap:wrap;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.05em}
+.credits{margin:26px 0 0;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--line) 20%,transparent);text-align:center;font-size:12px;color:var(--ink2)}
+.credits a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);text-underline-offset:3px;text-decoration-thickness:2px}
+
+@media (max-width:900px){.cg{grid-template-columns:1fr}.sum{position:static}}
+@media (max-width:600px){.back span{display:none}.next li{padding:62px 16px 16px}.next li::before{top:16px;left:16px}.acts .btn{flex:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+    <a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>BACK TO THE FESTIVAL</span></a>
+    <button class="lg" type="button" data-login aria-label="Log in"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>LOG IN</span></button>
+    <button class="ib" id="theme" aria-label="Switch between light and dark">
+      <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+      <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- filled in from the order just paid for; see the script below -->
+</main>
+
+<footer data-theme="dark">
+  <div class="wrap">
+    <div class="ft">
+      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+      <nav aria-label="Footer"><a href="index.html">FESTIVAL HOME</a><a href="#">FAQ</a><a href="#">CONTACT</a></nav>
+    </div>
+    <p class="credits">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p>
+  </div>
+</footer>
+
+<script>
+/* The tickets page saves the paid order's summary in this browser tab (sessionStorage)
+   and opens this page. Nothing private is in the link itself. */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var inr = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); };
+
+var ref = new URLSearchParams(location.search).get('ref') || '';
+var o = null;
+try { o = JSON.parse(sessionStorage.getItem('mbc-confirmed') || 'null'); } catch (e) {}
+if (o && ref && o.ref !== ref) o = null;
+
+function list(arr, f) { return arr.map(f).join(''); }
+
+/* an .ics calendar file for the days this order covers */
+function ics(o) {
+  var res = o.residents.length > 0, days = {};
+  o.dayPasses.forEach(function (d) { days[d.day] = 1; });
+  var ev = [];
+  if (res) ev.push(['20270118', '20270125', 'Make Break Create 2027 · Residency']);
+  else {
+    if (days.both || (days.sat && days.sun)) ev.push(['20270123', '20270125', 'Make Break Create 2027 · The Festival']);
+    else if (days.sat) ev.push(['20270123', '20270124', 'Make Break Create 2027 · The Festival']);
+    else if (days.sun) ev.push(['20270124', '20270125', 'Make Break Create 2027 · The Festival']);
+  }
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Maker\'s Asylum//MBC 2027//EN'];
+  ev.forEach(function (e, i) {
+    lines.push('BEGIN:VEVENT', 'UID:' + o.ref + '-' + i + '@mbc2027', 'DTSTAMP:20261204T000000Z', 'DTSTART;VALUE=DATE:' + e[0], 'DTEND;VALUE=DATE:' + e[1],
+      'SUMMARY:' + e[2], 'LOCATION:Maker\'s Asylum\\, Moira\\, Bardez\\, Goa', 'DESCRIPTION:Order ' + o.ref, 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+}
+
+function render(o) {
+  var res = o.residents.length > 0, day = o.dayPasses.length > 0;
+  var steps = [];
+  steps.push(['Check your email',
+    '<p>Razorpay has emailed the payment receipt to <b>' + esc(o.buyer.email) + '</b>. Your passes and a GST invoice come from us at the same address, from the Make Break Create team.</p>' +
+    '<p>Nothing there in an hour? Look in spam or promotions, then write to us with order <b>' + esc(o.ref) + '</b>.</p>']);
+  if (res) steps.push(['Residents hear from us in early January',
+    '<p>Each resident gets their own email with their Studio Experiment brief, who leads it, what to bring, and arrival and check-in details.</p>' +
+    '<p>' + list(o.residents, function (r) { return '<b>' + esc(r.name) + '</b> · ' + esc(r.experiment) + '<br>'; }) + '</p>']);
+  if (res) steps.push(['Log in any time',
+    '<p>Use the buyer\'s email, or a resident\'s own email, and a 6-digit code. You can see the passes and fix a typo in an email or phone number. Names and dates of birth are locked, and passes can\'t be transferred to someone else.</p>']);
+  if (day) steps.push(['Bring your day pass to the gate',
+    '<p>Each day pass holder gets their pass by email. Show it on your phone at the gate at Maker\'s Asylum, Moira, on ' +
+    (o.dayPasses.some(function (d) { return d.day === 'both'; }) || (o.dayPasses.some(function (d) { return d.day === 'sat'; }) && o.dayPasses.some(function (d) { return d.day === 'sun'; })) ? '23 and 24 Jan' : o.dayPasses.some(function (d) { return d.day === 'sat'; }) ? 'Saturday 23 Jan' : 'Sunday 24 Jan') +
+    ', from 10 AM. Kids under 13 walk in free. Passes are in each holder\'s name.</p>']);
+  steps.push(['Need to cancel?',
+    '<p>Write to us on or before <b>21 Dec 2026</b> with order <b>' + esc(o.ref) + '</b> for a refund of what you paid, less Razorpay\'s payment fee. There are no refunds for cancellations after 21 Dec 2026.</p>']);
+  steps.push(['Plan your trip to Moira',
+    '<p>Maker\'s Asylum is in Moira, Bardez, North Goa. The nearest airports are Manohar International (Mopa) and Dabolim; the nearest railway station is Thivim. ' +
+    (res ? 'The festival runs 18–24 Jan 2027.' : 'The Festival is on 23–24 Jan 2027.') + '</p>']);
+
+  var who = '';
+  if (res) who += '<div class="who"><h3>RESIDENTS</h3>' + list(o.residents, function (r) {
+    var add = [r.meal ? 'Meal pass' : '', r.stay ? 'Founder bed' : ''].filter(Boolean).join(' · ');
+    return '<p>' + esc(r.name) + '<span>' + esc(r.experiment) + (add ? ' · ' + add : '') + '</span></p>'; }) + '</div>';
+  if (o.children.length) who += '<div class="who"><h3>CHILDREN UNDER 13</h3>' + list(o.children, function (k) {
+    var add = [k.meal ? 'Meal pass' : '', k.stay ? 'Founder bed' : ''].filter(Boolean).join(' · ');
+    return '<p>' + esc(k.name) + (add ? '<span>' + add + '</span>' : '') + '</p>'; }) + '</div>';
+  if (day) who += '<div class="who"><h3>DAY PASSES</h3>' + list(o.dayPasses, function (d) { return '<p>' + esc(d.name) + '<span>' + esc(d.dayLabel) + '</span></p>'; }) + '</div>';
+
+  $('#main').innerHTML =
+    '<section class="hero"><div class="wrap">' +
+      '<span class="kick">// ORDER CONFIRMED · MAKE BREAK CREATE 2027</span>' +
+      '<h1 class="u">You\'re <span class="hl">in</span>, ' + esc(o.buyer.name.split(' ')[0]) + '.</h1>' +
+      '<p>Payment received. ' + (res ? 'See you in Moira for seven days of making, breaking and creating.' : 'See you at The Festival.') + ' Here\'s what happens next.</p>' +
+      '<div class="meta"><span class="chip">ORDER ' + esc(o.ref) + '</span><span class="chip y">PAID ' + inr(o.total) + '</span></div>' +
+      (o.test ? '<div class="test">TEST PAYMENT · RAZORPAY TEST MODE, NO REAL MONEY MOVED</div>' : '') +
+    '</div></section>' +
+    '<div class="wrap cg">' +
+      '<section aria-labelledby="nh"><h2 id="nh" class="u">What happens next</h2><ol class="next">' +
+        list(steps, function (s) { return '<li><h3>' + s[0] + '</h3>' + s[1] + '</li>'; }) + '</ol>' +
+        '<div class="acts"><a class="btn y" id="cal" download="mbc-2027.ics">ADD TO CALENDAR <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></a>' +
+        '<a class="btn" href="index.html">BACK TO THE FESTIVAL</a></div>' +
+      '</section>' +
+      '<aside class="sum" aria-label="Your order"><h2 class="u">Your order <span class="chip y">' + esc(o.ref) + '</span></h2><ul>' +
+        list(o.lines, function (l) { return '<li><span>' + esc(l.label) + ' × ' + l.qty + '<small>' + esc((l.names || []).join(', ')) + '</small></span><b>' + (l.each ? inr(l.qty * l.each) : 'FREE') + '</b></li>'; }) +
+        (o.discount ? '<li class="disc"><span>' + esc(o.coupon || 'Coupon') + '</span><b>−' + inr(o.discount) + '</b></li>' : '') +
+      '</ul><div class="tot"><span>PAID</span><b>' + inr(o.total) + '</b></div>' +
+      '<p class="fine2">PAID ' + esc(new Date(o.paidAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) + (o.paymentId && o.paymentId !== 'none' ? ' · RAZORPAY ' + esc(o.paymentId) : '') + '</p>' +
+      who + '</aside>' +
+    '</div>';
+  $('#cal').href = ics(o);
+}
+
+function renderEmpty() {
+  $('#main').innerHTML = '<section class="hero"><div class="wrap"><span class="kick">// MAKE BREAK CREATE 2027</span><h1 class="u">Thanks for booking</h1>' +
+    '<p>This page shows your order right after you pay. If you\'ve paid, your receipt and passes are in your email' + (ref ? ' (order ' + esc(ref) + ')' : '') + '.</p></div></section>' +
+    '<div class="wrap" style="padding:44px 24px 96px"><div class="empty"><p>Have a Residency booking? Log in with your email to see your passes.</p>' +
+    '<div class="acts" style="margin-top:16px"><button class="btn y" type="button" data-login>LOG IN</button><a class="btn" href="tickets.html">GET A PASS</a></div></div></div>';
+}
+
+if (o) render(o); else renderEmpty();
+
+$('#theme').addEventListener('click', function () {
+  var h = document.documentElement, t = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  h.setAttribute('data-theme', t);
+  try { localStorage.setItem('mbc-theme', t); } catch (e) {}
+});
+</script>
+<script src="login.js"></script>
+</body>
+</html>

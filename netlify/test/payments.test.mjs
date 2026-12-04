@@ -1,0 +1,186 @@
+/* Runs the payment functions locally with a pretend Razorpay and an in-memory store.
+   No network, no real keys. Run: npm test */
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+
+/* in-memory stand-in for Netlify Blobs */
+var mem = new Map();
+globalThis.__MBC_STORE = {
+  get: async function (k) { return mem.has(k) ? JSON.parse(mem.get(k)) : null; },
+  setJSON: async function (k, v) { mem.set(k, JSON.stringify(v)); },
+  delete: async function (k) { mem.delete(k); }
+};
+/* pretend Airtable: tables of rows, upserted on the merge fields */
+var at = {}, atDown = false, atCalls = 0;
+async function airtable(url, opt) {
+  atCalls++;
+  assert.equal(opt.method, 'PATCH'); assert.equal(opt.headers.Authorization, 'Bearer pat_FAKE');
+  if (atDown) return new Response('{"error":"SERVER_ERROR"}', { status: 503 });
+  var table = url.split('/').pop(), b = JSON.parse(opt.body), rows = at[table] = at[table] || [];
+  assert.ok(b.records.length <= 10); assert.equal(b.typecast, true);
+  return new Response(JSON.stringify({ records: b.records.map(function (r) {
+    var hit = rows.find(function (x) { return b.performUpsert.fieldsToMergeOn.every(function (f) { return x.fields[f] === r.fields[f]; }); });
+    if (hit) Object.assign(hit.fields, r.fields); else rows.push(hit = { id: 'rec' + table.slice(3, 6) + rows.length, fields: r.fields });
+    return hit;
+  }) }), { status: 200 });
+}
+/* pretend Razorpay Orders API */
+var made = [];
+globalThis.fetch = async function (url, opt) {
+  if (url.indexOf('https://api.airtable.com/v0/appluoInSWbZ7x3uS/') === 0) return airtable(url, opt);
+  assert.equal(url, 'https://api.razorpay.com/v1/orders');
+  var b = JSON.parse(opt.body); made.push(b);
+  return new Response(JSON.stringify({ id: 'order_T' + made.length, amount: b.amount, currency: 'INR', receipt: b.receipt }), { status: 200 });
+};
+process.env.RAZORPAY_KEY_ID = 'rzp_test_FAKE';
+process.env.RAZORPAY_KEY_SECRET = 'test_secret';
+process.env.RAZORPAY_WEBHOOK_SECRET = 'hook_secret';
+process.env.AIRTABLE_TOKEN = 'pat_FAKE';
+process.env.MBC_COUPONS =JSON.stringify({ SCHOOL33: { pct: 33, label: 'Schools · 33% off' }, FREE: { pct: 100 } });
+
+var createOrder = (await import('../functions/create-order.mjs')).default;
+var verify = (await import('../functions/verify-payment.mjs')).default;
+var hook = (await import('../functions/razorpay-webhook.mjs')).default;
+var coupon = (await import('../functions/check-coupon.mjs')).default;
+var contact = (await import('../functions/check-contact.mjs')).default;
+var { price } = await import('../lib/core.mjs');
+
+var post = function (body, headers) { return new Request('http://x/', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: typeof body === 'string' ? body : JSON.stringify(body) }); };
+var call = async function (fn, body, headers) { var r = await fn(post(body, headers)); return { status: r.status, body: await r.json() }; };
+var sign = function (s, t) { return crypto.createHmac('sha256', s).update(t).digest('hex'); };
+
+var buyer = { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 9820011223', pincode: '403507', city: 'North Goa', district: 'North Goa', state: 'Goa', country: 'India' };
+var order = {
+  buyer: buyer,
+  residents: [
+    { name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 2, meal: true, stay: false },
+    { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 4, meal: true, stay: true }
+  ],
+  children: [{ name: 'Kabir Rao', dob: '2017-05-20', meal: true, stay: true }],
+  dayPasses: [{ day: 'sat', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 9820099887' }],
+  coupon: '', updates: true,
+  /* the browser's own totals are ignored */
+  items: { resident: 99 }, total: 1
+};
+var ok = 0, t = function (name, f) { return f().then(function () { ok++; console.log('ok  ' + name); }); };
+var early = Date.now() < new Date('2026-12-15T23:59:59+05:30').getTime();
+var R = early ? 25000 : 35000;
+
+await t('prices the order on the server, ignoring browser totals', async function () {
+  var r = await call(createOrder, order);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  var want = 2 * R + 3 * 4200 + 2 * 35000 + 300;
+  assert.equal(r.body.total, want);
+  assert.equal(made[0].amount, want * 100);
+  assert.match(r.body.ref, /^MBC-[A-Z2-9]{5}$/);
+  assert.equal(r.body.keyId, 'rzp_test_FAKE');
+});
+
+await t('a faked signature is refused', async function () {
+  var r = await call(verify, { razorpay_order_id: 'order_T1', razorpay_payment_id: 'pay_1', razorpay_signature: 'nope' });
+  assert.equal(r.status, 400); assert.equal(mem.has('paid/order_T1'), false);
+});
+
+await t('a real signature marks it paid and returns the summary', async function () {
+  var r = await call(verify, { razorpay_order_id: 'order_T1', razorpay_payment_id: 'pay_1', razorpay_signature: sign('test_secret', 'order_T1|pay_1') });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.ok, true);
+  assert.equal(r.body.summary.buyer.email, 'meera@example.com');
+  assert.equal(r.body.summary.residents[1].experiment, 'Experiment 04 · Kinetic machines');
+  assert.equal(r.body.summary.test, true);
+  assert.equal('dob' in r.body.summary.residents[0], false);
+  var sold = JSON.parse(mem.get('sold'));
+  assert.equal(sold.beds, 2); assert.equal(sold.exp[3], 1); assert.equal(sold.residents, 2);
+});
+
+await t('the paid order lands in Airtable: order, residents, child, day pass', async function () {
+  var o = at.tblf9FMuBJCEz8GBc, rs = at.tblWU1a68c8wWp82Q, ch = at.tblytutbQKIa8qDcb, dp = at.tblHQ4dRMJ5HI8J2Q;
+  assert.equal(o.length, 1); assert.equal(rs.length, 2); assert.equal(ch.length, 1); assert.equal(dp.length, 1);
+  var f = o[0].fields;
+  assert.equal(f.fldzJRCJLBX2WI4N0, 'Meera Iyer'); assert.equal(f.fldGshaBrhYxgJpZ2, 'Paid'); assert.equal(f.flddt6JAhLG0nw22d, 'Goa');
+  assert.equal(f.fldsU5LtPXEYZlezk, 2 * R + 3 * 4200 + 2 * 35000 + 300); assert.equal(f.fldRK4148mnkQ76yW, true);
+  assert.equal(f.fldu244hIKH73l82c, 'pay_1'); assert.match(f.fldyhVLCtuZ8pwmJA, /Asha Rao, Dev Rao/);
+  assert.equal(rs[1].fields.fldfC2ExZ61nNDzSo, 'Experiment 04 · Kinetic machines');
+  assert.equal(rs[1].fields.fldeskWHt5kRcRh3J, '1988-02-02');
+  assert.deepEqual(rs[0].fields.flddo1y0veAXumLG9, [o[0].id]);
+  assert.equal(dp[0].fields.fldfVVq174T4Fze0J, 'Saturday 23 Jan');
+  assert.equal(JSON.parse(mem.get('paid/order_T1')).airtable.done, true);
+});
+
+await t('the webhook for the same payment changes nothing', async function () {
+  var n = atCalls;
+  var body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_1', order_id: 'order_T1' } } } });
+  var r = await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
+  assert.equal(r.status, 200); assert.equal(JSON.parse(mem.get('sold')).beds, 2);
+  assert.equal(atCalls, n);   /* already in Airtable, not written again */
+});
+
+await t('if Airtable is down the payment still goes through, and the webhook retries', async function () {
+  var c = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sun', name: 'Ira Sen', email: 'ira@example.com', phone: '+91 9810000001' }] });
+  atDown = true;
+  var v = await call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_9', razorpay_signature: sign('test_secret', c.body.orderId + '|pay_9') });
+  atDown = false;
+  assert.equal(v.status, 200); assert.equal(v.body.ok, true);
+  assert.equal(JSON.parse(mem.get('paid/' + c.body.orderId)).airtable.done, false);
+  var body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_9', order_id: c.body.orderId } } } });
+  await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
+  assert.equal(JSON.parse(mem.get('paid/' + c.body.orderId)).airtable.done, true);
+  assert.equal(at.tblf9FMuBJCEz8GBc.length, 2);
+  assert.equal(at.tblHQ4dRMJ5HI8J2Q.filter(function (r) { return r.fields.fldA9PAxRz7u5a4Lj === 'ira@example.com'; }).length, 1);
+});
+
+await t('a webhook with a bad signature is refused', async function () {
+  var r = await call(hook, '{"event":"order.paid"}', { 'x-razorpay-signature': 'x' });
+  assert.equal(r.status, 400);
+});
+
+await t('someone who already has a pass can\'t buy another', async function () {
+  var r = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sun', name: 'Asha Again', email: 'ASHA@example.com', phone: '+91 9811111111' }] });
+  assert.equal(r.status, 409); assert.match(r.body.message, /already has an MBC 2027 pass/);
+  var c = await call(contact, { key: 'e:asha@example.com' }); assert.equal(c.body.taken, true);
+  var d = await call(contact, { key: 'e:new@example.com' }); assert.equal(d.body.taken, false);
+});
+
+await t('the webhook alone can confirm a payment (tab closed)', async function () {
+  var r = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'both', name: 'Neha Das', email: 'neha@example.com', phone: '+91 9822222222' }] });
+  assert.equal(r.status, 200);
+  var body = JSON.stringify({ event: 'order.paid', payload: { order: { entity: { id: r.body.orderId } }, payment: { entity: { id: 'pay_2', order_id: r.body.orderId } } } });
+  var h = await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
+  assert.equal(h.body.ok, true); assert.equal(JSON.parse(mem.get('sold')).both, 1);
+});
+
+await t('rules: under-13 resident, child without an adult, shared email', async function () {
+  var r = await call(createOrder, { buyer: buyer, residents: [{ name: 'Tiny', dob: '2016-01-01', email: 't@example.com', phone: '+91 9833333333', experiment: 1 }], children: [{ name: 'Kid', dob: '2019-01-01' }] });
+  assert.equal(r.status, 422);
+  assert.ok(r.body.errors.some(function (e) { return /under 13/.test(e); }));
+  assert.ok(r.body.errors.some(function (e) { return /adult resident/.test(e); }));
+  var s = await call(createOrder, { buyer: buyer, residents: [], dayPasses: [{ day: 'sat', name: 'A One', email: 'same@example.com', phone: '+91 9844444441' }, { day: 'sun', name: 'B Two', email: 'same@example.com', phone: '+91 9844444442' }] });
+  assert.equal(s.status, 422); assert.match(s.body.message, /more than one pass/);
+});
+
+await t('full Studio Experiments and beds are not oversold', async function () {
+  var p = price({ buyer: buyer, residents: [{ name: 'Late Comer', dob: '1990-01-01', email: 'l@example.com', phone: '+91 9855555555', experiment: 3, stay: true }] }, { exp: [0, 0, 8, 0, 0], beds: 20 });
+  assert.ok(p.errors.some(function (e) { return /is full/.test(e); }));
+  assert.ok(p.errors.some(function (e) { return /beds are all taken/.test(e); }));
+});
+
+await t('coupons come off the passes only, and are checked on the server', async function () {
+  var p = price({ buyer: buyer, residents: [{ name: 'Cee Pon', dob: '1990-01-01', email: 'c@example.com', phone: '+91 9866666666', experiment: 1, meal: true }], coupon: 'school33' }, {});
+  assert.equal(p.discount, Math.round(R * 0.33)); assert.equal(p.total, R + 4200 - Math.round(R * 0.33));
+  assert.equal((await call(coupon, { code: 'SCHOOL33' })).body.pct, 33);
+  assert.equal((await call(coupon, { code: 'GUESS' })).body.ok, false);
+});
+
+await t('a 100% coupon confirms without Razorpay', async function () {
+  var n = made.length;
+  var r = await call(createOrder, { buyer: buyer, residents: [], dayPasses: [{ day: 'sat', name: 'Free Pass', email: 'free@example.com', phone: '+91 9877777777' }], coupon: 'FREE' });
+  assert.equal(r.status, 200); assert.equal(r.body.free, true); assert.equal(made.length, n);
+});
+
+await t('no keys in Netlify means a polite "not set up yet"', async function () {
+  var id = process.env.RAZORPAY_KEY_ID; delete process.env.RAZORPAY_KEY_ID;
+  var r = await call(createOrder, order); process.env.RAZORPAY_KEY_ID = id;
+  assert.equal(r.status, 503);
+});
+
+console.log('\n' + ok + ' checks passed');

@@ -1,0 +1,183 @@
+/* Shared logic for the payment functions: prices, checks, signatures.
+   Prices come from site/tickets-config.js, the same file the tickets page shows. */
+import crypto from 'node:crypto';
+import TICKETS from '../../site/tickets-config.js';
+
+export { TICKETS };
+
+/* ---------- small helpers ---------- */
+export function json(status, body) {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+}
+export function hmac(secret, text) { return crypto.createHmac('sha256', secret).update(text).digest('hex'); }
+export function sameSig(a, b) {
+  a = Buffer.from(String(a || '')); b = Buffer.from(String(b || ''));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+/* short order reference people can read out on the phone, e.g. MBC-7K2QF */
+export function newRef() {
+  var abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = crypto.randomBytes(5), s = '';
+  for (var i = 0; i < 5; i++) s += abc[b[i] % abc.length];
+  return 'MBC-' + s;
+}
+export function coupons() {
+  try { return JSON.parse(process.env.MBC_COUPONS || '{}'); } catch (e) { return {}; }
+}
+export function findCoupon(code) {
+  code = String(code || '').trim().toUpperCase(); if (!code) return null;
+  var c = coupons()[code];
+  return c && c.pct > 0 && c.pct <= 100 ? { code: code, pct: +c.pct, label: c.label || code + ' · ' + c.pct + '% off' } : null;
+}
+
+/* ---------- ages, worked out on the first day ---------- */
+var AGES = TICKETS.resident.ages;
+export function ageOf(dob) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob || '')) return null;
+  var b = dob.split('-').map(Number), on = AGES.ageOn.split('-').map(Number);
+  var t = new Date(b[0], b[1] - 1, b[2]); if (t.getMonth() !== b[1] - 1) return null;
+  var a = on[0] - b[0]; if (on[1] < b[1] || (on[1] === b[1] && on[2] < b[2])) a--;
+  return a;
+}
+
+/* ---------- contact keys: the same shape the tickets page uses ---------- */
+export function emailKey(e) { e = String(e || '').trim().toLowerCase(); return e ? 'e:' + e : ''; }
+export function phoneKey(p) { var d = String(p || '').replace(/\D/g, ''); return d.length >= 8 ? 'p:' + d : ''; }
+
+var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
+var clean = function (s, n) { return String(s == null ? '' : s).trim().slice(0, n || 120); };
+
+/* =====================================================================
+   price(): works out the real amount from the people in the order.
+   It ignores any totals the browser sent. `sold` is what's already paid
+   for (beds, Studio Experiment seats), so we never oversell.
+   Returns { errors: [...] } or the priced order.
+   ===================================================================== */
+export function price(input, sold, now) {
+  sold = sold || {};
+  now = now || Date.now();
+  var errors = [];
+  var o = input || {};
+  var residents = Array.isArray(o.residents) ? o.residents : [];
+  var children = Array.isArray(o.children) ? o.children : [];
+  var dayPasses = Array.isArray(o.dayPasses) ? o.dayPasses : [];
+  var b = o.buyer || {};
+  var R = TICKETS.resident;
+
+  /* buyer */
+  var buyer = { name: clean(b.name), email: clean(b.email).toLowerCase(), phone: clean(b.phone, 24), pincode: clean(b.pincode, 6), city: clean(b.city), district: clean(b.district), state: clean(b.state), country: clean(b.country) || 'India', org: clean(b.org) };
+  if (buyer.name.length < 2) errors.push('Add the buyer\'s name.');
+  if (!EMAIL.test(buyer.email)) errors.push('Add a valid email for the buyer.');
+  if (!phoneKey(buyer.phone)) errors.push('Add a phone number for the buyer.');
+  if (buyer.country === 'India' && !buyer.state) errors.push('Add the buyer\'s state (it goes on the GST invoice).');
+
+  /* residents */
+  if (residents.length > R.max) errors.push('Up to ' + R.max + ' Resident passes per order.');
+  var exps = TICKETS.experiments;
+  var res = residents.slice(0, R.max).map(function (p, i) {
+    var r = { name: clean(p.name), dob: clean(p.dob, 10), email: clean(p.email).toLowerCase(), phone: clean(p.phone, 24),
+      pincode: clean(p.pincode, 6), city: clean(p.city), district: clean(p.district), state: clean(p.state), country: clean(p.country) || 'India',
+      experiment: parseInt(p.experiment, 10), meal: !!p.meal, stay: !!p.stay };
+    var a = ageOf(r.dob), who = 'Resident ' + (i + 1);
+    if (r.name.length < 2) errors.push(who + ' needs a name.');
+    if (a === null) errors.push(who + ' needs a real date of birth.');
+    else if (a < AGES.minResident) errors.push(who + ' is under 13. Add them as a child instead; children come free.');
+    if (!EMAIL.test(r.email)) errors.push(who + ' needs a valid email.');
+    if (!phoneKey(r.phone)) errors.push(who + ' needs a phone number.');
+    if (!(r.experiment >= 1 && r.experiment <= exps.length)) errors.push(who + ' needs a Studio Experiment.');
+    r.adult = a !== null && a >= AGES.adultAge;
+    return r;
+  });
+
+  /* children: free, only with an adult resident in the same order */
+  if (children.length > TICKETS.children.max) errors.push('Up to ' + TICKETS.children.max + ' children per order.');
+  var kids = children.slice(0, TICKETS.children.max).map(function (k, i) {
+    var c = { name: clean(k.name), dob: clean(k.dob, 10), meal: !!k.meal, stay: !!k.stay }, a = ageOf(c.dob);
+    if (c.name.length < 2) errors.push('Child ' + (i + 1) + ' needs a name.');
+    if (a === null) errors.push('Child ' + (i + 1) + ' needs a real date of birth.');
+    else if (a >= AGES.minResident) errors.push('Child ' + (i + 1) + ' is 13 or older, so they need a Resident pass.');
+    return c;
+  });
+  if (kids.length && !res.some(function (r) { return r.adult; })) errors.push('Children need an adult resident (18 or older) in the same order.');
+
+  /* day passes: one named holder each */
+  var days = {}; TICKETS.festival.forEach(function (f) { days[f.id] = f; });
+  var dps = dayPasses.map(function (g, i) {
+    var d = { day: String(g.day), name: clean(g.name), email: clean(g.email).toLowerCase(), phone: clean(g.phone, 24) };
+    var who = 'Day pass ' + (i + 1);
+    if (!days[d.day]) errors.push(who + ' has an unknown day.');
+    if (d.name.length < 2) errors.push(who + ' needs a name.');
+    if (!EMAIL.test(d.email)) errors.push(who + ' needs a valid email.');
+    if (!phoneKey(d.phone)) errors.push(who + ' needs a phone number.');
+    return d;
+  });
+  TICKETS.festival.forEach(function (f) {
+    if (dps.filter(function (d) { return d.day === f.id; }).length > f.max) errors.push('Up to ' + f.max + ' ' + f.label + ' passes per order.');
+  });
+
+  if (!res.length && !dps.length) errors.push('Add at least one pass.');
+
+  /* every pass holder needs their own email and phone; residents don't need day passes */
+  var seen = {};
+  res.concat(dps).forEach(function (p) {
+    [emailKey(p.email), phoneKey(p.phone)].forEach(function (k) {
+      if (!k) return;
+      if (seen[k]) errors.push((k[0] === 'e' ? 'The email ' : 'The phone number ') + k.slice(2) + ' is used for more than one pass. Each pass holder needs their own. Residents don\'t need a day pass.');
+      seen[k] = true;
+    });
+  });
+
+  /* seats and beds left */
+  var expWant = exps.map(function () { return 0; });
+  res.forEach(function (r) { if (r.experiment >= 1) expWant[r.experiment - 1]++; });
+  expWant.forEach(function (n, i) {
+    var left = exps[i].cap - ((sold.exp || [])[i] || 0);
+    if (n > left) errors.push(exps[i].name + ' · ' + exps[i].theme + (left > 0 ? ' has only ' + left + ' seat' + (left === 1 ? '' : 's') + ' left.' : ' is full. Choose another Studio Experiment.'));
+  });
+  var everyone = res.concat(kids);
+  var beds = everyone.filter(function (x) { return x.stay; }).length, meals = everyone.filter(function (x) { return x.meal; }).length;
+  var bedCap = TICKETS.addons[1].bedsLeft, bedsLeft = bedCap - (sold.beds || 0);
+  if (beds > bedsLeft) errors.push(bedsLeft > 0 ? 'Only ' + bedsLeft + ' founder bed' + (bedsLeft === 1 ? '' : 's') + ' left.' : 'The founder beds are all taken.');
+
+  if (errors.length) return { errors: errors.filter(function (e, i, a) { return a.indexOf(e) === i; }) };
+
+  /* the money, in rupees */
+  var early = now < new Date(TICKETS.earlyBirdEnds).getTime();
+  var resPrice = early ? R.early : R.full;
+  var M = TICKETS.addons[0], S = TICKETS.addons[1];
+  var lines = [];
+  if (res.length) lines.push({ label: R.label + (early ? ' (early bird)' : ''), qty: res.length, each: resPrice, names: res.map(function (r) { return r.name; }) });
+  if (kids.length) lines.push({ label: 'Children under 13 · free', qty: kids.length, each: 0, names: kids.map(function (k) { return k.name; }) });
+  if (meals) lines.push({ label: M.label, qty: meals, each: M.price, names: everyone.filter(function (x) { return x.meal; }).map(function (x) { return x.name; }) });
+  if (beds) lines.push({ label: S.label, qty: beds, each: S.price, names: everyone.filter(function (x) { return x.stay; }).map(function (x) { return x.name; }) });
+  TICKETS.festival.forEach(function (f) {
+    var g = dps.filter(function (d) { return d.day === f.id; });
+    if (g.length) lines.push({ label: 'Festival · ' + f.label, qty: g.length, each: f.price, names: g.map(function (d) { return d.name; }) });
+  });
+  var subtotal = lines.reduce(function (s, l) { return s + l.qty * l.each; }, 0);
+  /* coupons take money off the passes, not the stay or meals */
+  var passes = res.length * resPrice + dps.reduce(function (s, d) { return s + days[d.day].price; }, 0);
+  var coupon = findCoupon(o.coupon);
+  var discount = coupon ? Math.round(passes * coupon.pct / 100) : 0;
+  var total = subtotal - discount;
+
+  return {
+    buyer: buyer, residents: res, children: kids, dayPasses: dps, updates: !!o.updates,
+    lines: lines, subtotal: subtotal, coupon: coupon, discount: discount, total: total,
+    use: { beds: beds, meals: meals, exp: expWant, sat: dps.filter(function (d) { return d.day === 'sat'; }).length,
+      sun: dps.filter(function (d) { return d.day === 'sun'; }).length, both: dps.filter(function (d) { return d.day === 'both'; }).length, residents: res.length }
+  };
+}
+
+/* what the confirmation page shows (no dates of birth, no phone numbers) */
+export function summary(rec) {
+  var exps = TICKETS.experiments, days = {};
+  TICKETS.festival.forEach(function (f) { days[f.id] = f.label; });
+  return {
+    ref: rec.ref, paidAt: rec.paidAt, paymentId: rec.paymentId, test: !!rec.test,
+    buyer: { name: rec.buyer.name, email: rec.buyer.email },
+    lines: rec.lines, discount: rec.discount, coupon: rec.coupon ? rec.coupon.label : null, total: rec.total,
+    residents: rec.residents.map(function (r) { var e = exps[r.experiment - 1]; return { name: r.name, email: r.email, experiment: e ? e.name + ' · ' + e.theme : '', meal: r.meal, stay: r.stay }; }),
+    children: rec.children.map(function (k) { return { name: k.name, meal: k.meal, stay: k.stay }; }),
+    dayPasses: rec.dayPasses.map(function (d) { return { day: d.day, dayLabel: days[d.day] || d.day, name: d.name, email: d.email }; })
+  };
+}

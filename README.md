@@ -7,6 +7,24 @@ Website for **Make Break Create 2027**, a Maker's Asylum festival in Moira, Goa 
 - `site/index.html` is the homepage: one self-contained file with its styles and scripts. Open it in a browser to preview.
 - Page content (numbers, the week, Studio Experiments, speakers and so on) sits in the `CONTENT` object near the bottom of the file. Later it will come from Airtable through a Netlify Function.
 
+## Tickets and payments
+
+- `site/tickets.html` is the ticket page; `site/tickets-config.js` holds the prices, used by both the page and the server.
+- `netlify/functions/` takes payment through Razorpay. Paid orders are kept in Netlify Blobs and copied to the Airtable base **MBC Festival 2027** (tables Orders, Residents, Children, Day passes).
+- Run the checks with `npm test` (no network, no real keys).
+
+Netlify environment variables (Site configuration → Environment variables). None of these go in the repo:
+
+| Name | What it is |
+| --- | --- |
+| `RAZORPAY_KEY_ID` | Razorpay key id (`rzp_test_…` for Test mode) |
+| `RAZORPAY_KEY_SECRET` | Razorpay key secret |
+| `RAZORPAY_WEBHOOK_SECRET` | the secret you set on the Razorpay webhook |
+| `MBC_COUPONS` | coupon codes as JSON, e.g. `{"SCHOOL33":{"pct":33}}` |
+| `AIRTABLE_TOKEN` | Airtable personal access token, scopes `data.records:read` + `data.records:write`, access to the MBC Festival 2027 base only |
+
+In Airtable you can rename columns and add new ones freely. Don't delete or change the type of the existing columns: the website writes to them.
+
 ## Plan
 
 - Hosting on Netlify, deployed from this repo.
