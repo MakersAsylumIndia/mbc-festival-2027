@@ -65,7 +65,7 @@ button{font:inherit;color:inherit}
 .links a:hover::after{transform:scaleX(1) skewX(-14deg)}
 .nav-r{display:flex;align-items:center;gap:14px}
 .ib{width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);cursor:pointer;transition:transform .3s}
-.ib:hover{transform:rotate(-12deg)}
+@media (hover:hover){.ib:hover{transform:rotate(-12deg)}}
 [data-theme=light] .i-sun,[data-theme=dark] .i-moon{display:none}
 .mem{font-size:12px;font-weight:700;letter-spacing:.05em}
 .menu{display:none}
@@ -136,7 +136,7 @@ html.js .rv.in{opacity:1;transform:none}
 .stat{padding:6px 28px;border-left:2px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:16px;cursor:default}
 .stat:first-child{border-left:0;padding-left:0}
 .stat .ic{width:44px;height:44px;color:var(--ink);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.stat:hover .ic{transform:rotate(-12deg) scale(1.15)}
+@media (hover:hover){.stat:hover .ic{transform:rotate(-12deg) scale(1.15)}}
 .stat .n{font:800 clamp(52px,6.6vw,92px)/1 Unbounded,sans-serif;letter-spacing:-.02em;text-shadow:.06em .06em 0 var(--c);transition:text-shadow .25s,transform .25s}
 .stat:hover .n{transform:translate(-.03em,-.03em);text-shadow:.1em .1em 0 var(--c)}
 .stat .l{font:400 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink2);text-transform:uppercase}
@@ -144,14 +144,13 @@ html.js .rv.in{opacity:1;transform:none}
 /* ===== About: the decentralised festival ===== */
 .ab-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center}
 .ab-h{font-size:clamp(34px,4.6vw,60px);margin:10px 0 18px}
-.hl{background:linear-gradient(transparent 60%,var(--y) 60% 90%,transparent 90%);padding:0 .06em}
+.hl{background:linear-gradient(transparent 82%,var(--y) 82% 95%,transparent 95%);padding:0 .06em}
 .ab-sub{font-size:clamp(18px,1.9vw,24px);margin:0 0 16px;line-height:1.25}
 .ab-p{font-size:18px;line-height:1.6;color:var(--ink2);margin:0;max-width:480px}
 .ab-art{display:block;position:relative;background:var(--bg2);border:2px solid var(--line);box-shadow:10px 10px 0 var(--y);transition:transform .2s,box-shadow .2s}
 .ab-art svg{display:block;width:100%;height:auto}
 .ab-art:hover,.ab-art:focus-visible{transform:translate(-3px,-3px);box-shadow:13px 13px 0 var(--y)}
 .ab-go{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bar);color:var(--bar-ink);border-top:2px solid var(--line);font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:11px 14px}
-[data-theme=dark] .hl{background:linear-gradient(transparent 82%,var(--y) 82% 95%,transparent 95%)}
 .ab-go .ic{width:14px;height:14px;transition:transform .2s}
 .ab-art:hover .ab-go .ic{transform:translateX(4px)}
 /* ===== How it unfolds ===== */
@@ -209,9 +208,11 @@ html.js .rv.in{opacity:1;transform:none}
 .day:nth-child(5){grid-column:2/4}.day:nth-child(6){grid-column:4/6}.day:nth-child(7){grid-column:6/8}
 .day::before,.face,.fi{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .day::before{content:"";position:absolute;inset:0;background:var(--sh);transform:translate(6px,6px);transition:background .2s,transform .2s}
-.day:hover::before,.day:focus-visible::before,.day.flip::before{background:var(--y);transform:translate(8px,8px)}
+.day:focus-visible::before,.day.flip::before{background:var(--y);transform:translate(8px,8px)}
 .day-in{position:relative;height:100%;transition:transform .6s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
-.day:hover .day-in,.day:focus-visible .day-in,.day.flip .day-in{transform:rotateY(180deg)}
+.day:focus-visible .day-in,.day.flip .day-in{transform:rotateY(180deg)}
+/* hover flips only with a real mouse; on phones a tap toggles .flip (sticky touch-hover would stop it flipping back) */
+@media (hover:hover){.day:hover::before{background:var(--y);transform:translate(8px,8px)}.day:hover .day-in{transform:rotateY(180deg)}}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--line)}
 .fi{position:absolute;inset:3px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16% 13%}
 .front .ic{width:40px;height:40px;color:var(--ink)}
@@ -245,7 +246,10 @@ html.js .rv.in{opacity:1;transform:none}
   .day:nth-child(n){grid-row:auto;margin-top:calc(-28.87% + var(--g) * .866)}
   .day:nth-child(odd){grid-column:1/3}.day:nth-child(even){grid-column:2/4}
   .day:nth-child(1){margin-top:0}
-  .back .r{font-size:15px}
+  .back .fi{gap:7px;padding:24% 9%}
+  .back .r{font-size:13.5px;line-height:1.2}
+  .back .r b{font-size:11px}
+  .back .bh{font-size:11px}
 }
 .note-line{margin-top:28px;font:400 12px/1.6 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--ink2)}
 
@@ -255,7 +259,7 @@ html.js .rv.in{opacity:1;transform:none}
 .rc:hover{box-shadow:8px 8px 0 var(--c)}
 .rc-art{height:150px;background:#1A1A20;border-bottom:2px solid var(--line);position:relative;overflow:hidden;display:grid;place-items:center;background-image:radial-gradient(rgba(242,242,236,.12) 1.5px,transparent 1.5px);background-size:14px 14px}
 .rc-art .ic{width:74px;height:74px;color:var(--y);stroke-width:1.6;transition:transform .5s cubic-bezier(.3,1.6,.4,1)}
-.rc:hover .rc-art .ic{transform:rotate(-18deg) scale(1.15)}
+@media (hover:hover){.rc:hover .rc-art .ic{transform:rotate(-18deg) scale(1.15)}}
 .rc-art .num{position:absolute;left:10px;top:10px;font:800 13px Unbounded,sans-serif;color:#F2F2EC}
 .rc-b{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .rc-b b{font-size:16px}
@@ -330,14 +334,14 @@ html:has(.rd[open]){overflow:hidden}
 .feat{border:2px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:600;line-height:1.25;transition:background .2s,transform .2s;background:var(--card)}
 .feat .ic{transition:transform .4s cubic-bezier(.3,1.6,.4,1)}
 .feat:hover{background:var(--c);color:#0D0D12;transform:translateY(-3px)}
-.feat:hover .ic{transform:rotate(-14deg) scale(1.2)}
+@media (hover:hover){.feat:hover .ic{transform:rotate(-14deg) scale(1.2)}}
 .flag{transform-box:fill-box;transform-origin:50% 0;animation:sway 3s ease-in-out infinite;animation-delay:var(--d)}
 @keyframes sway{50%{transform:rotate(9deg)}}
 .rays{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}
 .tw{transform-box:fill-box;transform-origin:center;animation:tw 2.2s ease-in-out infinite;animation-delay:var(--d)}
 @keyframes tw{50%{transform:scale(.3) rotate(45deg);opacity:.3}}
 .trophy{transition:transform .4s cubic-bezier(.3,1.6,.4,1);transform-box:fill-box;transform-origin:50% 100%}
-.panel:hover .trophy{transform:scale(1.06) rotate(-4deg)}
+@media (hover:hover){.panel:hover .trophy{transform:scale(1.06) rotate(-4deg)}}
 .noms{display:flex;align-items:center}
 .noms svg{width:52px;height:52px;border:2px solid var(--line);border-radius:50%;margin-right:-10px;background:var(--card);transition:transform .2s}
 .noms svg:hover{transform:translateY(-6px)}
@@ -348,7 +352,7 @@ html:has(.rd[open]){overflow:hidden}
 .sp{display:flex;flex-direction:column;gap:10px}
 .sp .av{border:2px solid var(--line);aspect-ratio:1;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .sp .av svg{display:block;width:100%;height:100%}
-.sp:hover .av{transform:translate(-3px,-3px) rotate(-2deg);box-shadow:7px 7px 0 var(--sh)}
+@media (hover:hover){.sp:hover .av{transform:translate(-3px,-3px) rotate(-2deg);box-shadow:7px 7px 0 var(--sh)}}
 .sp:hover .head{animation:nod .6s ease-in-out}
 .head{transform-box:fill-box;transform-origin:50% 100%}
 @keyframes nod{30%{transform:rotate(-8deg)}70%{transform:rotate(6deg)}}
@@ -382,7 +386,7 @@ html:has(.rd[open]){overflow:hidden}
 .iv{border:2px solid var(--line);background:var(--card);padding:18px 14px;display:flex;flex-direction:column;gap:22px;min-height:150px;font-weight:600;font-size:14px;line-height:1.25;transition:background .2s,transform .2s,box-shadow .2s}
 .iv .ic{width:34px;height:34px;transition:transform .45s cubic-bezier(.3,1.6,.4,1)}
 .iv:hover{background:var(--c);color:#0D0D12;transform:translate(-3px,-3px);box-shadow:6px 6px 0 var(--sh)}
-.iv:hover .ic{transform:rotate(-16deg) scale(1.2)}
+@media (hover:hover){.iv:hover .ic{transform:rotate(-16deg) scale(1.2)}}
 .iv span{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:6px}
 .iv span .ic{width:18px;height:18px}
 
@@ -918,7 +922,7 @@ $('#days').innerHTML = CONTENT.week.map(function (d, i) {
   return '<div class="day rv' + (d.open ? ' open' : '') + '" tabindex="0" role="button" aria-label="' + d.day + ', ' + d.title + ': show times" style="--i:' + i + '"><div class="day-in">' +
     '<div class="face front"><div class="fi"><span class="chip">' + d.day + '</span>' + ic(d.icon) + '<h3 class="u">' + d.title + '</h3>' +
     (d.open ? '<span class="kick">DAY PASS · FROM 10 AM</span>' : '') + '<span class="hint">TIMES ↻</span></div></div>' +
-    '<div class="face back"><div class="fi"><span class="bh">' + d.day + ' · ' + d.title.toUpperCase() + '</span>' + rows + '</div></div>' +
+    '<div class="face back"><div class="fi"><span class="bh">' + d.day.replace(/^\S+\s+/, '') + ' JAN</span>' + rows + '</div></div>' +
     '</div></div>';
 }).join('');
 document.querySelectorAll('.day').forEach(function (el) {
