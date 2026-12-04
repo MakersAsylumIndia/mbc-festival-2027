@@ -172,12 +172,12 @@ await t('breakfast with a meal pass: allowed once a day', async function () {
 await t('no meal pass: pay on the spot, then it\'s marked', async function () {
   var crew = await login('crew@makersasylum.com');
   var s = await call(scan, { code: ravi.toLowerCase().replace('-', ' '), point: 'lunch', day: '2027-01-23' }, crew);   /* typed by hand */
-  assert.equal(s.status, 200); assert.equal(s.body.covered, false); assert.equal(s.body.price, 300);
+  assert.equal(s.status, 200); assert.equal(s.body.covered, false); assert.equal(s.body.price, 350);
   assert.equal((await call(mark, { id: ravi, point: 'lunch', day: '2027-01-23' }, crew)).status, 402);
   var m = await call(mark, { id: ravi, point: 'lunch', day: '2027-01-23', paid: 'upi' }, crew);
-  assert.equal(m.status, 200); assert.deepEqual(m.body.used.paid, { amount: 300, method: 'upi' });
+  assert.equal(m.status, 200); assert.deepEqual(m.body.used.paid, { amount: 350, method: 'upi' });
   var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === ravi + ' · 2027-01-23 · lunch'; });
-  assert.equal(row.fields.fldEocU9bpZ9k5wDs, 300); assert.equal(row.fields.fldQ7DtuHZaXpzNjF, 'UPI');
+  assert.equal(row.fields.fldEocU9bpZ9k5wDs, 350); assert.equal(row.fields.fldQ7DtuHZaXpzNjF, 'UPI');
 });
 
 await t('a Saturday day pass doesn\'t work on Sunday or in the week', async function () {
