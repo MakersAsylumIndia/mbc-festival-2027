@@ -11,10 +11,16 @@ import { TICKETS, summary, emailKey, phoneKey } from './core.mjs';
 import { configured, pushOrder } from './airtable.mjs';
 import { assignPasses, savePasses } from './passes.mjs';
 
+/* Test mode and Live mode keep separate stores, so test purchases never use up real
+   seats or beds, and never lock a real person's email or phone. Switching Netlify to
+   rzp_live_ keys starts on a clean store; switching back finds the test data again. */
+export function storeName() {
+  return String(process.env.RAZORPAY_KEY_ID || '').indexOf('rzp_live_') === 0 ? 'mbc-live' : 'mbc-orders';
+}
 async function S() {
   if (globalThis.__MBC_STORE) return globalThis.__MBC_STORE;   /* used by the local tests */
   var m = await import('@netlify/blobs');
-  return m.getStore({ name: 'mbc-orders', consistency: 'strong' });
+  return m.getStore({ name: storeName(), consistency: 'strong' });
 }
 export async function getJSON(key) { var s = await S(); return s.get(key, { type: 'json' }); }
 export async function setJSON(key, v) { var s = await S(); return s.setJSON(key, v); }

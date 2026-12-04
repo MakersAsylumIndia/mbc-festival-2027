@@ -183,4 +183,11 @@ await t('no keys in Netlify means a polite "not set up yet"', async function () 
   assert.equal(r.status, 503);
 });
 
+await t('Test-mode and Live-mode orders live in separate stores', async function () {
+  var { storeName } = await import('../lib/store.mjs'), id = process.env.RAZORPAY_KEY_ID;
+  process.env.RAZORPAY_KEY_ID = 'rzp_test_abc'; assert.equal(storeName(), 'mbc-orders');
+  process.env.RAZORPAY_KEY_ID = 'rzp_live_abc'; assert.equal(storeName(), 'mbc-live');
+  process.env.RAZORPAY_KEY_ID = id;
+});
+
 console.log('\n' + ok + ' checks passed');

@@ -12,6 +12,7 @@ Website for **Make Break Create 2027**, a Maker's Asylum festival in Moira, Goa 
 - `site/tickets.html` is the ticket page; `site/tickets-config.js` holds the prices, used by both the page and the server.
 - `netlify/functions/` takes payment through Razorpay. Paid orders are kept in Netlify Blobs and copied to the Airtable base **MBC Festival 2027** (tables Orders, Residents, Children, Day passes).
 - Run the checks with `npm test` (no network, no real keys).
+- Test mode (`rzp_test_` keys) and Live mode (`rzp_live_` keys) keep separate stores, so test purchases never use up real seats or beds or lock anyone's email. Before going live, delete the rows ticked **Test payment** in Airtable: the website matches residents and day passes by email, so a leftover test row would swallow a real ticket for the same email (and its pass email).
 
 Netlify environment variables (Site configuration → Environment variables). None of these go in the repo:
 
