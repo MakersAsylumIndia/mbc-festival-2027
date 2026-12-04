@@ -1,0 +1,96 @@
+/* What a logged-in person sees, and claiming passes on the first login.
+
+   Who sees what:
+   - a Resident or day-pass holder: their own pass, with its QR code.
+   - an adult resident: also the QR codes of the children in their order.
+   - the buyer: every ticket in the order (no QR codes of other people: each
+     resident claims their own), the children's QR codes, and can fix a
+     ticket's email or phone. */
+import QRCode from 'qrcode';
+import { TICKETS } from './core.mjs';
+import { getJSON, setJSON } from './store.mjs';
+import { qrText, getPerson, setPerson, point, daysFor, todayIST, imageLink } from './passes.mjs';
+import { label, sendPassEmail, sendPassWhatsApp } from './notify.mjs';
+import { pushClaim } from './airtable.mjs';
+
+var DAY = { sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday 23 + Sunday 24 Jan' };
+
+/* passes this email may show at the venue: own + children of orders they're in */
+async function showable(email, person) {
+  var own = [], kids = [], orders = [];
+  for (var i = 0; i < person.passes.length; i++) { var p = await getJSON('pass/' + person.passes[i]); if (p) own.push(p); }
+  var orderIds = person.buyerOf.slice();
+  own.forEach(function (p) { if (p.kind === 'resident' && p.adult && orderIds.indexOf(p.orderId) < 0) orderIds.push(p.orderId); });
+  for (var j = 0; j < orderIds.length; j++) {
+    var rec = await getJSON('paid/' + orderIds[j]); if (!rec) continue;
+    orders.push({ id: orderIds[j], rec: rec, buyer: person.buyerOf.indexOf(orderIds[j]) >= 0 });
+    for (var k = 0; k < rec.children.length; k++) {
+      var c = rec.children[k].pass && await getJSON('pass/' + rec.children[k].pass);
+      if (c && !kids.some(function (x) { return x.id === c.id; })) kids.push(c);
+    }
+  }
+  return { own: own, kids: kids, orders: orders };
+}
+
+async function todayUse(p) {
+  var day = todayIST(), out = {};
+  if (daysFor(p).indexOf(day) < 0) return null;
+  for (var i = 0; i < TICKETS.checkpoints.length; i++) {
+    var c = TICKETS.checkpoints[i], u = await getJSON('use/' + p.id + '/' + day + '/' + c.id);
+    if (u) out[c.id] = u.at;
+  }
+  return out;
+}
+async function card(p, withQr) {
+  var c = { id: p.id, kind: p.kind, name: p.name, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay,
+    experiment: p.experiment || '', day: p.day ? DAY[p.day] : '', test: !!p.test, claimedAt: p.claimedAt };
+  if (withQr) { c.qr = await QRCode.toString(qrText(p.id), { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }); c.today = await todayUse(p); }
+  return c;
+}
+
+export async function view(email, team) {
+  var person = await getPerson(email);
+  var out = { email: email, team: !!team, whatsapp: !!(person && person.whatsapp), passes: [], orders: [] };
+  if (!person) return out;
+  var s = await showable(email, person);
+  for (var i = 0; i < s.own.length; i++) out.passes.push(await card(s.own[i], true));
+  for (var j = 0; j < s.kids.length; j++) out.passes.push(await card(s.kids[j], true));
+  var exps = TICKETS.experiments;
+  s.orders.filter(function (o) { return o.buyer; }).forEach(function (o) {
+    var r = o.rec;
+    out.orders.push({ ref: r.ref, id: o.id, tickets:
+      r.residents.map(function (x, i) { var e = exps[x.experiment - 1];
+        return { i: i, kind: 'resident', pass: x.pass, name: x.name, dob: x.dob, email: x.email, phone: x.phone, exp: e ? e.name + ' · ' + e.theme : '', meal: x.meal, stay: x.stay }; })
+      .concat(r.children.map(function (x) { return { kind: 'child', pass: x.pass, name: x.name, dob: x.dob, meal: x.meal, stay: x.stay }; }))
+      .concat(r.dayPasses.map(function (x, i) { return { i: i, kind: 'day', pass: x.pass, name: x.name, email: x.email, phone: x.phone, day: DAY[x.day] || x.day }; })) });
+  });
+  return out;
+}
+
+/* first successful login: mark the person's own passes claimed and send the QR
+   codes (email always; WhatsApp only if they opted in). Errors are logged, never
+   block the login. */
+export async function claim(email) {
+  var person = await getPerson(email); if (!person) return;
+  var s = await showable(email, person), fresh = [];
+  for (var i = 0; i < s.own.length; i++) {
+    var p = s.own[i];
+    if (p.claimedAt) continue;
+    p.claimedAt = new Date().toISOString(); await setJSON('pass/' + p.id, p); fresh.push(p);
+    try { await pushClaim(p); } catch (e) { console.error('Airtable claim failed for ' + p.id + ': ' + e.message); }
+  }
+  if (person.mailedAt) return;
+  var send = s.own.concat(s.kids);
+  if (!send.length) return;
+  try { await sendPassEmail(email, send); person.mailedAt = new Date().toISOString(); await setPerson(email, person); }
+  catch (e) { console.error('Pass email failed: ' + e.message); }
+  if (person.whatsapp) await whatsappPasses(person, s.own);
+}
+export async function whatsappPasses(person, passes) {
+  for (var i = 0; i < passes.length; i++) {
+    try { await sendPassWhatsApp(passes[i].phone || person.phone, passes[i], imageLink(passes[i].id)); }
+    catch (e) { console.error('WhatsApp pass failed for ' + passes[i].id + ': ' + e.message); }
+  }
+}
+export { showable };
+export function cp(id) { return point(id); }

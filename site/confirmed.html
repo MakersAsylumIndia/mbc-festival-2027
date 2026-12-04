@@ -176,10 +176,11 @@ function render(o) {
   if (res) steps.push(['Residents hear from us in early January',
     '<p>Each resident gets their own email with their Studio Experiment brief, who leads it, what to bring, and arrival and check-in details.</p>' +
     '<p>' + list(o.residents, function (r) { return '<b>' + esc(r.name) + '</b> · ' + esc(r.experiment) + '<br>'; }) + '</p>']);
-  if (res) steps.push(['Log in any time',
-    '<p>Use the buyer\'s email, or a resident\'s own email, and a 6-digit code. You can see the passes and fix a typo in an email or phone number. Names and dates of birth are locked, and passes can\'t be transferred to someone else.</p>']);
-  if (day) steps.push(['Bring your day pass to the gate',
-    '<p>Each day pass holder gets their pass by email. Show it on your phone at the gate at Maker\'s Asylum, Moira, on ' +
+  steps.push(['Each pass holder claims their QR code',
+    '<p>Every resident and day-pass holder gets an email with a personal link. They open it, enter the 6-digit code we send them, and their QR code appears on <a href="pass.html">My pass</a>' + (o.children.length ? ' (children\'s QR codes show for the adult residents and for you)' : '') + '. The team scans it at meals, activities and The Festival.</p>' +
+    '<p>You can log in too, with your email: see everyone\'s tickets and fix a typo in an email or phone number. Names and dates of birth are locked, and passes can\'t be transferred to someone else.</p>']);
+  if (day) steps.push(['Bring your QR code to the gate',
+    '<p>Show the day pass QR code on your phone at the gate at Maker\'s Asylum, Moira, on ' +
     (o.dayPasses.some(function (d) { return d.day === 'both'; }) || (o.dayPasses.some(function (d) { return d.day === 'sat'; }) && o.dayPasses.some(function (d) { return d.day === 'sun'; })) ? '23 and 24 Jan' : o.dayPasses.some(function (d) { return d.day === 'sat'; }) ? 'Saturday 23 Jan' : 'Sunday 24 Jan') +
     ', from 10 AM. Kids under 13 walk in free. Passes are in each holder\'s name.</p>']);
   steps.push(['Need to cancel?',
@@ -224,7 +225,7 @@ function render(o) {
 function renderEmpty() {
   $('#main').innerHTML = '<section class="hero"><div class="wrap"><span class="kick">// MAKE BREAK CREATE 2027</span><h1 class="u">Thanks for booking</h1>' +
     '<p>This page shows your order right after you pay. If you\'ve paid, your receipt and passes are in your email' + (ref ? ' (order ' + esc(ref) + ')' : '') + '.</p></div></section>' +
-    '<div class="wrap" style="padding:44px 24px 96px"><div class="empty"><p>Have a Residency booking? Log in with your email to see your passes.</p>' +
+    '<div class="wrap" style="padding:44px 24px 96px"><div class="empty"><p>Log in with your email to see your pass and its QR code, or your booking.</p>' +
     '<div class="acts" style="margin-top:16px"><button class="btn y" type="button" data-login>LOG IN</button><a class="btn" href="tickets.html">GET A PASS</a></div></div></div>';
 }
 

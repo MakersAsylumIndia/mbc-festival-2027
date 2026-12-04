@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Team scanner · MBC 2027</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')})();</script>
+<style>
+:root,[data-theme=light]{--bg:#FFFFFF;--bg2:#F3F3EE;--card:#FFFFFF;--ink:#0D0D12;--ink2:#50505C;--line:#1A1A20;--sh:#1A1A20;--err:#C4102C}
+[data-theme=dark]{--bg:#1A1A20;--bg2:#202028;--card:#24242C;--ink:#EDEDE6;--ink2:#A9A9B4;--line:#EDEDE6;--sh:#EDEDE6;--err:#FF6B81}
+:root{--y:#FFD60A;--or:#FF7A00;--rd:#FF2E4D;--gr:#00C46A;--pu:#B14DFF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit}
+[hidden]{display:none!important}
+.mono{font-family:'JetBrains Mono',monospace}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:10px 16px calc(10px) 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 14px/1 Unbounded,sans-serif;letter-spacing:.01em}
+.brand span{background:var(--y);color:#0D0D12;padding:3px 6px;margin-left:6px;font-size:11px}
+.me{font:400 11px 'JetBrains Mono',monospace;color:var(--ink2);text-align:right;word-break:break-all}
+.me button{background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);cursor:pointer;padding:0;font:inherit}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin-top:10px}
+.ctl label{font:700 11px 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2)}
+select{width:100%;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+.pts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pts button{padding:10px 2px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 10.5px/1.15 'JetBrains Mono',monospace;letter-spacing:.02em;cursor:pointer;border-radius:0}
+.pts button[aria-pressed=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+main{padding:16px;max-width:560px;margin:0 auto}
+.cam{position:relative;aspect-ratio:1/1;border:2px solid var(--line);background:#0D0D12;overflow:hidden;display:grid;place-items:center}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;inset:16%;border:3px solid var(--y);box-shadow:0 0 0 999px rgba(13,13,18,.35);pointer-events:none}
+.cam .off{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#EDEDE6}
+.cam .off p{margin:12px 0 0;font:400 13px/1.45 Inter,sans-serif;color:#A9A9B4}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer;border-radius:0;text-decoration:none}
+.btn.y{background:var(--y);color:#0D0D12;border-color:#0D0D12;box-shadow:3px 3px 0 #0D0D12}
+.btn.big{width:100%;padding:18px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:default}
+.man{display:flex;gap:8px;margin-top:14px}
+.man input{flex:1;min-width:0;padding:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0;font:700 15px 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.hint{margin:8px 0 0;font:400 12px 'JetBrains Mono',monospace;color:var(--ink2)}
+.err{color:var(--err)}
+
+/* result */
+.res{position:fixed;inset:0;z-index:20;background:rgba(13,13,18,.7);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;background:var(--card);color:var(--ink);border-top:2px solid var(--line);padding-bottom:max(16px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.band{padding:18px 20px;color:#0D0D12;font:800 20px/1.15 Unbounded,sans-serif}
+.band small{display:block;margin-top:6px;font:700 12px/1.3 'JetBrains Mono',monospace;letter-spacing:.03em}
+.band.ok{background:var(--gr)}.band.pay{background:var(--or)}.band.no{background:var(--rd);color:#fff}.band.done{background:var(--gr)}
+.who{padding:16px 20px 4px}
+.who h2{margin:0;font:800 24px/1.15 Unbounded,sans-serif}
+.who p{margin:6px 0 0;color:var(--ink2);font-size:14px}
+.tag{display:inline-block;font:700 10.5px/1 'JetBrains Mono',monospace;padding:5px 7px;background:var(--or);color:#0D0D12;margin-left:6px;vertical-align:middle}
+.acts{display:grid;gap:10px;padding:16px 20px}
+.acts .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.log{margin-top:26px}
+.log h3{margin:0 0 8px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2)}
+.log ol{list-style:none;margin:0;padding:0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 25%,transparent);font-size:14px}
+.log li span{font:400 12px 'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap}
+.gate{max-width:480px;margin:48px auto;padding:0 16px}
+.gate h1{font:800 26px/1.15 Unbounded,sans-serif;margin:0 0 10px}
+.gate p{color:var(--ink2)}
+.demo{margin-top:22px;border:2px dashed var(--line);padding:14px}
+.demo p{margin:0 0 10px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
+.demo div{display:flex;flex-wrap:wrap;gap:8px}
+.demo .btn{padding:9px 10px;font-size:11px;box-shadow:none}
+</style>
+</head>
+<body>
+<!-- MBC team scanner. Scans pass QR codes at meals, activities and The Festival.
+     Only for emails in Netlify env MBC_TEAM. Works in a phone browser; add it to the
+     home screen for an app-like icon. Talks to team-scan and team-mark. -->
+<div id="gate" class="gate" hidden></div>
+
+<div id="app" hidden>
+  <div class="bar">
+    <div class="bar-h"><div class="brand">MBC 2027<span>TEAM</span></div><div class="me"><span id="who"></span><br><button type="button" id="logout">LOG OUT</button></div></div>
+    <div class="ctl">
+      <label for="day">DAY</label><select id="day"></select>
+      <label>FOR</label><div class="pts" id="pts" role="group" aria-label="What you're scanning for"></div>
+    </div>
+  </div>
+  <main>
+    <div class="cam" id="cam">
+      <video id="video" playsinline muted hidden></video>
+      <div class="frame" id="frame" hidden></div>
+      <div class="off" id="camOff"><div><button class="btn y" type="button" id="camBtn">START CAMERA</button><p id="camMsg">Point the camera at the QR code on the person's phone or pass email.</p></div></div>
+    </div>
+    <form class="man" id="man" novalidate><input id="code" placeholder="P-XXXXXXXX" aria-label="Pass ID" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">LOOK UP</button></form>
+    <p class="hint">No camera, or the code won't scan? Type the pass ID printed under the QR code.</p>
+    <p class="hint err" id="manMsg" aria-live="polite"></p>
+    <div class="demo" id="demo" hidden><p>PREVIEW: no server here, so these sample scans show what the team will see.</p><div id="demoBtns"></div></div>
+    <section class="log"><h3>MARKED ON THIS PHONE</h3><ol id="log"><li><span>Nothing yet.</span></li></ol></section>
+  </main>
+</div>
+
+<div class="res" id="res" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rName">
+  <div class="band" id="band"></div>
+  <div class="who"><h2 id="rName"></h2><p id="rSub"></p></div>
+  <div class="acts" id="acts"></div>
+</div></div>
+
+<script src="tickets-config.js"></script>
+<script>
+(function () {
+  var F = '/.netlify/functions/';
+  var CFG = window.MBC_TICKETS;
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var demo = false;
+
+  function api(name, body) {
+    if (demo) return Promise.resolve(DEMO.call(name, body));
+    return fetch(F + name, body === undefined ? { credentials: 'same-origin' } : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
+        return r.json().then(function (b) { return { status: r.status, body: b }; });
+      }, function () { return { status: -1, body: { message: 'No connection. Check the Wi-Fi or mobile data and try again.' } }; });
+  }
+
+  /* ---------- day + checkpoint ---------- */
+  var DAYS = CFG.days, POINTS = CFG.checkpoints, SHORT = { breakfast: 'BREAK-\nFAST', lunch: 'LUNCH', am: 'MORN-\nING', pm: 'EVEN-\nING', entry: 'FESTI-\nVAL' };
+  var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dayLabel(d) { var p = d.split('-').map(Number), x = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return W[x.getUTCDay()] + ' ' + p[2] + ' ' + M[p[1] - 1]; }
+  var today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  $('#day').innerHTML = DAYS.map(function (d) { return '<option value="' + d + '">' + dayLabel(d) + (d === today ? ' · TODAY' : '') + '</option>'; }).join('');
+  $('#day').value = DAYS.indexOf(today) >= 0 ? today : (store('mbc-team-day') && DAYS.indexOf(store('mbc-team-day')) >= 0 ? store('mbc-team-day') : DAYS[0]);
+  $('#day').addEventListener('change', function () { store('mbc-team-day', this.value); });
+  var point = store('mbc-team-point') || 'breakfast';
+  if (!POINTS.some(function (p) { return p.id === point; })) point = 'breakfast';
+  $('#pts').innerHTML = POINTS.map(function (p) { return '<button type="button" data-p="' + p.id + '" aria-label="' + esc(p.label) + '">' + esc(SHORT[p.id] || p.label).replace('\n', '<br>') + '</button>'; }).join('');
+  function paintPoint() { document.querySelectorAll('#pts button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.p === point ? 'true' : 'false'); }); }
+  $('#pts').addEventListener('click', function (e) { var b = e.target.closest('[data-p]'); if (!b) return; point = b.dataset.p; store('mbc-team-point', point); paintPoint(); });
+  paintPoint();
+  function pointObj() { return POINTS.filter(function (p) { return p.id === point; })[0]; }
+
+  /* ---------- camera ---------- */
+  var video = $('#video'), stream = null, detector = null, jsQR = null, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  var paused = false, last = '', lastAt = 0;
+  function loadJsQR() {
+    return new Promise(function (ok, no) {
+      if (window.jsQR) return ok(window.jsQR);
+      var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      s.onload = function () { ok(window.jsQR); }; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+  $('#camBtn').addEventListener('click', function () {
+    $('#camMsg').textContent = 'Starting the camera…';
+    var ready = ('BarcodeDetector' in window) ? BarcodeDetector.getSupportedFormats().then(function (f) { if (f.indexOf('qr_code') >= 0) detector = new BarcodeDetector({ formats: ['qr_code'] }); else return loadJsQR().then(function (j) { jsQR = j; }); })
+      : loadJsQR().then(function (j) { jsQR = j; });
+    ready.then(function () { return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); })
+      .then(function (s) {
+        stream = s; video.srcObject = s; video.hidden = false; $('#frame').hidden = false; $('#camOff').hidden = true;
+        return video.play();
+      }).then(function () { tick(); })
+      .catch(function (e) { $('#camMsg').textContent = camError(e); });
+  });
+  function camError(e) {
+    var name = e && e.name || '', framed = false;
+    try { framed = window.top !== window.self; } catch (x) { framed = true; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'This browser can\'t use the camera here. Open the scanner in Chrome or Safari on the live website, or type the pass ID below.';
+    if (framed && (name === 'NotAllowedError' || name === 'SecurityError')) return 'The camera is blocked inside this preview (it\'s shown in a frame on claude.ai). It works on the live website. For now, type a pass ID or use the sample scans below.';
+    if (name === 'NotAllowedError') return 'Camera access is off for this site. Tap the icon next to the address bar, allow the camera, then try again. Or type the pass ID below.';
+    if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No camera found on this device. Type the pass ID below.';
+    if (name === 'NotReadableError') return 'Another app is using the camera. Close it and try again.';
+    return 'Couldn\'t start the camera' + (name ? ' (' + name + ')' : '') + '. Type the pass ID below.';
+  }
+  function tick() {
+    if (!stream) return;
+    if (paused || video.readyState < 2) { setTimeout(tick, 200); return; }
+    var p;
+    if (detector) p = detector.detect(video).then(function (r) { return r[0] && r[0].rawValue; });
+    else {
+      var w = video.videoWidth, h = video.videoHeight, s = Math.min(1, 640 / Math.max(w, h));
+      canvas.width = w * s; canvas.height = h * s; ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      var img = ctx.getImageData(0, 0, canvas.width, canvas.height), r = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      p = Promise.resolve(r && r.data);
+    }
+    p.then(function (text) {
+      if (text && !(text === last && Date.now() - lastAt < 4000)) { last = text; lastAt = Date.now(); if (navigator.vibrate) navigator.vibrate(60); lookup({ qr: text }); }
+    }).catch(function () {}).then(function () { setTimeout(tick, 180); });
+  }
+  $('#man').addEventListener('submit', function (e) {
+    e.preventDefault(); var v = $('#code').value.trim();
+    if (!v) { $('#manMsg').textContent = 'Type the pass ID, like P-7K2QF9AM.'; return; }
+    $('#manMsg').textContent = ''; lookup({ code: v });
+  });
+
+  /* ---------- scan → result → mark ---------- */
+  var R = null;
+  function lookup(q) {
+    paused = true;
+    api('team-scan', Object.assign({ point: point, day: $('#day').value }, q)).then(function (r) {
+      if (r.status === 401) { location.href = 'pass.html?next=team.html'; return; }
+      if (r.status !== 200) { sheet('no', r.status === 404 ? 'NOT A VALID PASS' : 'COULDN\'T CHECK', r.body.message || '', '', '', []); return; }
+      R = r.body; render();
+    });
+  }
+  function timeOf(iso) { var d = new Date(new Date(iso).getTime() + 5.5 * 3600e3); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); }
+  function render() {
+    var p = R.pass, pt = R.point, sub = esc(p.label) + ' · ' + esc(p.ref) + (p.test ? '<span class="tag">TEST</span>' : '') + (!p.claimed ? '<br>Pass not claimed online yet (that\'s fine).' : '');
+    var forWhat = pt.label.toLowerCase();
+    if (!R.valid) return sheet('no', 'NOT VALID TODAY', R.reason, p.name, sub, [['SCAN NEXT', 'next']]);
+    if (R.used) return sheet('no', pt.meal ? 'ALREADY HAD ' + forWhat.toUpperCase() : 'ALREADY MARKED', 'At ' + timeOf(R.used.at) + ' by ' + R.used.by + (R.used.paid ? ' · paid ₹' + R.used.paid.amount + ' ' + R.used.paid.method.toUpperCase() : ''), p.name, sub, [['SCAN NEXT', 'next']]);
+    if (pt.meal && !R.covered) return sheet('pay', 'NO MEAL PASS · ₹' + R.price, 'Take ₹' + R.price + ' for ' + forWhat + ', then tap how they paid.', p.name, sub,
+      [['PAID CASH', 'cash', 'y'], ['PAID UPI', 'upi', 'y'], ['DIDN\'T PAY · SCAN NEXT', 'next']]);
+    return sheet('ok', pt.meal ? 'MEAL PASS ✓' : 'VALID PASS ✓', R.note || (pt.meal ? 'Covered by their meal pass.' : 'OK for ' + forWhat + '.'), p.name, sub,
+      [[pt.meal ? 'MARK ' + forWhat.toUpperCase() + ' CLAIMED' : 'MARK ATTENDED', 'mark', 'y big'], ['CANCEL · SCAN NEXT', 'next']]);
+  }
+  function sheet(kind, title, small, name, sub, buttons) {
+    $('#band').className = 'band ' + kind; $('#band').innerHTML = esc(title) + (small ? '<small>' + esc(small) + '</small>' : '');
+    $('#rName').textContent = name || ''; $('#rSub').innerHTML = sub || '';
+    var two = buttons.filter(function (b) { return b[1] === 'cash' || b[1] === 'upi'; });
+    $('#acts').innerHTML = (two.length ? '<div class="two">' + two.map(btn).join('') + '</div>' : '') + buttons.filter(function (b) { return two.indexOf(b) < 0; }).map(btn).join('');
+    $('#res').hidden = false; var f = $('#acts button'); if (f) f.focus();
+  }
+  function btn(b) { return '<button class="btn ' + (b[2] || '') + (b[1] === 'next' ? '' : ' big') + '" type="button" data-a="' + b[1] + '">' + esc(b[0]) + '</button>'; }
+  function close() { $('#res').hidden = true; R = null; $('#code').value = ''; setTimeout(function () { paused = false; }, 600); }
+  $('#acts').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'next') { close(); return; }
+    document.querySelectorAll('#acts button').forEach(function (b) { b.disabled = true; });
+    var body = { id: R.pass.id, point: R.point.id, day: R.day };
+    if (a.dataset.a === 'cash' || a.dataset.a === 'upi') body.paid = a.dataset.a;
+    api('team-mark', body).then(function (r) {
+      if (r.status === 200) {
+        addLog(R.pass.name, R.point.label + (r.body.used.paid ? ' · ₹' + r.body.used.paid.amount + ' ' + r.body.used.paid.method.toUpperCase() : ''));
+        sheet('done', 'MARKED ✓', R.point.label + ' · ' + dayLabel(R.day), R.pass.name, '', []);
+        if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+        setTimeout(close, 1600); return;
+      }
+      if (r.status === 409 && r.body.used) { R = r.body; render(); return; }
+      sheet('no', 'NOT MARKED', r.body.message || 'Try again.', R.pass.name, '', [['SCAN NEXT', 'next']]);
+    });
+  });
+  var LOG = [];
+  function addLog(name, what) {
+    LOG.unshift({ n: name, w: what, t: timeOf(new Date().toISOString()) }); LOG = LOG.slice(0, 15);
+    $('#log').innerHTML = LOG.map(function (l) { return '<li>' + esc(l.n) + '<span>' + esc(l.w) + ' · ' + l.t + '</span></li>'; }).join('');
+  }
+
+  $('#logout').addEventListener('click', function () { api('logout', {}).then(function () { try { localStorage.removeItem('mbc-user'); } catch (e) {} location.href = 'pass.html?next=team.html'; }); });
+
+  /* ---------- start: team members only ---------- */
+  function gate(html) { $('#gate').innerHTML = html; $('#gate').hidden = false; $('#app').hidden = true; }
+  api('me').then(function (r) {
+    /* 0: no server (claude.ai preview); 503: the live site before logins are switched on in Netlify */
+    if (r.status === 0 || r.status === 503) { demo = true; $('#demo').hidden = false; DEMO.buttons(); return open({ email: 'crew@makersasylum.com', team: true }); }
+    if (r.status === 401) { location.href = 'pass.html?next=team.html'; return; }
+    if (r.status !== 200) return gate('<h1>Team scanner</h1><p>' + esc(r.body.message || 'Couldn\'t reach the server.') + '</p>');
+    if (!r.body.me.team) return gate('<h1>Team scanner</h1><p>You\'re logged in as <b>' + esc(r.body.me.email) + '</b>, which isn\'t on the MBC team list. Ask the festival lead to add it.</p><p><a class="btn" href="pass.html">GO TO MY PASS</a></p>');
+    open(r.body.me);
+  });
+  function open(me) { $('#who').textContent = me.email; $('#app').hidden = false; }
+
+  /* ---------- sample scans for the static preview ---------- */
+  var DEMO = {
+    used: {},
+    passes: {
+      'P-DEMO2027': { id: 'P-DEMO2027', name: 'Asha Rao', kind: 'resident', label: 'Resident pass · Experiment 02 · Textiles + soft circuits · meal pass', ref: 'MBC-7K2QF', meal: true, test: false, claimed: true },
+      'P-R4V1SHAH': { id: 'P-R4V1SHAH', name: 'Ravi Shah', kind: 'day', day: ['2027-01-23'], label: 'Festival day pass · Saturday 23 Jan', ref: 'MBC-9PLMX', meal: false, test: false, claimed: true },
+      'P-D3VRAO22': { id: 'P-D3VRAO22', name: 'Dev Rao', kind: 'resident', label: 'Resident pass · Experiment 04 · Kinetic machines', ref: 'MBC-7K2QF', meal: false, test: true, claimed: false }
+    },
+    buttons: function () {
+      $('#demoBtns').innerHTML = Object.keys(DEMO.passes).map(function (k) { return '<button class="btn" type="button" data-d="' + k + '">' + esc(DEMO.passes[k].name) + (DEMO.passes[k].meal ? ' (MEAL PASS)' : DEMO.passes[k].kind === 'day' ? ' (SAT DAY PASS)' : ' (NO MEAL PASS)') + '</button>'; }).join('');
+      $('#demoBtns').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) lookup({ code: b.dataset.d }); });
+    },
+    call: function (name, b) {
+      if (name === 'logout') return { status: 200, body: {} };
+      /* the sample QR on My pass says MBC1.P-DEMO2027.…; any other QR is "not a pass" */
+      var m = /^MBC1\.(P-[A-Z0-9]{8})\./.exec(String(b.qr || '')), typed = String(b.code || b.id || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      var p = DEMO.passes[m ? m[1] : typed ? 'P-' + typed.replace(/^P/, '') : ''];
+      if (!p) return { status: 404, body: { message: b.qr ? 'That QR code isn\'t an MBC pass. (Camera works!)' : 'No pass found. Check the code, or scan again.' } };
+      var pt = POINTS.filter(function (x) { return x.id === (b.point); })[0], day = b.day, key = p.id + day + pt.id;
+      var valid = p.day ? p.day.indexOf(day) >= 0 : true;
+      var res = { ok: true, pass: p, point: pt, day: day, used: DEMO.used[key] || null, valid: valid, reason: valid ? '' : 'This day pass isn\'t for this day.', covered: pt.meal ? p.meal : true, price: pt.walkIn };
+      if (pt.id === 'entry' && p.kind !== 'day') res.note = 'Residents\' passes cover The Festival.';
+      if (name === 'team-scan') return { status: 200, body: res };
+      if (res.used) return { status: 409, body: Object.assign(res, { ok: false }) };
+      if (!res.covered && !b.paid) return { status: 402, body: { message: 'No meal pass.' } };
+      DEMO.used[key] = { at: new Date().toISOString(), by: 'crew@makersasylum.com', paid: res.covered ? null : { amount: pt.walkIn, method: b.paid } };
+      return { status: 200, body: Object.assign(res, { used: DEMO.used[key] }) };
+    }
+  };
+})();
+</script>
+</body>
+</html>

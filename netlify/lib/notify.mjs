@@ -1,0 +1,108 @@
+/* Sending: email (now) and WhatsApp (once its keys are in Netlify).
+
+   EMAIL goes out over SMTP. Netlify environment variables:
+     SMTP_HOST   e.g. smtp.gmail.com (Google Workspace) or smtp-relay.brevo.com
+     SMTP_PORT   465 (or 587)
+     SMTP_USER   the mailbox, e.g. info@makersasylum.com
+     SMTP_PASS   an app password for that mailbox (never the normal password)
+     MAIL_FROM   optional, e.g. "Make Break Create 2027 <info@makersasylum.com>"
+
+   WHATSAPP uses Meta's WhatsApp Cloud API. Netlify environment variables:
+     WHATSAPP_TOKEN      a permanent System User access token
+     WHATSAPP_PHONE_ID   the Phone number ID (not the phone number)
+     WA_TPL_CODE         approved Authentication template for login codes (default mbc_login_code)
+     WA_TPL_PASS         approved Utility template with an image header and one body
+                         variable, the holder's name (default mbc_pass)
+     WA_LANG             template language code (default en)
+   Without them, WhatsApp is simply skipped. Messages only go to people who opted in. */
+import QRCode from 'qrcode';
+import { qrText, siteUrl } from './passes.mjs';
+
+export function mailReady() { return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS); }
+export function whatsappReady() { return !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID); }
+
+var transport = null;
+async function sendMail(msg) {
+  if (globalThis.__MBC_MAIL) return globalThis.__MBC_MAIL(msg);   /* used by the local tests */
+  if (!mailReady()) throw new Error('Email is not set up (SMTP_* in Netlify).');
+  if (!transport) {
+    var nm = (await import('nodemailer')).default, port = +(process.env.SMTP_PORT || 465);
+    transport = nm.createTransport({ host: process.env.SMTP_HOST, port: port, secure: port === 465,
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
+  }
+  return transport.sendMail(Object.assign({ from: process.env.MAIL_FROM || 'Make Break Create 2027 <' + process.env.SMTP_USER + '>' }, msg));
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function frame(title, inner) {
+  return '<!doctype html><html><body style="margin:0;background:#F3F3EE;font-family:Arial,Helvetica,sans-serif;color:#0D0D12">' +
+    '<div style="max-width:520px;margin:0 auto;padding:28px 18px">' +
+    '<div style="display:inline-block;background:#1A1A20;color:#F2F2EC;font-weight:800;padding:6px 10px;letter-spacing:.02em">MAKE BREAK CREATE 2027</div>' +
+    '<div style="background:#fff;border:2px solid #1A1A20;margin-top:14px;padding:24px">' +
+    '<h1 style="font-size:22px;margin:0 0 12px">' + esc(title) + '</h1>' + inner + '</div>' +
+    '<p style="font-size:12px;color:#50505C;margin-top:16px">Make Break Create 2027 · a Maker\'s Asylum festival · Moira, Goa · 18–24 Jan 2027</p>' +
+    '</div></body></html>';
+}
+
+export async function sendCodeEmail(to, code) {
+  return sendMail({ to: to, subject: code + ' is your MBC 2027 login code',
+    text: 'Your Make Break Create 2027 login code is ' + code + '. It works for 10 minutes.\n\nIf you didn\'t ask for it, ignore this email.',
+    html: frame('Your login code', '<p style="font-size:15px;line-height:1.5">Enter this code on the website. It works for 10 minutes.</p>' +
+      '<p style="font-size:34px;font-weight:800;letter-spacing:.3em;margin:18px 0;background:#FFD60A;display:inline-block;padding:10px 14px;border:2px solid #0D0D12">' + code + '</p>' +
+      '<p style="font-size:13px;color:#50505C">If you didn\'t ask for it, ignore this email. Nobody from MBC will ever ask you for this code.</p>') });
+}
+
+/* one email per person with their QR code(s): their own pass, plus any children they look after */
+export async function sendPassEmail(to, passes) {
+  var att = [], blocks = '';
+  for (var i = 0; i < passes.length; i++) {
+    var p = passes[i], cid = 'qr' + i + '@mbc';
+    att.push({ filename: p.id + '.png', content: await QRCode.toBuffer(qrText(p.id), { width: 480, margin: 2, errorCorrectionLevel: 'M' }), cid: cid });
+    blocks += '<div style="border:2px solid #1A1A20;padding:16px;margin:16px 0;text-align:center">' +
+      '<p style="margin:0 0 4px;font-weight:800;font-size:17px">' + esc(p.name) + '</p>' +
+      '<p style="margin:0 0 10px;font-size:13px;color:#50505C">' + esc(label(p)) + '</p>' +
+      '<img src="cid:' + cid + '" width="240" height="240" alt="QR code for pass ' + esc(p.id) + '" style="display:block;margin:0 auto">' +
+      '<p style="margin:8px 0 0;font:700 13px monospace;letter-spacing:.1em">' + esc(p.id) + '</p></div>';
+  }
+  return sendMail({ to: to, subject: 'Your MBC 2027 pass' + (passes.length > 1 ? 'es' : '') + ' (QR code)',
+    text: 'Your QR code is attached and always on ' + siteUrl() + '/pass.html. Show it at meals, activities and The Festival. Pass ID: ' + passes.map(function (p) { return p.id; }).join(', '),
+    attachments: att,
+    html: frame('Your pass', '<p style="font-size:15px;line-height:1.5">Show this QR code to the MBC team at meals, activities and The Festival. It\'s also always on <a href="' + siteUrl() + '/pass.html">your My pass page</a>. Passes are personal and can\'t be transferred.</p>' + blocks) });
+}
+export async function sendChangeEmail(to, what) {
+  return sendMail({ to: to, subject: 'Your MBC 2027 ticket details changed',
+    text: what + '\n\nIf this wasn\'t expected, reply to this email.',
+    html: frame('Ticket details changed', '<p style="font-size:15px;line-height:1.5">' + esc(what) + '</p><p style="font-size:13px;color:#50505C">If this wasn\'t expected, reply to this email.</p>') });
+}
+export function label(p) {
+  if (p.kind === 'child') return 'Child · free' + (p.meal ? ' · meal pass' : '');
+  if (p.kind === 'day') return 'Festival day pass · ' + ({ sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday + Sunday' }[p.day] || p.day);
+  return 'Resident pass' + (p.experiment ? ' · ' + p.experiment : '') + (p.meal ? ' · meal pass' : '');
+}
+
+/* ---------- WhatsApp (Meta Cloud API) ---------- */
+function waNumber(phone) { var d = String(phone || '').replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return d.length >= 11 ? d : ''; }
+async function wa(to, template, components) {
+  if (globalThis.__MBC_WA) return globalThis.__MBC_WA(to, template, components);
+  var r = await fetch('https://graph.facebook.com/v21.0/' + process.env.WHATSAPP_PHONE_ID + '/messages', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + process.env.WHATSAPP_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', to: to, type: 'template',
+      template: { name: template, language: { code: process.env.WA_LANG || 'en' }, components: components } })
+  });
+  if (!r.ok) throw new Error('WhatsApp ' + r.status + ': ' + (await r.text()).slice(0, 200));
+}
+export async function sendCodeWhatsApp(phone, code) {
+  var to = waNumber(phone); if (!to || !whatsappReady()) return false;
+  /* Meta's Authentication templates take the code in the body and in the copy-code button */
+  await wa(to, process.env.WA_TPL_CODE || 'mbc_login_code', [
+    { type: 'body', parameters: [{ type: 'text', text: code }] },
+    { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: code }] }]);
+  return true;
+}
+export async function sendPassWhatsApp(phone, pass, imageUrl) {
+  var to = waNumber(phone); if (!to || !whatsappReady()) return false;
+  await wa(to, process.env.WA_TPL_PASS || 'mbc_pass', [
+    { type: 'header', parameters: [{ type: 'image', image: { link: imageUrl } }] },
+    { type: 'body', parameters: [{ type: 'text', text: pass.name }] }]);
+  return true;
+}

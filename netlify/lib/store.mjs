@@ -9,6 +9,7 @@
      sold                         beds, meals and Studio Experiment seats paid for */
 import { TICKETS, summary, emailKey, phoneKey } from './core.mjs';
 import { configured, pushOrder } from './airtable.mjs';
+import { assignPasses, savePasses } from './passes.mjs';
 
 async function S() {
   if (globalThis.__MBC_STORE) return globalThis.__MBC_STORE;   /* used by the local tests */
@@ -45,7 +46,9 @@ export async function finalize(orderId, paymentId, via) {
   var rec = await getJSON('pending/' + orderId);
   if (!rec) return { ok: false, message: 'We couldn\'t find this order.' };
   rec.status = 'paid'; rec.paymentId = paymentId; rec.paidAt = new Date().toISOString(); rec.confirmedBy = via;
+  assignPasses(rec);                 /* a pass ID (for the QR code) per resident, child and day pass */
   await setJSON('paid/' + orderId, rec);
+  await savePasses(orderId, rec);
 
   var s = await sold(), u = rec.use;
   ['residents', 'beds', 'meals', 'sat', 'sun', 'both'].forEach(function (k) { s[k] = (s[k] || 0) + (u[k] || 0); });

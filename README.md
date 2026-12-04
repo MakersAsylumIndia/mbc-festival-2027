@@ -22,6 +22,20 @@ Netlify environment variables (Site configuration → Environment variables). No
 | `RAZORPAY_WEBHOOK_SECRET` | the secret you set on the Razorpay webhook |
 | `MBC_COUPONS` | coupon codes as JSON, e.g. `{"SCHOOL33":{"pct":33}}` |
 | `AIRTABLE_TOKEN` | Airtable personal access token, scopes `data.records:read` + `data.records:write`, access to the MBC Festival 2027 base only |
+| `MBC_SECRET` | a long random string (40+ characters) that signs QR codes, claim links and logins. Set it once: changing it breaks every QR code already sent |
+| `MBC_TEAM` | team emails allowed in the scanner, separated by commas |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | the mailbox that sends login codes and QR codes, e.g. `smtp.gmail.com`, `465`, `info@makersasylum.com` and an app password |
+| `MAIL_FROM` | optional sender line, e.g. `Make Break Create 2027 <info@makersasylum.com>` |
+| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` | optional, WhatsApp Cloud API (Meta). Without them, WhatsApp is skipped |
+| `WA_TPL_CODE`, `WA_TPL_PASS`, `WA_LANG` | optional, names of the approved WhatsApp templates (default `mbc_login_code`, `mbc_pass`, `en`) |
+
+## Passes, QR codes and the team scanner
+
+- When an order is paid, every resident, child and day pass gets a pass ID (like `P-7K2QF9AM`). The pass email from Airtable carries a personal **claim link**.
+- `site/pass.html` (My pass): the holder opens the link, gets a 6-digit code by email (and WhatsApp, if they turned it on) and sees their QR code. On that first login the QR code is also emailed to them. Buyers log in to see their booking and fix a ticket's email or phone. Adult residents and buyers also see the children's QR codes.
+- The QR code holds only the pass ID and a signature: no name, email or phone, and it can't be made without `MBC_SECRET`.
+- `site/team.html` (team scanner): for emails in `MBC_TEAM`. Pick the day and what you're scanning for (breakfast, lunch, morning or evening activity, Festival entry), scan, then mark it. Each pass can be marked once per checkpoint per day. Meals without a meal pass are paid on the spot (cash or UPI) at the `walkIn` price in `site/tickets-config.js`. Every mark is copied to the Airtable table **Check-ins**.
+- People turn WhatsApp updates on or off on My pass; that list is what live festival updates will go to.
 
 Policy pages for Razorpay's review: `site/terms.html`, `refunds.html`, `delivery.html`, `privacy.html`, `contact.html` (shared styles in `site/legal.css`). Details still to confirm (legal name, address, GSTIN, contact email and phone) are wrapped in `<mark class="tbc">` and show with an orange dashed box and "TBC". Replace them before Razorpay reviews the site.
 

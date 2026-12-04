@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My pass · Make Break Create 2027</title>
+<meta name="description" content="Log in with your email and a 6-digit code to see your Make Break Create 2027 pass and its QR code.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="stylesheet" href="legal.css">
+<style>
+:root{--err:#C4102C}[data-theme=dark]{--err:#FF6B81}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--sh);transition:transform .15s,box-shadow .15s;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.y{background:var(--y);color:#0D0D12;border-color:#0D0D12;box-shadow:4px 4px 0 #0D0D12}
+.btn:disabled{opacity:.55;cursor:default}
+@media (hover:hover){.btn:not(:disabled):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}.btn.y:not(:disabled):hover{box-shadow:6px 6px 0 #0D0D12}}
+.btn.sm{padding:9px 12px;font-size:11px;box-shadow:2px 2px 0 var(--sh)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:6px 9px;background:var(--bar);color:var(--bar-ink)}
+.chip.y{background:var(--y);color:#0D0D12}.chip.o{background:var(--or);color:#0D0D12}
+.lnk{background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:3px;font:inherit}
+.lnk:disabled{color:var(--ink2);text-decoration:none;cursor:default}
+[hidden]{display:none!important}
+
+.page{padding-top:40px;padding-bottom:96px}
+.panel{border:2px solid var(--line);background:var(--card);box-shadow:8px 8px 0 var(--y);padding:28px;max-width:480px}
+.panel h2{margin:12px 0 8px;font:800 24px/1.15 Unbounded,sans-serif}
+.panel p{margin:0 0 16px;color:var(--ink2);font-size:15px}
+.panel p b{color:var(--ink)}
+label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monospace;letter-spacing:.05em}
+.em{width:100%;padding:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:400 16px/1.3 Inter,sans-serif;border-radius:0;outline:none}
+.em:focus,.otp input:focus{box-shadow:4px 4px 0 var(--y)}
+.bad{border-color:var(--err)!important}
+.otp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.otp input{width:100%;aspect-ratio:1/1.15;text-align:center;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 22px/1 Unbounded,sans-serif;border-radius:0;outline:none;padding:0}
+.msg{min-height:18px;margin:8px 0 14px;font:500 13px/1.4 Inter,sans-serif;color:var(--err)}
+.go{width:100%}
+.row2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;font:400 12px 'JetBrains Mono',monospace;letter-spacing:.04em}
+.note{margin:16px 0 0;padding:10px 12px;border:2px dashed var(--line);font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
+
+.who{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.who p{margin:0;color:var(--ink2)}.who b{color:var(--ink)}
+.passes{display:grid;gap:24px}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 260px;border:2px solid var(--line);background:var(--card);box-shadow:8px 8px 0 var(--sh)}
+.pass .info{padding:24px;border-right:2px dashed var(--line)}
+.pass h3{margin:12px 0 4px;font:800 clamp(22px,3vw,28px)/1.1 Unbounded,sans-serif}
+.pass .sub{margin:0 0 16px;color:var(--ink2)}
+.pass dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14.5px}
+.pass dt{font:700 11px/1.7 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2)}
+.pass dd{margin:0}
+.today{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.today span{font:700 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.04em;padding:6px 8px;border:2px solid var(--line)}
+.today span.on{background:var(--gr);border-color:#0D0D12;color:#0D0D12}
+.qr{padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fff;color:#0D0D12}
+.qr svg{width:100%;max-width:220px;height:auto;display:block}
+.qr code{font:700 15px 'JetBrains Mono',monospace;letter-spacing:.12em}
+.qr small{font:400 11px/1.4 'JetBrains Mono',monospace;color:#50505C;text-align:center}
+.tip{margin:14px 0 0;font:400 12px 'JetBrains Mono',monospace;color:var(--ink2)}
+
+.mod{margin-top:40px}
+.mod h2{margin:0 0 6px;font:800 22px/1.2 Unbounded,sans-serif}
+.mod>p{margin:0 0 16px;color:var(--ink2);max-width:640px}
+.wa{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid var(--line);background:var(--card);padding:18px 20px;box-shadow:4px 4px 0 var(--sh);max-width:720px}
+.wa p{margin:0;color:var(--ink2);max-width:460px}.wa b{color:var(--ink)}
+.sw{position:relative;width:56px;height:30px;border:2px solid var(--line);background:var(--bg2);cursor:pointer;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:var(--line);transition:left .2s}
+.sw[aria-checked=true]{background:var(--gr)}.sw[aria-checked=true]::after{left:29px;background:#0D0D12}
+.wa .st{width:100%;font:400 12px 'JetBrains Mono',monospace;color:var(--ink2)}
+
+.tks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.tkt{border:2px solid var(--line);padding:16px;background:var(--card)}
+.tkt-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tkt-h b{font:800 15px/1.2 Unbounded,sans-serif}
+.tkt dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;font-size:13.5px}
+.tkt dt{font:700 10.5px/1.6 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2)}
+.tkt dd{margin:0;word-break:break-word}
+.lockd{color:var(--ink2)}
+.ed{display:grid;gap:8px;margin-top:10px}
+.ed input{width:100%;padding:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:400 15px Inter,sans-serif;border-radius:0;outline:none}
+.acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.done{font:400 12px/1.4 'JetBrains Mono',monospace;color:var(--ink2)}
+.rule{margin:0 0 16px;padding:10px 12px;background:var(--bg2);border-left:4px solid var(--rd);font-size:13.5px;color:var(--ink2);max-width:720px}
+.empty{border:2px dashed var(--line);padding:24px;max-width:640px;color:var(--ink2)}
+.team{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;padding:16px 20px;margin-bottom:28px;max-width:720px}
+.team p{margin:0}
+
+@media (max-width:760px){.pass{grid-template-columns:1fr}.pass .info{border-right:0;border-bottom:2px dashed var(--line)}.qr{order:-1}}
+@media (max-width:600px){.panel{padding:22px;box-shadow:6px 6px 0 var(--y)}.who .btn{width:100%}}
+@media print{.who .btn,.mod,.team,.tip{display:none}.pass{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+    <a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>BACK TO THE FESTIVAL</span></a>
+    <button class="ib" id="theme" type="button" aria-label="Switch between light and dark">
+      <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+      <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section class="hero"><div class="wrap">
+    <span class="kick">// MAKE BREAK CREATE 2027 · 18–24 JAN · MOIRA, GOA</span>
+    <h1 class="u" id="title">My pass</h1>
+    <p id="lede">Your pass and its QR code. Show the QR code to the MBC team at meals, activities and The Festival.</p>
+  </div></section>
+
+  <div class="wrap page">
+    <p id="loading" class="kick">LOADING…</p>
+
+    <!-- log in -->
+    <section class="panel" id="login" hidden aria-labelledby="lgH">
+      <form id="fLink" novalidate hidden>
+        <span class="chip y">YOUR PASS IS READY</span>
+        <h2 id="lgH">Hi <span data-name></span></h2>
+        <p>Claim your pass to get its QR code. We'll send a 6-digit code to <b data-masked></b>. No password needed.</p>
+        <p class="msg" data-m aria-live="polite"></p>
+        <button class="btn y go" type="submit">SEND MY CODE</button>
+        <div class="row2"><button class="lnk" type="button" data-other>NOT YOU? USE ANOTHER EMAIL</button></div>
+      </form>
+      <form id="fEmail" novalidate hidden>
+        <span class="chip y">PASS HOLDERS + BUYERS</span>
+        <h2>Log in</h2>
+        <p>Enter the email on your pass (or the one you booked with) and we'll send you a 6-digit code. No password needed.</p>
+        <label class="k" for="email">EMAIL</label>
+        <input class="em" id="email" type="email" autocomplete="email" inputmode="email" required>
+        <p class="msg" data-m aria-live="polite"></p>
+        <button class="btn y go" type="submit">SEND CODE</button>
+      </form>
+      <form id="fCode" novalidate hidden>
+        <span class="chip y">CHECK YOUR EMAIL</span>
+        <h2>Enter your code</h2>
+        <p data-sent></p>
+        <label class="k" id="codeL">6-DIGIT CODE</label>
+        <div class="otp" role="group" aria-labelledby="codeL"></div>
+        <p class="msg" data-m aria-live="polite"></p>
+        <button class="btn y go" type="submit">LOG IN</button>
+        <div class="row2"><button class="lnk" type="button" data-resend disabled>RESEND CODE</button><button class="lnk" type="button" data-back>USE A DIFFERENT EMAIL</button></div>
+      </form>
+      <p class="note" data-demo hidden>PREVIEW: logins aren't live on this copy, so no email is sent. Use the code 123456. Team member? <a href="team.html">See the team scanner</a>.</p>
+    </section>
+
+    <!-- logged in -->
+    <section id="me" hidden>
+      <div class="team" id="teamBar" hidden><p><b>You're on the MBC team.</b> Scan passes at meals, activities and The Festival.</p><a class="btn sm" href="team.html">OPEN THE TEAM SCANNER</a></div>
+      <div class="who"><p>Logged in as <b data-email></b></p><button class="btn sm" type="button" id="logout">LOG OUT</button></div>
+      <div class="passes" id="passes"></div>
+      <p class="tip" id="tip" hidden>TIP: turn your screen brightness up when you show the code. A screenshot works too.</p>
+
+      <div class="mod" id="waMod" hidden>
+        <h2>Get it on WhatsApp</h2>
+        <p>We'll send your pass to WhatsApp, along with login codes and live updates during the festival (schedule changes, meal times, where things are). Turn it off any time.</p>
+        <div class="wa"><p><b>WhatsApp updates</b><br><span data-phone>To the phone number on your pass.</span></p>
+          <button class="sw" type="button" role="switch" aria-checked="false" id="waSw" aria-label="WhatsApp updates"></button>
+          <span class="st" id="waSt" aria-live="polite"></span></div>
+      </div>
+
+      <div class="mod" id="orders" hidden>
+        <h2>Your booking</h2>
+        <p>Everyone on your booking gets their own pass email and logs in to claim their QR code. You can fix a ticket's email or phone, for example a typo; we'll email both the old and the new address.</p>
+        <p class="rule">Passes can't be transferred, so names and dates of birth can't be changed. If a name is spelt wrong, <a href="contact.html">write to us</a>.</p>
+        <div id="orderList"></div>
+      </div>
+      <p class="note" data-demo hidden>PREVIEW: this is sample data. <button class="lnk" type="button" id="flip"></button> · <a href="team.html">See the team scanner</a></p>
+    </section>
+  </div>
+</main>
+<footer data-theme="dark">
+  <div class="wrap">
+    <div class="ft">
+      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+      <nav aria-label="Footer"><a href="tickets.html">TICKETS</a><a href="terms.html">TERMS</a><a href="refunds.html">REFUNDS</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a></nav>
+    </div>
+    <p class="credits">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p>
+  </div>
+</footer>
+<script>
+document.getElementById('theme').addEventListener('click', function () {
+  var h = document.documentElement, t = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  h.setAttribute('data-theme', t);
+  try { localStorage.setItem('mbc-theme', t); } catch (e) {}
+});
+
+/* =====================================================================
+   My pass. Talks to the Netlify Functions send-code, verify-code, me,
+   logout, update-ticket and whatsapp-optin. The session is an HttpOnly
+   cookie set by the server; this page keeps no secrets.
+   Where the functions don't exist (a static preview), it runs on sample
+   data with the code 123456, and says so.
+   ===================================================================== */
+(function () {
+  var F = '/.netlify/functions/';
+  var qs = new URLSearchParams(location.search), claim = qs.get('c') || '', next = qs.get('next') || '';
+  if (!/^[a-z0-9-]+\.html$/.test(next)) next = '';
+  var demo = false, current = '', timer = null, ME = null;
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hint(on) { try { on ? localStorage.setItem('mbc-user', '1') : localStorage.removeItem('mbc-user'); } catch (e) {} }
+
+  /* every call returns { status, body }; a missing function (static preview) gives status 0 */
+  function api(name, body, qsx) {
+    if (demo) return Promise.resolve(DEMO.call(name, body));
+    return fetch(F + name + (qsx || ''), body === undefined ? { credentials: 'same-origin' } :
+      { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        var ct = r.headers.get('content-type') || '';
+        if (ct.indexOf('json') < 0) return { status: 0, body: {} };
+        return r.json().then(function (b) { return { status: r.status, body: b }; });
+      }, function () { return { status: -1, body: { message: 'Couldn\'t reach the server. Check your connection and try again.' } }; });
+  }
+
+  /* ---------- log in ---------- */
+  var fLink = $('#fLink'), fEmail = $('#fEmail'), fCode = $('#fCode'), email = $('#email');
+  var otp = fCode.querySelector('.otp');
+  otp.innerHTML = [0, 1, 2, 3, 4, 5].map(function (i) { return '<input inputmode="numeric" autocomplete="' + (i ? 'off' : 'one-time-code') + '" aria-label="Digit ' + (i + 1) + '">'; }).join('');
+  var boxes = Array.prototype.slice.call(otp.querySelectorAll('input')), resend = fCode.querySelector('[data-resend]');
+  function step(s) {
+    $('#loading').hidden = true; $('#me').hidden = true; $('#login').hidden = false;
+    fLink.hidden = s !== 'link'; fEmail.hidden = s !== 'email'; fCode.hidden = s !== 'code';
+    document.querySelectorAll('[data-demo]').forEach(function (n) { n.hidden = !demo; });
+    $('#title').textContent = 'My pass';
+  }
+  function msg(form, t) { form.querySelector('[data-m]').textContent = t || ''; }
+  function busy(form, on, label) { var b = form.querySelector('.go'); b.disabled = on; if (label) b.textContent = label; }
+  function startTimer(n) {
+    n = n || 30; clearInterval(timer); resend.disabled = true; resend.textContent = 'RESEND CODE IN ' + n + 'S';
+    timer = setInterval(function () { n--; if (n > 0) { resend.textContent = 'RESEND CODE IN ' + n + 'S'; return; } clearInterval(timer); resend.disabled = false; resend.textContent = 'RESEND CODE'; }, 1000);
+  }
+  function validEmail(v) { return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/.test(v); }
+
+  function send(form, body, labelBack) {
+    busy(form, true, 'SENDING…'); msg(form, '');
+    api('send-code', body).then(function (r) {
+      busy(form, false, labelBack);
+      if (r.status !== 200) { msg(form, (r.body && r.body.message) || 'Couldn\'t send the code. Try again.'); if (form === fCode && r.body.wait) startTimer(r.body.wait < 60 ? r.body.wait : 30); return; }
+      current = body.email || '';
+      var where = body.claim ? '<b>' + esc(r.body.masked) + '</b>' : '<b>' + esc(current) + '</b>';
+      fCode.querySelector('[data-sent]').innerHTML = body.claim
+        ? 'We\'ve sent a 6-digit code to ' + where + (r.body.whatsapp ? ' and to WhatsApp' : '') + '. It works for 10 minutes. Check spam if it doesn\'t arrive.'
+        : 'If ' + where + ' is on an MBC 2027 pass or booking, a 6-digit code is on its way' + (r.body.whatsapp ? ' (by email and WhatsApp)' : '') + '. It works for 10 minutes. Check spam if it doesn\'t arrive.';
+      boxes.forEach(function (b) { b.value = ''; b.classList.remove('bad'); });
+      msg(fCode, ''); step('code'); startTimer(); boxes[0].focus();
+    });
+  }
+  fLink.addEventListener('submit', function (e) { e.preventDefault(); send(fLink, { claim: claim }, 'SEND MY CODE'); });
+  fEmail.addEventListener('submit', function (e) {
+    e.preventDefault(); var v = email.value.trim();
+    if (!validEmail(v)) { msg(fEmail, v ? 'Enter a valid email, like name@example.com.' : 'Enter your email.'); email.classList.add('bad'); email.focus(); return; }
+    email.classList.remove('bad'); claim = ''; send(fEmail, { email: v }, 'SEND CODE');
+  });
+  fLink.querySelector('[data-other]').addEventListener('click', function () { claim = ''; step('email'); email.focus(); });
+  fCode.querySelector('[data-back]').addEventListener('click', function () { clearInterval(timer); step(claim ? 'link' : 'email'); });
+  resend.addEventListener('click', function () { send(fCode, claim ? { claim: claim } : { email: current }, 'LOG IN'); });
+  email.addEventListener('input', function () { email.classList.remove('bad'); msg(fEmail, ''); });
+
+  function verify() {
+    var code = boxes.map(function (b) { return b.value; }).join('');
+    if (!/^\d{6}$/.test(code)) { msg(fCode, 'Enter all 6 digits.'); boxes.forEach(function (b) { b.classList.toggle('bad', !b.value); }); return; }
+    busy(fCode, true, 'CHECKING…');
+    api('verify-code', claim ? { claim: claim, code: code } : { email: current, code: code }).then(function (r) {
+      busy(fCode, false, 'LOG IN');
+      if (r.status !== 200) { msg(fCode, (r.body && r.body.message) || 'That code isn\'t right.'); boxes.forEach(function (b) { b.classList.add('bad'); }); boxes[0].select(); return; }
+      clearInterval(timer); hint(true);
+      if (claim) history.replaceState(null, '', location.pathname + (next ? '?next=' + next : ''));
+      if (next && r.body.me.team) { location.href = next; return; }
+      show(r.body.me);
+    });
+  }
+  fCode.addEventListener('submit', function (e) { e.preventDefault(); verify(); });
+  boxes.forEach(function (b, i) {
+    b.addEventListener('input', function () {
+      /* no maxlength: fast typing or autofill can land several digits in one box, so spread them */
+      var v = b.value.replace(/\D/g, ''); if (v.length > 1) { b.value = ''; fill(v, i); return; }
+      b.value = v; b.classList.remove('bad'); msg(fCode, '');
+      if (v && i < 5) boxes[i + 1].focus();
+      if (v && i === 5 && boxes.every(function (x) { return x.value; })) verify();
+    });
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'Backspace' && !b.value && i) { boxes[i - 1].focus(); boxes[i - 1].value = ''; e.preventDefault(); }
+      if (e.key === 'ArrowLeft' && i) boxes[i - 1].focus();
+      if (e.key === 'ArrowRight' && i < 5) boxes[i + 1].focus();
+    });
+    b.addEventListener('paste', function (e) { var t = (e.clipboardData || window.clipboardData).getData('text'); if (t) { e.preventDefault(); fill(t.replace(/\D/g, ''), i); } });
+    b.addEventListener('focus', function () { b.select(); });
+  });
+  function fill(d, from) {
+    d.slice(0, 6 - from).split('').forEach(function (c, k) { boxes[from + k].value = c; boxes[from + k].classList.remove('bad'); });
+    var nx = boxes.filter(function (x) { return !x.value; })[0]; if (nx) nx.focus(); else { boxes[5].focus(); verify(); }
+  }
+
+  /* ---------- logged in ---------- */
+  var POINTS = [['breakfast', 'BREAKFAST'], ['lunch', 'LUNCH'], ['am', 'MORNING'], ['pm', 'EVENING'], ['entry', 'FESTIVAL']];
+  function show(me) {
+    ME = me;
+    $('#loading').hidden = true; $('#login').hidden = true; $('#me').hidden = false;
+    document.querySelectorAll('[data-demo]').forEach(function (n) { n.hidden = !demo; });
+    $('[data-email]').textContent = me.email;
+    $('#teamBar').hidden = !me.team;
+    $('#title').textContent = me.passes.length > 1 ? 'My passes' : 'My pass';
+    $('#passes').innerHTML = me.passes.length ? me.passes.map(passCard).join('') :
+      '<div class="empty">' + (me.orders.length ? 'There\'s no pass on this email: you booked for other people. Each of them gets a pass email and claims their own QR code.' : 'There\'s no pass on this email.') + '</div>';
+    $('#tip').hidden = !me.passes.length;
+    var own = me.passes.some(function (p) { return p.kind !== 'child'; });
+    $('#waMod').hidden = !own && !me.orders.length;
+    setSwitch(me.whatsapp);
+    $('#orders').hidden = !me.orders.length;
+    $('#orderList').innerHTML = me.orders.map(orderBlock).join('');
+    var flip = $('#flip'); if (flip) flip.textContent = DEMO.role === 'buyer' ? 'See what a resident sees' : 'See what the buyer sees';
+  }
+  function passCard(p) {
+    var kind = p.kind === 'resident' ? 'RESIDENT PASS' : p.kind === 'child' ? 'CHILD · FREE' : 'FESTIVAL DAY PASS';
+    var rows = '';
+    if (p.experiment) rows += '<dt>STUDIO</dt><dd>' + esc(p.experiment) + '</dd>';
+    if (p.day) rows += '<dt>DAY</dt><dd>' + esc(p.day) + '</dd>';
+    else rows += '<dt>DAYS</dt><dd>18–24 Jan 2027, The Festival included</dd>';
+    rows += '<dt>MEALS</dt><dd>' + (p.meal ? 'Meal pass: breakfast + lunch, every day' : 'No meal pass (pay at the counter)') + '</dd>';
+    if (p.stay) rows += '<dt>STAY</dt><dd>Founder bed, 7 nights</dd>';
+    rows += '<dt>BOOKING</dt><dd>' + esc(p.ref) + '</dd>';
+    var today = p.today ? '<div class="today" aria-label="Used today">' + POINTS.map(function (x) { return '<span class="' + (p.today[x[0]] ? 'on' : '') + '">' + (p.today[x[0]] ? '✓ ' : '') + x[1] + '</span>'; }).join('') + '</div>' : '';
+    return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span>' + (p.test ? ' <span class="chip o">TEST</span>' : '') +
+      '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + today + '</div>' +
+      '<div class="qr" role="img" aria-label="QR code for pass ' + esc(p.id) + '">' + p.qr + '<code>' + esc(p.id) + '</code><small>Show this at meals, activities<br>and The Festival</small></div></article>';
+  }
+  function fmtDate(d) { var p = String(d || '').split('-'), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return p.length === 3 ? +p[2] + ' ' + m[+p[1] - 1] + ' ' + p[0] : d; }
+  function orderBlock(o, oi) {
+    return '<p class="kick">BOOKING ' + esc(o.ref) + '</p><ul class="tks">' + o.tickets.map(function (t, ti) {
+      var editable = t.kind !== 'child';
+      var chip = t.kind === 'resident' ? 'RESIDENT' : t.kind === 'child' ? 'CHILD · FREE' : 'DAY PASS';
+      return '<li class="tkt" data-o="' + oi + '" data-t="' + ti + '"><div class="tkt-h"><b>' + esc(t.name) + '</b><span class="chip' + (t.kind === 'resident' ? '' : ' y') + '">' + chip + '</span></div><dl>' +
+        (t.dob ? '<dt>BORN</dt><dd class="lockd">' + fmtDate(t.dob) + ' · locked</dd>' : '') +
+        (editable ? '<dt>EMAIL</dt><dd>' + esc(t.email) + '</dd><dt>PHONE</dt><dd>' + esc(t.phone) + '</dd>' : '') +
+        (t.exp ? '<dt>STUDIO</dt><dd>' + esc(t.exp) + '</dd>' : '') + (t.day ? '<dt>DAY</dt><dd>' + esc(t.day) + '</dd>' : '') +
+        (t.kind !== 'day' ? '<dt>ADD-ONS</dt><dd>' + ([t.meal ? 'Meal pass' : '', t.stay ? 'Founder bed' : ''].filter(Boolean).join(' + ') || 'None') + '</dd>' : '') +
+        '</dl>' + (editable ? '<div class="acts"><button class="btn sm" type="button" data-edit>EDIT EMAIL / PHONE</button><span class="done" aria-live="polite"></span></div>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  $('#orderList').addEventListener('click', function (e) {
+    var li = e.target.closest('[data-t]'); if (!li) return;
+    var o = ME.orders[+li.dataset.o], t = o.tickets[+li.dataset.t];
+    if (e.target.closest('[data-edit]')) {
+      li.querySelector('.acts').outerHTML = '<div class="ed"><label class="k">EMAIL</label><input type="email" data-in="email" value="' + esc(t.email) + '">' +
+        '<label class="k">PHONE (WITH COUNTRY CODE)</label><input type="tel" data-in="phone" value="' + esc(t.phone) + '">' +
+        '<p class="msg" data-em aria-live="polite"></p><div class="acts"><button class="btn y sm" type="button" data-save>SAVE</button><button class="lnk" type="button" data-cancel>CANCEL</button></div></div>';
+      li.querySelector('[data-in=email]').focus(); return;
+    }
+    if (e.target.closest('[data-cancel]')) { show(ME); return; }
+    if (e.target.closest('[data-save]')) {
+      var em = li.querySelector('[data-in=email]'), ph = li.querySelector('[data-in=phone]'), m = li.querySelector('[data-em]');
+      var ev = em.value.trim().toLowerCase(), pv = ph.value.trim();
+      if (!validEmail(ev)) { m.textContent = 'Enter a valid email, like name@example.com.'; em.classList.add('bad'); em.focus(); return; }
+      if (!/^\+\d{1,4}[\d\s-]{6,16}$/.test(pv)) { m.textContent = 'Enter the phone with its country code, like +91 98765 43210.'; ph.classList.add('bad'); ph.focus(); return; }
+      var before = t.email;
+      api('update-ticket', { order: o.id, kind: t.kind, i: t.i, email: ev, phone: pv }).then(function (r) {
+        if (r.status !== 200) { m.textContent = (r.body && r.body.message) || 'Couldn\'t save. Try again.'; return; }
+        t.email = ev; t.phone = pv; show(ME);
+        var d = document.querySelector('[data-o="' + li.dataset.o + '"][data-t="' + li.dataset.t + '"] .done');
+        if (d) d.textContent = ev !== before ? 'Saved. We\'ve emailed ' + before + ' and ' + ev + '.' : 'Saved.';
+      });
+    }
+  });
+
+  /* WhatsApp opt in */
+  var sw = $('#waSw');
+  function setSwitch(on) { sw.setAttribute('aria-checked', on ? 'true' : 'false'); }
+  sw.addEventListener('click', function () {
+    var on = sw.getAttribute('aria-checked') !== 'true'; setSwitch(on); $('#waSt').textContent = 'SAVING…';
+    api('whatsapp-optin', { on: on }).then(function (r) {
+      if (r.status !== 200) { setSwitch(!on); $('#waSt').textContent = (r.body && r.body.message) || 'Couldn\'t save. Try again.'; return; }
+      ME.whatsapp = r.body.on;
+      $('#waSt').textContent = !r.body.on ? 'OFF. WE WON\'T MESSAGE YOU ON WHATSAPP.' : r.body.sent ? 'ON. YOUR PASS IS ON ITS WAY TO WHATSAPP.' : r.body.ready === false ? 'ON. WE\'LL START SENDING ONCE WHATSAPP IS SWITCHED ON AT OUR END.' : 'ON.';
+    });
+  });
+
+  $('#logout').addEventListener('click', function () { api('logout', {}).then(function () { hint(false); ME = null; claim = ''; step('email'); }); });
+  var flip = $('#flip');
+  if (flip) flip.addEventListener('click', function () { DEMO.role = DEMO.role === 'buyer' ? 'resident' : 'buyer'; show(DEMO.me()); });
+
+  /* ---------- start ---------- */
+  function start() {
+    api('me', undefined, claim ? '?c=' + encodeURIComponent(claim) : '').then(function (r) {
+      /* 0: no functions (claude.ai preview); 503: live site before MBC_SECRET is set in Netlify */
+      if (r.status === 0 || r.status === 503) { demo = true; return start(); }
+      if (r.status === 200) { if (claim) history.replaceState(null, '', location.pathname); if (next && r.body.me.team) { location.href = next; return; } hint(true); show(r.body.me); return; }
+      hint(false);
+      if (r.status < 0) { step('email'); msg(fEmail, r.body.message); return; }
+      var link = r.body && r.body.link;
+      if (link && link.masked) { fLink.querySelector('[data-name]').textContent = link.name; fLink.querySelector('[data-masked]').textContent = link.masked; step('link'); return; }
+      if (link && link.invalid) { claim = ''; step('email'); msg(fEmail, 'That link isn\'t valid. Log in with the email on your pass.'); return; }
+      step('email');
+    });
+  }
+
+  /* ---------- sample data for the static preview ---------- */
+  var QR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h31v31H0z"/><path stroke="#000000" d="M1 1.5h7m3 0h2m1 0h1m2 0h1m2 0h1m2 0h7M1 2.5h1m5 0h1m2 0h3m1 0h3m4 0h1m1 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h2m1 0h1m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m2 0h3m1 0h3m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m4 0h4m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h2m1 0h4m2 0h1m1 0h1m2 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 8.5h1m4 0h1m3 0h2M1 9.5h1m2 0h1m1 0h2m1 0h2m1 0h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1M1 10.5h3m1 0h1m2 0h2m5 0h2m4 0h2m1 0h2m1 0h1M1 11.5h2m1 0h2m1 0h2m8 0h1m1 0h2m2 0h1m1 0h2m1 0h2M1 12.5h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h2m2 0h3m1 0h1m5 0h1M5 13.5h3m3 0h1m5 0h2m1 0h1m5 0h1M1 14.5h1m2 0h1m3 0h6m2 0h1m3 0h1m1 0h4m1 0h1M2 15.5h2m1 0h1m1 0h1m5 0h1m2 0h2m1 0h3m1 0h2m2 0h1m1 0h1M2 16.5h1m2 0h1m8 0h2m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1M1 17.5h1m5 0h3m1 0h2m1 0h4m3 0h1m1 0h2m2 0h2M4 18.5h3m1 0h1m1 0h3m3 0h1m4 0h1m3 0h3M1 19.5h1m2 0h5m2 0h2m1 0h1m3 0h2m3 0h1m1 0h1M8 20.5h4m1 0h2m1 0h2m1 0h2m3 0h2m1 0h2M1 21.5h1m1 0h1m3 0h2m2 0h1m3 0h1m1 0h2m1 0h6m2 0h1M9 22.5h1m1 0h4m1 0h3m1 0h2m3 0h1m1 0h1m1 0h1M1 23.5h7m3 0h6m1 0h4m1 0h1m1 0h3M1 24.5h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h3m1 0h1m3 0h2m1 0h1M1 25.5h1m1 0h3m1 0h1m2 0h1m2 0h1m1 0h3m3 0h5m1 0h1M1 26.5h1m1 0h3m1 0h1m1 0h4m2 0h4m1 0h5m1 0h1m1 0h2M1 27.5h1m1 0h3m1 0h1m3 0h1m5 0h1m1 0h1m4 0h4m1 0h1M1 28.5h1m5 0h1m2 0h1m1 0h1m1 0h3m2 0h1m1 0h4m3 0h2M1 29.5h7m1 0h1m1 0h2m7 0h1m1 0h2m1 0h3"/></svg>';
+  var DEMO = {
+    role: 'resident', email: '',
+    me: function () {
+      var asha = { id: 'P-DEMO2027', kind: 'resident', name: 'Asha Rao', ref: 'MBC-7K2QF', meal: true, stay: false, experiment: 'Experiment 02 · Textiles + soft circuits', day: '', qr: QR, today: { breakfast: '2027-01-19T08:12:00Z' } };
+      var kabir = { id: 'P-H4WN3TQE', kind: 'child', name: 'Kabir Rao', ref: 'MBC-7K2QF', meal: true, stay: true, experiment: '', day: '', qr: QR, today: {} };
+      var order = { ref: 'MBC-7K2QF', id: 'order_demo', tickets: [
+        { i: 0, kind: 'resident', name: 'Asha Rao', dob: '1991-08-14', email: 'asha.rao@example.com', phone: '+91 98200 11223', exp: 'Experiment 02 · Textiles + soft circuits', meal: true, stay: false },
+        { i: 1, kind: 'resident', name: 'Dev Rao', dob: '1988-02-02', email: 'dev.rao@example.com', phone: '+91 98200 44556', exp: 'Experiment 04 · Kinetic machines', meal: false, stay: true },
+        { kind: 'child', name: 'Kabir Rao', dob: '2017-05-20', meal: true, stay: true },
+        { i: 0, kind: 'day', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 98200 99887', day: 'Saturday 23 Jan' }] };
+      return DEMO.role === 'buyer'
+        ? { email: DEMO.email || 'meera.k@example.com', team: false, whatsapp: true, passes: [kabir], orders: [order] }
+        : { email: DEMO.email || 'asha.rao@example.com', team: false, whatsapp: false, passes: [asha, kabir], orders: [] };
+    },
+    session: false,
+    call: function (name, b) {
+      if (name === 'me') return DEMO.session ? { status: 200, body: { ok: true, me: DEMO.me() } } : { status: 401, body: { ok: false, link: claim ? { name: 'Asha', masked: 'as•••@e•••.com' } : null } };
+      if (name === 'send-code') return { status: 200, body: { ok: true, masked: 'as•••@e•••.com' } };
+      if (name === 'verify-code') {
+        if (b.code !== '123456') return { status: 401, body: { message: 'That code isn\'t right. Check the email and try again.' } };
+        DEMO.session = true; if (b.email) DEMO.email = b.email; return { status: 200, body: { ok: true, me: DEMO.me() } };
+      }
+      if (name === 'logout') { DEMO.session = false; DEMO.email = ''; return { status: 200, body: { ok: true } }; }
+      if (name === 'whatsapp-optin') return { status: 200, body: { ok: true, on: !!b.on, sent: false, ready: false } };
+      return { status: 200, body: { ok: true } };
+    }
+  };
+  start();
+})();
+</script>
+</body>
+</html>

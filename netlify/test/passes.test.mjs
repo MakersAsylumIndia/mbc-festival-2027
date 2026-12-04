@@ -1,0 +1,207 @@
+/* Passes, QR codes, login and the team app, run locally with pretend Razorpay,
+   Airtable, email and WhatsApp. No network, no real keys. Run: npm test */
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+
+var mem = new Map();
+globalThis.__MBC_STORE = {
+  get: async function (k) { return mem.has(k) ? JSON.parse(mem.get(k)) : null; },
+  setJSON: async function (k, v) { mem.set(k, JSON.stringify(v)); },
+  delete: async function (k) { mem.delete(k); }
+};
+var at = {};
+globalThis.fetch = async function (url, opt) {
+  if (url.indexOf('https://api.airtable.com/v0/appluoInSWbZ7x3uS/') === 0) {
+    var table = url.split('/').pop(), b = JSON.parse(opt.body), rows = at[table] = at[table] || [];
+    return new Response(JSON.stringify({ records: b.records.map(function (r) {
+      var hit = rows.find(function (x) { return b.performUpsert.fieldsToMergeOn.every(function (f) { return x.fields[f] === r.fields[f]; }); });
+      if (hit) Object.assign(hit.fields, r.fields); else rows.push(hit = { id: 'rec' + rows.length, fields: r.fields });
+      return hit;
+    }) }), { status: 200 });
+  }
+  var b2 = JSON.parse(opt.body);
+  return new Response(JSON.stringify({ id: 'order_P' + Math.random().toString(36).slice(2, 8), amount: b2.amount, currency: 'INR' }), { status: 200 });
+};
+var mails = [], was = [];
+globalThis.__MBC_MAIL = async function (m) { mails.push(m); };
+globalThis.__MBC_WA = async function (to, tpl, comp) { was.push({ to: to, tpl: tpl, comp: comp }); };
+process.env.RAZORPAY_KEY_ID = 'rzp_test_FAKE'; process.env.RAZORPAY_KEY_SECRET = 'test_secret'; process.env.RAZORPAY_WEBHOOK_SECRET = 'hook';
+process.env.AIRTABLE_TOKEN = 'pat_FAKE';
+process.env.MBC_SECRET = 'test-secret-that-is-long-enough-0123456789';
+process.env.MBC_TEAM = 'crew@makersasylum.com, lead@makersasylum.com';
+process.env.URL = 'https://mbc.example';
+
+var fn = async function (name) { return (await import('../functions/' + name + '.mjs')).default; };
+var createOrder = await fn('create-order'), verify = await fn('verify-payment'), sendCode = await fn('send-code'), verifyCode = await fn('verify-code'),
+  me = await fn('me'), update = await fn('update-ticket'), scan = await fn('team-scan'), mark = await fn('team-mark'), optin = await fn('whatsapp-optin'), qrImage = await fn('qr-image');
+var P = await import('../lib/passes.mjs');
+
+var cookie = '';
+var call = async function (f, body, ck) {
+  var h = { 'Content-Type': 'application/json' }; if (ck) h.Cookie = ck;
+  var r = await f(new Request('http://x/', { method: 'POST', headers: h, body: JSON.stringify(body) }));
+  var sc = r.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
+  return { status: r.status, body: await r.json() };
+};
+var get = async function (f, qs, ck) { var r = await f(new Request('http://x/' + (qs || ''), { headers: ck ? { Cookie: ck } : {} })); return { status: r.status, body: await r.json() }; };
+var codeFor = function (to) { var m = mails.filter(function (x) { return x.to === to && /login code/.test(x.subject); }).pop(); return m && /(\d{6})/.exec(m.subject)[1]; };
+var login = async function (email) {
+  var ex = mem.get('otp/' + email); if (ex) { var o = JSON.parse(ex); o.sends = []; mem.set('otp/' + email, JSON.stringify(o)); }   /* skip the 30 s resend wait */
+  assert.equal((await call(sendCode, { email: email })).status, 200);
+  var r = await call(verifyCode, { email: email, code: codeFor(email) });
+  assert.equal(r.status, 200, JSON.stringify(r.body)); return cookie;
+};
+
+var ok = 0, t = function (name, f) { return f().then(function () { ok++; console.log('ok  ' + name); }); };
+
+/* a paid order: buyer Meera, residents Asha (meal) + Dev, child Kabir, day pass Ravi (Saturday) */
+var c = await call(createOrder, { buyer: { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 9820011223', state: 'Goa' },
+  residents: [{ name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 2, meal: true },
+              { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 4 }],
+  children: [{ name: 'Kabir Rao', dob: '2017-05-20', meal: true }],
+  dayPasses: [{ day: 'sat', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 9820099887' }], updates: true });
+await call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_1', razorpay_signature: crypto.createHmac('sha256', 'test_secret').update(c.body.orderId + '|pay_1').digest('hex') });
+var rec = JSON.parse(mem.get('paid/' + c.body.orderId)), asha = rec.residents[0].pass, kabir = rec.children[0].pass, ravi = rec.dayPasses[0].pass;
+
+await t('every resident, child and day pass gets a pass ID; Airtable gets it with a claim link', async function () {
+  [asha, kabir, ravi, rec.residents[1].pass].forEach(function (id) { assert.match(id, /^P-[A-Z0-9]{8}$/); assert.ok(mem.has('pass/' + id)); });
+  var row = at.tblWU1a68c8wWp82Q.find(function (r) { return r.fields.fldDrL2qLS1hIEy9V === 'asha@example.com'; });
+  assert.equal(row.fields.fldhtxmsEWqG9SorB, asha);
+  assert.match(row.fields.fldGurrhDvjI5RNHk, /^https:\/\/mbc\.example\/pass\.html\?c=P-/);
+  assert.equal(at.tblytutbQKIa8qDcb[0].fields.fldfswJoEjFSDf46a, kabir);
+  assert.match(at.tblHQ4dRMJ5HI8J2Q[0].fields.fldxdffIs1G1TxDQB, /pass\.html\?c=/);
+});
+
+await t('QR codes hold no personal data and can\'t be forged', async function () {
+  var q = P.qrText(asha);
+  assert.equal(P.readQr(q), asha);
+  assert.doesNotMatch(q, /asha|Rao/i);
+  assert.equal(P.readQr(q.slice(0, -1) + (q.slice(-1) === 'A' ? 'B' : 'A')), '');
+  assert.equal(P.readQr('MBC1.' + ravi + '.' + q.split('.')[2]), '');
+});
+
+await t('an email with no pass gets the same answer and no email', async function () {
+  var n = mails.length, r = await call(sendCode, { email: 'nobody@example.com' });
+  assert.equal(r.status, 200); assert.equal(r.body.ok, true); assert.equal(mails.length, n);
+});
+
+await t('the claim link names the pass holder (masked) and sends the code without typing', async function () {
+  var token = P.claimToken(asha);
+  var g = await get(me, '?c=' + encodeURIComponent(token));
+  assert.equal(g.status, 401); assert.equal(g.body.link.name, 'Asha'); assert.equal(g.body.link.masked, 'as•••@e•••.com');
+  assert.equal('email' in g.body.link, false);
+  var s = await call(sendCode, { claim: token });
+  assert.equal(s.status, 200); assert.equal(s.body.masked, 'as•••@e•••.com');
+  assert.match(codeFor('asha@example.com'), /^\d{6}$/);
+  assert.equal((await call(sendCode, { claim: token })).status, 429);   /* 30 s between codes */
+  assert.equal((await call(sendCode, { claim: asha + '.AAAAAAAAAAAAAAAAAAAAAA' })).status, 400);
+});
+
+await t('a wrong code fails; the right one logs in, claims the pass and emails the QR once', async function () {
+  var token = P.claimToken(asha), code = codeFor('asha@example.com');
+  var bad = await call(verifyCode, { claim: token, code: code === '000000' ? '111111' : '000000' });
+  assert.equal(bad.status, 401);
+  cookie = '';
+  var r = await call(verifyCode, { claim: token, code: code });
+  assert.equal(r.status, 200); assert.match(cookie, /^mbc_s=/);
+  var mine = r.body.me.passes.map(function (p) { return p.id; });
+  assert.deepEqual(mine.sort(), [asha, kabir].sort());               /* own pass + the child she's responsible for */
+  assert.match(r.body.me.passes[0].qr, /^<svg/);
+  assert.equal(r.body.me.orders.length, 0);                          /* not the buyer */
+  assert.ok(JSON.parse(mem.get('pass/' + asha)).claimedAt);
+  var pm = mails.filter(function (m) { return m.to === 'asha@example.com' && /\(QR code\)/.test(m.subject); });
+  assert.equal(pm.length, 1); assert.equal(pm[0].attachments.length, 2); assert.match(pm[0].html, /cid:qr0@mbc/);
+  assert.ok(at.tblWU1a68c8wWp82Q.find(function (x) { return x.fields.fldDrL2qLS1hIEy9V === 'asha@example.com'; }).fields.fldYqmUPm0ILxx2pS);
+  assert.equal((await call(verifyCode, { claim: token, code: code })).status, 401);   /* a code works once */
+  await login('asha@example.com');
+  assert.equal(mails.filter(function (m) { return m.to === 'asha@example.com' && /\(QR code\)/.test(m.subject); }).length, 1);
+});
+
+await t('five wrong tries locks the code', async function () {
+  mem.delete('otp/ravi@example.com');
+  await call(sendCode, { email: 'ravi@example.com' });
+  var real = codeFor('ravi@example.com'), wrong = real === '000000' ? '111111' : '000000';
+  for (var i = 0; i < 5; i++) await call(verifyCode, { email: 'ravi@example.com', code: wrong });
+  var r = await call(verifyCode, { email: 'ravi@example.com', code: real });
+  assert.equal(r.status, 401); assert.match(r.body.message, /Too many/);
+});
+
+await t('the buyer sees the whole order, the child\'s QR, but not the residents\' QR codes', async function () {
+  var ck = await login('meera@example.com');
+  var r = await get(me, '', ck);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.me.passes.map(function (p) { return p.id; }), [kabir]);
+  assert.equal(r.body.me.orders[0].tickets.length, 4);
+  assert.equal(r.body.me.whatsapp, true);   /* ticked "WhatsApp updates" at checkout */
+  assert.equal(r.body.me.team, false);
+});
+
+await t('only the buyer can fix a ticket\'s email; the pass moves to the new address', async function () {
+  var ash = await login('asha@example.com');
+  assert.equal((await call(update, { order: c.body.orderId, kind: 'resident', i: 1, email: 'dev.rao@example.com', phone: '+91 9820044556' }, ash)).status, 403);
+  var mee = await login('meera@example.com');
+  assert.equal((await call(update, { order: c.body.orderId, kind: 'resident', i: 1, email: 'ravi@example.com', phone: '+91 9820044556' }, mee)).status, 409);
+  var u = await call(update, { order: c.body.orderId, kind: 'resident', i: 1, email: 'dev.rao@example.com', phone: '+91 9820044556' }, mee);
+  assert.equal(u.status, 200, JSON.stringify(u.body));
+  assert.equal(mem.has('person/dev@example.com'), false);
+  assert.ok(mem.has('contact/e:dev.rao@example.com')); assert.equal(mem.has('contact/e:dev@example.com'), false);
+  assert.ok(mails.some(function (m) { return m.to === 'dev@example.com' && /changed/.test(m.subject); }));
+  var dev = await login('dev.rao@example.com');
+  assert.equal((await get(me, '', dev)).body.me.passes[0].name, 'Dev Rao');
+});
+
+await t('the team app needs a team email', async function () {
+  var ash = await login('asha@example.com');
+  assert.equal((await call(scan, { qr: P.qrText(asha), point: 'breakfast', day: '2027-01-19' }, ash)).status, 403);
+  assert.equal((await call(scan, { qr: P.qrText(asha), point: 'breakfast', day: '2027-01-19' })).status, 401);
+});
+
+await t('breakfast with a meal pass: allowed once a day', async function () {
+  var crew = await login('crew@makersasylum.com');
+  var s = await call(scan, { qr: P.qrText(asha), point: 'breakfast', day: '2027-01-19' }, crew);
+  assert.equal(s.status, 200); assert.equal(s.body.covered, true); assert.equal(s.body.valid, true); assert.equal(s.body.used, null);
+  assert.equal((await call(mark, { id: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
+  var again = await call(scan, { qr: P.qrText(asha), point: 'breakfast', day: '2027-01-19' }, crew);
+  assert.equal(again.body.used.by, 'crew@makersasylum.com');
+  assert.equal((await call(mark, { id: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 409);
+  assert.equal((await call(mark, { id: asha, point: 'breakfast', day: '2027-01-20' }, crew)).status, 200);   /* next day is fine */
+  var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === asha + ' · 2027-01-19 · breakfast'; });
+  assert.equal(row.fields.fldf6FL7363r3Kn85, 'Meal pass'); assert.equal(row.fields.fldxLDqxaXS2mWEP9, 'Breakfast');
+});
+
+await t('no meal pass: pay on the spot, then it\'s marked', async function () {
+  var crew = await login('crew@makersasylum.com');
+  var s = await call(scan, { code: ravi.toLowerCase().replace('-', ' '), point: 'lunch', day: '2027-01-23' }, crew);   /* typed by hand */
+  assert.equal(s.status, 200); assert.equal(s.body.covered, false); assert.equal(s.body.price, 300);
+  assert.equal((await call(mark, { id: ravi, point: 'lunch', day: '2027-01-23' }, crew)).status, 402);
+  var m = await call(mark, { id: ravi, point: 'lunch', day: '2027-01-23', paid: 'upi' }, crew);
+  assert.equal(m.status, 200); assert.deepEqual(m.body.used.paid, { amount: 300, method: 'upi' });
+  var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === ravi + ' · 2027-01-23 · lunch'; });
+  assert.equal(row.fields.fldEocU9bpZ9k5wDs, 300); assert.equal(row.fields.fldQ7DtuHZaXpzNjF, 'UPI');
+});
+
+await t('a Saturday day pass doesn\'t work on Sunday or in the week', async function () {
+  var crew = await login('crew@makersasylum.com');
+  var s = await call(scan, { qr: P.qrText(ravi), point: 'entry', day: '2027-01-24' }, crew);
+  assert.equal(s.body.valid, false); assert.match(s.body.reason, /isn't for this day/);
+  assert.equal((await call(mark, { id: ravi, point: 'am', day: '2027-01-20' }, crew)).status, 422);
+  assert.equal((await call(mark, { id: ravi, point: 'entry', day: '2027-01-23' }, crew)).status, 200);
+  assert.equal((await call(scan, { qr: 'MBC1.P-AAAAAAAA.AAAAAAAAAAAAAAAA', point: 'entry', day: '2027-01-23' }, crew)).status, 404);
+});
+
+await t('WhatsApp: opt in sends the pass, with a signed QR image link', async function () {
+  process.env.WHATSAPP_TOKEN = 'x'; process.env.WHATSAPP_PHONE_ID = '123';
+  var ck = await login('asha@example.com');
+  var r = await call(optin, { on: true }, ck);
+  assert.equal(r.body.on, true); assert.equal(r.body.sent, true);
+  var w = was.pop(); assert.equal(w.to, '919820011224'); assert.equal(w.tpl, 'mbc_pass');
+  var link = w.comp[0].parameters[0].image.link; assert.match(link, /qr-image\?t=/);
+  var img = await qrImage(new Request(link)); assert.equal(img.headers.get('content-type'), 'image/png');
+  assert.equal((await qrImage(new Request('https://mbc.example/.netlify/functions/qr-image?t=' + asha + '.AAAAAAAAAAAAAAAAAAAAAA'))).status, 404);
+  mem.set('otp/asha@example.com', JSON.stringify({ sends: [] }));
+  await call(sendCode, { email: 'asha@example.com' });
+  assert.equal(was.pop().tpl, 'mbc_login_code');   /* opted in, so the code goes to WhatsApp too */
+  delete process.env.WHATSAPP_TOKEN;
+});
+
+console.log('\n' + ok + ' checks passed');

@@ -33,6 +33,19 @@
       { name: 'Experiment 03', theme: 'Clay + fire',              taken: 0, cap: 8 },
       { name: 'Experiment 04', theme: 'Kinetic machines',         taken: 0, cap: 15 },
       { name: 'Experiment 05', theme: 'Repair + rebuild',         taken: 0, cap: 12 }
+    ],
+    /* What the team app scans at the venue. Every pass can be scanned once per
+       checkpoint per day. Meals: a meal pass covers them, otherwise the person pays
+       `walkIn` rupees on the spot (DUMMY prices, to confirm). Resident passes (and
+       children) are valid every day, The Festival included; day passes only on their day. */
+    days: ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24'],
+    festivalDays: { sat: ['2027-01-23'], sun: ['2027-01-24'], both: ['2027-01-23', '2027-01-24'] },
+    checkpoints: [
+      { id: 'breakfast', label: 'Breakfast', meal: true, walkIn: 200 },
+      { id: 'lunch',     label: 'Lunch',     meal: true, walkIn: 300 },
+      { id: 'am',        label: 'Morning activity' },
+      { id: 'pm',        label: 'Evening activity' },
+      { id: 'entry',     label: 'Festival entry' }
     ]
     /* Coupon codes are NOT here: they live in Netlify's environment settings
        (MBC_COUPONS), so nobody can read them from the website. */
