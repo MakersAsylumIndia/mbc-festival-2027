@@ -20,6 +20,10 @@
        email this many days before the pass's first day: residents from 18 Jan, day passes
        from their Festival day. After the last reminder the admins get a list. */
     claimReminders: { daysBefore: [21, 14, 7, 3] },
+    /* Proposals for Studio Experiments (residencies), from apply.html. They go to the Airtable
+       table Residency applications for the team to review; nothing goes live from there.
+       The form closes after closes (India time). workPhotos: none, or between min and max. */
+    applications: { closes: '2026-12-24', workPhotos: { min: 4, max: 10 } },
     resident: { label: 'Resident pass', early: 25000, full: 35000, max: 10,
       /* ages are worked out on the first day. Residents must be 13+; under-13s come free as children */
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },

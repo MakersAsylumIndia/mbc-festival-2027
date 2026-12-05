@@ -26,7 +26,12 @@ var T = {
   dayPasses: { id: 'tblHQ4dRMJ5HI8J2Q', name: 'fldmvnqmI1NLLEFLT', order: 'fldt9zXzfr9PaaoUP', day: 'fldfVVq174T4Fze0J', cancelled: 'fldhwSLQpc8VNEPFn', email: 'fldA9PAxRz7u5a4Lj', phone: 'fldZDkkmmLuC0JUnh', test: 'fldRqsr2QTxLMzgaS',
                pass: 'fldOQUW3DUbFNSgle', claim: 'fldxdffIs1G1TxDQB', claimedAt: 'fld8CLfmIXQf1zi58' },
   checkins:  { id: 'tblUoPppFfiQMsWe5', key: 'fldutecTeW7KRFB7e', pass: 'fldUkRjSDfgZG56vz', name: 'fldXkmaCWZyRL3so7', kind: 'fldZlf5iArZkNswnL', ref: 'fldXobuXqnNQLKIqm',
-               point: 'fldxLDqxaXS2mWEP9', day: 'fld8S5kdzrlWoFXk4', at: 'fldCcdu9mmEd72ip9', by: 'flddTbyWsqSWoi1pB', cover: 'fldf6FL7363r3Kn85', paid: 'fldEocU9bpZ9k5wDs', method: 'fldQ7DtuHZaXpzNjF', test: 'fld6MDFT7CjCsM5Fm' }
+               point: 'fldxLDqxaXS2mWEP9', day: 'fld8S5kdzrlWoFXk4', at: 'fldCcdu9mmEd72ip9', by: 'flddTbyWsqSWoi1pB', cover: 'fldf6FL7363r3Kn85', paid: 'fldEocU9bpZ9k5wDs', method: 'fldQ7DtuHZaXpzNjF', test: 'fld6MDFT7CjCsM5Fm' },
+  /* Studio Experiment proposals from apply.html, for the team to review */
+  apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
+               links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
+               fixed: 'fldeTbH0EBonF2PXY', perHead: 'fld9YvqdxPJowZIic', seats: 'fldKEm7JFvcl4gztO', outcome: 'fldgqTZrp7mEC5zuG', workPhotos: 'fldDdqTlbiwpbFITx',
+               space: 'fldPcmZE5QL55ZKYx', spaceWhere: 'fldNMYjbu6GJRIlmI', spaceAbout: 'fldSI5mM8uoUFES2w', at: 'flduCFrAlRoTmanRs', appId: 'fldjNtkXZpr4ZLBST', photos: 'fld0v9ua1CVZUrYV2' }
 };
 
 export function configured() { return !!process.env.AIRTABLE_TOKEN; }
@@ -137,4 +142,27 @@ export async function pushCheckin(pass, day, point, use) {
   if (use.paid) { f[K.paid] = use.paid.amount; f[K.method] = use.paid.method === 'cash' ? 'Cash' : 'UPI'; }
   f[K.test] = !!pass.test || !!use.practice;   /* a practice scan in test mode; a real one later overwrites it */
   await upsert(K.id, [K.key], [f]);
+}
+
+/* ---------- Studio Experiment proposals (apply.html) ---------- */
+var SPACE = { yes: 'Yes', no: 'No', unsure: 'Not sure' };
+/* a new row in Residency applications (matched on Application ID, so a retry doesn't add a second one) */
+export async function pushApplication(a) {
+  var A = T.apps, f = {};
+  f[A.appId] = a.id; f[A.status] = 'New'; f[A.at] = a.at; f[A.title] = a.title;
+  f[A.name] = a.name; f[A.email] = a.email; f[A.phone] = a.phone; f[A.links] = a.links.join('\n'); f[A.bio] = a.bio;
+  f[A.about] = a.about; f[A.ranBefore] = a.ranBefore; f[A.before] = a.before; f[A.fixed] = a.fixed; f[A.perHead] = a.perHead;
+  f[A.seats] = a.seats; f[A.outcome] = a.outcome; f[A.space] = SPACE[a.space]; f[A.spaceWhere] = a.spaceWhere; f[A.spaceAbout] = a.spaceAbout;
+  f[A.photos] = a.photos;
+  return (await upsert(A.id, [A.appId], [f]))[0].id;
+}
+/* one photo straight into the row's attachment field (Airtable keeps it; up to 5 MB) */
+export async function uploadAppPhoto(recordId, kind, bytes, contentType, filename) {
+  var field = kind === 'host' ? T.apps.hostPhoto : T.apps.workPhotos;
+  var r = await fetch('https://content.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + recordId + '/' + field + '/uploadAttachment', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contentType: contentType, filename: filename, file: Buffer.from(bytes).toString('base64') })
+  });
+  if (!r.ok) { var e = await r.json().catch(function () { return {}; }); throw new Error('Airtable ' + r.status + ' ' + String((e.error && (e.error.type || e.error)) || '').slice(0, 60)); }
 }

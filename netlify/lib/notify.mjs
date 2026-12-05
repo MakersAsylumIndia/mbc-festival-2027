@@ -85,6 +85,14 @@ export async function sendCodeEmail(to, code) {
       '<p style="font-size:13px;color:#50505C">If you didn\'t ask for it, ignore this email. Nobody from MBC will ever ask you for this code.</p>') });
 }
 
+/* a Studio Experiment proposal arrived (apply.html) */
+export async function sendApplicationEmail(to, name, title, id) {
+  return sendMail({ to: to, subject: 'We got your Studio Experiment proposal · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\nThanks for proposing "' + title + '" for Make Break Create 2027. Your application ID is ' + id + '.\n\nThe team reads every proposal and will get back to you by email. Nothing is published until we\'ve talked it through with you.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Proposal received', '<p>Hi ' + esc(name) + ',</p><p>Thanks for proposing <b>' + esc(title) + '</b> for Make Break Create 2027. Your application ID is <b>' + esc(id) + '</b>.</p>' +
+      '<p>The team reads every proposal and will get back to you by email. Nothing is published until we\'ve talked it through with you.</p><p>Questions? Reply to this email.</p>') });
+}
+
 /* one email per person with their QR code(s): their own pass, plus any children they look after */
 export async function sendPassEmail(to, passes) {
   var att = [], blocks = '';

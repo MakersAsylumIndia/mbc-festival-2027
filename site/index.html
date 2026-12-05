@@ -649,7 +649,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <div class="wrap">
     <div class="sh rv"><div><span class="kick">// 02 · STUDIO EXPERIMENTS</span><h2 class="u">Pick a Studio Experiment.<br>Build for five days.</h2></div><p>Five or more, run by makers in studios around Moira. Pick one when you buy a resident pass.</p></div>
     <div class="res" id="res"></div>
-    <div class="cta-row rv"><a class="btn y" href="#">PROPOSE A STUDIO EXPERIMENT</a><a class="btn" href="#">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
+    <div class="cta-row rv"><a class="btn y" href="apply.html">PROPOSE A STUDIO EXPERIMENT</a><a class="btn" href="#">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
 
     <div class="mapwrap">
       <div class="rv">
@@ -879,7 +879,7 @@ var CONTENT = {
     { name: 'Speaker', tag: 'TBA' }, { name: 'Speaker', tag: 'TBA' }
   ],
   involve: [
-    { icon: 'wrench', text: 'Propose a Studio Experiment' },
+    { icon: 'wrench', text: 'Propose a Studio Experiment', href: 'apply.html' },
     { icon: 'home', text: 'Host a studio' },
     { icon: 'store', text: 'Sell at the market' },
     { icon: 'mic', text: 'Speak' },
@@ -1093,7 +1093,7 @@ $('#noms').insertAdjacentHTML('afterbegin', [0, 1, 2, 4].map(function (i) { retu
 
 /* ---------- get involved ---------- */
 $('#inv').innerHTML = CONTENT.involve.map(function (v, i) {
-  return '<a class="iv rv" href="#" style="--i:' + i + '">' + ic(v.icon) + '<span>' + v.text + ic('arrow') + '</span></a>';
+  return '<a class="iv rv" href="' + (v.href || '#') + '" style="--i:' + i + '">' + ic(v.icon) + '<span>' + v.text + ic('arrow') + '</span></a>';
 }).join('');
 
 /* ---------- countdown ---------- */
