@@ -10,6 +10,16 @@
 (function (root) {
   var TICKETS = {
     earlyBirdEnds: '2026-12-15T23:59:59+05:30',
+    /* Early-bird residents may book now and pick their Studio Experiment (residency) later, on
+       My pass. The deadline is softBy; anyone who misses it gets a grace period until pickBy.
+       Once picked it's locked; only the team can change it (in Airtable). After pickBy the
+       team assigns one to anyone who still hasn't picked.
+       Reminder emails: 7 days and 1 day before softBy, and the day before pickBy (grace). */
+    residency: { softBy: '2026-12-21', pickBy: '2026-12-23', notChosen: 'Not chosen yet (pick by 21 Dec)' },
+    /* Passes nobody has claimed yet (claiming = logging in on My pass once) get a reminder
+       email this many days before the pass's first day: residents from 18 Jan, day passes
+       from their Festival day. After the last reminder the admins get a list. */
+    claimReminders: { daysBefore: [21, 14, 7, 3] },
     resident: { label: 'Resident pass', early: 25000, full: 35000, max: 10,
       /* ages are worked out on the first day. Residents must be 13+; under-13s come free as children */
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },

@@ -2,7 +2,7 @@
    Names and dates of birth never change: passes aren't transferable.
    Body: { order: <order id>, kind: 'resident' | 'day', i: <index>, email, phone } */
 import { json, emailKey, phoneKey } from '../lib/core.mjs';
-import { readSession, movePass } from '../lib/passes.mjs';
+import { readSession, movePass, linkPhone } from '../lib/passes.mjs';
 import { getJSON, setJSON, remove } from '../lib/store.mjs';
 import { getPerson } from '../lib/passes.mjs';
 import { sendChangeEmail } from '../lib/notify.mjs';
@@ -37,6 +37,7 @@ export default async function (req, context) {
   var p = t.pass && await getJSON('pass/' + t.pass);
   if (p) {
     p.email = email; p.phone = phone;
+    await linkPhone(phone, email);   /* so the new number can log in */
     if (email !== before) { p.claimedAt = null; await movePass(p.id, before, email, phone); }   /* the new address claims it afresh */
     await setJSON('pass/' + p.id, p);
     try { await pushContact(p); } catch (e) { console.error('Airtable contact update failed: ' + e.message); }   /* no personal data in it (see airtable.mjs) */

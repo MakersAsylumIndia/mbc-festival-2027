@@ -41,6 +41,14 @@ export function ageOf(dob) {
 
 /* ---------- contact keys: the same shape the tickets page uses ---------- */
 export function emailKey(e) { e = String(e || '').trim().toLowerCase(); return e ? 'e:' + e : ''; }
+/* a phone number typed at login, matched to the one on a pass: Indian numbers may be typed
+   without +91 or with a leading 0 */
+export function telKey(p) {
+  var d = String(p || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '0') d = d.slice(1);
+  if (d.length === 10) d = '91' + d;
+  return d.length >= 11 && d.length <= 15 ? 't:' + d : '';
+}
 export function phoneKey(p) { var d = String(p || '').replace(/\D/g, ''); return d.length >= 8 && d.length <= 15 ? 'p:' + d : ''; }   /* 15: the longest number with its country code */
 
 var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
@@ -55,7 +63,7 @@ var yes = function (v) { return v === true; };
    ===================================================================== */
 export function price(input, sold, now) {
   sold = sold || {};
-  now = now || Date.now();
+  now = now || globalThis.__MBC_NOW || Date.now();   /* tests can set the time */
   var errors = [];
   var o = input || {};
   var residents = Array.isArray(o.residents) ? o.residents : [];
@@ -63,6 +71,7 @@ export function price(input, sold, now) {
   var dayPasses = Array.isArray(o.dayPasses) ? o.dayPasses : [];
   var b = o.buyer || {};
   var R = TICKETS.resident;
+  var early = now < new Date(TICKETS.earlyBirdEnds).getTime();
 
   /* buyer */
   var buyer = { name: clean(b.name), email: clean(b.email).toLowerCase(), phone: clean(b.phone, 24), pincode: clean(b.pincode, 6), city: clean(b.city), district: clean(b.district), state: clean(b.state), country: clean(b.country) || 'India', org: clean(b.org) };
@@ -84,7 +93,11 @@ export function price(input, sold, now) {
     else if (a < AGES.minResident) errors.push(who + ' is under 13. Add them as a child instead; children come free.');
     if (!EMAIL.test(r.email)) errors.push(who + ' needs a valid email.');
     if (!phoneKey(r.phone)) errors.push(who + ' needs a phone number.');
-    if (!(r.experiment >= 1 && r.experiment <= exps.length)) errors.push(who + ' needs a Studio Experiment.');
+    if (!(r.experiment >= 1 && r.experiment <= exps.length)) {
+      /* early bird: the residency can be picked later, on My pass */
+      if (early && (p.experiment === 'later' || p.experiment === 0)) r.experiment = 0;
+      else errors.push(who + ' needs a Studio Experiment.');
+    }
     r.adult = a !== null && a >= AGES.adultAge;
     return r;
   });
@@ -150,7 +163,6 @@ export function price(input, sold, now) {
   if (errors.length) return { errors: errors.filter(function (e, i, a) { return a.indexOf(e) === i; }) };
 
   /* the money, in rupees */
-  var early = now < new Date(TICKETS.earlyBirdEnds).getTime();
   var resPrice = early ? R.early : R.full;
   var M = TICKETS.addons[0], S = TICKETS.addons[1];
   var lines = [];
@@ -208,7 +220,7 @@ export function summary(rec) {
     ref: rec.ref, paidAt: rec.paidAt, paymentId: rec.paymentId, test: !!rec.test,
     buyer: { name: rec.buyer.name, email: rec.buyer.email },
     lines: rec.lines, discount: rec.discount, coupon: rec.coupon ? rec.coupon.label : null, total: rec.total,
-    residents: rec.residents.map(function (r) { var e = exps[r.experiment - 1]; return { name: r.name, email: r.email, experiment: e ? e.name + ' · ' + e.theme : '', meal: r.meal, stay: r.stay }; }),
+    residents: rec.residents.map(function (r) { var e = exps[r.experiment - 1]; return { name: r.name, email: r.email, experiment: e ? e.name + ' · ' + e.theme : TICKETS.residency.notChosen, meal: r.meal, stay: r.stay }; }),
     children: rec.children.map(function (k) { return { name: k.name, meal: k.meal, stay: k.stay }; }),
     dayPasses: rec.dayPasses.map(function (d) { return { day: d.day, dayLabel: days[d.day] || d.day, name: d.name, email: d.email }; })
   };

@@ -3,6 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Make Break Create 2027">
+<meta property="og:title" content="Get your pass · Make Break Create 2027">
+<meta property="og:description" content="Buy Resident passes and Festival day passes for Make Break Create 2027, 18–24 Jan, Moira, Goa.">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
+<meta name="twitter:card" content="summary_large_image">
 <title>Get your pass · Make Break Create 2027</title>
 <meta name="description" content="Buy Resident passes and Festival day passes for Make Break Create 2027, 18–24 Jan, Moira, Goa.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -409,7 +418,7 @@ function renderPasses() {
     '<div class="opt" id="optRes" style="--c:var(--y)"><div class="opt-h"><div><span class="chip">RESIDENT PASS · ALL 7 DAYS</span><h3>' + R.label + '</h3></div>' +
     '<div class="pr">' + inr(resPrice) + (early ? '<s>' + inr(R.full) + '</s><small>EARLY BIRD · EACH</small>' : '<small>EACH</small>') + '</div></div>' +
     '<p class="ds">' + R.text + '</p>' +
-    '<div class="row"><div class="lb"><b>Residents</b><span>Pick a Studio Experiment for each in step 2</span></div>' + stepper('res', R.max, 'Residents') + '</div>' +
+    '<div class="row"><div class="lb"><b>Residents</b><span>Pick a Studio Experiment for each in step 2' + (early ? ', or decide later (by ' + esc(fmtDay(TICKETS.residency.softBy)) + ')' : '') + '</span></div>' + stepper('res', R.max, 'Residents') + '</div>' +
     '<div id="addons"></div></div></div>';
 
   h += '<div role="tabpanel" id="tpDay" aria-labelledby="tabDay" hidden><div class="opt" id="optFest" style="--c:var(--pu)"><div class="opt-h"><div><span class="chip" style="--c:var(--pu)">FESTIVAL DAY PASS · SAT / SUN</span><h3>The Festival</h3></div>' +
@@ -503,8 +512,11 @@ function syncBeds() {
 }
 
 /* ---------- step 2: one card per resident ---------- */
+function fmtDay(d) { var p = d.split('-'); return +p[2] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1]; }
 function expOptions(sel) {
-  return '<option value="">Choose a Studio Experiment</option>' + TICKETS.experiments.map(function (e, i) {
+  /* early bird: book now, pick the residency on My pass by 21 Dec */
+  var later = early ? '<option value="later"' + (sel === 'later' ? ' selected' : '') + '>Decide later: pick on My pass by ' + esc(fmtDay(TICKETS.residency.softBy)) + '</option>' : '';
+  return '<option value="">Choose a Studio Experiment</option>' + later + TICKETS.experiments.map(function (e, i) {
     var full = e.taken >= e.cap, left = e.cap - e.taken;
     return '<option value="' + (i + 1) + '"' + (full ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
       esc(e.name + ' · ' + e.theme) + (full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
@@ -961,7 +973,7 @@ function orderData() {
   return {
     items: { resident: Q.res, children: Q.res ? children.length : 0, sat: Q.sat, sun: Q.sun, both: Q.both, meal: Q.meal, stay: Q.stay },
     buyer: { name: fd.get('buyer_name'), email: fd.get('buyer_email'), phone: fullPhone(fd.get('buyer_cc'), fd.get('buyer_phone')), pincode: fd.get('buyer_abroad') ? '' : fd.get('buyer_pin'), city: fd.get('buyer_city'), district: fd.get('buyer_abroad') ? '' : fd.get('buyer_district'), state: fd.get('buyer_abroad') ? '' : fd.get('buyer_state'), country: fd.get('buyer_abroad') ? fd.get('buyer_country') : 'India', org: fd.get('buyer_org') },
-    residents: people.map(function (p) { return { name: p.name, dob: p.dob, email: p.email, phone: fullPhone(p.cc, p.phone), pincode: p.abroad ? '' : p.pin, city: p.city, district: p.abroad ? '' : p.district, state: p.abroad ? '' : p.state, country: p.abroad ? p.country : 'India', experiment: +p.exp, meal: p.meal, stay: p.stay }; }),
+    residents: people.map(function (p) { return { name: p.name, dob: p.dob, email: p.email, phone: fullPhone(p.cc, p.phone), pincode: p.abroad ? '' : p.pin, city: p.city, district: p.abroad ? '' : p.district, state: p.abroad ? '' : p.state, country: p.abroad ? p.country : 'India', experiment: p.exp === 'later' ? 'later' : +p.exp, meal: p.meal, stay: p.stay }; }),
     children: (Q.res ? children : []).map(function (k) { return { name: k.name, dob: k.dob, meal: k.meal, stay: k.stay }; }),
     dayPasses: TICKETS.festival.reduce(function (a, f) { return a.concat(guests[f.id].map(function (g) { return { day: f.id, name: g.name, email: g.email, phone: fullPhone(g.cc, g.phone) }; })); }, []),
     coupon: coupon ? coupon.code : ($('#coupon').value.trim().toUpperCase() || null),

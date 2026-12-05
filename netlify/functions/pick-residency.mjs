@@ -1,0 +1,25 @@
+/* My pass: lock in a Studio Experiment (residency) for a resident booked without one.
+   The resident can pick their own; the buyer can pick for anyone on their booking.
+   Once picked it's locked: only the team can change it (in Airtable).
+   Body: { pass: <pass id>, exp: <studio number> } */
+import { json } from '../lib/core.mjs';
+import { readSession, getPerson, normId } from '../lib/passes.mjs';
+import { getJSON } from '../lib/store.mjs';
+import { setResidency } from '../lib/residency.mjs';
+import { view } from '../lib/account.mjs';
+import { limited } from '../lib/limit.mjs';
+
+export default async function (req, context) {
+  if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
+  var lim = await limited('pick-residency', req, context); if (lim) return lim;
+  var s = await readSession(req); if (!s) return json(401, { ok: false, message: 'Log in again.' });
+  var b; try { b = await req.json(); } catch (e) { b = {}; }
+  var id = normId(b.pass), p = id && await getJSON('pass/' + id);
+  if (!p) return json(404, { ok: false, message: 'Pass not found.' });
+  var person = await getPerson(s.email);
+  var mine = p.email === s.email, buyer = !!(person && person.buyerOf.indexOf(p.orderId) >= 0);
+  if (!mine && !buyer) return json(403, { ok: false, message: 'Only the resident or the person who booked can pick this.' });
+  var r = await setResidency(p.id, parseInt(b.exp, 10), 'resident', s.email);
+  if (!r.ok) return json(r.status || 409, { ok: false, message: r.message });
+  return json(200, { ok: true, experiment: r.pass.experiment, me: await view(s.email, s.team) });
+}

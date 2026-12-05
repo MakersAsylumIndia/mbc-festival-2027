@@ -27,6 +27,10 @@ globalThis.__MBC_BACKUPS = {
 /* pretend Airtable */
 var at = {};
 function airtable(url, opt) {
+  if (!opt.method || opt.method === 'GET') {   /* reading rows (the residency sync) */
+    var tb = url.split('/').pop().split('?')[0];
+    return new Response(JSON.stringify({ records: (at[tb] || []).map(function (x) { return { id: x.id, fields: Object.assign({}, x.fields) }; }) }), { status: 200 });
+  }
   var table = url.split('/').pop(), b = JSON.parse(opt.body), rows = at[table] = at[table] || [];
   return new Response(JSON.stringify({ records: b.records.map(function (r) {
     var hit = rows.find(function (x) { return b.performUpsert.fieldsToMergeOn.every(function (f) { return x.fields[f] === r.fields[f]; }); });
@@ -72,7 +76,7 @@ process.env.URL = 'https://mbc.example';
 var fn = async function (name) { return (await import('../functions/' + name + '.mjs')).default; };
 var createOrder = await fn('create-order'), verify = await fn('verify-payment'), hook = await fn('razorpay-webhook'), sendCode = await fn('send-code'),
   verifyCode = await fn('verify-code'), me = await fn('me'), logout = await fn('logout'), scan = await fn('team-scan'), mark = await fn('team-mark'),
-  cancel = await fn('team-cancel'), qrImage = await fn('qr-image'), coupon = await fn('check-coupon'), reconcile = await fn('reconcile'), backup = await fn('backup');
+  cancel = await fn('team-cancel'), updTicket = await fn('update-ticket'), pickRes = await fn('pick-residency'), qrImage = await fn('qr-image'), coupon = await fn('check-coupon'), reconcile = await fn('reconcile'), backup = await fn('backup');
 var P = await import('../lib/passes.mjs'), STORE = await import('../lib/store.mjs'), CORE = await import('../lib/core.mjs');
 
 var cookie = '';
@@ -206,9 +210,9 @@ await t('logging out ends the session, even for a copy of the cookie', async fun
   assert.equal((await call(me, {}, 'mbc_s=' + oldBody + '.' + oldSig)).status, 401);
 });
 
-await t('team sessions last 7 days, others 30', async function () {
+await t('every session lasts 7 days, team or not', async function () {
   assert.match(P.sessionCookie('crew@makersasylum.com'), /Max-Age=604800/);
-  assert.match(P.sessionCookie('someone@example.com'), /Max-Age=2592000/);
+  assert.match(P.sessionCookie('someone@example.com'), /Max-Age=604800/);
 });
 
 await t('without MBC_SECRET nothing can be signed or read', async function () {
@@ -327,7 +331,7 @@ await t('reconcile: finds a payment nobody confirmed, retries Airtable, emails t
   var sr = JSON.parse(mem.get('paid/' + s.c.orderId)); sr.airtable = { done: false, error: 'Airtable 422 INVALID_MULTIPLE_CHOICE_OPTIONS' }; mem.set('paid/' + s.c.orderId, JSON.stringify(sr));
   mem.set('todo/' + s.c.orderId, JSON.stringify({ since: Date.now() - 40 * 60e3 }));
   var realFetch = globalThis.fetch;
-  globalThis.fetch = async function (url, opt) { if (url.indexOf('airtable') > 0 && JSON.parse(opt.body).records[0].fields.fld6jDWhPfyD2ipFg === sr.ref) return new Response('{"error":{"type":"INVALID_MULTIPLE_CHOICE_OPTIONS"}}', { status: 422 }); return realFetch(url, opt); };
+  globalThis.fetch = async function (url, opt) { if (url.indexOf('airtable') > 0 && opt.body && JSON.parse(opt.body).records[0].fields.fld6jDWhPfyD2ipFg === sr.ref) return new Response('{"error":{"type":"INVALID_MULTIPLE_CHOICE_OPTIONS"}}', { status: 422 }); return realFetch(url, opt); };
   var before = mails.length;
   var r = await reconcile(new Request('http://x/'));
   globalThis.fetch = realFetch;
@@ -365,6 +369,175 @@ await t('rate limits: too many calls from one address get 429; another address i
   assert.equal((await b(coupon, { code: 'GUESS' })).status, 200);
   assert.equal([...mem.keys()].some(function (k) { return k.indexOf('203.0.113.7') >= 0; }), false);   /* addresses are only kept hashed */
   globalThis.__MBC_RATE = false;
+});
+
+/* ---------- residencies picked after booking, and reminders ---------- */
+var IST = function (d) { return Date.parse(d + 'T12:00:00+05:30'); };
+var later = function () { return Object.assign(person(), { experiment: 'later' }); };
+var NOT = CORE.TICKETS.residency.notChosen;
+function rowOf(passId) { for (var tb in at) { var x = at[tb].find(function (row) { return Object.values(row.fields).indexOf(passId) >= 0; }); if (x) return x; } return null; }
+function mailsTo(to, re) { return mails.filter(function (m) { return m.to === to && re.test(m.subject); }); }
+var early1, early2;
+
+await t('early bird: book without a residency, then pick one and lock it in (only once)', async function () {
+  globalThis.__MBC_NOW = IST('2026-12-10');
+  early1 = await paidOrder({ residents: [later()] });
+  var res = early1.rec.residents[0], pass = JSON.parse(mem.get('pass/' + res.pass));
+  assert.equal(res.experiment, 0); assert.equal(pass.experiment, '');
+  assert.ok(mem.has('nopick/' + res.pass)); assert.ok(mem.has('unclaimed/' + res.pass));
+  assert.ok(Object.values(rowOf(res.pass).fields).indexOf(NOT) >= 0, 'Airtable shows "not chosen yet"');
+  var ck = await login(res.email), m = await call(me, {}, ck);
+  assert.equal(m.body.me.pick.open, true); assert.equal(m.body.me.pick.grace, false); assert.equal(m.body.me.pick.soft, '2026-12-21');
+  var before = (await STORE.sold()).exp[1] || 0;
+  var p = await call(pickRes, { pass: res.pass, exp: 2 }, ck);
+  assert.equal(p.status, 200, JSON.stringify(p.body));
+  assert.equal(JSON.parse(mem.get('pass/' + res.pass)).experiment, p.body.experiment);
+  assert.equal((await STORE.sold()).exp[1], before + 1);
+  assert.equal(mem.has('nopick/' + res.pass), false);
+  assert.equal(mailsTo(res.email, /locked in/).length, 1);
+  assert.ok(Object.values(rowOf(res.pass).fields).indexOf(p.body.experiment) >= 0, 'Airtable has the pick');
+  var again = await call(pickRes, { pass: res.pass, exp: 3 }, ck);
+  assert.equal(again.status, 409); assert.equal(JSON.parse(mem.get('pass/' + res.pass)).experiment, p.body.experiment);
+  assert.ok(m.body.me.passes.some(function (x) { return x.id === res.pass; }));
+  /* someone else can't pick for this pass */
+  var other = await login('p1@example.com');
+  assert.equal((await call(pickRes, { pass: res.pass, exp: 1 }, other)).status, 403);
+});
+
+await t('the buyer picks for their residents: full studios refused, grace period after 21 Dec, closed after 23 Dec', async function () {
+  globalThis.__MBC_NOW = IST('2026-12-12');
+  early2 = await paidOrder({ residents: [later(), later()] });
+  var a = early2.rec.residents[0], b = early2.rec.residents[1], ck = await login(buyer.email);
+  var E = CORE.TICKETS.experiments[2], cap = E.cap; E.cap = (await STORE.sold()).exp[2] || 0;   /* Experiment 03 is full */
+  var full = await call(pickRes, { pass: a.pass, exp: 3 }, ck);
+  E.cap = cap;
+  assert.equal(full.status, 409); assert.match(full.body.message, /full/);
+  assert.equal((await call(pickRes, { pass: a.pass, exp: 1 }, ck)).status, 200);
+  globalThis.__MBC_NOW = IST('2026-12-24');
+  var shut = await call(pickRes, { pass: b.pass, exp: 1 }, ck);
+  assert.equal(shut.status, 409); assert.match(shut.body.message, /closed/);
+  assert.equal((await call(me, {}, ck)).body.me.pick.open, false);
+  globalThis.__MBC_NOW = IST('2026-12-22');
+  var m = await call(me, {}, ck);
+  assert.equal(m.body.me.pick.open, true); assert.equal(m.body.me.pick.grace, true);
+  globalThis.__MBC_NOW = IST('2026-12-10');
+});
+
+await t('reminders: residents who haven\'t picked (14, 20 and 22 Dec), then the admins after 23 Dec', async function () {
+  var b = early2.rec.residents[1];
+  mails.length = 0;
+  globalThis.__MBC_NOW = IST('2026-12-14'); await reconcile(); await reconcile();
+  assert.equal(mailsTo(b.email, /Pick your residency by 21 Dec/).length, 1, 'once, even if the job runs twice');
+  assert.equal(mailsTo(early1.rec.residents[0].email, /residency/).length, 0, 'not to someone who already picked');
+  globalThis.__MBC_NOW = IST('2026-12-17'); await reconcile();
+  assert.equal(mailsTo(b.email, /residency/).length, 1, 'nothing on other days');
+  globalThis.__MBC_NOW = IST('2026-12-20'); await reconcile();
+  globalThis.__MBC_NOW = IST('2026-12-22'); await reconcile();
+  assert.equal(mailsTo(b.email, /Pick your residency by 21 Dec/).length, 2);
+  assert.equal(mailsTo(b.email, /Last chance: pick your residency by 23 Dec/).length, 1);
+  globalThis.__MBC_NOW = IST('2026-12-24'); await reconcile(); await reconcile();
+  var al = mailsTo('boss@makersasylum.com', /need a residency/);
+  assert.equal(al.length, 1); assert.ok(al[0].text.indexOf(b.pass) >= 0);
+});
+
+await t('the team assigns or changes a residency in Airtable: the pass follows, the seat moves, the resident is emailed', async function () {
+  var b = early2.rec.residents[1], a = early1.rec.residents[0], E4 = CORE.TICKETS.experiments[3], label = E4.name + ' · ' + E4.theme;
+  var before = await STORE.sold();
+  [b, a].forEach(function (x) { var row = rowOf(x.pass); for (var k in row.fields) if (row.fields[k] === NOT || /^Experiment 0/.test(row.fields[k])) row.fields[k] = label; });
+  mails.length = 0;
+  await reconcile();
+  assert.equal(JSON.parse(mem.get('pass/' + b.pass)).experiment, label);
+  assert.equal(JSON.parse(mem.get('pass/' + a.pass)).experiment, label, 'a locked-in pick can be changed by the team');
+  assert.equal(mailsTo(b.email, /residency was updated/).length, 1);
+  assert.equal(mailsTo(a.email, /residency was updated/).length, 1);
+  var after = await STORE.sold();
+  assert.equal(after.exp[3] - (before.exp[3] || 0), 2); assert.equal((before.exp[1] || 0) - after.exp[1], 1);
+  assert.equal(mem.has('nopick/' + b.pass), false);
+  await reconcile();
+  assert.equal(mailsTo(b.email, /residency was updated/).length, 1, 'no second email');
+});
+
+await t('unclaimed passes: reminders 21, 14, 7 and 3 days before, then the admins; claimed passes are left alone', async function () {
+  var o = await paidOrder({ residents: [person()], dayPasses: [{ day: 'sun', name: 'Sunday Guest', email: 'sunday@example.com', phone: '+91 9733300011' }] });
+  var res = o.rec.residents[0];
+  var claimed = early1.rec.residents[0].email;   /* logged in earlier, so claimed */
+  mails.length = 0;
+  var days = ['2026-12-28', '2027-01-04', '2027-01-11', '2027-01-15'];   /* 21, 14, 7, 3 days before 18 Jan */
+  for (var i = 0; i < days.length; i++) { globalThis.__MBC_NOW = IST(days[i]); await reconcile(); await reconcile(); }
+  var got = mailsTo(res.email, /Claim your pass/);
+  assert.deepEqual(got.map(function (m) { return /: (\d+) days/.exec(m.subject)[1]; }), ['21', '14', '7', '3']);
+  assert.ok(got[0].html.indexOf(P.claimLink(res.pass).replace(/&/g, '&amp;')) >= 0, 'the claim link is a button');
+  assert.equal(mailsTo(claimed, /Claim your pass/).length, 0);
+  assert.equal(mailsTo('sunday@example.com', /Claim your pass/).length, 0, 'the Sunday pass starts later');
+  assert.equal(mailsTo('boss@makersasylum.com', /still not claimed/).length, 0);
+  globalThis.__MBC_NOW = IST('2027-01-16'); await reconcile(); await reconcile();
+  var al = mailsTo('boss@makersasylum.com', /still not claimed/);
+  assert.equal(al.length, 1); assert.ok(al[0].text.indexOf(res.pass) >= 0); assert.equal(al[0].text.indexOf(early1.rec.residents[0].pass), -1);
+  globalThis.__MBC_NOW = IST('2027-01-20');   /* the Sunday pass: 3 days before 24 Jan is 21 Jan */
+  await reconcile();
+  globalThis.__MBC_NOW = IST('2027-01-21'); await reconcile();
+  assert.equal(mailsTo('sunday@example.com', /Claim your pass: 3 days/).length, 1);
+  delete globalThis.__MBC_NOW;
+});
+
+/* ---------- logging in with a phone number; 7-day logins ---------- */
+var wa = [];
+globalThis.__MBC_WA = async function (to, template, comps) { wa.push({ to: to, code: comps[0].parameters[0].text }); };
+process.env.WHATSAPP_TOKEN = 'wa_FAKE'; process.env.WHATSAPP_PHONE_ID = '000';   /* pretend WhatsApp is switched on from here */
+async function phoneLogin(phone) {
+  mem.forEach(function (v, k) { if (k.indexOf('otp/') === 0) mem.delete(k); });
+  wa.length = 0;
+  var s1 = await call(sendCode, { phone: phone }); assert.equal(s1.status, 200, JSON.stringify(s1.body));
+  return wa.length ? wa[0] : null;
+}
+
+await t('log in with the phone on your pass: the code comes on WhatsApp and opens the same account', async function () {
+  var o = await paidOrder({ residents: [person()] }), res = o.rec.residents[0];
+  var typed = res.phone.replace('+91 ', '');   /* typed without +91 */
+  var got = await phoneLogin(typed);
+  assert.ok(got, 'a WhatsApp code was sent'); assert.equal(got.to, res.phone.replace(/\D/g, ''));
+  assert.equal((await call(verifyCode, { phone: typed, code: '000000' })).status, 401);
+  cookie = '';
+  var v = await call(verifyCode, { phone: '0' + typed, code: got.code });
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(v.body.me.email, res.email);
+  assert.ok(v.body.me.passes.some(function (p) { return p.id === res.pass; }));
+  assert.ok(JSON.parse(mem.get('pass/' + res.pass)).claimedAt, 'logging in by phone claims the pass too');
+});
+
+await t('phone login answers the same for unknown numbers, and a number shared by two people can\'t log in by phone', async function () {
+  assert.equal(await phoneLogin('+91 90000 00001'), null);
+  var shared = '+91 9988776655';
+  /* bookings refuse a phone that's already on a pass, but older records or a team edit could share one */
+  var o1 = await paidOrder({ residents: [Object.assign(person(), { phone: shared })] }), o2 = await paidOrder({ residents: [person()] });
+  var p2 = JSON.parse(mem.get('pass/' + o2.rec.residents[0].pass)); p2.phone = shared; mem.set('pass/' + p2.id, JSON.stringify(p2));
+  await P.linkPhone(shared, p2.email);
+  assert.equal((await P.emailsForPhone(shared)).length, 2);
+  assert.equal(await phoneLogin(shared), null);
+  assert.equal((await call(sendCode, { phone: '12ab' })).status, 400);
+});
+
+await t('the buyer changes a phone: the new number logs in, the old one doesn\'t', async function () {
+  var o = await paidOrder({ residents: [person()] }), res = o.rec.residents[0], ck = await login(buyer.email);
+  var u = await call(updTicket, { order: o.c.orderId, kind: 'resident', i: 0, email: res.email, phone: '+91 9123456780' }, ck);
+  assert.equal(u.status, 200, JSON.stringify(u.body));
+  assert.equal(await phoneLogin(res.phone), null);
+  assert.ok(await phoneLogin('9123456780'));
+});
+
+await t('a login lasts 7 days on that device, team or not', async function () {
+  var c1 = await call(verifyCode, { email: 'x@example.com', code: '1' });   /* (wrong: no cookie) */
+  assert.equal(c1.status, 400);
+  [P.sessionCookie('p3@example.com'), P.sessionCookie('crew@makersasylum.com')].forEach(function (sc) {
+    assert.match(sc, /Max-Age=604800/);
+    var body = JSON.parse(Buffer.from(sc.split('=')[1].split('.')[0], 'base64url').toString());
+    assert.ok(Math.abs(body.x - (Date.now() + 7 * 864e5)) < 60e3);
+  });
+  /* a cookie whose 7 days are up is refused */
+  var real = Date.now, sc = P.sessionCookie('p3@example.com').split(';')[0];
+  assert.ok(await P.readSession(new Request('http://x/', { headers: { Cookie: sc } })));
+  Date.now = function () { return real() + 7 * 864e5 + 1000; };
+  try { assert.equal(await P.readSession(new Request('http://x/', { headers: { Cookie: sc } })), null); } finally { Date.now = real; }
 });
 
 console.log('\n' + ok + ' checks passed');

@@ -1,7 +1,7 @@
 /* Log in, step 2: check the code, set the session cookie, and on the first login
    claim the person's passes (their QR code is emailed). */
 import { json } from '../lib/core.mjs';
-import { secret, readClaim, checkCode, sessionCookie, isTeam } from '../lib/passes.mjs';
+import { secret, readClaim, checkCode, sessionCookie, isTeam, emailsForPhone } from '../lib/passes.mjs';
 import { getJSON } from '../lib/store.mjs';
 import { view, claim } from '../lib/account.mjs';
 import { limited } from '../lib/limit.mjs';
@@ -13,6 +13,7 @@ export default async function (req, context) {
   var b; try { b = await req.json(); } catch (e) { b = {}; }
   var email = String(b.email || '').trim().toLowerCase();
   if (b.claim) { var id = readClaim(b.claim), p = id && await getJSON('pass/' + id); email = p && p.email ? p.email : ''; }
+  else if (!email && b.phone) { var em = await emailsForPhone(String(b.phone)); email = em.length === 1 ? em[0] : ''; if (!email) return json(401, { ok: false, message: 'That code isn\'t right.' }); }
   var code = String(b.code || '').replace(/\D/g, '');
   if (!email || code.length !== 6) return json(400, { ok: false, message: 'Enter all 6 digits.' });
 

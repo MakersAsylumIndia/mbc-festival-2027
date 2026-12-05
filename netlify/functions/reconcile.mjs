@@ -6,12 +6,21 @@
    3. Emails the admins (MBC_ADMIN): orders that need a check, cancellations, refunds,
       and anything still stuck after 30 minutes.
    4. Clears old rate-limit markers.
+   5. Residencies: picks up the team's changes in Airtable (Residents → Studio Experiment),
+      reminds residents who haven't picked (7 days and 1 day before the 21 Dec deadline,
+      and the day before the grace period ends on 23 Dec), and after that tells the admins
+      who still needs one assigned.
+   6. Unclaimed passes: reminder emails 21, 14, 7 and 3 days before the pass's first day,
+      then a list for the admins (the team follows up).
    Netlify stops a scheduled function after 30 seconds, so each part has a time budget;
    whatever's left is picked up 10 minutes later. */
-import { configured } from '../lib/airtable.mjs';
+import { configured, residentExps } from '../lib/airtable.mjs';
+import { syncFromAirtable, todayIST } from '../lib/residency.mjs';
+import { TICKETS } from '../lib/core.mjs';
 import { listKeys, getJSON, setJSON, remove, finalize, queueAlert } from '../lib/store.mjs';
 import { keys, orderPayments } from '../lib/razorpay.mjs';
-import { mailReady, sendAlert } from '../lib/notify.mjs';
+import { mailReady, sendAlert, sendPickReminder, sendClaimReminder } from '../lib/notify.mjs';
+import { claimLink, daysFor, linkPhone } from '../lib/passes.mjs';
 import { markerAge } from '../lib/limit.mjs';
 
 export const config = { schedule: '*/10 * * * *' };
@@ -20,7 +29,7 @@ var WATCH_AFTER = 15 * 60e3, FORGET_AFTER = 5 * 864e5, STUCK_AFTER = 30 * 60e3;
 
 export default async function () {
   var start = Date.now(), until = function (s) { return Date.now() - start < s * 1000; };
-  var done = { finished: 0, found: 0, forgotten: 0, alerts: 0, markers: 0 };
+  var done = { finished: 0, found: 0, forgotten: 0, alerts: 0, markers: 0, residencies: 0, reminders: 0, claimReminders: 0 };
 
   /* 1. paid orders not finished */
   var todo = await listKeys('todo/');
@@ -59,6 +68,22 @@ export default async function () {
     } catch (e) { console.error('Razorpay check failed for ' + id); }
   }
 
+  /* 5. residencies */
+  if (configured()) {
+    try { var rows = await residentExps(); var sync = await syncFromAirtable(rows, function () { return until(20); }); done.residencies = sync.changed; }
+    catch (e) { console.error('Residency sync: ' + e.message); }
+  }
+  done.reminders = await residencyNotes(until);
+  done.claimReminders = await claimNotes(until);
+  if (!(await getJSON('meta/phone-index')) && until(24)) {   /* once: passes booked before phone logins existed */
+    var all = await listKeys('pass/'), full = true;
+    for (var q = 0; q < all.length; q++) {
+      if (!until(27)) { full = false; break; }
+      var ps = await getJSON(all[q]); if (ps && ps.email && ps.phone) await linkPhone(ps.phone, ps.email);
+    }
+    if (full) await setJSON('meta/phone-index', { at: new Date().toISOString() });
+  }
+
   /* 3. emails to the admins */
   if (mailReady() || globalThis.__MBC_MAIL) {
     var alerts = await listKeys('alert/');
@@ -77,4 +102,74 @@ export default async function () {
   }
   console.log('reconcile: ' + JSON.stringify(done));
   return new Response(JSON.stringify(done), { status: 200, headers: { 'Content-Type': 'application/json' } });
+}
+
+/* reminders before the deadline, and the admins' list after it (each sent once) */
+function addDays(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+function niceDay(d) { var p = d.split('-'); return +p[2] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1]; }
+async function residencyNotes(until) {
+  var soft = TICKETS.residency.softBy, by = TICKETS.residency.pickBy, today = todayIST(), sent = 0;
+  var waiting = await listKeys('nopick/');
+  if (!waiting.length) return 0;
+  var grace = today === addDays(by, -1) && today > soft;
+  if (today === addDays(soft, -7) || today === addDays(soft, -1) || grace) {
+    if (!(mailReady() || globalThis.__MBC_MAIL)) return 0;
+    for (var i = 0; i < waiting.length && until(26); i++) {
+      var id = waiting[i].slice(7), key = 'reminded/' + today + '/' + id;
+      if (await getJSON(key)) continue;
+      var p = await getJSON('pass/' + id);
+      if (!p || p.void || p.experiment) { await remove(waiting[i]); continue; }
+      try { if (p.email) await sendPickReminder(p.email, p.name, niceDay(grace ? by : soft), grace); await setJSON(key, 1); sent++; }
+      catch (e) { console.error('Reminder failed: ' + (e && (e.code || e.name))); break; }
+    }
+  } else if (today > by && !(await getJSON('reminded/admins/' + by))) {
+    var names = [];
+    for (var j = 0; j < waiting.length && j < 200; j++) {
+      var q = await getJSON('pass/' + waiting[j].slice(7));
+      if (q && !q.void && !q.experiment) names.push(q.name + ' (' + q.ref + ', ' + q.id + ')');
+    }
+    if (names.length) await queueAlert('MBC: ' + names.length + ' resident' + (names.length === 1 ? '' : 's') + ' need a residency',
+      'Picking closed on ' + niceDay(by) + ' (deadline ' + niceDay(soft) + ', plus the grace period). These residents haven\'t picked a Studio Experiment:\n- ' + names.join('\n- ') +
+      '\n\nAssign one in Airtable (Residents → Studio Experiment). The website picks it up within 10 minutes and emails each resident.');
+    await setJSON('reminded/admins/' + by, 1);
+  }
+  return sent;
+}
+
+/* passes nobody has claimed: reminders before the pass's first day, then the admins' list.
+   Each reminder is sent once (marker reminded/claim/<days>/<id>); a pass booked late just
+   gets the reminders still ahead of it. */
+function firstDay(p) { return daysFor(p)[0] || ''; }
+async function claimNotes(until) {
+  var R = TICKETS.claimReminders, today = todayIST(), sent = 0, late = [];
+  var steps = R.daysBefore.slice().sort(function (a, b) { return b - a; }), last = steps[steps.length - 1];
+  var waiting = await listKeys('unclaimed/');
+  var mail = mailReady() || globalThis.__MBC_MAIL;
+  for (var i = 0; i < waiting.length && until(27); i++) {
+    var id = waiting[i].slice(10), p = await getJSON('pass/' + id);
+    if (!p || p.void || p.claimedAt || !p.email) { await remove(waiting[i]); continue; }
+    var start = firstDay(p); if (!start) continue;
+    var left = Math.round((Date.parse(start) - Date.parse(today)) / 864e5);
+    if (left < last) { late.push(p); continue; }   /* past the last reminder: the team follows up */
+    var due = steps.filter(function (d) { return d === left; })[0];
+    if (!due || !mail) continue;
+    var key = 'reminded/claim/' + due + '/' + id;
+    if (await getJSON(key)) continue;
+    try { await sendClaimReminder(p.email, p.name, claimLink(id), niceDay(start), left); await setJSON(key, 1); sent++; }
+    catch (e) { console.error('Claim reminder failed: ' + (e && (e.code || e.name))); break; }
+  }
+  /* one list per day for the admins once passes are past the last reminder (new ones only) */
+  var fresh = [];
+  for (var j = 0; j < late.length && j < 300; j++) {
+    if (await getJSON('reminded/claim/team/' + late[j].id)) continue;
+    fresh.push(late[j]);
+  }
+  if (fresh.length) {
+    await queueAlert('MBC: ' + fresh.length + ' pass' + (fresh.length === 1 ? '' : 'es') + ' still not claimed',
+      'These passes were sent reminders ' + steps.join(', ') + ' days before they start and still aren\'t claimed:\n- ' +
+      fresh.map(function (p) { return p.name + ' (' + p.ref + ', ' + p.id + ', starts ' + niceDay(firstDay(p)) + ')'; }).join('\n- ') +
+      '\n\nTheir email addresses are in Airtable. Please get in touch with them.');
+    for (var k = 0; k < fresh.length; k++) await setJSON('reminded/claim/team/' + fresh[k].id, 1);
+  }
+  return sent;
 }

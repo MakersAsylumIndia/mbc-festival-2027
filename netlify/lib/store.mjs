@@ -51,7 +51,7 @@ function readCode(code) {
   });
   return u;
 }
-function countKey(orderId, use) { return 'count/' + orderId + '/' + useCode(use); }
+export function countKey(orderId, use) { return 'count/' + orderId + '/' + useCode(use); }
 export async function sold() {
   var s = addUse(zeroUse(), (await getJSON('sold')) || {});
   (await listKeys('count/')).forEach(function (k) { addUse(s, readCode(k.split('/')[2] || '')); });
@@ -198,6 +198,7 @@ export async function voidOrder(orderId, info) {
     for (var i = 0; i < ids.length; i++) {
       var p = await getJSON('pass/' + ids[i]);
       if (p && !p.void) { p.void = { at: at, reason: info.reason }; await setJSON('pass/' + ids[i], p); }
+      await remove('unclaimed/' + ids[i]); await remove('nopick/' + ids[i]);
     }
     var counts = await listKeys('count/' + orderId + '/');
     for (var c = 0; c < counts.length; c++) await remove(counts[c]);

@@ -8,10 +8,11 @@
      ticket's email or phone. */
 import QRCode from 'qrcode';
 import { TICKETS } from './core.mjs';
-import { getJSON, setJSON } from './store.mjs';
+import { getJSON, setJSON, remove } from './store.mjs';
 import { qrText, getPerson, setPerson, point, daysFor, todayIST, imageLink } from './passes.mjs';
 import { label, sendPassEmail, sendPassWhatsApp } from './notify.mjs';
 import { pushClaim } from './airtable.mjs';
+import { studios, pickOpen, pickGrace } from './residency.mjs';
 
 var DAY = { sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday 23 + Sunday 24 Jan' };
 
@@ -65,6 +66,10 @@ export async function view(email, team) {
       .concat(r.children.map(function (x) { return { kind: 'child', pass: x.pass, name: x.name, dob: x.dob, meal: x.meal, stay: x.stay }; }))
       .concat(r.dayPasses.map(function (x, i) { return { i: i, kind: 'day', pass: x.pass, name: x.name, email: x.email, phone: x.phone, day: DAY[x.day] || x.day }; })) });
   });
+  /* residents booked without a residency: what they can pick, and until when */
+  var needs = out.passes.some(function (p) { return p.kind === 'resident' && !p.experiment && !p.cancelled; }) ||
+    out.orders.some(function (o) { return !o.cancelled && o.tickets.some(function (t) { return t.kind === 'resident' && !t.exp; }); });
+  if (needs) out.pick = { soft: TICKETS.residency.softBy, by: TICKETS.residency.pickBy, open: pickOpen(), grace: pickGrace(), studios: await studios() };
   return out;
 }
 
@@ -78,6 +83,7 @@ export async function claim(email) {
     var p = s.own[i];
     if (p.claimedAt || p.void) continue;
     p.claimedAt = new Date().toISOString(); await setJSON('pass/' + p.id, p); fresh.push(p);
+    await remove('unclaimed/' + p.id);
     try { await pushClaim(p); } catch (e) { console.error('Airtable claim failed for ' + p.id + ': ' + e.message); }   /* e.message has no personal data (see airtable.mjs) */
   }
   if (person.mailedAt) return;

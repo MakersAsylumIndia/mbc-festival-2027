@@ -10,13 +10,15 @@
 
    Store keys (Netlify Blobs, same store as the orders):
      pass/<id>                 one pass: who, what it covers, when it was claimed
+     unclaimed/<id>            a pass with an email that hasn't been claimed (for reminders)
+     phone/<t:digits>          { emails }: whose passes carry this phone (logging in by phone)
      person/<email>            which passes and orders an email can see
      otp/<email>               the hashed 6-digit code, its expiry and tries
      otplock/<email>           one code check (or send) at a time per email
      revoked/<session id>      a session that logged out
      use/<id>/<day>/<point>    one check-in (meal, activity, entry) */
 import crypto from 'node:crypto';
-import { TICKETS } from './core.mjs';
+import { TICKETS, telKey } from './core.mjs';
 import { getJSON, setJSON, remove, takeLock, dropLock } from './store.mjs';
 
 export function secret() { var s = process.env.MBC_SECRET || ''; return s.length >= 32 ? s : ''; }
@@ -89,6 +91,8 @@ export async function savePasses(orderId, rec) {
     if (!had) await setJSON('pass/' + p.id, p);
     else if (had.orderId !== orderId) { flags.push('Pass ID ' + p.id + ' (' + p.name + ') is already used by ' + had.ref + '.'); continue; }
     if (p.email) await addToPerson(p.email, { pass: p.id, phone: p.phone });
+    if (p.kind === 'resident' && !p.experiment) await setJSON('nopick/' + p.id, { orderId: orderId });   /* residency to pick later */
+    if (p.email && !(had && had.claimedAt)) await setJSON('unclaimed/' + p.id, { orderId: orderId });   /* for claim reminders */
   }
   await addToPerson(rec.buyer.email, { buyer: orderId, whatsapp: !!rec.updates });
   return flags;
@@ -100,6 +104,31 @@ async function addToPerson(email, add) {
   if (add.whatsapp) p.whatsapp = true;
   if (add.phone) p.phone = add.phone;
   await setJSON(key, p);
+  if (add.pass && add.phone) await linkPhone(add.phone, email);
+}
+
+/* ---------- logging in with a phone number ----------
+   phone/<t:digits> lists the emails whose passes carry that number. A list can go out of
+   date (the buyer changes a number), so emailsForPhone only returns emails that still
+   hold a pass with that number. */
+export async function linkPhone(phone, email) {
+  var k = telKey(phone); if (!k || !email) return;
+  email = String(email).toLowerCase();
+  var cur = (await getJSON('phone/' + k)) || { emails: [] };
+  if (cur.emails.indexOf(email) < 0) { cur.emails.push(email); await setJSON('phone/' + k, cur); }
+}
+export async function emailsForPhone(phone) {
+  var k = telKey(phone); if (!k) return [];
+  var cur = await getJSON('phone/' + k), out = [];
+  if (!cur) return [];
+  for (var i = 0; i < cur.emails.length; i++) {
+    var person = await getPerson(cur.emails[i]); if (!person) continue;
+    for (var j = 0; j < person.passes.length; j++) {
+      var p = await getJSON('pass/' + person.passes[j]);
+      if (p && !p.void && p.email === cur.emails[i] && telKey(p.phone) === k) { out.push(cur.emails[i]); break; }
+    }
+  }
+  return out;
 }
 export async function getPerson(email) { return getJSON('person/' + String(email).toLowerCase()); }
 export async function setPerson(email, p) { return setJSON('person/' + String(email).toLowerCase(), p); }
@@ -165,7 +194,7 @@ async function checkCodeNow(email, code) {
 /* ---------- session cookie (HttpOnly, signed; 30 days, team 7 days) ----------
    Each login gets its own session id; logging out records it as ended, so a copied
    cookie stops working too. */
-var COOKIE = 'mbc_s', DAYS = 30, TEAM_DAYS = 7;
+var COOKIE = 'mbc_s', DAYS = 7, TEAM_DAYS = 7;   /* a login lasts 7 days on that device, then log in again */
 export function sessionCookie(email) {
   email = String(email).toLowerCase();
   var days = isTeam(email) ? TEAM_DAYS : DAYS;

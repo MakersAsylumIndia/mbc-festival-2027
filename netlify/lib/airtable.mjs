@@ -70,7 +70,7 @@ export async function pushOrder(rec) {
     var f = {}, e = exps[p.experiment - 1];
     f[R.name] = p.name; f[R.order] = link; f[R.dob] = p.dob; f[R.email] = p.email; f[R.phone] = p.phone;
     f[R.pincode] = p.pincode || ''; f[R.city] = p.city || ''; f[R.district] = p.district || ''; f[R.state] = p.state || ''; f[R.country] = p.country || '';
-    f[R.exp] = e ? e.name + ' · ' + e.theme : null; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test;
+    f[R.exp] = e ? e.name + ' · ' + e.theme : TICKETS.residency.notChosen; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test;
     if (p.pass) { f[R.pass] = p.pass; if (secret()) f[R.claim] = claimLink(p.pass); }
     return f;
   }));
@@ -93,6 +93,29 @@ export async function pushClaim(pass) {
   var X = pass.kind === 'day' ? T.dayPasses : T.residents, f = {};
   f[X.pass] = pass.id; f[X.claimedAt] = pass.claimedAt;
   await upsert(X.id, [X.pass], [f]);
+}
+/* a residency picked on My pass (or changed by the team): the row is matched on Pass ID */
+export async function pushResidency(pass) {
+  if (!configured()) return;
+  var f = {}; f[T.residents.pass] = pass.id; f[T.residents.exp] = pass.experiment || TICKETS.residency.notChosen;
+  await upsert(T.residents.id, [T.residents.pass], [f]);
+}
+/* every resident's pass ID and Studio Experiment as Airtable has them (the team changes
+   residencies there). Returns [{ pass, exp }]. */
+export async function residentExps() {
+  var out = [], offset = '', R = T.residents;
+  do {
+    var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + R.id + '?returnFieldsByFieldId=true&pageSize=100&fields%5B%5D=' + R.pass + '&fields%5B%5D=' + R.exp + (offset ? '&offset=' + encodeURIComponent(offset) : '');
+    var r = await fetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
+    if (!r.ok) throw new Error('Airtable ' + r.status);
+    var d = await r.json();
+    (d.records || []).forEach(function (x) {
+      var v = x.fields[R.exp]; if (v && typeof v === 'object') v = v.name;
+      if (x.fields[R.pass]) out.push({ pass: x.fields[R.pass], exp: v || '' });
+    });
+    offset = d.offset || '';
+  } while (offset);
+  return out;
 }
 /* contact change by the buyer: the row is matched on Pass ID */
 export async function pushContact(pass) {

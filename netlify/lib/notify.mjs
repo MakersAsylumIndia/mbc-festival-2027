@@ -33,8 +33,32 @@ async function sendMail(msg) {
   return transport.sendMail(Object.assign({ from: process.env.MAIL_FROM || 'Make Break Create 2027 <' + process.env.SMTP_USER + '>' }, msg));
 }
 
+/* the resident's Studio Experiment (residency): locked in by them, or changed by the team */
+export async function sendResidencyEmail(to, name, exp, byTeam) {
+  var line = byTeam ? 'The MBC team has updated your Studio Experiment (residency).' : 'Your Studio Experiment (residency) is locked in.';
+  return sendMail({ to: to, subject: (byTeam ? 'Your residency was updated' : 'Your residency is locked in') + ' · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\n' + line + '\n\nStudio Experiment: ' + exp + '\n\nYou can see it on My pass: ' + siteUrl() + '/pass.html\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Your residency', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + '</p><p><b>Studio Experiment:</b> ' + esc(exp) + '</p><p><a href="' + siteUrl() + '/pass.html">Open My pass</a></p><p>Questions? Reply to this email.</p>') });
+}
+/* a reminder to pick a residency before the deadline */
+export async function sendPickReminder(to, name, by, grace) {
+  var line = grace ? 'The deadline to pick your Studio Experiment (residency) has passed, but you still have until ' + by + ' to pick one on My pass.'
+    : 'You haven\'t picked your Studio Experiment (residency) yet. Pick it on My pass by ' + by + '.';
+  return sendMail({ to: to, subject: (grace ? 'Last chance: pick your residency by ' : 'Pick your residency by ') + by + ' · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\n' + line + ' ' + siteUrl() + '/pass.html\nAfter ' + (grace ? 'that' : 'the deadline') + ', the team will choose one for you.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Pick your residency', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + ' After ' + (grace ? 'that' : 'the deadline') + ', the team will choose one for you.</p><p><a href="' + siteUrl() + '/pass.html" style="display:inline-block;padding:12px 20px;background:#FFD400;color:#1C1C1C;font-weight:700;text-decoration:none;border:2px solid #1C1C1C">Pick my residency</a></p>') });
+}
+
 /* a note to the admins (Netlify env MBC_ADMIN): orders that need a check, cancellations,
    anything stuck. Plain text, no QR codes or personal data beyond names and references. */
+/* a pass nobody has claimed yet: the personal claim link as a button */
+export async function sendClaimReminder(to, name, link, starts, days) {
+  var when = days + ' day' + (days === 1 ? '' : 's');
+  return sendMail({ to: to, subject: 'Claim your pass: ' + when + ' to go · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\nMake Break Create starts for you on ' + starts + ', ' + when + ' from now, and your pass isn\'t claimed yet. Claim it to get your QR code: ' + link + '\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Claim your pass', '<p>Hi ' + esc(name) + ',</p><p>Make Break Create starts for you on <b>' + esc(starts) + '</b>, ' + esc(when) + ' from now, and your pass isn\'t claimed yet. Claim it to get the QR code you\'ll show at the venue.</p>' +
+      '<p><a href="' + esc(link) + '" style="display:inline-block;padding:12px 20px;background:#FFD400;color:#1C1C1C;font-weight:700;text-decoration:none;border:2px solid #1C1C1C">Claim my pass</a></p><p>Questions? Reply to this email.</p>') });
+}
 export function admins() { return String(process.env.MBC_ADMIN || '').toLowerCase().split(/[\s,;]+/).filter(Boolean); }
 export async function sendAlert(subject, text) {
   var to = admins(); if (!to.length) return false;

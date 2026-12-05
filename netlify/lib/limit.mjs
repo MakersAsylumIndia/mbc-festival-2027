@@ -26,6 +26,7 @@ export var LIMITS = {
   'me':             { max: 300, min: 10 },
   'update-ticket':  { max: 30,  min: 10 },
   'whatsapp-optin': { max: 20,  min: 10 },
+  'pick-residency': { max: 20,  min: 10 },
   'qr-image':       { max: 100, min: 10 },
   'logout':         { max: 30,  min: 10 },
   /* team scanner: counted per team member, not per address (the whole team shares the venue Wi-Fi) */
