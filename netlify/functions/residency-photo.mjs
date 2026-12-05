@@ -1,6 +1,7 @@
 /* A residency photo for the website: GET /residency-photo/<Airtable attachment id>
    Only photos of rows in "Live residencies" (or their linked application and studio) and of
-   Live speakers are served.
+   Live speakers, Maker Awards nominations shown on the website and the Live Festival line-up
+   are served.
    The first request copies the photo from Airtable into Blobs (img/<id>); after that it's
    served from there, so it keeps working when Airtable's own link expires. Pages ask for it
    through Netlify's image service (/.netlify/images?...&fm=webp), which shrinks it and turns
@@ -8,6 +9,7 @@
 import { getBytes, setBytes } from '../lib/store.mjs';
 import { residencies } from '../lib/catalog.mjs';
 import { speakers } from '../lib/speakers.mjs';
+import { nominees, lineup } from '../lib/showcase.mjs';
 
 export const config = { path: '/residency-photo/:id' };
 
@@ -30,9 +32,9 @@ export default async function (req, context) {
   if (!/^att[A-Za-z0-9]{14}$/.test(id)) return notFound();
   var bytes = await getBytes('img/' + id);
   if (!bytes) {
-    /* which copy knows this photo: the residencies' or the speakers' */
-    var from = residencies, c = await residencies(10 * 60e3), p = c && c.photos && c.photos[id];
-    if (!p) { from = speakers; c = await speakers(10 * 60e3); p = c && c.photos && c.photos[id]; }
+    /* which copy knows this photo: the residencies', the speakers', the nominees' or the line-up's */
+    var from, c, p, copies = [residencies, speakers, nominees, lineup];
+    for (var k = 0; k < copies.length && !p; k++) { from = copies[k]; c = await from(10 * 60e3); p = c && c.photos && c.photos[id]; }
     if (!p) return notFound();
     /* Airtable's links last a couple of hours: get fresh ones if the copy is older than an hour */
     if (Date.now() - c.at > 60 * 60e3) { c = await from(0); p = c && c.photos && c.photos[id]; if (!p) return notFound(); }

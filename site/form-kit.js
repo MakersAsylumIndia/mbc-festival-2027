@@ -5,11 +5,18 @@
    What it does: draws the questions, shows follow-up questions (or a whole follow-up part) when their answer is picked,
    keeps the typing on this device until it's sent (not photos), checks the answers with the
    same rules as the server, sends them to submit-form, then uploads each photo. With no
-   server (a preview), sending just shows what the person would see. */
+   server (a preview), sending just shows what the person would see.
+   With ?edit=<reference> (the link in My pass) it opens the person's own answers instead
+   (my-form.mjs; they must be logged in with the email they sent it from), lets them change
+   them until the form closes and saves with submit-form?edit=. Photos already sent stay;
+   more can be added. After the form closes the answers are shown but can't be changed. */
 (function () {
   var KEY = document.body.getAttribute('data-form'), API = window.MBC_FORMS, F = API && API.forms[KEY];
   var form = document.getElementById('form'), FN = '/.netlify/functions/';
   if (!F) return;
+  var EDIT = new URLSearchParams(location.search).get('edit') || '';
+  if (!/^[A-Z]{3}-[0-9A-F]{8}$/.test(EDIT) || EDIT.slice(0, 3) !== F.ref) EDIT = '';
+  var had = {}, locked = false;   /* edit mode: photos already sent (kind → count); the form has closed */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -26,7 +33,7 @@
   var today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
   if (F.closes) {
     var cl = $('#closes'); if (cl) cl.textContent = 'Closes ' + dmy(F.closes) + '.';
-    if (today > F.closes) { form.hidden = true; $('#closed').hidden = false; $('#closedText').textContent = 'This form closed on ' + dmy(F.closes) + '. Write to us from the contact page instead.'; return; }
+    if (today > F.closes && !EDIT) { form.hidden = true; $('#closed').hidden = false; $('#closedText').textContent = 'This form closed on ' + dmy(F.closes) + '. Write to us from the contact page instead.'; return; }
   }
 
   /* ---------- draw the questions ---------- */
@@ -70,14 +77,16 @@
     }
     return '';
   }
-  form.innerHTML = '<p class="prev" id="prev" hidden>PREVIEW: no server here, so sending only shows what you would see. Nothing is saved.</p><div class="errs" id="errs" role="alert" tabindex="-1" hidden></div>' +
+  form.innerHTML = '<p class="prev" id="prev" hidden>PREVIEW: no server here, so sending only shows what you would see. Nothing is saved.</p>' +
+    (EDIT ? '<div class="editbar" id="editbar" aria-live="polite"><p>Opening your answers…</p></div>' : '') +
+    '<div class="errs" id="errs" role="alert" tabindex="-1" hidden></div>' +
     F.sections.map(function (s, i) {
       return '<section class="blk" data-sec="' + i + '" aria-labelledby="h' + (i + 1) + '"' + (s.show ? ' hidden' : '') + '><h2 class="u" id="h' + (i + 1) + '"><span class="n">' + (i + 1) + '</span>' + esc(s.h) + '</h2>' + (s.sub ? '<p class="sub">' + esc(s.sub) + '</p>' : '') +
         '<div class="card" style="--c:var(' + COLORS[i % COLORS.length] + ')"><div class="grid">' + s.fields.map(field).join('') + '</div></div></section>';
     }).join('') +
     '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
-    '<label class="agree"><input type="checkbox" name="consent"><span>The Make Break Create team may contact me about this. (<a href="privacy.html" style="text-decoration:underline">Privacy</a>)</span></label>' +
-    '<button class="btn y" type="submit" id="send">' + esc(F.page.send) + '</button>' +
+    '<label class="agree"><input type="checkbox" name="consent"><span>' + esc(F.consent || 'The Make Break Create team may contact me about this.') + ' (<a href="privacy.html" style="text-decoration:underline">Privacy</a>)</span></label>' +
+    '<button class="btn y" type="submit" id="send">' + esc(EDIT ? 'SAVE CHANGES' : F.page.send) + '</button>' +
     '<div class="prog" id="prog" aria-live="polite" hidden><span id="progText"></span><div class="bar2"><i id="progBar"></i></div></div>';
   var steps = $('#steps'); if (steps) steps.innerHTML = F.sections.map(function (s, i) { return '<li data-step="' + i + '"' + (s.show ? ' hidden' : '') + '><b>0' + (i + 1) + '</b>' + esc(s.h.toUpperCase()) + '</li>'; }).join('');
 
@@ -109,7 +118,7 @@
   }
   function answers() {
     var b = { photos: {} };
-    FIELDS.forEach(function (x) { if (x.t === 'photos') b.photos[x.kind] = (photos[x.kind] || []).length; else if (x.t !== 'info' && x.t !== 'budget') b[x.k] = value(x); });
+    FIELDS.forEach(function (x) { if (x.t === 'photos') b.photos[x.kind] = (had[x.kind] || 0) + (photos[x.kind] || []).length; else if (x.t !== 'info' && x.t !== 'budget') b[x.k] = value(x); });
     b.consent = form.consent.checked; b.website = form.website.value;
     return b;
   }
@@ -143,6 +152,7 @@
     var icon = window.L && L.divIcon({ className: 'mpin', html: '<span></span>', iconSize: [30, 40], iconAnchor: [15, 40] });
     function r6(n) { return Math.round(n * 1e6) / 1e6; }
     P.set = function (lat, lng, why) {
+      if (locked && why !== 'draft') { if (P.marker && P.pin) P.marker.setLatLng(P.pin); return; }
       P.pin = [r6(lat), r6(lng)];
       if (P.map) {
         if (!P.marker) {
@@ -205,7 +215,16 @@
   function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
   function noteOf(kind) { return $('[data-note=' + kind + ']'); }
   function drawPhotos(x) {
-    var list = photos[x.kind] || [], note = noteOf(x.kind);
+    var list = photos[x.kind] || [], note = noteOf(x.kind), old = had[x.kind] || 0;
+    var addBtn = $('[data-file=' + x.kind + ']').parentNode;
+    addBtn.hidden = locked || old >= x.max;
+    if (old && !list.length) {
+      note.classList.remove('err');
+      note.textContent = old >= x.max ? (old === 1 ? 'Photo already sent.' : old + ' photos already sent (the most there can be).') + ' To change ' + (old === 1 ? 'it' : 'them') + ', email us with your reference.'
+        : old + ' photo' + (old === 1 ? '' : 's') + ' already sent.' + (locked ? '' : ' You can add up to ' + (x.max - old) + ' more.');
+      if (x.max !== 1) $('[data-thumbs=' + x.kind + ']').innerHTML = '';
+      return;
+    }
     if (x.max === 1) {
       var p = list[0], pic = $('[data-pic=' + x.kind + ']');
       if (p && !p.busy) { pic.style.backgroundImage = 'url("' + p.url + '")'; pic.innerHTML = ''; note.classList.remove('err'); note.textContent = p.name + ' · ' + kb(p.blob.size) + ' ' + (p.blob.type === 'image/webp' ? 'WebP' : 'JPEG') + '. Choose another to replace it.'; }
@@ -216,17 +235,18 @@
       return p.busy ? '<div class="th busy">shrinking…</div>' :
         '<div class="th" style="background-image:url(\'' + p.url + '\')"><button type="button" data-rm="' + x.kind + ':' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button><small>' + kb(p.blob.size) + '</small></div>';
     }).join('');
-    var n = list.filter(function (p) { return !p.busy; }).length;
+    var n = list.filter(function (p) { return !p.busy; }).length, all = n + old;
     if (!note.classList.contains('err') || !n) {
       note.classList.remove('err');
-      note.textContent = !n ? 'No photos yet.' : n + ' photo' + (n === 1 ? '' : 's') + (n < (x.min || 1) ? ': add ' + ((x.min || 1) - n) + ' more.' : n >= x.max ? ' (the most you can add).' : '.');
+      note.textContent = (old ? old + ' already sent, ' + n + ' new. ' : '') + (!all ? 'No photos yet.' : all + ' photo' + (all === 1 ? '' : 's') + (all < (x.min || 1) ? ': add ' + ((x.min || 1) - all) + ' more.' : all >= x.max ? ' (the most you can add).' : '.'));
     }
+    addBtn.hidden = locked || all >= x.max;
   }
   function addPhotos(x, files) {
     files = [].slice.call(files || []);
     var list = photos[x.kind] = photos[x.kind] || [], note = noteOf(x.kind);
     if (x.max === 1) { files = files.slice(0, 1); if (files.length) { list.forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); }); list.length = 0; } }
-    var room = x.max - list.length;
+    var room = x.max - list.length - (had[x.kind] || 0);
     if (files.length > room) { note.textContent = 'Up to ' + x.max + ' photos: ' + (room > 0 ? 'only the first ' + room + ' were added.' : 'remove one to add another.'); note.classList.add('err'); files = files.slice(0, Math.max(0, room)); }
     files.forEach(function (file) {
       var slot = { name: file.name, busy: true }; list.push(slot); busy++; drawPhotos(x);
@@ -249,20 +269,72 @@
   });
 
   /* ---------- the typing is kept on this device until it's sent (photos aren't) ---------- */
-  var DRAFT = 'mbc-form-' + KEY;
-  function save() { var b = answers(); delete b.photos; delete b.website; delete b.consent; try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) {} }
+  var DRAFT = 'mbc-form-' + KEY + (EDIT ? '-' + EDIT : '');
+  function save() { if (EDIT) return; var b = answers(); delete b.photos; delete b.website; delete b.consent; try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) {} }
+  function fill(draft) {
+    FIELDS.forEach(function (x) {
+      var v = draft && draft[x.k];
+      if (x.t === 'links') {
+        var box = $('[data-links=' + x.k + ']'); box.innerHTML = '';
+        (v || []).forEach(function (l) { addLink(x.k, l); }); if (!box.children.length) addLink(x.k); return;
+      }
+      if (v == null || x.t === 'photos' || x.t === 'info' || x.t === 'budget') return;
+      if (x.t === 'place') { form[x.k].value = v.link || ''; if (v.lat != null && v.lng != null && API.inIndia(+v.lat, +v.lng)) pins[x.k].set(+v.lat, +v.lng, 'draft'); return; }
+      if (x.t === 'choice') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = i.value === v; }); return; }
+      if (x.t === 'checks') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = v.indexOf(i.value) >= 0; }); return; }
+      form[x.k].value = x.t === 'money' && typeof v === 'number' ? v.toLocaleString('en-IN') : v;
+    });
+    toggles(); counters(); examples();
+  }
   var draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) {}
-  FIELDS.forEach(function (x) {
-    var v = draft && draft[x.k];
-    if (x.t === 'links') { (v || []).forEach(function (l) { addLink(x.k, l); }); if (!$('[data-links=' + x.k + ']').children.length) addLink(x.k); return; }
-    if (v == null || x.t === 'photos' || x.t === 'info' || x.t === 'budget') return;
-    if (x.t === 'place') { form[x.k].value = v.link || ''; if (v.lat != null && v.lng != null && API.inIndia(+v.lat, +v.lng)) pins[x.k].set(+v.lat, +v.lng, 'draft'); return; }
-    if (x.t === 'choice') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = i.value === v; }); return; }
-    if (x.t === 'checks') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = v.indexOf(i.value) >= 0; }); return; }
-    form[x.k].value = v;
-  });
-  toggles(); counters(); examples();
+  fill(EDIT ? null : draft);
   form.addEventListener('input', save); form.addEventListener('change', save);
+
+  /* ---------- edit mode: the person's own answers, from the server ---------- */
+  function editBar(html) { $('#editbar').innerHTML = html; }
+  function lock() {
+    locked = true;
+    $$('input, textarea, select', form).forEach(function (i) { if (i.name !== 'website') i.disabled = true; });
+    $$('[data-addlink], [data-locate], [data-unpin], #send, .agree', form).forEach(function (b) { b.hidden = true; });
+    FIELDS.filter(function (x) { return x.t === 'photos'; }).forEach(drawPhotos);
+  }
+  if (EDIT) {
+    form.hidden = false; $('#send').disabled = true;
+    fetch(FN + 'my-form?ref=' + encodeURIComponent(EDIT), { headers: { Accept: 'application/json' } }).then(function (r) {
+      if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
+      return r.json().then(function (b) { return { status: r.status, body: b }; });
+    }, function () { return { status: -1, body: {} }; }).then(function (r) {
+      var b = r.body || {};
+      if (r.status === 0 || r.status === 503) {   /* a preview with no server: the typing kept on this device, and the fewest photos it needs */
+        demo = true; $('#prev').hidden = false;
+        FIELDS.forEach(function (x) { if (x.t === 'photos' && x.req) had[x.kind] = x.min || 1; });
+        var d0 = null; try { d0 = JSON.parse(localStorage.getItem('mbc-form-' + KEY) || 'null'); } catch (e) {}
+        b = { ok: true, ref: EDIT, data: d0 || {}, at: new Date().toISOString(), closes: F.closes, open: !F.closes || today <= F.closes };
+      } else if (r.status !== 200) {
+        form.querySelector('.agree').hidden = true; $('#send').hidden = true;
+        $$('.blk', form).forEach(function (s) { s.hidden = true; });
+        editBar(r.status === 401
+          ? '<p><b>Log in to see your answers.</b> Use the email you sent this form from.</p><p><a class="btn y" href="pass.html#forms">LOG IN ON MY PASS</a></p>'
+          : '<p><b>' + esc(b.message || 'We couldn’t open your answers just now.') + '</b></p><p><a class="btn" href="pass.html#forms">BACK TO MY PASS</a></p>');
+        return;
+      } else had = b.photos || {};
+      fill(b.data);
+      form.email.readOnly = true; form.email.title = 'The email can’t be changed: it’s how you log in.';
+      form.email.style.cssText = 'background:var(--bg2);color:var(--ink2);cursor:not-allowed';
+      form.consent.checked = true;
+      FIELDS.filter(function (x) { return x.t === 'photos'; }).forEach(drawPhotos);
+      var when = 'Sent ' + dmy(String(b.at).slice(0, 10)) + (b.edited ? ', last changed ' + dmy(String(b.edited).slice(0, 10)) : '');
+      if (b.open) {
+        $('#send').disabled = false;
+        editBar('<p><b>Your answers</b> · reference <code>' + esc(b.ref) + '</code> · ' + esc(when) + '.</p><p>Change anything and press Save changes' +
+          (b.closes ? ', until ' + esc(dmy(b.closes)) : '') + '. Photos you’ve sent stay; you can add more. <a href="pass.html#forms">Back to My pass</a></p>');
+      } else {
+        lock();
+        editBar('<p><b>Your answers</b> · reference <code>' + esc(b.ref) + '</code> · ' + esc(when) + '.</p><p>This form closed on ' + esc(dmy(b.closes)) +
+          ', so the answers can’t be changed any more. Need to fix something? <a href="contact.html">Write to us</a> with your reference. <a href="pass.html#forms">Back to My pass</a></p>');
+      }
+    });
+  }
 
   /* ---------- errors ---------- */
   function showErrors(list) {
@@ -280,8 +352,8 @@
   /* ---------- sending: the words first, then each photo ---------- */
   var demo = false, sent = null;
   function post(body) {
-    if (demo) return Promise.resolve({ status: 200, body: { ok: true, id: F.ref + '-PREVIEW1', upload: Object.keys(body.photos).some(function (k) { return body.photos[k]; }) ? { exp: 0, sig: '' } : null } });
-    return fetch(FN + 'submit-form?form=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+    if (demo) return Promise.resolve({ status: 200, body: { ok: true, id: EDIT || F.ref + '-PREVIEW1', upload: Object.keys(body.photos).some(function (k) { return body.photos[k] > (had[k] || 0); }) ? { exp: 0, sig: '' } : null } });
+    return fetch(FN + 'submit-form?form=' + KEY + (EDIT ? '&edit=' + EDIT : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
       return r.json().then(function (b) { return { status: r.status, body: b }; });
     }, function () { return { status: -1, body: { message: 'No connection. Check your internet and press Send again.' } }; });
@@ -310,7 +382,7 @@
       return r;
     }).then(function (r) {
       if (r.status !== 200) {
-        btn.disabled = false; btn.textContent = F.page.send; $('#prog').hidden = true;
+        btn.disabled = false; btn.textContent = EDIT ? 'SAVE CHANGES' : F.page.send; $('#prog').hidden = true;
         showErrors(r.body.errors || [r.body.message || 'Something went wrong. Press Send again.']); return;
       }
       sent = r.body;
@@ -339,9 +411,13 @@
       try { localStorage.removeItem(DRAFT); } catch (e) {}
       var who = String(c.data[F.greet] || '').trim().split(' ')[0];
       form.hidden = true; $('#done').hidden = false;
-      $('#doneCard').innerHTML = '<span class="kick">// SENT</span><h2 class="u">Thank you' + (who ? ', ' + esc(who) : '') + '</h2>' +
+      var change = '<p>You can see your answers' + (F.closes ? ' and change them until ' + esc(dmy(F.closes)) : ' and change them') + ': <a href="pass.html#forms" style="text-decoration:underline">log in on My pass</a> with ' + esc(c.data.email) + '.</p>';
+      $('#doneCard').innerHTML = EDIT
+        ? '<span class="kick">// SAVED</span><h2 class="u">Changes saved</h2><p>Your answers for <code>' + esc(sent.id) + '</code> are updated, and the team sees the new version.</p>' + change +
+          (demo ? '<p class="kick">PREVIEW: nothing was actually saved.</p>' : '') + '<p><a class="btn" href="pass.html#forms">BACK TO MY PASS</a></p>'
+        : '<span class="kick">// SENT</span><h2 class="u">Thank you' + (who ? ', ' + esc(who) : '') + '</h2>' +
         '<p>Your reference is <code>' + esc(sent.id) + '</code>. We’ve emailed a copy to ' + esc(c.data.email) + '.</p>' +
-        '<p>' + esc(F.email.next) + '</p>' +
+        '<p>' + esc(F.email.next) + '</p>' + change +
         (demo ? '<p class="kick">PREVIEW: nothing was actually sent.</p>' : '') + '<p><a class="btn" href="index.html">BACK TO THE FESTIVAL</a></p>';
       $('#doneCard').focus(); window.scrollTo(0, 0);
     }

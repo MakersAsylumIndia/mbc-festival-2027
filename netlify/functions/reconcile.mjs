@@ -19,6 +19,7 @@ import { configured, residentExps } from '../lib/airtable.mjs';
 import { syncFromAirtable, todayIST } from '../lib/residency.mjs';
 import { refreshResidencies } from '../lib/catalog.mjs';
 import { refreshSpeakers } from '../lib/speakers.mjs';
+import { refreshNominees, refreshLineup } from '../lib/showcase.mjs';
 import { TICKETS } from '../lib/core.mjs';
 import { listKeys, getJSON, setJSON, remove, finalize, queueAlert } from '../lib/store.mjs';
 import { keys, orderPayments, collect } from '../lib/razorpay.mjs';
@@ -38,6 +39,8 @@ export default async function () {
   if (configured()) {
     try { await refreshResidencies(); } catch (e) { console.error('Live residencies refresh failed: ' + e.message); }
     try { await refreshSpeakers(); } catch (e) { console.error('Live speakers refresh failed: ' + e.message); }
+    try { await refreshNominees(); } catch (e) { console.error('Nominees refresh failed: ' + e.message); }
+    try { await refreshLineup(); } catch (e) { console.error('Line-up refresh failed: ' + e.message); }
   }
 
   /* 1. paid orders not finished */

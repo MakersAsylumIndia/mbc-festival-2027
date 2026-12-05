@@ -44,7 +44,7 @@ async function send(up, id, kind) {
 function last() { return rows[rows.length - 1]; }
 function col(form, k) { return last().fields[FT[form].cols[k]]; }
 var GOOD = {
-  nominate: { by: 'Asha Rao', email: 'Asha@Example.com', phone: '+91 98450 11111', own: 'No, someone else\'s', name: 'Solar dryer for fish',
+  nominate: { category: 'Sustainability & Repair', by: 'Asha Rao', email: 'Asha@Example.com', phone: '+91 98450 11111', own: 'No, someone else\'s', name: 'Solar dryer for fish',
     makers: 'Tomas D\'Souza, Chapora', desc: 'A low-cost solar dryer built from bamboo and recycled polycarbonate sheets for fishing families.',
     problem: 'Fish spoils before it reaches the market.', open: 'Yes', source: 'github.com/example/dryer', link: '', stage: 'Deployed and in use',
     impact: '40 families, 2 tonnes dried a month.', photos: { project: 3 }, consent: true, website: '' },

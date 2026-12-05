@@ -13,6 +13,7 @@ import { qrText, getPerson, setPerson, point, daysFor, todayIST, imageLink } fro
 import { label, sendPassEmail, sendPassWhatsApp } from './notify.mjs';
 import { pushClaim } from './airtable.mjs';
 import { studios, pickOpen, pickGrace } from './residency.mjs';
+import { listSubs } from './submissions.mjs';
 
 var DAY = { sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday 23 + Sunday 24 Jan' };
 
@@ -54,6 +55,7 @@ export async function view(email, team) {
   await loadResidencies();
   var person = await getPerson(email);
   var out = { email: email, team: !!team, whatsapp: !!(person && person.whatsapp), passes: [], orders: [] };
+  out.forms = await listSubs(email);   /* forms they sent from the website (see and change them until they close) */
   if (!person) return out;
   var s = await showable(email, person);
   for (var i = 0; i < s.own.length; i++) out.passes.push(await card(s.own[i], true));

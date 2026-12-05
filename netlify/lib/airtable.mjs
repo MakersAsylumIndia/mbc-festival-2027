@@ -172,36 +172,39 @@ export async function pushCheckin(pass, day, point, use) {
    goes to Space offers too, linked to the proposal). */
 var A = T.apps, S = T.spaces;
 export var FORM_TABLES = {
-  apply: { id: A.id, ref: A.appId, status: A.status, at: A.at, expected: A.photos,
+  apply: { id: A.id, ref: A.appId, status: A.status, at: A.at, expected: A.photos, edited: 'fldryPtD3xdfX2lvN',
     photos: { host: A.hostPhoto, work: A.workPhotos },
     values: { ranBefore: { 'Yes': true, 'No, it’s new': false }, space: { 'No, I need one': 'No', 'Not sure yet': 'Not sure' } },
     cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore,
       before: A.before, fixed: A.fixed, perHead: A.perHead, seats: A.seats, outcome: A.outcome, space: A.space, spaceNotes: A.spaceAbout },
     also: { form: 'host', when: { k: 'space', in: ['Yes'] }, link: S.application, as: { contact: 'name' }, fixed: { role: 'Studio Experiment host' } } },
-  host: { id: S.id, ref: S.offerId, status: S.status, at: S.at, expected: S.expected,
+  host: { id: S.id, ref: S.offerId, status: S.status, at: S.at, expected: S.expected, edited: 'fldJBgjXkshuD3UEq',
     photos: { space: S.photos },
     cols: { spaceName: S.name, spaceDesc: S.desc, capacity: S.capacity, place: { lat: S.lat, lng: S.lng, link: S.mapLink, pin: S.pin }, address: S.address,
       facilities: S.facilities, equipment: S.equipment, contact: S.contact, role: S.role, email: S.email, phone: S.phone } },
-  nominate: { id: 'tblQGiVOpJ1EexxpN', ref: 'fldaloVqjiWo0JE1m', status: 'fldUYx08uLX3jRDS6', at: 'fld9b0pXBKaIM8Rb2', expected: 'fldLiZBc1ujmDKNAs',
+  nominate: { id: 'tblQGiVOpJ1EexxpN', ref: 'fldaloVqjiWo0JE1m', status: 'fldUYx08uLX3jRDS6', at: 'fld9b0pXBKaIM8Rb2', expected: 'fldLiZBc1ujmDKNAs', edited: 'fldDp0MCpQUoGVWyF',
     photos: { project: 'fldbF1pKuMHAqnTIh' },
-    cols: { by: 'fldLtRghvAugrndYm', email: 'fld5LFBKMVxzUIjjq', phone: 'fldTW91I6dBijIMHS', own: 'fldcgN3NSIn3x5Dt3', name: 'fldWGUHmZ2QqWXom7', makers: 'fldSGOV6YuuAus3LU',
+    cols: { category: 'fldbLvHk17W9J5BK4', by: 'fldLtRghvAugrndYm', email: 'fld5LFBKMVxzUIjjq', phone: 'fldTW91I6dBijIMHS', own: 'fldcgN3NSIn3x5Dt3', name: 'fldWGUHmZ2QqWXom7', makers: 'fldSGOV6YuuAus3LU',
       desc: 'fldE8QhSfXExDzwYn', problem: 'flda37Brofe3l0I6c', open: 'fldXUllTHgrUQhy3i', source: 'fldDrwD1WbzQu2Fzc', link: 'fldGKQVtx86YguACa', stage: 'fld0U0p8biUUXDmKk', impact: 'fldNyQWzVDvoU1ISy' } },
-  speak: { id: 'tblIOYScBQUuapMCs', ref: 'flddep40a429048TF', status: 'fldu5T0Upg7VnjvUk', at: 'fldEUn3T1yKsBGdhA', expected: 'fldiN5sSEDfisMh1q',
+  speak: { id: 'tblIOYScBQUuapMCs', ref: 'flddep40a429048TF', status: 'fldu5T0Upg7VnjvUk', at: 'fldEUn3T1yKsBGdhA', expected: 'fldiN5sSEDfisMh1q', edited: 'fldexblKHS6HwQKCf',
     photos: { speaker: 'fldiWfCUxgZ66eMYZ' },
     cols: { name: 'fldidgziFT559GWyL', email: 'fldr13YYMymVyb8pZ', phone: 'fldL6ErMIrt19iM7B', links: 'fldgZr5YeZ8gdMZwc', bio: 'fldQ5m49WAjA3VYxQ',
       topic: 'fld3Ci416wwOBCT8j', fit: 'fld9pWqjCa98OquZK', why: 'fldAjj9rzwSenz2c3' } },
-  volunteer: { id: 'tblwHNfwhBTw8VwND', ref: 'fldyoXHfWwLH7ScGg', status: 'fldNmGX9s24ji8H9c', at: 'fldpx4vUhmwNLmhCP',
+  volunteer: { id: 'tblwHNfwhBTw8VwND', ref: 'fldyoXHfWwLH7ScGg', status: 'fldNmGX9s24ji8H9c', at: 'fldpx4vUhmwNLmhCP', edited: 'fldmPnIp64EwwOaX5',
     cols: { name: 'fldDWFOyYuc7luPYV', email: 'fldHqoMyFRAHUW9dD', phone: 'fldnK7uWUKl6boqbg', age: 'fld61ivbi1mQo2xh0', does: 'fldRwlgpjnyjiP7EF',
       school: 'fldi28d6fvdZMxcff', org: 'fldqX0bx04Bis3Ia2', other: 'fldMFglV07G5VVAEN', why: 'fldmniK6XWJEFg5s9', interest: 'fld2fyjzE7HgHd2od' } },
-  partner: { id: 'tblp8arQuenqcZwbl', ref: 'fldrnwVxK0YCd20Jb', status: 'fld4P2eqAbky7eJZk', at: 'fldvx8kkC5RFXQ98f',
+  partner: { id: 'tblp8arQuenqcZwbl', ref: 'fldrnwVxK0YCd20Jb', status: 'fld4P2eqAbky7eJZk', at: 'fldvx8kkC5RFXQ98f', edited: 'fldKv1SXNC3HQeoCX',
     cols: { contact: 'fldUIPC3hwQZnq4Xh', role: 'fldq4HLLhQx5DO9Cn', email: 'flduRoi6sQgCjV7AZ', phone: 'fld3KI8LaFB6hXk2q', org: 'fldTOOmh15Ui1O3JV',
       site: 'fldyYif5OIQmYhxDJ', about: 'fldvZ5KFgNWXwi6rs', links: 'fldHCJThl6cgBMnB8', amount: 'fldjhC8gF56vJwepP', why: 'fldEahU8FOcQVXgaY' } }
 };
 /* a new row (matched on Ref, so a retry doesn't add a second one). data: forms-config check().data;
-   photos: check().photos (kind → count; only this table's kinds are counted); extra: more columns */
-export async function pushForm(key, ref, at, data, photos, extra) {
+   photos: check().photos (kind → count; only this table's kinds are counted); extra: more columns.
+   edited: set when the person changed their answers later (from My pass): the row (found by
+   Ref) gets the new answers and the time in Edited; its Status and Received stay as they are. */
+export async function pushForm(key, ref, at, data, photos, extra, edited) {
   var X = FORM_TABLES[key], f = {};
-  f[X.ref] = ref; f[X.status] = 'New'; f[X.at] = at;
+  f[X.ref] = ref;
+  if (edited) f[X.edited] = edited; else { f[X.status] = 'New'; f[X.at] = at; }
   Object.keys(X.cols).forEach(function (k) {
     var v = data[k], col = X.cols[k], tr = X.values && X.values[k];
     if (typeof col === 'object') {   /* a map answer */
@@ -279,6 +282,40 @@ export async function liveResidencyRows() {
   });
   return out;
 }
+/* ---------- Maker Awards nominations the team ticked "Show on website" ----------
+   Only what the awards page shows: never the nominator (Nominated by, email, phone, Own project)
+   or Team notes. */
+var NOMS = { id: 'tblQGiVOpJ1EexxpN', show: 'fldJj4CUzOajXeSPT', name: 'fldWGUHmZ2QqWXom7', category: 'fldbLvHk17W9J5BK4', makers: 'fldSGOV6YuuAus3LU',
+  desc: 'fldE8QhSfXExDzwYn', problem: 'flda37Brofe3l0I6c', open: 'fldXUllTHgrUQhy3i', source: 'fldDrwD1WbzQu2Fzc', link: 'fldGKQVtx86YguACa',
+  stage: 'fld0U0p8biUUXDmKk', impact: 'fldNyQWzVDvoU1ISy', photos: 'fldbF1pKuMHAqnTIh', at: 'fld9b0pXBKaIM8Rb2' };
+export async function shownNominationRows() {
+  var N = NOMS, out = [];
+  (await allRows(N.id)).forEach(function (x) {
+    var f = x.fields || {};
+    if (f[N.show] !== true) return;
+    out.push({ rec: x.id, name: text(f[N.name]).trim(), category: text(f[N.category]), makers: long(f[N.makers]), desc: long(f[N.desc]), problem: long(f[N.problem]),
+      open: text(f[N.open]), source: text(f[N.source]), link: text(f[N.link]), stage: text(f[N.stage]), impact: long(f[N.impact]),
+      photos: photos(f[N.photos]), at: text(f[N.at]) });
+  });
+  return out;
+}
+
+/* ---------- The Festival line-up: stalls and headline artists (table "Festival line-up") ---------- */
+var LINEUP = { id: 'tblLBGYnwVIkOScf1', name: 'fldZIhNRJP0m9G3cp', n: 'fld14vZS5EcSTD1Dk', status: 'fldPN3zjWDtjsdpLv', type: 'fldrooYZNcTWIftRw', category: 'fldWNbyMjH9pzTMui',
+  genre: 'fld1DidqVfk9pDukQ', day: 'fldc8JTVr5ZzmlQiY', time: 'fldSgNAuTXn1xDJX7', order: 'fldr65TbZBbujNdb6', tagline: 'fldGp3E7wvjg9XMAr', about: 'fld8sA9u5wbFWrvNZ',
+  photo: 'fldSDfE7Ag0GQXRM0', links: 'fldIYCO5VFFVjoJcH' };
+export async function lineupRows() {
+  var L = LINEUP, out = [];
+  (await allRows(L.id)).forEach(function (x) {
+    var f = x.fields || {}, n = +f[L.n];
+    if (!(n >= 1)) return;
+    out.push({ n: n, status: text(f[L.status]) || 'Draft', type: text(f[L.type]), name: text(f[L.name]).trim(), category: text(f[L.category]), genre: text(f[L.genre]).trim(),
+      day: text(f[L.day]), time: text(f[L.time]).trim(), order: f[L.order] == null ? null : +f[L.order], tagline: text(f[L.tagline]).trim(), about: long(f[L.about]),
+      photo: photos(f[L.photo]), links: text(f[L.links]) });
+  });
+  return out;
+}
+
 export async function liveSpeakerRows() {
   var P = T.speakers, out = [];
   (await allRows(P.id)).forEach(function (x) {

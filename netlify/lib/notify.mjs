@@ -86,12 +86,14 @@ export async function sendCodeEmail(to, code) {
 }
 
 /* the thank-you email for every form (site/forms-config.js: email.subject / thanks / next) */
-export async function sendFormEmail(to, name, e, values, ref) {
+export async function sendFormEmail(to, name, e, values, ref, closes) {
   var fill = function (s) { return String(s || '').replace(/\{(\w+)\}/g, function (m, k) { return values[k] == null ? '' : String(values[k]); }); };
-  var thanks = fill(e.thanks), next = fill(e.next);
+  var thanks = fill(e.thanks), next = fill(e.next), link = siteUrl() + '/pass.html#forms';
+  /* closes: the form's last day (YYYY-MM-DD), until which the answers can be changed */
+  var change = 'To see your answers or change them' + (closes ? ' (until ' + closes + ')' : '') + ', log in on My pass with this email: ';
   return sendMail({ to: to, subject: e.subject + ' · Make Break Create 2027',
-    text: 'Hi ' + name + ',\n\n' + thanks + ' Your reference is ' + ref + '.\n\n' + next + '\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
-    html: frame(e.subject, '<p>Hi ' + esc(name) + ',</p><p>' + esc(thanks) + ' Your reference is <b>' + esc(ref) + '</b>.</p><p>' + esc(next) + '</p><p>Questions? Reply to this email.</p>') });
+    text: 'Hi ' + name + ',\n\n' + thanks + ' Your reference is ' + ref + '.\n\n' + next + '\n\n' + change + link + '\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame(e.subject, '<p>Hi ' + esc(name) + ',</p><p>' + esc(thanks) + ' Your reference is <b>' + esc(ref) + '</b>.</p><p>' + esc(next) + '</p><p>' + esc(change) + '<a href="' + link + '">' + esc(link) + '</a></p><p>Questions? Reply to this email.</p>') });
 }
 
 /* one email per person with their QR code(s): their own pass, plus any children they look after */

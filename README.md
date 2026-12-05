@@ -8,6 +8,7 @@ Website for **Make Break Create 2027**, a Maker's Asylum festival in Moira, Goa 
 - The Maker's Asylum logo sits top left on every page and in the footer (`site/ma-logo.css`, files `site/ma-logo*.png` and `site/ma-symbol*.png`, from the Maker's Asylum style guide on Frontify). Phones show the symbol only. In the dark theme the header shows the plain white logo.
 - Page content (numbers, the week, Studio Experiments, speakers and so on) sits in the `CONTENT` object near the bottom of the file. The Studio Experiments and speakers come from Airtable when they load; `CONTENT` holds the placeholders.
 - `site/experiments.html` and `site/speakers.html` show one Studio Experiment (or speaker) at a time, with a list to jump straight to any other (a side list on wide screens, a strip on phones), previous/next, arrow keys and swipe. A link like `experiments.html#3` opens No. 3; the homepage cards and map pins link there. Shared bits: `site/kit.js` and `site/browse.css`.
+- `site/festival.html` (The Festival line-up) and `site/awards.html` (Maker Awards) are described below. The pages for the programme, Studio Experiments, speakers, The Festival and the awards share a menu across the top on wide screens.
 - `site/programme.html` is the whole week on one scrolling page (no tapping through days), with the daily rhythm of a Studio Experiment day at the top and a strip of days that jumps to a day and follows the reading. During the festival it opens on today.
 
 ## Tickets and payments
@@ -79,12 +80,24 @@ Two Airtable tables, kept apart on purpose:
 
 ## The forms
 
-- All six forms run on one engine: `site/apply.html` (Studio Experiment proposals), `site/host.html` (Host a studio), `site/nominate.html` (Maker Awards), `site/speak.html`, `site/volunteer.html`, `site/partner.html`. Each lands in its own Airtable table with Status *New*: **Residency applications**, **Space offers**, **Award nominations**, **Speaker applications**, **Volunteers**, **Partner enquiries**. The person gets a thank-you email with a reference (APP-, SPC-, NOM-, SPK-, VOL-, PAR-…). Nothing from these is shown on the website.
+- All six forms run on one engine: `site/apply.html` (Studio Experiment proposals), `site/host.html` (Host a studio), `site/nominate.html` (Maker Awards), `site/speak.html`, `site/volunteer.html`, `site/partner.html`. Each lands in its own Airtable table with Status *New*: **Residency applications**, **Space offers**, **Award nominations**, **Speaker applications**, **Volunteers**, **Partner enquiries**. The person gets a thank-you email with a reference (APP-, SPC-, NOM-, SPK-, VOL-, PAR-…). Nothing from these is shown on the website, except award nominations the team ticks **Show on website** (see Maker Awards below).
 - The questions live in one file, `site/forms-config.js`. The pages draw themselves from it (`site/form-kit.js`), and the server (`submit-form.mjs`) checks the answers with the same rules. Rewording a question there is safe. A new question also needs a column in its Airtable table and a line in `FORM_TABLES` (`netlify/lib/airtable.mjs`); the checks (`npm test`) fail if one is missing. A choice must be spelled exactly as the option in Airtable, unless `values` in `FORM_TABLES` translates it.
 - A follow-up can be one question or a whole part of the form (`show`); answers to questions that stay hidden are dropped.
-- Closing dates: `closes` on each form in `forms-config.js` (proposals and studio offers: 24 Dec; the others: none set yet, so they stay open).
+- Closing dates: `closes` on each form in `forms-config.js`, the last day it takes answers (India time): Studio Experiment proposals and Host a studio 24 Dec 2026; speaker proposals 3 Jan 2027; award nominations and volunteers 11 Jan (a week before the festival starts on 18 Jan); partner enquiries 24 Jan (through the festival). After that the page says it has closed and the server refuses new answers and changes.
+- **Seeing and changing answers.** Anyone who sent a form can log in on My pass (`pass.html#forms`) with the email they gave, the same way as pass holders (a 6-digit code by email). They see each form they sent and can change it until that form closes (SEE + CHANGE opens the form filled in; the email can't be changed; photos already sent stay, more can be added up to the limit; to remove a photo they write to us). The same Airtable row is updated: Status and Received stay as they were, and **Edited** shows when it was last changed. A proposal that adds a space during a change gets a new **Space offers** row. The thank-you email tells them how. Only forms sent from now on are listed (the list is kept per email in Netlify Blobs, `subs/`).
 - Photos go through `apply-photo.mjs`, shrunk to WebP in the browser first (`site/photo-shrink.js`): host photo and 4–10 workshop photos (proposals), 2–10 of the space (studio offers, and proposals with a space), 1–8 of the project (nominations), the speaker's photo.
 - The map is Leaflet (loaded from jsDelivr, checked against a fixed fingerprint) with OpenStreetMap tiles, only on pages with a map question; `netlify.toml` allows both, and allows "use my location" on our own pages.
+
+## Maker Awards (awards.html)
+
+- `site/awards.html` describes the awards and the five categories, and shows the nominees as cards, filterable by category; tapping one shows the project. The categories, and the short text about each, are `AWARDS` in `site/forms-config.js`; the nomination form asks for one. A changed or new category must also be a choice in the Airtable **Category** field of **Award nominations**, spelled the same. The text about what winners get is placeholder (marked SAMPLE TEXT on the page) until the awards are announced.
+- A nomination appears on the page only when the team ticks **Show on website**. The page shows the project, makers, category, stage, open-source answer, description, problem, impact, photos and the project link; the source link only if the project is open (Yes or Partly). Never the nominator's name, email or phone, and any email address or phone number typed into the answers is removed. Copied like the speakers (`netlify/lib/showcase.mjs`, every 10 minutes and when the page loads and the copy is more than 3 minutes old).
+
+## The Festival line-up (festival.html)
+
+- `site/festival.html` shows the headline artists (filter by day; a both-days act shows under each day) and the stalls (filter by kind) for 23–24 Jan, each opening to its details. It comes from the Airtable table **Festival line-up**: one row per stall or act. **Type** (*Stall* or *Headliner*), **Status** (*Draft* / *Live* / *Hidden*: only Live rows show), **Category** (kind of stall), **Genre** (acts), **Day**, **Time**, **Order** (lowest first), **Tagline**, **About**, **Photo**, **Links** (one per line; only https). **Contact email**, **Contact phone** and **Team notes** never reach the website. **No.** is automatic.
+- The kinds of stall on the page (`KINDS` in `festival.html`) must match the Category choices in Airtable.
+- Copied the same way (`showcase.mjs`); photos through `residency-photo.mjs`.
 
 ## Residencies picked later (early bird)
 
@@ -105,6 +118,10 @@ In Airtable you can rename columns and add new ones freely. Don't delete or chan
 - The table **Live speakers** feeds `site/speakers.html` and the homepage. Add a row (or link one from **Speaker applications** in **Application**: their name, bio, photo, links and topic fill anything left empty) and set **Status** to *Live*. *Draft* and *Hidden* rows stay off the website.
 - **Order** sets the order on the page (lowest first). **Day** and **Time** show when the talk is; leave them empty while they're not decided.
 - Copied the same way as Live residencies (`netlify/lib/speakers.mjs`, every 10 minutes and when a page loads and the copy is more than 3 minutes old). Photos go through `residency-photo.mjs`. No email or phone ever reaches the website.
+
+## Page not found
+
+- `site/404.html` is shown by Netlify for any address that doesn't exist. Its links start with `/` so they work from any depth.
 
 ## The programme (agenda)
 

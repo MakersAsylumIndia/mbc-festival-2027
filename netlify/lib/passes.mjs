@@ -20,6 +20,7 @@
 import crypto from 'node:crypto';
 import { TICKETS, telKey, expName } from './core.mjs';
 import { getJSON, setJSON, remove, takeLock, dropLock } from './store.mjs';
+import { hasSubs } from './submissions.mjs';
 
 export function secret() { var s = process.env.MBC_SECRET || ''; return s.length >= 32 ? s : ''; }
 /* never sign with an empty or short key: without MBC_SECRET nothing can be signed or checked */
@@ -162,8 +163,8 @@ async function makeCodeNow(email) {
   var sends = (old.sends || []).filter(function (t) { return now - t < 3600e3; });
   if (sends.length && now - sends[sends.length - 1] < RESEND_S * 1000) return { wait: RESEND_S };
   if (sends.length >= PER_HOUR) return { wait: 3600 };
-  /* emails with no pass get the same waits as real ones (so the answers give nothing away), but no code */
-  if (!person && !isTeam(email)) { sends.push(now); await setJSON('otp/' + email, { sends: sends }); return { skip: true }; }
+  /* emails with no pass (and no form sent from the website) get the same waits as real ones (so the answers give nothing away), but no code */
+  if (!person && !isTeam(email) && !(await hasSubs(email))) { sends.push(now); await setJSON('otp/' + email, { sends: sends }); return { skip: true }; }
   var code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
   sends.push(now);
   await setJSON('otp/' + email, { h: codeHash(email, code), x: now + CODE_MIN * 60e3, tries: 0, sends: sends });

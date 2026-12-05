@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Make Break Create 2027">
+<meta property="og:title" content="The Festival · Make Break Create 2027">
+<meta property="og:description" content="The Festival, 23–24 January 2027, Moira, Goa: the headline artists and the makers, crafts and food at the stalls.">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
+<meta name="twitter:card" content="summary_large_image">
+<title>The Festival · Make Break Create 2027</title>
+<meta name="description" content="The Festival, 23–24 January 2027, Moira, Goa: the headline artists and the makers, crafts and food at the stalls.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="stylesheet" href="legal.css">
+<link rel="stylesheet" href="browse.css">
+<link rel="stylesheet" href="ma-logo.css">
+<style>
+.fe-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.fe-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.fe-days li{padding:16px 18px;border:2px solid var(--line);background:var(--card);box-shadow:5px 5px 0 var(--y)}
+.fe-days b{display:block;font:800 20px/1.2 Unbounded,sans-serif;margin-bottom:6px}
+.fe-days p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.5}
+.act .cd-img{aspect-ratio:1/1}
+.act .cd-img img{object-position:50% 25%}
+.when{font:700 11.5px 'JetBrains Mono',monospace;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<!-- The Festival (23–24 Jan): the headline artists and the stalls. Everything comes from the Airtable
+     table "Festival line-up" (through /.netlify/functions/lineup): only rows with Status Live show,
+     and never the contact email or phone. festival.html#act-3 / #stall-5 opens one. -->
+<header class="top">
+  <div class="wrap nav" style="max-width:1240px">
+    <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
+    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+    <nav class="sub" aria-label="Programme"><a href="programme.html">PROGRAMME</a><a href="experiments.html">STUDIO EXPERIMENTS</a><a href="speakers.html">SPEAKERS</a><a href="festival.html" aria-current="page">THE FESTIVAL</a><a href="awards.html">AWARDS</a></nav>
+    <a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>HOME</span></a>
+    <button class="ib" id="theme" type="button" aria-label="Switch between light and dark">
+      <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+      <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section class="hero sm"><div class="wrap" style="max-width:1240px">
+    <span class="kick">// THE FESTIVAL · SAT 23 + SUN 24 JAN 2027 · MOIRA, GOA</span>
+    <h1 class="u">The Festival</h1>
+    <p>Two days open to everyone: a market of makers, crafts and food, talks, the Maker Awards, and live music into the night. Come for a day with a Festival day pass; residents are in for both.</p>
+    <div class="fe-cta"><a class="btn y" href="tickets.html">GET A DAY PASS <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="programme.html#d23">SEE THE TIMES</a></div>
+  </div></section>
+
+  <section class="wrap sec" aria-labelledby="dH">
+    <span class="kick">// TWO DAYS</span>
+    <h2 class="u" id="dH">What's on</h2>
+    <ul class="fe-days">
+      <li><b>Sat 23 Jan</b><p>10 AM to 6 PM: the maker market, workshops and round tables. From 7 PM: the live gig and after-party.</p></li>
+      <li><b>Sun 24 Jan</b><p>10 AM to 5 PM: demo day, with every <a href="experiments.html" style="text-decoration:underline">Studio Experiment</a> showing what it made, plus <a href="speakers.html" style="text-decoration:underline">talks and panels</a>. From 6 PM: the <a href="awards.html" style="text-decoration:underline">Maker Awards</a>.</p></li>
+    </ul>
+  </section>
+
+  <section class="wrap sec" id="headliners" aria-labelledby="hH">
+    <span class="kick">// HEADLINERS</span>
+    <h2 class="u" id="hH">Playing at The Festival</h2>
+    <p class="lead" id="hLead">The artists playing The Festival.</p>
+    <div class="flt" id="hFlt" role="group" aria-label="Show a day"></div>
+    <ul class="cg" id="acts" aria-live="polite"><li class="kick">LOADING…</li></ul>
+  </section>
+
+  <section class="wrap sec" id="stalls" aria-labelledby="sH" style="padding-bottom:80px">
+    <span class="kick">// STALLS</span>
+    <h2 class="u" id="sH">At the stalls</h2>
+    <p class="lead" id="sLead">Makers, craftspeople and cooks selling and showing their work.</p>
+    <div class="flt" id="sFlt" role="group" aria-label="Show a kind of stall"></div>
+    <ul class="cg" id="stallGrid" aria-live="polite"><li class="kick">LOADING…</li></ul>
+    <p class="tip">Want a stall at The Festival? <a href="contact.html" style="text-decoration:underline">Write to us</a>.</p>
+  </section>
+</main>
+<footer data-theme="dark">
+  <div class="wrap">
+    <div class="ft">
+      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+      <nav aria-label="Footer"><a href="programme.html">PROGRAMME</a><a href="speakers.html">SPEAKERS</a><a href="awards.html">AWARDS</a><a href="tickets.html">TICKETS</a><a href="contact.html">CONTACT</a></nav>
+    </div>
+    <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
+    <p class="credits">A MAKER'S ASYLUM FESTIVAL · MOIRA, GOA · 18–24 JAN 2027</p>
+  </div>
+</footer>
+<script src="kit.js"></script>
+<script>
+var K = MBC_KIT, ic = K.ic, esc = K.esc;
+K.theme();
+/* the kinds of stall (must match the Category choices in the Airtable table "Festival line-up") */
+var KINDS = ['Makers & hardware', 'Craft & textiles', 'Art & prints', 'Books & zines', 'Food & drink', 'Repair & reuse', 'Other'];
+var NEON = ['y', 'or', 'rd', 'pu', 'gr', 'y', 'or'];
+var DAYS = ['Sat 23 Jan', 'Sun 24 Jan'];
+function kindColour(k) { var i = KINDS.indexOf(k); return 'var(--' + NEON[i < 0 ? 6 : i] + ')'; }
+function when(x) { return [x.day === 'Both days' ? 'Sat 23 + Sun 24 Jan' : x.day, x.time].filter(Boolean).join(' · '); }
+function dayN(x) { var i = DAYS.indexOf(x.day); return i < 0 ? 2 : i; }
+
+/* Shown only on a preview copy (no server): a sample line-up, so the page can be checked. */
+var DEMO = [
+  { n: 1, type: 'act', name: 'Sample Band', genre: 'Live electronic · Goa', day: 'Sat 23 Jan', time: '20:00', tagline: 'Sample text.', about: 'Sample text. Synths, field recordings and a drummer.', links: ['https://example.org'], photo: '' },
+  { n: 2, type: 'act', name: 'Second Artist', genre: 'Folk · Konkani', day: 'Sun 24 Jan', time: '19:30', tagline: '', about: 'Sample text.', links: [], photo: '' },
+  { n: 3, type: 'act', name: 'Closing DJ', genre: 'DJ set', day: 'Both days', time: '22:00', tagline: '', about: '', links: [], photo: '' },
+  { n: 4, type: 'stall', name: 'Sample Stall', category: 'Makers & hardware', day: 'Both days', tagline: 'Sample text. Kits for your first robot.', about: 'Sample text.', links: [], photo: '' },
+  { n: 5, type: 'stall', name: 'Handloom Corner', category: 'Craft & textiles', day: 'Sat 23 Jan', tagline: 'Sample text. Woven in Goa.', about: '', links: [], photo: '' },
+  { n: 6, type: 'stall', name: 'Poee Stop', category: 'Food & drink', day: 'Both days', tagline: 'Sample text. Goan bread and chai.', about: '', links: [], photo: '' }
+];
+
+function card(x) {
+  var w = when(x);
+  return '<span class="cd-img">' + (x.photo ? K.pic(x.photo, 640, '', ' loading="lazy"') : ic(x.type === 'act' ? 'music' : 'store')) + '</span>' +
+    '<span class="cd-b">' + (x.type === 'act' ? (w ? '<span class="when">' + esc(w.toUpperCase()) + '</span>' : '') : x.category ? '<span class="chip" style="background:' + kindColour(x.category) + ';color:#0D0D12">' + esc(x.category.toUpperCase()) + '</span>' : '') +
+    '<b>' + esc(x.name) + '</b>' + (x.type === 'act' && x.genre ? '<small>' + esc(x.genre) + '</small>' : x.day ? '<small>' + esc(when({ day: x.day })) + '</small>' : '') +
+    (x.tagline ? '<p>' + esc(x.tagline) + '</p>' : '') + '<span class="cd-more">MORE ' + ic('arrow') + '</span></span>';
+}
+function render(x) {
+  var links = (x.links || []).filter(K.safeLink), w = when(x);
+  return '<div class="dt-img' + (x.type === 'act' ? ' sp' : '') + '">' + (x.photo ? K.pic(x.photo, 1400, 'Photo of ' + x.name) + '<button type="button" data-pics aria-label="See the photo larger"></button>' : ic(x.type === 'act' ? 'music' : 'store')) + '</div>' +
+    '<div class="dt-b">' +
+      '<div class="dt-h">' + (x.type === 'act' ? '<span class="chip p">HEADLINER</span>' : x.category ? '<span class="chip" style="background:' + kindColour(x.category) + ';color:#0D0D12">' + esc(x.category.toUpperCase()) + '</span>' : '<span class="chip">STALL</span>') +
+        '<h2 class="u" tabindex="-1">' + esc(x.name) + '</h2>' + (x.genre || x.tagline ? '<p class="talk">' + esc(x.genre || x.tagline) + '</p>' : '') + '</div>' +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + esc((w || 'Day to be announced').toUpperCase()) + '</li><li>' + ic('pin') + 'MOIRA, GOA</li></ul>' +
+        '<a class="btn y" href="tickets.html">GET A DAY PASS ' + ic('arrow') + '</a></div>' +
+      (x.genre && x.tagline ? '<section class="dt-sec"><p>' + esc(x.tagline) + '</p></section>' : '') +
+      (x.about ? '<section class="dt-sec"><h3>' + (x.type === 'act' ? 'ABOUT THE ARTIST' : 'ABOUT THE STALL') + '</h3>' + K.paras(x.about) + '</section>' : '') +
+      (links.length ? '<section class="dt-sec"><h3>FIND THEM</h3><ul class="lk">' + links.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + ic('link') + esc(K.linkText(u)) + '</a></li>'; }).join('') + '</ul></section>' : '') +
+    '</div>';
+}
+function after(x, dlg) { var b = dlg.querySelector('button[data-pics]'); if (b) b.addEventListener('click', function () { K.view([x.photo], 0, 'Photo of ' + x.name); }); }
+
+function start(list, sample) {
+  var acts = list.filter(function (x) { return x.type === 'act'; }).sort(function (a, b) { return dayN(a) - dayN(b) || String(a.time || '').localeCompare(String(b.time || '')); });
+  var stalls = list.filter(function (x) { return x.type === 'stall'; });
+  var note = sample ? ' (Sample data: preview.)' : '';
+  if (acts.length) {
+    document.getElementById('hLead').textContent = 'The artists playing The Festival. Tap one for more.' + note;
+    K.grid({ items: acts, box: document.getElementById('acts'), filters: document.getElementById('hFlt'),
+      cats: DAYS.map(function (d) { return { name: d, label: d }; }), match: function (x, d) { return x.day === d || x.day === 'Both days'; },
+      key: function (x) { return 'act-' + x.n; }, name: function (x) { return x.name; }, color: function () { return 'var(--pu)'; },
+      card: card, render: render, after: after, title: 'The Festival · Make Break Create 2027' });
+    document.getElementById('acts').classList.add('act');
+  } else {
+    document.getElementById('hFlt').hidden = true;
+    document.getElementById('acts').outerHTML = '<div class="empty"><p>The headline artists will be announced soon.</p></div>';
+  }
+  if (stalls.length) {
+    document.getElementById('sLead').textContent = stalls.length + ' stall' + (stalls.length > 1 ? 's' : '') + ': makers, craftspeople and cooks selling and showing their work. Tap one for more.' + note;
+    K.grid({ items: stalls, box: document.getElementById('stallGrid'), filters: document.getElementById('sFlt'),
+      cats: KINDS.filter(function (k) { return stalls.some(function (x) { return x.category === k; }); }).map(function (k) { return { name: k, label: k }; }),
+      catOf: function (x) { return x.category; }, key: function (x) { return 'stall-' + x.n; }, name: function (x) { return x.name; },
+      color: function (x) { return kindColour(x.category); }, card: card, render: render, after: after, title: 'The Festival · Make Break Create 2027' });
+  } else {
+    document.getElementById('sFlt').hidden = true;
+    document.getElementById('stallGrid').outerHTML = '<div class="empty"><p>The stalls are being confirmed. Check back soon.</p></div>';
+  }
+}
+
+var timer = setTimeout(function () { done(null); }, 6000), finished = false;
+function done(d) {
+  if (finished) return; finished = true; clearTimeout(timer);
+  if (d && Array.isArray(d.list)) return start(d.list, false);
+  if (!/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) return start(DEMO, true);   /* preview copies: sample data */
+  ['acts', 'stallGrid'].forEach(function (id) { document.getElementById(id).innerHTML = '<li class="empty" style="grid-column:1/-1"><p>The line-up couldn\'t load just now.</p><button class="btn" type="button" onclick="location.reload()">TRY AGAIN</button></li>'; });
+}
+fetch('/.netlify/functions/lineup', { headers: { Accept: 'application/json' } })
+  .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+  .then(done, function () { done(null); });
+</script>
+</body>
+</html>

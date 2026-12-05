@@ -3,7 +3,10 @@
    Each form is described once here. The page (form-kit.js) draws it from this description,
    and the server (netlify/functions/submit-form.mjs) checks the answers with the same rules,
    so the two can't disagree. Answers go to Airtable (tables listed in netlify/lib/airtable.mjs,
-   FORM_TABLES); nothing from these forms is shown on the website.
+   FORM_TABLES). Only Maker Awards nominations the team ticks "Show on website" appear on the
+   website (awards.html), never with the nominator's name or contact details.
+   Whoever sent a form can log in with its email (My pass) to see it and change it until the
+   form closes.
 
    Changing a question's wording here is safe. Adding a question also needs a column in its
    Airtable table and a line in FORM_TABLES (npm test fails if one is missing). A choice
@@ -17,7 +20,10 @@
    req: must be answered (when shown). min / max: characters for text, the value for numbers.
    show: { k: <other field>, in: [answers] } shows the field (or, on a section, the whole
    section) only after one of those answers; a hidden field's answer is dropped.
-   closes: last day (India time), or null for always open.
+   closes: last day (India time), or null for always open. After it, the form can't be sent
+   or changed.
+   consent: the wording of the tick box at the end, when it isn't the usual one.
+   noun / named: how My pass lists someone's answers (e.g. "Talk proposal" and the topic).
 
    The space questions (SPACE below) are shared: Host a studio asks them on their own, and a
    Studio Experiment proposal asks them when the host says they have a space. Either way the
@@ -40,9 +46,19 @@
       { k: 'spacePhotos', t: 'photos', kind: 'space', label: 'Photos of the space', hint: 'Inside, outside, the work areas and the equipment.', req: true, min: 2, max: 10, edge: 2000 }
     ];
   }
+  /* The Maker Awards categories: the nomination form asks for one, and the Maker Awards page
+     filters by them. Placeholder wording until the awards are announced. The names must match
+     the Category choices in the Airtable table Award nominations. */
+  var AWARDS = [
+    { name: 'Community Impact', short: 'Community', about: 'Projects that make life better for a neighbourhood, a village or a group of people, and that the people themselves helped shape.' },
+    { name: 'Open Source & Open Hardware', short: 'Open source', about: 'Designs, code and files shared openly so anyone can build, fix or improve on them.' },
+    { name: 'Sustainability & Repair', short: 'Repair', about: 'Things that waste less: repaired, reused, remade, or designed to last and be fixed.' },
+    { name: 'Young Maker (under 25)', short: 'Young maker', about: 'Made by someone under 25 (or a team of them): school, college or self-taught.' },
+    { name: 'Craft & Material Innovation', short: 'Craft', about: 'New takes on traditional crafts and materials: textiles, wood, clay, metal, bamboo, and the tools to work them.' }
+  ];
   var FORMS = {
     apply: {
-      ref: 'APP', closes: '2026-12-24',
+      ref: 'APP', closes: '2026-12-24', noun: 'Studio Experiment proposal', named: 'title',
       page: { title: 'Propose a Studio Experiment', kick: '// APPLY · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'SEND MY PROPOSAL', back: 'index.html#experiments',
         intro: ['Run a five-day residency at Make Break Create, 18–22 January 2027, for people who bought a Resident pass to build with you.',
           'The team reads every proposal and talks it through with you before anything goes on the website.'] },
@@ -79,7 +95,7 @@
     },
 
     host: {
-      ref: 'SPC', closes: '2026-12-24',
+      ref: 'SPC', closes: '2026-12-24', noun: 'Studio offer', named: 'spaceName',
       page: { title: 'Host a studio', kick: '// HOST A STUDIO · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'OFFER THIS SPACE', back: 'index.html#experiments',
         intro: ['Have a workshop, studio, barn, courtyard or hall in or near Moira? Lend it to a Studio Experiment: a group of makers building together for five days, 18–22 January 2027.',
           'The team looks at every space, usually with a visit, and agrees everything with you before anything goes on the website.'] },
@@ -97,10 +113,11 @@
     },
 
     nominate: {
-      ref: 'NOM', closes: null,
+      ref: 'NOM', closes: '2027-01-11', noun: 'Maker Awards nomination', named: 'name',
       page: { title: 'Nominate a maker', kick: '// MAKER AWARDS · SUN 24 JAN · MOIRA, GOA', send: 'SEND THE NOMINATION',
-        intro: ['For independent makers who build things that matter. Nominate your own project or someone else’s.',
-          'Every nomination is read by the team. Nominees are invited to the festival, and a jury picks the winners, announced on Sunday 24 January.'] },
+        intro: ['For independent makers who build things that matter. Nominate your own project or someone else’s, in one of five categories (see the <a href="awards.html">Maker Awards</a>).',
+          'Every nomination is read by the team. Nominations the team shortlists may be shown on the Maker Awards page (the project, never your name or contact details). Nominees are invited to the festival, and a jury picks the winners, announced on Sunday 24 January.'] },
+      consent: 'The Make Break Create team may contact me about this nomination, and may show the project (not my name or contact details) on the Maker Awards page.',
       sections: [
         { h: 'About you', sub: 'Who is sending the nomination. We’ll only contact you about it.', fields: [
           { k: 'by', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name' },
@@ -109,6 +126,7 @@
           { k: 'own', t: 'choice', label: 'Is it your own project?', req: true, opts: ['Yes, it\'s mine', 'No, someone else\'s'], full: true, err: 'Tell us whether it’s your own project.' }
         ] },
         { h: 'The project', sub: 'What it is and why it matters.', fields: [
+          { k: 'category', t: 'choice', label: 'Which award category?', hint: 'Pick the one it fits best. The team may move it to another.', req: true, opts: AWARDS.map(function (a) { return a.name; }), full: true, err: 'Choose an award category.' },
           { k: 'name', t: 'text', label: 'Name of the project', req: true, max: 120, full: true, err: 'Add the name of the project.' },
           { k: 'makers', t: 'textarea', label: 'Maker or makers', hint: 'Names, one per line. Add how to reach them if you know (email, phone, Instagram).', req: true, min: 2, max: 1500, rows: 3, full: true, err: 'Add the maker or makers.' },
           { k: 'desc', t: 'textarea', label: 'Description', hint: 'What it is, how it works, what it’s made of.', req: true, min: 40, max: 4000, rows: 5, full: true, count: true, err: 'Describe the project (a few sentences at least).' },
@@ -126,7 +144,7 @@
     },
 
     speak: {
-      ref: 'SPK', closes: null,
+      ref: 'SPK', closes: '2027-01-03', noun: 'Talk proposal', named: 'topic',
       page: { title: 'Speak at Make Break Create', kick: '// TALKS · BREAKFAST TALKS + THE FESTIVAL · MOIRA, GOA', send: 'SEND MY TALK',
         intro: ['Breakfast talks every morning for residents, and talks at The Festival on 23–24 January.',
           'Tell us what you’d like to talk about. The team reads every proposal and talks it through with you before anything goes on the website.'] },
@@ -150,7 +168,7 @@
     },
 
     volunteer: {
-      ref: 'VOL', closes: null,
+      ref: 'VOL', closes: '2027-01-11', noun: 'Volunteer sign-up', named: '',
       page: { title: 'Volunteer', kick: '// VOLUNTEER · 18–24 JAN 2027 · MOIRA, GOA', send: 'SIGN ME UP',
         intro: ['Help us run seven days of making: setting up studios, welcoming people, running the market and the talks, and everything in between.',
           'Tell us a little about yourself and we’ll get in touch.'] },
@@ -175,7 +193,7 @@
     },
 
     partner: {
-      ref: 'PAR', closes: null,
+      ref: 'PAR', closes: '2027-01-24', noun: 'Partner enquiry', named: 'org',
       page: { title: 'Partner with us', kick: '// PARTNERS + SPONSORS · MAKE BREAK CREATE 2027', send: 'SEND',
         intro: ['Sponsor or fund Make Break Create: seven days of making in Moira, Goa, run by Maker’s Asylum.',
           'Tell us about your organisation and what you have in mind. We’ll get in touch to talk it through.'] },
@@ -298,7 +316,12 @@
     return { errors: e, data: d, photos: ph, bad: bad };
   }
 
-  var api = { forms: FORMS, check: check, fields: all, map: MAP, coordsFromLink: coordsFromLink, inIndia: inIndia };
+  /* is the form still open on this day? (YYYY-MM-DD, India time) */
+  function isOpen(key, today) { var f = FORMS[key]; return !!f && (!f.closes || today <= f.closes); }
+  /* today's date in India, YYYY-MM-DD */
+  function todayIST(now) { return new Date((now || Date.now()) + 5.5 * 3600e3).toISOString().slice(0, 10); }
+
+  var api = { forms: FORMS, awards: AWARDS, isOpen: isOpen, todayIST: todayIST, check: check, fields: all, map: MAP, coordsFromLink: coordsFromLink, inIndia: inIndia };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MBC_FORMS = api;
 })(this);

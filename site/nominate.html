@@ -124,6 +124,7 @@ textarea.in{min-height:110px;resize:vertical}
 .done p{color:var(--ink2);margin:0 0 12px}
 .done code{font:700 15px 'JetBrains Mono',monospace;background:var(--y);color:#0D0D12;padding:3px 7px}
 .closed{padding:56px 0 96px}
+.editbar{border:2px solid var(--line);border-left:6px solid var(--y);background:var(--card);padding:14px 16px;margin:0 0 24px;font-size:14.5px;line-height:1.5}.editbar p{margin:0 0 6px}.editbar p:last-child{margin:0}.editbar a:not(.btn){text-decoration:underline}.editbar .btn{margin-top:6px}
 .prev{border:2px dashed var(--line);padding:10px 12px;margin:0 0 20px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
 footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px solid var(--line)}
 .ft{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
@@ -151,7 +152,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   <div class="wrap nav">
     <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
     <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
-    <a class="back" href="undefined"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>BACK TO THE FESTIVAL</span></a>
+    <a class="back" href="awards.html"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>MAKER AWARDS</span></a>
     <button class="ib" id="theme" type="button" aria-label="Switch between light and dark">
       <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
       <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
@@ -164,8 +165,9 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   <div class="wrap">
     <span class="kick">// MAKER AWARDS · SUN 24 JAN · MOIRA, GOA</span>
     <h1 class="u">Nominate a maker</h1>
-    <p>For independent makers who build things that matter. Nominate your own project or someone else’s.</p>
-    <p>Every nomination is read by the team. Nominees are invited to the festival, and a jury picks the winners, announced on Sunday 24 January.</p>
+    <p>For independent makers who build things that matter. Nominate your own project or someone else’s, in one of five categories: <a href="awards.html#categories" style="text-decoration:underline">see the Maker Awards</a>.</p>
+    <p>Every nomination is read by the team. Shortlisted nominations may be shown on the Maker Awards page (the project, never your name or contact details). Nominees are invited to the festival, and a jury picks the winners, announced on Sunday 24 January.</p>
+    <p><b id="closes"></b></p>
     <ol class="steps" id="steps" aria-label="Parts of the form"></ol>
   </div>
 </section>

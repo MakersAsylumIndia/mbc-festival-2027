@@ -102,6 +102,9 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
 .acts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .done{font:400 12px/1.4 'JetBrains Mono',monospace;color:var(--ink2)}
 .rule{margin:0 0 16px;padding:10px 12px;background:var(--bg2);border-left:4px solid var(--rd);font-size:13.5px;color:var(--ink2);max-width:720px}
+.tkt .acts .btn{margin:0}
+.st-open{color:var(--ink)}
+#forms{scroll-margin-top:90px}
 .empty{border:2px dashed var(--line);padding:24px;max-width:640px;color:var(--ink2)}
 .team{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;padding:16px 20px;margin-bottom:28px;max-width:720px}
 .team p{margin:0}
@@ -145,9 +148,9 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
         <div class="row2"><button class="lnk" type="button" data-other>NOT YOU? USE ANOTHER EMAIL</button></div>
       </form>
       <form id="fEmail" novalidate hidden>
-        <span class="chip y">PASS HOLDERS + BUYERS</span>
+        <span class="chip y">PASS HOLDERS, BUYERS + ANYONE WHO SENT US A FORM</span>
         <h2>Log in</h2>
-        <p>Enter the email or phone number on your pass (or the email you booked with) and we'll send you a 6-digit code: by email, or on WhatsApp for a phone number. No password needed.</p>
+        <p>Enter the email or phone number on your pass (or the email you booked with, or sent a form from) and we'll send you a 6-digit code: by email, or on WhatsApp for a phone number. No password needed.</p>
         <label class="k" for="email">EMAIL OR PHONE</label>
         <input class="em" id="email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="name@example.com or +91 98765 43210" required>
         <p class="msg" data-m aria-live="polite"></p>
@@ -189,6 +192,13 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
         <p>Everyone on your booking gets their own pass email and logs in to claim their QR code. You can fix a ticket's email or phone, for example a typo; we'll email both the old and the new address.</p>
         <p class="rule">Passes can't be transferred, so names and dates of birth can't be changed. If a name is spelt wrong, <a href="contact.html">write to us</a>.</p>
         <div id="orderList"></div>
+      </div>
+
+      <!-- forms they sent from the website (proposals, nominations, talks, volunteering, partners) -->
+      <div class="mod" id="forms" hidden>
+        <h2>Your forms</h2>
+        <p>What you've sent us from the website. Open one to see your answers; you can change them until the form closes.</p>
+        <ul class="tks" id="formList"></ul>
       </div>
       <p class="note" data-demo hidden>PREVIEW: this is sample data. <button class="lnk" type="button" id="flip"></button> · <a href="team.html">See the team scanner</a></p>
     </section>
@@ -332,9 +342,14 @@ document.getElementById('theme').addEventListener('click', function () {
     document.querySelectorAll('[data-demo]').forEach(function (n) { n.hidden = !demo; });
     $('[data-email]').textContent = me.email;
     $('#teamBar').hidden = !me.team;
-    $('#title').textContent = me.passes.length > 1 ? 'My passes' : 'My pass';
-    $('#passes').innerHTML = me.passes.length ? me.passes.map(passCard).join('') :
-      '<div class="empty">' + (me.orders.length ? 'There\'s no pass on this email: you booked for other people. Each of them gets a pass email and claims their own QR code.' : 'There\'s no pass on this email.') + '</div>';
+    var forms = me.forms || [], formsOnly = !me.passes.length && !me.orders.length && forms.length;
+    $('#title').textContent = formsOnly ? 'My forms' : me.passes.length > 1 ? 'My passes' : 'My pass';
+    $('#lede').textContent = formsOnly ? 'What you\'ve sent us from the website. Change your answers until each form closes.' : 'Your pass and its QR code. Show the QR code to the MBC team at meals, activities and The Festival.';
+    $('#passes').innerHTML = me.passes.length ? me.passes.map(passCard).join('') : formsOnly ? '' :
+      '<div class="empty">' + (me.orders.length ? 'There\'s no pass on this email: you booked for other people. Each of them gets a pass email and claims their own QR code.' : 'There\'s no pass on this email.') + ' <a href="tickets.html" style="text-decoration:underline">Get tickets</a></div>';
+    $('#forms').hidden = !forms.length;
+    $('#formList').innerHTML = forms.map(formCard).join('');
+    if (location.hash === '#forms' && forms.length) setTimeout(function () { $('#forms').scrollIntoView(); }, 50);
     $('#tip').hidden = !me.passes.length;
     var own = me.passes.some(function (p) { return p.kind !== 'child'; });
     $('#waMod').hidden = !own && !me.orders.length;
@@ -455,6 +470,15 @@ document.getElementById('theme').addEventListener('click', function () {
       });
     }
   });
+  /* one form they sent: what it is, when, and a link to see (and, while it's open, change) the answers */
+  function formCard(x) {
+    var when = 'Sent ' + fmtDate(String(x.at).slice(0, 10)) + (x.edited ? ' · changed ' + fmtDate(String(x.edited).slice(0, 10)) : '');
+    return '<li class="tkt"><div class="tkt-h"><b>' + esc(x.noun) + '</b><code>' + esc(x.ref) + '</code></div><dl>' +
+      (x.name ? '<dt>' + (x.form === 'volunteer' ? 'AREA' : 'TITLE') + '</dt><dd>' + esc(x.name) + '</dd>' : '') +
+      '<dt>SENT</dt><dd>' + esc(when.replace(/^Sent /, '')) + '</dd>' +
+      '<dt>CHANGES</dt><dd class="' + (x.open ? 'st-open' : 'lockd') + '">' + (x.open ? (x.closes ? 'Open until ' + esc(fmtDate(x.closes)) : 'Open') : 'Closed on ' + esc(fmtDate(x.closes))) + '</dd></dl>' +
+      '<div class="acts"><a class="btn sm' + (x.open ? ' y' : '') + '" href="' + esc(x.form) + '.html?edit=' + encodeURIComponent(x.ref) + '">' + (x.open ? 'SEE + CHANGE' : 'SEE ANSWERS') + '</a></div></li>';
+  }
   function fmtDate(d) { var p = String(d || '').split('-'), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return p.length === 3 ? +p[2] + ' ' + m[+p[1] - 1] + ' ' + p[0] : d; }
   function orderBlock(o, oi) {
     return '<p class="kick">BOOKING ' + esc(o.ref) + (o.cancelled ? ' · CANCELLED ' + fmtDate(String(o.cancelled).slice(0, 10)) : '') + '</p><ul class="tks">' + o.tickets.map(function (t, ti) {
@@ -539,10 +563,15 @@ document.getElementById('theme').addEventListener('click', function () {
         { kind: 'child', name: 'Kabir Rao', dob: '2017-05-20', meal: true, stay: true },
         { i: 0, kind: 'day', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 98200 99887', day: 'Saturday 23 Jan' }] };
       var pick = DEMO.picked ? null : { soft: '2026-12-21', by: '2026-12-23', open: !/closed/.test(location.search), grace: /grace/.test(location.search), studios: DEMO.studios.map(function (x, i) { return { n: i + 1, label: x[0], left: x[1] }; }) };
+      var forms = [
+        { ref: 'NOM-3F9A21C0', form: 'nominate', noun: 'Maker Awards nomination', name: 'Solar dryer for fish', at: '2026-12-02T09:10:00Z', edited: '2026-12-05T17:40:00Z', closes: '2027-01-11', open: true },
+        { ref: 'SPK-77B0E5D2', form: 'speak', noun: 'Talk proposal', name: 'Repair as a public service', at: '2026-11-28T11:00:00Z', edited: null, closes: '2027-01-03', open: true },
+        { ref: 'APP-0C1D2E3F', form: 'apply', noun: 'Studio Experiment proposal', name: 'Soft circuits on handloom', at: '2026-11-20T08:00:00Z', edited: null, closes: '2026-12-04', open: false }];
+      if (/forms/.test(location.search)) return { email: DEMO.email || 'nina@example.com', team: false, whatsapp: false, passes: [], orders: [], pick: null, forms: forms };
       return DEMO.role === 'buyer'
         ? { email: DEMO.email || 'meera.k@example.com', team: false, whatsapp: true, passes: [kabir], orders: [order], pick: pick }
         : /daypass/.test(location.search) ? { email: 'ravi@example.com', team: false, whatsapp: false, orders: [], pick: null, passes: [{ id: 'P-DAY2027X', kind: 'day', name: 'Ravi Shah', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: '', day: 'Saturday 23 Jan', qr: QR, today: {} }] }
-        : { email: DEMO.email || 'asha.rao@example.com', team: false, whatsapp: false, passes: [asha, kabir], orders: [], pick: pick };
+        : { email: DEMO.email || 'asha.rao@example.com', team: false, whatsapp: false, passes: [asha, kabir], orders: [], pick: pick, forms: forms.slice(0, 1) };
     },
     session: false,
     call: function (name, b) {

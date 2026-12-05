@@ -155,5 +155,85 @@
     return { show: show };
   }
 
-  root.MBC_KIT = { ic: ic, esc: esc, paras: paras, pic: pic, picSrc: picSrc, initials: initials, linkText: linkText, safeLink: safeLink, theme: theme, view: view, browse: browse, ICON: ICON };
+  /* Cards in a grid, filter buttons above them, and the full details in a pop-up (with
+     previous/next through the cards shown, arrow keys and swipe). Used by the Maker Awards and
+     The Festival pages. The address (#key) opens a card, so it can be shared.
+       o.items   the list;  o.key(item) its id for the address;  o.name(item) short name
+       o.box     element for the cards;  o.card(item) the inner HTML of one card (a button)
+       o.render(item) the pop-up's HTML (a .dt article's inside)
+       o.filters element for the buttons; o.cats [{ name, label }]; o.catOf(item) its category name
+                 (or o.match(item, name) when an item can be in more than one)
+       o.title   page title (after the item's name while one is open)
+       o.color(item) optional: the card's accent colour (CSS)
+       o.after(item, dialog) after a pop-up is drawn (e.g. to wire photos) */
+  function grid(o) {
+    var cat = '', shown = o.items, dlg, cur = -1, base = document.title;
+    function inCat(it, c) { return !c || (o.match ? o.match(it, c) : o.catOf(it) === c); }
+    function count(c) { return o.items.filter(function (it) { return inCat(it, c); }).length; }
+    if (o.filters && o.cats && o.cats.length) {
+      o.filters.innerHTML = [{ name: '', label: 'All' }].concat(o.cats).map(function (c) {
+        var n = count(c.name);
+        return '<button type="button" data-cat="' + esc(c.name) + '" aria-pressed="' + (c.name === '' ? 'true' : 'false') + '"' + (n ? '' : ' disabled') + '>' + esc(c.label) + ' <span>' + n + '</span></button>';
+      }).join('');
+      o.filters.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-cat]'); if (!b || b.disabled) return;
+        cat = b.dataset.cat;
+        o.filters.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        draw();
+      });
+    }
+    function draw() {
+      shown = o.items.filter(function (it) { return inCat(it, cat); });
+      o.box.innerHTML = shown.map(function (it, i) {
+        return '<li><button type="button" class="cd" data-i="' + i + '" aria-haspopup="dialog"' + (o.color ? ' style="--c:' + o.color(it) + '"' : '') + '>' + o.card(it) + '</button></li>';
+      }).join('');
+    }
+    function open(i) {
+      if (!shown.length) return;
+      cur = (i + shown.length) % shown.length;
+      var it = shown[cur], prev = shown[(cur - 1 + shown.length) % shown.length], next = shown[(cur + 1) % shown.length];
+      if (!dlg) {
+        dlg = document.createElement('dialog'); dlg.className = 'dd';
+        document.body.appendChild(dlg);
+        dlg.addEventListener('click', function (e) {
+          if (e.target === dlg || e.target.closest('.dd-x')) dlg.close();
+          var a = e.target.closest('a[data-go]'); if (a) { e.preventDefault(); open(cur + +a.dataset.go); }
+        });
+        dlg.addEventListener('keydown', function (e) {
+          if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName || '') || document.querySelector('dialog.pv[open]')) return;
+          if (e.key === 'ArrowLeft') open(cur - 1); if (e.key === 'ArrowRight') open(cur + 1);
+        });
+        dlg.addEventListener('close', function () {
+          if (history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+          document.title = base;
+          var b = o.box.querySelector('[data-i="' + cur + '"]'); if (b) b.focus();
+        });
+        swipe(dlg, function (d) { if (!document.querySelector('dialog.pv[open]')) open(cur + d); });
+      }
+      dlg.setAttribute('aria-label', o.name(it));
+      dlg.innerHTML = '<button class="ib dd-x" type="button" aria-label="Close">' + ic('close') + '</button>' +
+        '<article class="dt"' + (o.color ? ' style="--c:' + o.color(it) + '"' : '') + '>' + o.render(it) + (shown.length > 1 ?
+        '<nav class="pn" aria-label="Previous and next">' +
+          '<a href="#' + esc(o.key(prev)) + '" data-go="-1"><small class="kick">' + ic('back') + ' PREVIOUS</small><b>' + esc(o.name(prev)) + '</b></a>' +
+          '<a href="#' + esc(o.key(next)) + '" data-go="1"><small class="kick">NEXT ' + ic('arrow') + '</small><b>' + esc(o.name(next)) + '</b></a></nav>' : '') +
+        '</article>';
+      if (history.replaceState) history.replaceState(null, '', '#' + o.key(it));
+      document.title = o.name(it) + ' · ' + o.title;
+      if (!dlg.open) dlg.showModal();
+      dlg.scrollTop = 0;
+      var h = dlg.querySelector('h2'); if (h) h.focus({ preventScroll: true });
+      if (o.after) o.after(it, dlg);
+    }
+    o.box.addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) open(+b.dataset.i); });
+    draw();
+    function fromHash() {
+      var h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
+      for (var i = 0; i < shown.length; i++) if (String(o.key(shown[i])) === h) return open(i);
+    }
+    fromHash();
+    addEventListener('hashchange', fromHash);
+    return { open: open };
+  }
+
+  root.MBC_KIT = { ic: ic, esc: esc, paras: paras, pic: pic, picSrc: picSrc, initials: initials, linkText: linkText, safeLink: safeLink, theme: theme, view: view, browse: browse, grid: grid, ICON: ICON };
 })(this);
