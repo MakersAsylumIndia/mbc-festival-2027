@@ -8,7 +8,7 @@ import { listKeys, getJSON, storeName } from '../lib/store.mjs';
 
 export const config = { schedule: '@daily' };
 
-var KEEP = 14, SKIP = /^(otp|otplock|revoked|lock|cancel|rate|pending|watch|alert|refund-seen|reminded)\//;
+var KEEP = 14, SKIP = /^(otp|otplock|revoked|lock|cancel|rate|pending|watch|alert|refund-seen|reminded|img)\//;   /* img/: residency photos, copies of Airtable's */
 
 async function backups() {
   if (globalThis.__MBC_BACKUPS) return globalThis.__MBC_BACKUPS;   /* used by the local tests */

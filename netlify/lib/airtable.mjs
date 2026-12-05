@@ -20,13 +20,18 @@ var T = {
                rzpOrder: 'fldeDldr5L6sFpded', rzpPay: 'fldu244hIKH73l82c', via: 'fld7m1JC7Pjtr2xMw', test: 'fldRK4148mnkQ76yW', updates: 'fldXkIjqfVtwKNCjS' },
   residents: { id: 'tblWU1a68c8wWp82Q', name: 'fldl8LY8BRK7l7AWt', order: 'flddo1y0veAXumLG9', dob: 'fldeskWHt5kRcRh3J', email: 'fldDrL2qLS1hIEy9V', phone: 'fld5kdqU9i2VrJ4kl',
                pincode: 'fldaGznbuV3BS7iti', city: 'fldfzLkTZMThV6ZGV', district: 'fldxfAQaNnFnKzwlw', state: 'fldxMb831HVFfRLDT', country: 'fldDPpXjJl2TlYuuc',
-               exp: 'fldfC2ExZ61nNDzSo', cancelled: 'fldqM6ykTjm6zGWTx', meal: 'fld3f0byWZJ123sG7', stay: 'fldpXggub2FDdDV1S', test: 'fldLQl02AaNzJotQu',
+               res: 'fld0TYNCi3z9plL9L', cancelled: 'fldqM6ykTjm6zGWTx', meal: 'fld3f0byWZJ123sG7', stay: 'fldpXggub2FDdDV1S', test: 'fldLQl02AaNzJotQu',
                pass: 'fldhtxmsEWqG9SorB', claim: 'fldGurrhDvjI5RNHk', claimedAt: 'fldYqmUPm0ILxx2pS' },
   children:  { id: 'tblytutbQKIa8qDcb', name: 'fldYqkjGkoG6BsEe0', order: 'fldtxt4nzq2t3yJDj', dob: 'fldvBhM7pLGmwVRBv', meal: 'fld1rJ9ZYnaIcu3l4', stay: 'fldOUcvUrS8XUgw0O', cancelled: 'fldWyKySChkZZbzp7', test: 'fldidhbWBK0C95cfn', pass: 'fldfswJoEjFSDf46a' },
   dayPasses: { id: 'tblHQ4dRMJ5HI8J2Q', name: 'fldmvnqmI1NLLEFLT', order: 'fldt9zXzfr9PaaoUP', day: 'fldfVVq174T4Fze0J', cancelled: 'fldhwSLQpc8VNEPFn', email: 'fldA9PAxRz7u5a4Lj', phone: 'fldZDkkmmLuC0JUnh', test: 'fldRqsr2QTxLMzgaS',
                pass: 'fldOQUW3DUbFNSgle', claim: 'fldxdffIs1G1TxDQB', claimedAt: 'fld8CLfmIXQf1zi58' },
   checkins:  { id: 'tblUoPppFfiQMsWe5', key: 'fldutecTeW7KRFB7e', pass: 'fldUkRjSDfgZG56vz', name: 'fldXkmaCWZyRL3so7', kind: 'fldZlf5iArZkNswnL', ref: 'fldXobuXqnNQLKIqm',
                point: 'fldxLDqxaXS2mWEP9', day: 'fld8S5kdzrlWoFXk4', at: 'fldCcdu9mmEd72ip9', by: 'flddTbyWsqSWoi1pB', cover: 'fldf6FL7363r3Kn85', paid: 'fldEocU9bpZ9k5wDs', method: 'fldQ7DtuHZaXpzNjF', test: 'fld6MDFT7CjCsM5Fm' },
+  /* the Studio Experiments on the website; Residents → Residency links to these rows */
+  live:      { id: 'tbl3tzBzNBXfmwvGW', name: 'fldChltTYF2rkIUAy', n: 'flddc2bKUqAHGfVod', status: 'fldgnXlT7tFrqQpNo', theme: 'fldrBJYcQOBdwXNFQ', seats: 'fldsTU75laCPJ2uZ2',
+               desc: 'fldlIKUgarYGGhHUZ', leads: 'fldYkPobxgFHZLqAH', photos: 'fldQVu2RWcwZnmCGN', alt: 'fldgtSQOOZBi9FC3K', venue: 'fldMVJr2Su99SRewo', km: 'fldSiaj2BpCAQZIE8',
+               prereq: 'fldXKq9N5p4GPQ2XH', bring: 'flda7NwJW1nrRQXAx', icon: 'flda20VeAhyNKTj8E', x: 'fldbBrjBDZauzUMNN', y: 'fld1HZZ0XmfAYgOfR', hostPhoto: 'fldpF3TNIlgKtgrIo',
+               appHost: 'fldPeqj2FMSq2mPId', appHostPhoto: 'fldUXJEpLPcxfiDHC', appPhotos: 'fldrh5KSUNOkEcN6u' },
   /* Studio Experiment proposals from apply.html, for the team to review */
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
@@ -77,7 +82,7 @@ export async function pushOrder(rec) {
     var f = {}, e = exps[p.experiment - 1];
     f[R.name] = p.name; f[R.order] = link; f[R.dob] = p.dob; f[R.email] = p.email; f[R.phone] = p.phone;
     f[R.pincode] = p.pincode || ''; f[R.city] = p.city || ''; f[R.district] = p.district || ''; f[R.state] = p.state || ''; f[R.country] = p.country || '';
-    f[R.exp] = e ? e.name + ' · ' + e.theme : TICKETS.residency.notChosen; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test; f[R.cancelled] = off(p);
+    f[R.res] = e && e.rec ? [e.rec] : []; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test; f[R.cancelled] = off(p);
     if (p.pass) { f[R.pass] = p.pass; if (secret()) f[R.claim] = claimLink(p.pass); }
     return f;
   }));
@@ -104,21 +109,22 @@ export async function pushClaim(pass) {
 /* a residency picked on My pass (or changed by the team): the row is matched on Pass ID */
 export async function pushResidency(pass) {
   if (!configured()) return;
-  var f = {}; f[T.residents.pass] = pass.id; f[T.residents.exp] = pass.experiment || TICKETS.residency.notChosen;
+  var e = TICKETS.experiments[(pass.expN || 0) - 1];
+  var f = {}; f[T.residents.pass] = pass.id; f[T.residents.res] = pass.experiment && e && e.rec ? [e.rec] : [];
   await upsert(T.residents.id, [T.residents.pass], [f]);
 }
-/* every resident's pass ID and Studio Experiment as Airtable has them (the team changes
-   residencies there). Returns [{ pass, exp }]. */
+/* every resident's pass ID and Residency (the linked Live residencies row) as Airtable has
+   them (the team changes residencies there). Returns [{ pass, rec }]; rec '' = none. */
 export async function residentExps() {
   var out = [], offset = '', R = T.residents;
   do {
-    var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + R.id + '?returnFieldsByFieldId=true&pageSize=100&fields%5B%5D=' + R.pass + '&fields%5B%5D=' + R.exp + (offset ? '&offset=' + encodeURIComponent(offset) : '');
+    var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + R.id + '?returnFieldsByFieldId=true&pageSize=100&fields%5B%5D=' + R.pass + '&fields%5B%5D=' + R.res + (offset ? '&offset=' + encodeURIComponent(offset) : '');
     var r = await fetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
     if (!r.ok) throw new Error('Airtable ' + r.status);
     var d = await r.json();
     (d.records || []).forEach(function (x) {
-      var v = x.fields[R.exp]; if (v && typeof v === 'object') v = v.name;
-      if (x.fields[R.pass]) out.push({ pass: x.fields[R.pass], exp: v || '' });
+      var v = x.fields[R.res];
+      if (x.fields[R.pass]) out.push({ pass: x.fields[R.pass], rec: (Array.isArray(v) && v[0]) || '' });
     });
     offset = d.offset || '';
   } while (offset);
@@ -165,4 +171,36 @@ export async function uploadAppPhoto(recordId, kind, bytes, contentType, filenam
     body: JSON.stringify({ contentType: contentType, filename: filename, file: Buffer.from(bytes).toString('base64') })
   });
   if (!r.ok) { var e = await r.json().catch(function () { return {}; }); throw new Error('Airtable ' + r.status + ' ' + String((e.error && (e.error.type || e.error)) || '').slice(0, 60)); }
+}
+
+/* ---------- Live residencies: the Studio Experiments on the website ---------- */
+
+/* every row, as the website needs it (catalog.mjs turns these into the list). Photos are
+   Airtable attachments: { id, url, type, size, large } (url and large expire after a few hours). */
+export async function liveResidencyRows() {
+  var L = T.live, out = [], offset = '';
+  function photos(v) {
+    return (Array.isArray(v) ? v : []).filter(function (a) { return a && a.id && /^image\//.test(a.type || ''); }).map(function (a) {
+      var th = a.thumbnails || {};
+      return { id: a.id, url: a.url, type: a.type, size: +a.size || 0, large: th.full ? th.full.url : th.large ? th.large.url : '' };
+    });
+  }
+  function text(v) { return v == null ? '' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? (v.name || '') : String(v); }
+  do {
+    var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + L.id + '?returnFieldsByFieldId=true&pageSize=100' + (offset ? '&offset=' + encodeURIComponent(offset) : '');
+    var r = await fetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
+    if (!r.ok) throw new Error('Airtable ' + r.status);
+    var d = await r.json();
+    (d.records || []).forEach(function (x) {
+      var f = x.fields || {}, n = +f[L.n];
+      if (!(n >= 1)) return;
+      out.push({ rec: x.id, n: n, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0,
+        desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
+        icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]),
+        photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]),
+        appHost: text(f[L.appHost]), appHostPhoto: photos(f[L.appHostPhoto]), appPhotos: photos(f[L.appPhotos]) });
+    });
+    offset = d.offset || '';
+  } while (offset);
+  return out;
 }

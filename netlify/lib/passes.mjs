@@ -18,7 +18,7 @@
      revoked/<session id>      a session that logged out
      use/<id>/<day>/<point>    one check-in (meal, activity, entry) */
 import crypto from 'node:crypto';
-import { TICKETS, telKey } from './core.mjs';
+import { TICKETS, telKey, expName } from './core.mjs';
 import { getJSON, setJSON, remove, takeLock, dropLock } from './store.mjs';
 
 export function secret() { var s = process.env.MBC_SECRET || ''; return s.length >= 32 ? s : ''; }
@@ -81,7 +81,7 @@ export async function savePasses(orderId, rec) {
   var exps = TICKETS.experiments, test = !!rec.test, all = [];
   rec.residents.forEach(function (r) { var e = exps[r.experiment - 1];
     all.push({ id: r.pass, kind: 'resident', name: r.name, email: r.email, phone: r.phone, adult: !!r.adult,
-      experiment: e ? e.name + ' · ' + e.theme : '', meal: !!r.meal, stay: !!r.stay }); });
+      experiment: expName(e), expN: e ? r.experiment : 0, meal: !!r.meal, stay: !!r.stay }); });
   rec.children.forEach(function (k) { all.push({ id: k.pass, kind: 'child', name: k.name, meal: !!k.meal, stay: !!k.stay }); });
   rec.dayPasses.forEach(function (d) { all.push({ id: d.pass, kind: 'day', name: d.name, email: d.email, phone: d.phone, day: d.day, meal: false }); });
   var flags = [];

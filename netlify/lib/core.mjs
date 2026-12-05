@@ -5,6 +5,17 @@ import TICKETS from '../../site/tickets-config.js';
 
 export { TICKETS };
 
+/* ---------- Studio Experiments (residencies) ----------
+   TICKETS.experiments[n - 1] is residency number n (its No. in the Airtable table "Live residencies").
+   The list is replaced at run time from Airtable (store.mjs loadResidencies); site/tickets-config.js
+   only has the starting list. live: false = not shown or bookable (Draft or Hidden), but people
+   already in it keep their seat. */
+export function expName(e) { return e ? (e.theme ? e.name + ' · ' + e.theme : e.name) : ''; }
+export function expLive(n) { var e = TICKETS.experiments[n - 1]; return !!e && e.live !== false; }
+/* how many residency numbers to count: never fewer than an order already uses */
+export function expSlots(arr) { return Math.max(TICKETS.experiments.length, (arr || []).length); }
+function slots(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+
 /* ---------- small helpers ---------- */
 export function json(status, body) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -93,10 +104,10 @@ export function price(input, sold, now) {
     else if (a < AGES.minResident) errors.push(who + ' is under 13. Add them as a child instead; children come free.');
     if (!EMAIL.test(r.email)) errors.push(who + ' needs a valid email.');
     if (!phoneKey(r.phone)) errors.push(who + ' needs a phone number.');
-    if (!(r.experiment >= 1 && r.experiment <= exps.length)) {
+    if (!expLive(r.experiment)) {
       /* early bird: the residency can be picked later, on My pass */
       if (early && (p.experiment === 'later' || p.experiment === 0)) r.experiment = 0;
-      else errors.push(who + ' needs a Studio Experiment.');
+      else errors.push(who + (r.experiment >= 1 ? '\'s Studio Experiment isn\'t open any more. Choose another.' : ' needs a Studio Experiment.'));
     }
     r.adult = a !== null && a >= AGES.adultAge;
     return r;
@@ -145,7 +156,7 @@ export function price(input, sold, now) {
   res.forEach(function (r) { if (r.experiment >= 1) expWant[r.experiment - 1]++; });
   expWant.forEach(function (n, i) {
     var left = exps[i].cap - ((sold.exp || [])[i] || 0);
-    if (n > left) errors.push(exps[i].name + ' · ' + exps[i].theme + (left > 0 ? ' has only ' + left + ' seat' + (left === 1 ? '' : 's') + ' left.' : ' is full. Choose another Studio Experiment.'));
+    if (n > left) errors.push(expName(exps[i]) + (left > 0 ? ' has only ' + left + ' seat' + (left === 1 ? '' : 's') + ' left.' : ' is full. Choose another Studio Experiment.'));
   });
   var wantDays = { sat: 0, sun: 0, both: 0 };
   dps.forEach(function (d) { if (d.day in wantDays) wantDays[d.day]++; });
@@ -190,10 +201,10 @@ export function price(input, sold, now) {
 }
 
 /* ---------- what's sold: adding up, and what's over the limit ---------- */
-export function zeroUse() { return { residents: 0, beds: 0, meals: 0, sat: 0, sun: 0, both: 0, exp: TICKETS.experiments.map(function () { return 0; }) }; }
+export function zeroUse() { return { residents: 0, beds: 0, meals: 0, sat: 0, sun: 0, both: 0, exp: slots(expSlots()).map(function () { return 0; }) }; }
 export function addUse(s, u) {
   ['residents', 'beds', 'meals', 'sat', 'sun', 'both'].forEach(function (k) { s[k] = (s[k] || 0) + (+u[k] || 0); });
-  s.exp = TICKETS.experiments.map(function (e, i) { return ((s.exp || [])[i] || 0) + (+(u.exp || [])[i] || 0); });
+  s.exp = slots(Math.max(expSlots(s.exp), (u.exp || []).length)).map(function (i) { return ((s.exp || [])[i] || 0) + (+(u.exp || [])[i] || 0); });
   return s;
 }
 /* people at the Festival on a day from day passes: that day's passes plus "both days" */
@@ -227,7 +238,7 @@ export function overCaps(total, mine) {
   var out = [], bedCap = TICKETS.addons[1].bedsLeft;
   if (mine.beds && total.beds > bedCap) out.push('Founder beds oversold: ' + total.beds + ' of ' + bedCap + '.');
   TICKETS.experiments.forEach(function (e, i) {
-    if ((mine.exp || [])[i] && (total.exp || [])[i] > e.cap) out.push(e.name + ' · ' + e.theme + ' oversold: ' + total.exp[i] + ' of ' + e.cap + '.');
+    if ((mine.exp || [])[i] && (total.exp || [])[i] > e.cap) out.push(expName(e) + ' oversold: ' + total.exp[i] + ' of ' + e.cap + '.');
   });
   TICKETS.festival.forEach(function (f) {
     if (f.cap == null || (f.id !== 'sat' && f.id !== 'sun')) return;
@@ -244,7 +255,7 @@ export function summary(rec) {
     ref: rec.ref, paidAt: rec.paidAt, paymentId: rec.paymentId, test: !!rec.test,
     buyer: { name: rec.buyer.name, email: rec.buyer.email },
     lines: rec.lines, discount: rec.discount, coupon: rec.coupon ? rec.coupon.label : null, total: rec.total,
-    residents: rec.residents.map(function (r) { var e = exps[r.experiment - 1]; return { name: r.name, email: r.email, experiment: e ? e.name + ' · ' + e.theme : TICKETS.residency.notChosen, meal: r.meal, stay: r.stay }; }),
+    residents: rec.residents.map(function (r) { var e = exps[r.experiment - 1]; return { name: r.name, email: r.email, experiment: e ? expName(e) : TICKETS.residency.notChosen, meal: r.meal, stay: r.stay }; }),
     children: rec.children.map(function (k) { return { name: k.name, meal: k.meal, stay: k.stay }; }),
     dayPasses: rec.dayPasses.map(function (d) { return { day: d.day, dayLabel: days[d.day] || d.day, name: d.name, email: d.email }; })
   };

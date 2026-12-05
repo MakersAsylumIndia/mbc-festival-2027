@@ -375,7 +375,7 @@ document.getElementById('theme').addEventListener('click', function () {
     if (e.target.closest('[data-pick-review]')) {
       var sel = box.querySelector('[data-pick-sel]'), n = +sel.value;
       if (!n) { msg.textContent = 'Choose a Studio Experiment first.'; sel.focus(); return; }
-      var x = ME.pick.studios[n - 1];
+      var x = ME.pick.studios.filter(function (s) { return s.n === n; })[0];
       box.dataset.n = n;
       box.innerHTML = '<p><b>Check before you lock it in.</b></p><p>' + (name ? esc(name) : 'You') + ' → <b>' + esc(x.label) + '</b></p>' +
         '<p>Once locked in, this can\'t be changed on the website. If something changes later, write to the team.</p>' +

@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
+import TICKETS_CFG from '../../site/tickets-config.js';
+
 /* in-memory stand-in for Netlify Blobs */
 var mem = new Map(), slowLocks = false;   /* slowLocks: slow reads, so two calls overlap like on a real network */
 globalThis.__MBC_LOCK_WAIT = 5;   /* the order lock waits 0.5 s on Netlify; no need here */
@@ -51,6 +53,8 @@ process.env.RAZORPAY_WEBHOOK_SECRET = 'hook_secret';
 process.env.AIRTABLE_TOKEN = 'pat_FAKE';
 process.env.MBC_COUPONS =JSON.stringify({ SCHOOL33: { pct: 33, label: 'Schools · 33% off' }, FREE: { pct: 100 } });
 
+/* the Studio Experiments as copied from Airtable's Live residencies (rows recLIVE1–5) */
+mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap, live: true, status: 'Live', show: {} }; }), photos: {} }));
 var createOrder = (await import('../functions/create-order.mjs')).default;
 var verify = (await import('../functions/verify-payment.mjs')).default;
 var hook = (await import('../functions/razorpay-webhook.mjs')).default;
@@ -114,7 +118,7 @@ await t('the paid order lands in Airtable: order, residents, child, day pass', a
   assert.equal(f.fldzJRCJLBX2WI4N0, 'Meera Iyer'); assert.equal(f.fldGshaBrhYxgJpZ2, 'Paid'); assert.equal(f.flddt6JAhLG0nw22d, 'Goa');
   assert.equal(f.fldsU5LtPXEYZlezk, 2 * R + 3 * 4200 + 2 * 35000 + 300); assert.equal(f.fldRK4148mnkQ76yW, true);
   assert.equal(f.fldu244hIKH73l82c, 'pay_1'); assert.match(f.fldyhVLCtuZ8pwmJA, /Asha Rao, Dev Rao/);
-  assert.equal(rs[1].fields.fldfC2ExZ61nNDzSo, 'Experiment 04 · Kinetic machines');
+  assert.deepEqual(rs[1].fields.fld0TYNCi3z9plL9L, ['recLIVE4']);   /* Residency: linked to Live residencies row No. 4 */
   assert.equal(rs[1].fields.fldeskWHt5kRcRh3J, '1988-02-02');
   assert.deepEqual(rs[0].fields.flddo1y0veAXumLG9, [o[0].id]);
   assert.equal(dp[0].fields.fldfVVq174T4Fze0J, 'Saturday 23 Jan');

@@ -24,8 +24,9 @@ globalThis.__MBC_BACKUPS = {
   list: async function (o) { return { blobs: [...backupMem.keys()].filter(function (k) { return k.indexOf(o.prefix) === 0; }).map(function (k) { return { key: k }; }) }; }
 };
 
-/* pretend Airtable */
-var at = {};
+/* pretend Airtable; Live residencies starts with the five rows in tickets-config.js */
+import TICKETS_CFG from '../../site/tickets-config.js';
+var at = { tbl3tzBzNBXfmwvGW: [1, 2, 3, 4, 5].map(function (n) { var e = TICKETS_CFG.experiments[n - 1]; return { id: 'recLIVE' + n, fields: { fldChltTYF2rkIUAy: e.name, flddc2bKUqAHGfVod: n, fldgnXlT7tFrqQpNo: 'Live', fldrBJYcQOBdwXNFQ: e.theme, fldsTU75laCPJ2uZ2: e.cap } }; }) };
 function airtable(url, opt) {
   if (!opt.method || opt.method === 'GET') {   /* reading rows (the residency sync) */
     var tb = url.split('/').pop().split('?')[0];
@@ -38,6 +39,8 @@ function airtable(url, opt) {
     return hit;
   }) }), { status: 200 });
 }
+/* the website's copy of Live residencies, as reconcile.mjs would have made it */
+mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap, live: true, status: 'Live', show: {} }; }), photos: {} }));
 /* pretend Razorpay: orders, payments (captured unless set otherwise), refunds */
 var orders = {}, pays = {}, refunds = [], captures = [], n = 0;
 globalThis.fetch = async function (url, opt) {
@@ -511,7 +514,7 @@ await t('early bird: book without a residency, then pick one and lock it in (onl
   var res = early1.rec.residents[0], pass = JSON.parse(mem.get('pass/' + res.pass));
   assert.equal(res.experiment, 0); assert.equal(pass.experiment, '');
   assert.ok(mem.has('nopick/' + res.pass)); assert.ok(mem.has('unclaimed/' + res.pass));
-  assert.ok(Object.values(rowOf(res.pass).fields).indexOf(NOT) >= 0, 'Airtable shows "not chosen yet"');
+  assert.deepEqual(rowOf(res.pass).fields.fld0TYNCi3z9plL9L, [], 'Airtable: Residency empty (not chosen yet)');
   var ck = await login(res.email), m = await call(me, {}, ck);
   assert.equal(m.body.me.pick.open, true); assert.equal(m.body.me.pick.grace, false); assert.equal(m.body.me.pick.soft, '2026-12-21');
   var before = (await STORE.sold()).exp[1] || 0;
@@ -521,7 +524,7 @@ await t('early bird: book without a residency, then pick one and lock it in (onl
   assert.equal((await STORE.sold()).exp[1], before + 1);
   assert.equal(mem.has('nopick/' + res.pass), false);
   assert.equal(mailsTo(res.email, /locked in/).length, 1);
-  assert.ok(Object.values(rowOf(res.pass).fields).indexOf(p.body.experiment) >= 0, 'Airtable has the pick');
+  assert.deepEqual(rowOf(res.pass).fields.fld0TYNCi3z9plL9L, ['recLIVE2'], 'Airtable has the pick');
   var again = await call(pickRes, { pass: res.pass, exp: 3 }, ck);
   assert.equal(again.status, 409); assert.equal(JSON.parse(mem.get('pass/' + res.pass)).experiment, p.body.experiment);
   assert.ok(m.body.me.passes.some(function (x) { return x.id === res.pass; }));
@@ -569,7 +572,7 @@ await t('reminders: residents who haven\'t picked (14, 20 and 22 Dec), then the 
 await t('the team assigns or changes a residency in Airtable: the pass follows, the seat moves, the resident is emailed', async function () {
   var b = early2.rec.residents[1], a = early1.rec.residents[0], E4 = CORE.TICKETS.experiments[3], label = E4.name + ' · ' + E4.theme;
   var before = await STORE.sold();
-  [b, a].forEach(function (x) { var row = rowOf(x.pass); for (var k in row.fields) if (row.fields[k] === NOT || /^Experiment 0/.test(row.fields[k])) row.fields[k] = label; });
+  [b, a].forEach(function (x) { rowOf(x.pass).fields.fld0TYNCi3z9plL9L = ['recLIVE4']; });   /* the team picks No. 4 in Residents → Residency */
   mails.length = 0;
   await reconcile();
   assert.equal(JSON.parse(mem.get('pass/' + b.pass)).experiment, label);

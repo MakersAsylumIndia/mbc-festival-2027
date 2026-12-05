@@ -1,7 +1,7 @@
 /* Step 1 of paying: the tickets page sends the order, we price it ourselves,
    check seats, beds and coupons, and ask Razorpay to open a payment. */
 import { json, price, newRef, emailKey, phoneKey } from '../lib/core.mjs';
-import { getJSON, setJSON, sold, finalize } from '../lib/store.mjs';
+import { getJSON, setJSON, sold, finalize, loadResidencies } from '../lib/store.mjs';
 import { keys, createOrder } from '../lib/razorpay.mjs';
 import { limited } from '../lib/limit.mjs';
 
@@ -14,6 +14,8 @@ export default async function (req, context) {
   var input;
   try { input = await req.json(); } catch (e) { return json(400, { message: 'That order didn\'t come through. Please try again.' }); }
 
+  /* a residency added in Airtable a moment ago: make sure this copy of the function knows it */
+  await loadResidencies(Math.max.apply(null, [0].concat((Array.isArray(input && input.residents) ? input.residents : []).map(function (r) { return parseInt(r && r.experiment, 10) || 0; }))));
   var p = price(input, await sold());
   if (p.errors) return json(422, { message: p.errors[0], errors: p.errors });
 

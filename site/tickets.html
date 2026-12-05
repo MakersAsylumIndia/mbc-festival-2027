@@ -364,6 +364,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 </footer>
 
 <script src="tickets-config.js"></script>
+<script src="residencies.js"></script>
 <script>
 /* Prices and passes come from tickets-config.js (the payment server charges from the same file). */
 var TICKETS = window.MBC_TICKETS;
@@ -395,7 +396,7 @@ var children = [];        /* under-13s coming along for free: {name,dob,meal,sta
 var guests = { sat: [], sun: [], both: [] };   /* one named holder per day pass: {name,email,cc,phone} */
 var coupon = null;        /* {code, pct, label} once the server accepts a code */
 
-/* ---------- read ?pass=resident|day and ?exp=1..5 from the link ---------- */
+/* ---------- read ?pass=resident|day and ?exp=<residency number> from the link ---------- */
 var qs = new URLSearchParams(location.search);
 var preExp = parseInt(qs.get('exp'), 10);
 if (qs.get('pass') === 'resident' || preExp) Q.res = 1;
@@ -517,11 +518,17 @@ function expOptions(sel) {
   /* early bird: book now, pick the residency on My pass by 21 Dec */
   var later = early ? '<option value="later"' + (sel === 'later' ? ' selected' : '') + '>Decide later: pick on My pass by ' + esc(fmtDay(TICKETS.residency.softBy)) + '</option>' : '';
   return '<option value="">Choose a Studio Experiment</option>' + later + TICKETS.experiments.map(function (e, i) {
+    if (e.live === false) return '';   /* hidden in Airtable: not bookable */
     var full = e.taken >= e.cap, left = e.cap - e.taken;
     return '<option value="' + (i + 1) + '"' + (full ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
-      esc(e.name + ' · ' + e.theme) + (full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
+      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
   }).join('');
 }
+/* the live list from Airtable (residencies.js): redraw the pickers, keeping what's chosen */
+MBC_RESIDENCIES(function (d) {
+  if (!d) return;
+  $$('select[data-f=exp]').forEach(function (s) { s.innerHTML = expOptions(s.value); });
+});
 function renderPeople() {
   while (people.length < Q.res) people.push({ name: '', dob: '', email: '', cc: '+91 IN', phone: '', pin: '', city: '', district: '', state: '', place: '', country: '', abroad: false, exp: people.length === 0 && preExp ? preExp : '', meal: false, stay: false, me: false });
   people.length = Q.res;

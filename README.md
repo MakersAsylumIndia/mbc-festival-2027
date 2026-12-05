@@ -51,12 +51,28 @@ Netlify environment variables (Site configuration → Environment variables). No
 - **Logging in with a phone number** needs WhatsApp switched on (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` and an approved `mbc_login_code` template). Without it, the page tells people to use their email. A number on more than one person's pass can't log in by phone (we wouldn't know whose account to open); they use their email. Text-message (SMS) codes would need an SMS provider, which isn't set up.
 - **Unclaimed passes**: a pass is claimed when its holder logs in once. Holders who haven't get a reminder email with their claim link 21, 14, 7 and 3 days before their first day (18 Jan for residents, their Festival day for day passes). After that the admins get a list and the team follows up. Days are in `claimReminders` in `site/tickets-config.js`.
 
+## Residency applications and Live residencies
+
+Two Airtable tables, kept apart on purpose:
+
+- **Residency applications**: proposals from the Apply page (`site/apply.html`). Photos arrive already shrunk and turned into WebP in the applicant's browser. The applicant gets an email with their application ID. Nothing in this table is ever shown on the website.
+- **Live residencies**: the Studio Experiments people can pick. The team creates a row once they've agreed the residency with the host. Link it to the application in **Application**: the host's name, host photo and workshop photos are then used for anything left empty on the row.
+  - **Status**: *Draft* (being set up, not on the website), *Live* (on the website and bookable; needs a Name and Seats), *Hidden* (off the website; people already booked keep their seat).
+  - **No.** is the residency's permanent number. Bookings, seat counts and studio check-in use it. Don't delete a row someone has booked: set it to Hidden.
+  - **Led by**: one person per line, `Name — role`. **What to bring**: one item per line. **Map X / Map Y** place the pin on the illustrated map (0–600 across, 0–400 down).
+  - **Seats booked** is counted by Airtable from the Residents linked to the row (cancelled passes left out).
+  - *Agreed fixed cost*, *Agreed cost per participant* and *Team notes* are never sent to the website.
+- The website copies Live residencies every 10 minutes (`reconcile.mjs`), and whenever a page loads and the copy is more than 3 minutes old (`residencies.mjs`). So a new or changed row shows on the homepage, the tickets page, My pass and the team scanner within a few minutes.
+- Residents → **Residency** links to Live residencies, so every row in that table appears in its dropdown on its own; nobody adds options by hand. (The old *Studio Experiment (old, not used)* column can be deleted.)
+- Photos: Airtable's attachment links expire after a few hours, so the website keeps its own copy (`residency-photo.mjs`, Netlify Blobs `img/`) and serves it through Netlify's image service, which shrinks it and turns it into WebP. Only photos of Live rows are served.
+- If Airtable can't be reached, or the table comes back empty, the website keeps the last copy. Before the first copy exists, the list in `site/tickets-config.js` is used.
+
 ## Residencies picked later (early bird)
 
-- Until early bird ends, a resident can be booked with "Decide later" instead of a Studio Experiment. Airtable shows *Not chosen yet (pick by 21 Dec)* in Residents → Studio Experiment.
+- Until early bird ends, a resident can be booked with "Decide later" instead of a Studio Experiment. In Airtable, Residents → Residency is then empty.
 - On My pass, the resident (or the person who booked) picks one, checks it on a second screen, and locks it in. A locked-in residency can't be changed on the website.
 - Deadline **21 Dec** (`residency.softBy`), then a grace period until **23 Dec** (`residency.pickBy`). Reminder emails go out on 14 and 20 Dec, and a last-chance one on 22 Dec. On 24 Dec the admins get a list of who still needs one.
-- **The team assigns or changes a residency in Airtable** (Residents → Studio Experiment). Within 10 minutes the website updates the pass (so the scanner knows the studio), moves the seat, and emails the resident that their residency was updated. This works for locked-in picks too.
+- **The team assigns or changes a residency in Airtable** (Residents → Residency, a link to Live residencies). Within 10 minutes the website updates the pass (so the scanner knows the studio), moves the seat, and emails the resident that their residency was updated. This works for locked-in picks too.
 - A studio that's full can't be picked on the website; the team can still assign someone to it in Airtable (the admins get a note that it's over its limit).
 
 Policy pages for Razorpay's review: `site/terms.html`, `refunds.html`, `delivery.html`, `privacy.html`, `contact.html` (shared styles in `site/legal.css`). They carry the organiser's legal name, address and GSTIN. Anything wrapped in `<mark class="tbc">` shows with an orange dashed box and "TBC" (none left now).

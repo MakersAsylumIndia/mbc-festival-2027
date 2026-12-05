@@ -43,8 +43,9 @@
       { id: 'meal', label: 'Meal pass', price: 4200, per: 'Breakfast + lunch, all 7 days' },
       { id: 'stay', label: 'Founder bed', price: 35000, per: 'Stay with the founders, 7 nights', bedsLeft: 20 }   /* 20 beds in total */
     ],
-    /* Studio Experiments: same list as the homepage. `cap` is the number of seats;
-       the server counts paid bookings against it. `taken` is only for display. */
+    /* Studio Experiments: only the STARTING list. The real one comes from the Airtable table
+       "Live residencies" (netlify/lib/catalog.mjs) and replaces this a few minutes after the
+       site goes live: change residencies in Airtable, not here. Position = the row's No. */
     experiments: [
       { name: 'Experiment 01', theme: 'Electronics + light',      taken: 0, cap: 12 },
       { name: 'Experiment 02', theme: 'Textiles + soft circuits', taken: 0, cap: 10 },

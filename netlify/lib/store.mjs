@@ -17,9 +17,11 @@
      todo/<order id>              a paid order not yet fully done (passes, Airtable)
      alert/<ms>-<id>              an email to the admins, sent by reconcile.mjs
      lock/<order id>              one finalize() or cancellation at a time
+     config/residencies           the Studio Experiments, copied from Airtable "Live residencies" (catalog.mjs)
+     img/<attachment id>          a residency photo, copied from Airtable so the website can show it
    A paid order can also lose some of its people (voidPasses): each one gets
    cancelled: <date> on the order, and the order's count key is rewritten without them. */
-import { TICKETS, summary, emailKey, phoneKey, overCaps, addUse, zeroUse } from './core.mjs';
+import { TICKETS, summary, emailKey, phoneKey, overCaps, addUse, zeroUse, expSlots } from './core.mjs';
 import { configured, pushOrder } from './airtable.mjs';
 import { assignPasses, savePasses } from './passes.mjs';
 
@@ -37,12 +39,33 @@ async function S() {
 export async function getJSON(key) { var s = await S(); return s.get(key, { type: 'json' }); }
 export async function setJSON(key, v) { var s = await S(); return s.setJSON(key, v); }
 export async function remove(key) { var s = await S(); return s.delete(key); }
+export async function getBytes(key) { var s = await S(); return s.get(key, { type: 'arrayBuffer' }); }
+export async function setBytes(key, v) { var s = await S(); return s.set(key, v); }
+
+/* ---------- the Studio Experiments, as last copied from Airtable ----------
+   Read again at most once a minute per running copy of a function, or straight away when
+   an order mentions a residency number this copy hasn't heard of yet. Until the first copy
+   from Airtable exists, the list in site/tickets-config.js is used. */
+var residenciesSeen = 0;
+export async function loadResidencies(need) {
+  if (Date.now() - residenciesSeen < 60e3 && !(need > TICKETS.experiments.length)) return;
+  residenciesSeen = Date.now();
+  var c = await getJSON('config/residencies');
+  if (c && Array.isArray(c.list)) useResidencies(c.list);
+}
+export function useResidencies(list) {
+  TICKETS.experiments.length = 0;
+  list.forEach(function (e) { TICKETS.experiments.push({ n: e.n, name: e.name, theme: e.theme || '', cap: +e.cap || 0, live: e.live !== false, rec: e.rec || null }); });
+}
+export function forgetResidencies() { residenciesSeen = 0; }
+function maxExp(rec) { return Math.max.apply(null, [0].concat((rec.residents || []).map(function (r) { return +r.experiment || 0; }))); }
+
 export async function listKeys(prefix) { var s = await S(); var r = await s.list({ prefix: prefix }); return (r.blobs || []).map(function (b) { return b.key; }); }
 
 /* ---------- what's sold: the old total plus one count key per paid order ---------- */
 function useCode(u) {
   return ['r' + (u.residents || 0), 'b' + (u.beds || 0), 'm' + (u.meals || 0), 's' + (u.sat || 0), 'u' + (u.sun || 0), 'o' + (u.both || 0),
-    'x' + TICKETS.experiments.map(function (e, i) { return (u.exp || [])[i] || 0; }).join('-')].join('.');
+    'x' + Array.apply(null, Array(expSlots(u.exp))).map(function (e, i) { return (u.exp || [])[i] || 0; }).join('-')].join('.');
 }
 function readCode(code) {
   var u = zeroUse(), names = { r: 'residents', b: 'beds', m: 'meals', s: 'sat', u: 'sun', o: 'both' };
@@ -55,6 +78,7 @@ function readCode(code) {
 }
 export function countKey(orderId, use) { return 'count/' + orderId + '/' + useCode(use); }
 export async function sold() {
+  await loadResidencies();
   var s = addUse(zeroUse(), (await getJSON('sold')) || {});
   (await listKeys('count/')).forEach(function (k) { addUse(s, readCode(k.split('/')[2] || '')); });
   return s;
@@ -66,6 +90,7 @@ async function toAirtable(orderId, rec) {
   if (rec.airtable && rec.airtable.done) return;
   if (!configured()) return;
   try {
+    await loadResidencies(maxExp(rec));
     var id = await pushOrder(rec);
     rec.airtable = { done: true, id: id, at: new Date().toISOString() };
   } catch (e) {
@@ -112,6 +137,7 @@ function addFlags(rec, list) {
    Razorpay's webhook both call it), and safe to call again after a crash half way.
    pay: what Razorpay says was paid ({ amount in paise, currency }), checked against the order. */
 export async function finalize(orderId, paymentId, via, pay) {
+  await loadResidencies();
   var done = await getJSON('paid/' + orderId);
   if (done && done.complete !== false) { await toAirtable(orderId, done); return { ok: true, record: done, summary: summary(done) }; }
   var rec = done || await getJSON('pending/' + orderId);
@@ -124,6 +150,7 @@ export async function finalize(orderId, paymentId, via, pay) {
     if (done && done.complete !== false) { await toAirtable(orderId, done); return { ok: true, record: done, summary: summary(done) }; }
     rec = done || await getJSON('pending/' + orderId);
     if (!rec) return { ok: false, message: 'We couldn\'t find this order.' };
+    await loadResidencies(maxExp(rec));   /* names for passes and Airtable */
 
     if (!done) {
       rec.status = 'paid'; rec.paymentId = paymentId; rec.paidAt = new Date().toISOString(); rec.confirmedBy = via;
@@ -233,11 +260,12 @@ export function useOf(rec) {
   var res = rec.residents.filter(live), all = res.concat(rec.children.filter(live)), dps = rec.dayPasses.filter(live);
   function n(list, f) { return list.filter(f).length; }
   return { residents: res.length, beds: n(all, function (x) { return x.stay; }), meals: n(all, function (x) { return x.meal; }),
-    exp: TICKETS.experiments.map(function (e, i) { return n(res, function (x) { return x.experiment === i + 1; }); }),
+    exp: Array.apply(null, Array(Math.max(expSlots(), maxExp(rec)))).map(function (e, i) { return n(res, function (x) { return x.experiment === i + 1; }); }),
     sat: n(dps, function (d) { return d.day === 'sat'; }), sun: n(dps, function (d) { return d.day === 'sun'; }), both: n(dps, function (d) { return d.day === 'both'; }) };
 }
 /* rewrite an order's count key after its people changed (one key per order) */
 export async function recount(orderId, rec) {
+  await loadResidencies(maxExp(rec));
   rec.use = useOf(rec);
   var olds = await listKeys('count/' + orderId + '/'), next = countKey(orderId, rec.use);
   if (rec.status !== 'cancelled' && rec.counted) await setJSON(next, { ref: rec.ref });

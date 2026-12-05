@@ -139,6 +139,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
 
 <script src="tickets-config.js"></script>
 <script src="checkin-rules.js"></script>
+<script src="residencies.js"></script>
 <script>
 (function () {
   var F = '/.netlify/functions/';
@@ -212,8 +213,13 @@ main{padding:16px;max-width:560px;margin:0 auto}
     var st = point && pointObj().studio;
     $('#exp').hidden = $('#expL').hidden = !st;
   }
-  $('#exp').innerHTML = '<option value="">Pick the studio you\'re at</option>' + CFG.experiments.map(function (e, i) { return '<option value="' + (i + 1) + '">' + esc(e.name + ' · ' + e.theme) + '</option>'; }).join('');
-  $('#exp').value = store('mbc-team-exp') || '';
+  /* every residency people can be in (hidden ones too: someone may still be booked there) */
+  function drawStudios() {
+    $('#exp').innerHTML = '<option value="">Pick the studio you\'re at</option>' + CFG.experiments.map(function (e, i) { return '<option value="' + (i + 1) + '">' + esc(e.theme ? e.name + ' · ' + e.theme : e.name) + '</option>'; }).join('');
+    $('#exp').value = store('mbc-team-exp') || '';
+  }
+  drawStudios();
+  MBC_RESIDENCIES(function (d) { if (d) drawStudios(); });
   $('#exp').addEventListener('change', function () { store('mbc-team-exp', this.value); $('#manMsg').textContent = ''; });
   $('#day').addEventListener('change', function () { day = this.value; store('mbc-team-day', day); refresh(); });
   $('#pts').addEventListener('click', function (e) {

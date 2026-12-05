@@ -6,7 +6,8 @@
    3. Emails the admins (MBC_ADMIN): orders that need a check, cancellations, refunds,
       and anything still stuck after 30 minutes.
    4. Clears old rate-limit markers.
-   5. Residencies: picks up the team's changes in Airtable (Residents → Studio Experiment),
+   0. Copies the Airtable table Live residencies (the Studio Experiments on the website).
+   5. Residencies: picks up the team's changes in Airtable (Residents → Residency),
       reminds residents who haven't picked (7 days and 1 day before the 21 Dec deadline,
       and the day before the grace period ends on 23 Dec), and after that tells the admins
       who still needs one assigned.
@@ -16,6 +17,7 @@
    whatever's left is picked up 10 minutes later. */
 import { configured, residentExps } from '../lib/airtable.mjs';
 import { syncFromAirtable, todayIST } from '../lib/residency.mjs';
+import { refreshResidencies } from '../lib/catalog.mjs';
 import { TICKETS } from '../lib/core.mjs';
 import { listKeys, getJSON, setJSON, remove, finalize, queueAlert } from '../lib/store.mjs';
 import { keys, orderPayments, collect } from '../lib/razorpay.mjs';
@@ -30,6 +32,11 @@ var WATCH_AFTER = 15 * 60e3, FORGET_AFTER = 5 * 864e5, STUCK_AFTER = 30 * 60e3;
 export default async function () {
   var start = Date.now(), until = function (s) { return Date.now() - start < s * 1000; };
   var done = { finished: 0, found: 0, forgotten: 0, alerts: 0, markers: 0, residencies: 0, reminders: 0, claimReminders: 0 };
+
+  /* 0. the Studio Experiments, from Airtable */
+  if (configured()) {
+    try { await refreshResidencies(); } catch (e) { console.error('Live residencies refresh failed: ' + e.message); }
+  }
 
   /* 1. paid orders not finished */
   var todo = await listKeys('todo/');
