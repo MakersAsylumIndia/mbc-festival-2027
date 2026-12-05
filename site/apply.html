@@ -189,7 +189,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
             <div class="links" id="links"></div>
             <button class="link-add" type="button" id="addLink">+ ADD ANOTHER LINK</button>
           </div>
-          <label class="f full">A few lines about you <span class="opt">(optional)</span><textarea class="in" name="bio" maxlength="800" rows="3" placeholder="What you make, what you teach, where you work."></textarea></label>
+          <label class="f full">A few lines about you <em>What you make, what you teach, where you work. If your residency is accepted, this goes on the website with it.</em><textarea class="in" name="bio" maxlength="800" rows="3" required></textarea></label>
           <div class="f full"><span>Your photo <em>A clear photo of you, for the website. Any photo format; we shrink it before sending.</em></span>
             <div class="drop" data-drop="host">
               <div class="me-pic" id="mePic" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
@@ -275,6 +275,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 </footer>
 
 <script src="tickets-config.js"></script>
+<script src="photo-shrink.js"></script>
 <script>
 (function () {
   var F = '/.netlify/functions/', CFG = (window.MBC_TICKETS || {}).applications || { closes: '2026-12-24', workPhotos: { min: 4, max: 10 } };
@@ -332,30 +333,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   /* ---------- photos: shrunk and turned into WebP here, before sending ----------
      Host photo: longest side 1200 px. Workshop photos: 2000 px. WebP at 82% quality,
      or JPEG where the browser can't make WebP. Anything still over 3.5 MB is shrunk again. */
-  var host = null, work = [], busy = 0, MAXIN = 40 * 1024 * 1024, MAXOUT = 3.5 * 1024 * 1024;
-  function decode(file) {
-    if (window.createImageBitmap) return createImageBitmap(file, { imageOrientation: 'from-image' }).catch(function () { return viaImg(file); });
-    return viaImg(file);
-  }
-  function viaImg(file) {
-    return new Promise(function (ok, no) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { URL.revokeObjectURL(u); no(new Error('decode')); }; im.src = u; });
-  }
-  function toBlob(c, type, q) { return new Promise(function (ok) { c.toBlob(ok, type, q); }); }
-  function shrink(file, edge) {
-    if (!/^image\//.test(file.type) && !/\.(heic|heif|jpe?g|png|webp|gif|avif|bmp|tiff?)$/i.test(file.name)) return Promise.reject(new Error('That isn’t a photo.'));
-    if (file.size > MAXIN) return Promise.reject(new Error('Over 40 MB. Pick a smaller photo.'));
-    return decode(file).then(function (img) {
-      var w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
-      function go(max, q) {
-        var k = Math.min(1, max / Math.max(w, h)), c = document.createElement('canvas');
-        c.width = Math.round(w * k); c.height = Math.round(h * k);
-        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
-        return toBlob(c, 'image/webp', q).then(function (b) { return b && b.type === 'image/webp' ? b : toBlob(c, 'image/jpeg', q); })
-          .then(function (b) { if (!b) throw new Error('We couldn’t process that photo.'); return b.size > MAXOUT && max > 900 ? go(Math.round(max * 0.75), 0.75) : b; });
-      }
-      return go(edge, 0.82);
-    }, function () { throw new Error('We couldn’t read it. Save it as JPG or PNG and try again.'); });
-  }
+  var host = null, work = [], busy = 0, shrink = window.MBC_SHRINK;   /* photo-shrink.js */
   function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
   function hostPick(file) {
     if (!file) return;
@@ -430,6 +408,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
     if (form.phone.value.replace(/\D/g, '').length < 10) no(form.phone, 'Add a phone number.');
     if (!links.length) no($('#links input'), 'Add at least one link.');
     links.forEach(function (i) { if (!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(i.value.trim())) no(i, 'This doesn’t look like a web address: ' + i.value.trim()); });
+    if (form.bio.value.trim().length < 20) no(form.bio, 'Write a few lines about yourself.');
     if (!host) no($('#hostFile').parentNode, 'Add a photo of yourself.');
     if (form.title.value.trim().length < 3) no(form.title, 'Give your residency a title.');
     if (form.about.value.trim().length < 40) no(form.about, 'Tell us what the residency is about (a few sentences at least).');

@@ -36,7 +36,12 @@ var T = {
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
                fixed: 'fldeTbH0EBonF2PXY', perHead: 'fld9YvqdxPJowZIic', seats: 'fldKEm7JFvcl4gztO', outcome: 'fldgqTZrp7mEC5zuG', workPhotos: 'fldDdqTlbiwpbFITx',
-               space: 'fldPcmZE5QL55ZKYx', spaceWhere: 'fldNMYjbu6GJRIlmI', spaceAbout: 'fldSI5mM8uoUFES2w', at: 'flduCFrAlRoTmanRs', appId: 'fldjNtkXZpr4ZLBST', photos: 'fld0v9ua1CVZUrYV2' }
+               space: 'fldPcmZE5QL55ZKYx', spaceWhere: 'fldNMYjbu6GJRIlmI', spaceAbout: 'fldSI5mM8uoUFES2w', at: 'flduCFrAlRoTmanRs', appId: 'fldjNtkXZpr4ZLBST', photos: 'fld0v9ua1CVZUrYV2' },
+  /* studios offered from host.html, for the team to review */
+  spaces:    { id: 'tblG1ToKrkIqtA06a', name: 'fld47hqB7atsM52th', status: 'fldT89QSECRpdj6WR', offerId: 'fldigw5lruQ7IPKff', at: 'fldO1N4ueBeqJAHm5', address: 'fld2Nt0y1n1czgUoi',
+               pin: 'fldt6HP4RNSyfZ7BW', mapLink: 'fld3bPLWBUd21I6Dn', lat: 'fldB5zdEyarMeQVOX', lng: 'fldJVBb6OE3h4luOs', desc: 'fldYBb6RQPjgT3BQH', capacity: 'fld7Z7uftzRXstGWS',
+               facilities: 'fldT4Cl5KqpD2t4tJ', equipment: 'fldsrLtzMj5MxeEo8', contact: 'fldMUsaGBp5hO7IXi', role: 'fldDiPIAkYBZpcExJ', email: 'fldaOp9bR4Zo3mvsS', phone: 'fldIo6WueCN814TQG',
+               photos: 'fldq65BQyGxRhqCDS', expected: 'fldIXK5dLodcjk1Va' }
 };
 
 export function configured() { return !!process.env.AIRTABLE_TOKEN; }
@@ -162,9 +167,20 @@ export async function pushApplication(a) {
   f[A.photos] = a.photos;
   return (await upsert(A.id, [A.appId], [f]))[0].id;
 }
-/* one photo straight into the row's attachment field (Airtable keeps it; up to 5 MB) */
+/* a new row in Space offers (matched on Offer ID) */
+export async function pushSpaceOffer(s) {
+  var S = T.spaces, f = {};
+  f[S.offerId] = s.id; f[S.status] = 'New'; f[S.at] = s.at; f[S.name] = s.name; f[S.address] = s.address;
+  f[S.pin] = s.lat != null ? 'https://www.google.com/maps?q=' + s.lat + ',' + s.lng : null;
+  f[S.mapLink] = s.mapLink || null; f[S.lat] = s.lat; f[S.lng] = s.lng;
+  f[S.desc] = s.desc; f[S.capacity] = s.capacity; f[S.facilities] = s.facilities; f[S.equipment] = s.equipment;
+  f[S.contact] = s.contact; f[S.role] = s.role; f[S.email] = s.email; f[S.phone] = s.phone; f[S.expected] = s.photos;
+  return (await upsert(S.id, [S.offerId], [f]))[0].id;
+}
+/* one photo straight into the row's attachment field (Airtable keeps it; up to 5 MB).
+   kind: host / work (Residency applications) or space (Space offers) */
 export async function uploadAppPhoto(recordId, kind, bytes, contentType, filename) {
-  var field = kind === 'host' ? T.apps.hostPhoto : T.apps.workPhotos;
+  var field = kind === 'host' ? T.apps.hostPhoto : kind === 'space' ? T.spaces.photos : T.apps.workPhotos;
   var r = await fetch('https://content.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + recordId + '/' + field + '/uploadAttachment', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN, 'Content-Type': 'application/json' },

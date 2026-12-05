@@ -44,7 +44,7 @@ function webp(n) { var b = Buffer.alloc(n || 5000, 7); b.write('RIFF', 0); b.wri
 function jpeg(n) { var b = Buffer.alloc(n || 5000, 9); b[0] = 0xFF; b[1] = 0xD8; b[2] = 0xFF; return b; }
 function good(over) {
   return Object.assign({ name: 'Anita Kulkarni', email: 'Anita@Example.com', phone: '+91 98765 43210', links: ['https://instagram.com/anita.makes', 'https://anita.example.in'],
-    bio: 'Textile engineer and teacher.', title: 'Soft circuits on handloom', about: 'Five days weaving conductive thread into handloom cloth, then building small wearable circuits with it.',
+    bio: 'Textile engineer and teacher, Pune.', title: 'Soft circuits on handloom', about: 'Five days weaving conductive thread into handloom cloth, then building small wearable circuits with it.',
     ranBefore: true, before: 'Twice in Pune, 2025.', fixed: '40,000', perHead: '3500', seats: '8', outcome: 'A working wearable piece each, and a shared sample book.',
     space: 'yes', spaceWhere: 'Moira, near the church', spaceAbout: 'A 600 sq ft studio with two looms.', photos: { host: 1, work: 5 }, consent: true, website: '' }, over || {});
 }
@@ -90,9 +90,9 @@ await t('photo uploads need this application\'s signature, in time, and real ima
 
 await t('missing or wrong answers are refused with a reason each; nothing is saved', async function () {
   var before = rows.length;
-  var r = await call(good({ name: '', links: ['instagram'], title: '', about: 'short', fixed: '-5', perHead: 'abc', seats: '0', outcome: '', space: '', photos: { host: 0, work: 2 }, consent: false }));
+  var r = await call(good({ name: '', bio: 'hi', links: ['instagram'], title: '', about: 'short', fixed: '-5', perHead: 'abc', seats: '0', outcome: '', space: '', photos: { host: 0, work: 2 }, consent: false }));
   assert.equal(r.status, 422);
-  ['name', 'full web address', 'photo of yourself', 'title', 'about', 'Fixed cost', 'per participant', 'seats', 'come away', 'space', 'Workshop photos', 'Tick the box'].forEach(function (w) {
+  ['name', 'about yourself', 'full web address', 'photo of yourself', 'title', 'about', 'Fixed cost', 'per participant', 'seats', 'come away', 'space', 'Workshop photos', 'Tick the box'].forEach(function (w) {
     assert.ok(r.body.errors.some(function (e) { return e.toLowerCase().indexOf(w.toLowerCase()) >= 0; }), 'expected an error about ' + w + ': ' + r.body.errors.join(' | '));
   });
   assert.equal((await call(good({ space: 'yes', spaceWhere: '' }))).status, 422);

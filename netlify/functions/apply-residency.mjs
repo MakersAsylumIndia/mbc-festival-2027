@@ -39,6 +39,7 @@ export function checkApplication(b) {
   if (!phoneKey(a.phone)) e.push('Add a phone number.');
   if (!a.links.length) e.push('Add at least one link: LinkedIn, Instagram, a website or anything that shows your work.');
   if (a.links.some(function (l) { return !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(l); })) e.push('Each link should be a full web address, starting with https://');
+  if (a.bio.length < 20) e.push('Write a few lines about yourself.');
   if (host !== 1) e.push('Add a photo of yourself.');
   if (a.title.length < 3) e.push('Give your residency a title.');
   if (a.about.length < 40) e.push('Tell us what the residency is about (a few sentences at least).');

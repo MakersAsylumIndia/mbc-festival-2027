@@ -93,6 +93,13 @@ export async function sendApplicationEmail(to, name, title, id) {
       '<p>The team reads every proposal and will get back to you by email. Nothing is published until we\'ve talked it through with you.</p><p>Questions? Reply to this email.</p>') });
 }
 
+export async function sendSpaceEmail(to, name, space, id) {
+  return sendMail({ to: to, subject: 'We got your studio offer · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\nThanks for offering ' + space + ' for Make Break Create 2027. Your reference is ' + id + '.\n\nThe team looks at every space and will get back to you by phone or email, usually with a visit. Nothing is published until we\'ve agreed it with you.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Studio offer received', '<p>Hi ' + esc(name) + ',</p><p>Thanks for offering <b>' + esc(space) + '</b> for Make Break Create 2027. Your reference is <b>' + esc(id) + '</b>.</p>' +
+      '<p>The team looks at every space and will get back to you by phone or email, usually with a visit. Nothing is published until we\'ve agreed it with you.</p><p>Questions? Reply to this email.</p>') });
+}
+
 /* one email per person with their QR code(s): their own pass, plus any children they look after */
 export async function sendPassEmail(to, passes) {
   var att = [], blocks = '';

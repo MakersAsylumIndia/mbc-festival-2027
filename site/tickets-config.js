@@ -24,6 +24,13 @@
        table Residency applications for the team to review; nothing goes live from there.
        The form closes after closes (India time). workPhotos: none, or between min and max. */
     applications: { closes: '2026-12-24', workPhotos: { min: 4, max: 10 } },
+    /* Studios and spaces offered for Studio Experiments, from host.html. They go to the
+       Airtable table Space offers for the team to review; nothing goes live from there.
+       photos: how many pictures of the space (required). centre: where the map opens
+       (Moira). facilities: the tick boxes; they must match the Facilities choices in Airtable. */
+    spaces: { closes: '2026-12-24', photos: { min: 2, max: 10 }, centre: [15.6093, 73.8495], zoom: 13,
+      facilities: ['Wi-Fi', 'Power backup', 'Projector or screen', 'Electronics bench', '3D printers', 'Laser cutter', 'CNC',
+        'Woodworking tools', 'Metalworking tools', 'Sewing machines or looms', 'Kitchen', 'Toilets', 'Outdoor space', 'Parking', 'Step-free access'] },
     resident: { label: 'Resident pass', early: 25000, full: 35000, max: 10,
       /* ages are worked out on the first day. Residents must be 13+; under-13s come free as children */
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },

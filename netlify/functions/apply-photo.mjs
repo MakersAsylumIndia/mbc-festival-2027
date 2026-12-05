@@ -1,6 +1,7 @@
-/* One photo for a Studio Experiment proposal (apply.html), after apply-residency.mjs saved
-   the written part.
+/* One photo for a Studio Experiment proposal (apply.html) or a studio offer (host.html),
+   after apply-residency.mjs / offer-space.mjs saved the written part.
    POST ?id=APP-XXXXXXXX&exp=<ms>&sig=<from apply-residency>&kind=host|work
+   POST ?id=SPC-XXXXXXXX&exp=<ms>&sig=<from offer-space>&kind=space
    body: the image itself (the browser has already shrunk it and turned it into WebP, or JPEG
    where the browser can't make WebP). Up to 4 MB.
    The photo goes straight into the application's row in Airtable (Host photo or Workshop
@@ -28,9 +29,11 @@ export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
   var lim = await limited('apply-photo', req, context); if (lim) return lim;
   var u = new URL(req.url), id = String(u.searchParams.get('id') || ''), exp = +u.searchParams.get('exp') || 0, kind = u.searchParams.get('kind');
-  if (!secret() || !/^APP-[0-9A-F]{8}$/.test(id) || !same(u.searchParams.get('sig') || '', uploadSig(id, exp))) return json(403, { ok: false, message: 'This upload link isn\'t valid.' });
-  if (Date.now() > exp) return json(403, { ok: false, message: 'This upload link has expired. Email the photos to us instead, with your application ID ' + id + '.' });
-  if (kind !== 'host' && kind !== 'work') return json(400, { ok: false, message: 'Unknown photo type.' });
+  if (!secret() || !/^(APP|SPC)-[0-9A-F]{8}$/.test(id) || !same(u.searchParams.get('sig') || '', uploadSig(id, exp))) return json(403, { ok: false, message: 'This upload link isn\'t valid.' });
+  if (Date.now() > exp) return json(403, { ok: false, message: 'This upload link has expired. Email the photos to us instead, with your reference ' + id + '.' });
+  /* residency proposals (APP-) send host / work photos; studio offers (SPC-) send space photos */
+  var kinds = id.indexOf('SPC-') === 0 ? ['space'] : ['host', 'work'];
+  if (kinds.indexOf(kind) < 0) return json(400, { ok: false, message: 'Unknown photo type.' });
 
   var len = +(req.headers.get('content-length') || 0);
   if (len > MAX) return json(413, { ok: false, message: 'That photo is too big (over 4 MB) even after shrinking.' });
@@ -47,7 +50,7 @@ export default async function (req, context) {
     var a = await getJSON('apply/' + id);
     if (!a) return json(404, { ok: false, message: 'Application not found.' });
     if (a.got[kind] >= a.expect[kind]) return json(409, { ok: false, message: 'All the photos for this application have already arrived.' });
-    var n = a.got[kind] + 1, name = (kind === 'host' ? 'host-' : 'workshop-' + n + '-') + id.toLowerCase() + '.' + t.ext;
+    var n = a.got[kind] + 1, name = (kind === 'host' ? 'host-' : (kind === 'space' ? 'space-' : 'workshop-') + n + '-') + id.toLowerCase() + '.' + t.ext;
     try { await uploadAppPhoto(a.recordId, kind, bytes, t.type, name); }
     catch (e) {
       console.error('Airtable photo upload failed for ' + id + ': ' + e.message);

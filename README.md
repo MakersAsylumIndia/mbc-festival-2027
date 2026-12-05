@@ -67,6 +67,14 @@ Two Airtable tables, kept apart on purpose:
 - Photos: Airtable's attachment links expire after a few hours, so the website keeps its own copy (`residency-photo.mjs`, Netlify Blobs `img/`) and serves it through Netlify's image service, which shrinks it and turns it into WebP. Only photos of Live rows are served.
 - If Airtable can't be reached, or the table comes back empty, the website keeps the last copy. Before the first copy exists, the list in `site/tickets-config.js` is used.
 
+## Space offers (Host a studio)
+
+- `site/host.html` lets people offer a studio or space for a Studio Experiment: name, description, how many people it can host, where it is (a pin on the map and/or a pasted map link, plus the address), facilities (tick boxes) and equipment, photos of the space (2–10, required) and a contact person with email and phone.
+- It lands in the Airtable table **Space offers** with Status *New* (then *Talking*, *Accepted* or *Not this year*). **Map pin** opens the pin in Google Maps; **Latitude/Longitude** are kept for a map later. Nothing in this table is shown on the website.
+- The function is `offer-space.mjs`; photos go through the same `apply-photo.mjs` as residency proposals (kind `space`), shrunk to WebP in the browser by `site/photo-shrink.js`. The contact gets an email with the reference (SPC-…).
+- The tick-box list and the closing date are in `site/tickets-config.js` (`spaces`). A new tick box must also be added as a choice in the Airtable **Facilities** field, with exactly the same wording.
+- The map is Leaflet (loaded from jsDelivr, checked against a fixed fingerprint) with OpenStreetMap tiles; `netlify.toml` allows both, and allows "use my location" on our own pages.
+
 ## Residencies picked later (early bird)
 
 - Until early bird ends, a resident can be booked with "Decide later" instead of a Studio Experiment. In Airtable, Residents → Residency is then empty.
