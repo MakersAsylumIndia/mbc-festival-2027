@@ -5,7 +5,7 @@ Website for **Make Break Create 2027**, a Maker's Asylum festival in Moira, Goa 
 ## What's here
 
 - `site/index.html` is the homepage: one self-contained file with its styles and scripts. Open it in a browser to preview.
-- The Maker's Asylum logo sits top left on every page and in the footer (`site/ma-logo.css`, files `site/ma-logo*.png` and `site/ma-symbol*.png`, from the Maker's Asylum style guide on Frontify). Phones show the symbol only. The `-dark` files are the colour logo with its black parts made light, for the dark theme.
+- The Maker's Asylum logo sits top left on every page and in the footer (`site/ma-logo.css`, files `site/ma-logo*.png` and `site/ma-symbol*.png`, from the Maker's Asylum style guide on Frontify). Phones show the symbol only. In the dark theme the header shows the plain white logo.
 - Page content (numbers, the week, Studio Experiments, speakers and so on) sits in the `CONTENT` object near the bottom of the file. Later it will come from Airtable through a Netlify Function.
 
 ## Tickets and payments
