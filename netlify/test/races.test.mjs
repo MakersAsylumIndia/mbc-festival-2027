@@ -39,7 +39,7 @@ function airtable(url, opt) {
   }) }), { status: 200 });
 }
 /* pretend Razorpay: orders, payments (captured unless set otherwise), refunds */
-var orders = {}, pays = {}, refunds = [], n = 0;
+var orders = {}, pays = {}, refunds = [], captures = [], n = 0;
 globalThis.fetch = async function (url, opt) {
   opt = opt || {};
   if (url.indexOf('https://api.airtable.com/') === 0) return airtable(url, opt);
@@ -51,6 +51,12 @@ globalThis.fetch = async function (url, opt) {
   }
   if ((m = /\/v1\/orders\/([^/]+)\/payments$/.exec(url))) {
     return new Response(JSON.stringify({ items: Object.values(pays).filter(function (p) { return p.order_id === decodeURIComponent(m[1]); }) }), { status: 200 });
+  }
+  if ((m = /\/v1\/payments\/([^/]+)\/capture$/.exec(url))) {
+    var pc = pays[decodeURIComponent(m[1])], ca = JSON.parse(opt.body).amount; captures.push(pc && pc.id);
+    if (!pc || pc.status !== 'authorized' || ca !== pc.amount) return new Response('{"error":{"description":"This payment has already been captured"}}', { status: 400 });
+    pc.status = 'captured';
+    return new Response(JSON.stringify(pc), { status: 200 });
   }
   if ((m = /\/v1\/payments\/([^/]+)\/refund$/.exec(url))) {
     var p = pays[decodeURIComponent(m[1])], amt = JSON.parse(opt.body).amount;
@@ -369,6 +375,35 @@ await t('rate limits: too many calls from one address get 429; another address i
   assert.equal((await b(coupon, { code: 'GUESS' })).status, 200);
   assert.equal([...mem.keys()].some(function (k) { return k.indexOf('203.0.113.7') >= 0; }), false);   /* addresses are only kept hashed */
   globalThis.__MBC_RATE = false;
+});
+
+/* ---------- payments the bank approved but nobody collected ---------- */
+await t('an approved payment is collected by the website, then ticketed', async function () {
+  var c = await newOrder({ residents: [person()] }), pid = 'pay_held' + c.orderId;
+  captured(c.orderId, pid, { status: 'authorized' });
+  var v = await call(verify, payBody(c.orderId, pid));
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  assert.equal(pays[pid].status, 'captured');
+  assert.equal(passKeys(c.orderId).length, 1);
+});
+
+await t('a held payment for the wrong amount is never collected', async function () {
+  var c = await newOrder({ residents: [person()] }), pid = 'pay_odd' + c.orderId;
+  captured(c.orderId, pid, { status: 'authorized' }); pays[pid].amount -= 100;
+  var v = await call(verify, payBody(c.orderId, pid));
+  assert.equal(v.status, 202); assert.equal(pays[pid].status, 'authorized');
+  assert.equal(captures.indexOf(pid), -1, 'no capture was even tried');
+  assert.equal(mem.has('paid/' + c.orderId), false);
+});
+
+await t('the background job collects a payment left held (browser closed), then tickets it', async function () {
+  var c = await newOrder({ residents: [person()] }), pid = 'pay_late' + c.orderId;
+  captured(c.orderId, pid, { status: 'authorized' });
+  var w = [...mem.keys()].find(function (k) { return k.indexOf('watch/') === 0 && k.endsWith('/' + c.orderId); });
+  mem.delete(w); mem.set('watch/' + (Date.now() - 20 * 60e3) + '/' + c.orderId, '1');   /* 20 minutes old */
+  await reconcile();
+  assert.equal(pays[pid].status, 'captured');
+  assert.ok(mem.has('paid/' + c.orderId)); assert.equal(passKeys(c.orderId).length, 1);
 });
 
 /* ---------- residencies picked after booking, and reminders ---------- */

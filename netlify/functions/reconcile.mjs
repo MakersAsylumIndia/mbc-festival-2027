@@ -1,7 +1,7 @@
 /* Runs by itself every 10 minutes (a Netlify scheduled function; it has no web address).
    1. Finishes paid orders that stopped half way (passes, counts, Airtable).
    2. Asks Razorpay about orders nobody confirmed (the browser closed and the webhook
-      was missed): a payment Razorpay collected is ticketed. Unpaid orders are deleted
+      was missed): a payment the bank approved is collected and ticketed. Unpaid orders are deleted
       after 5 days, with their names and contact details.
    3. Emails the admins (MBC_ADMIN): orders that need a check, cancellations, refunds,
       and anything still stuck after 30 minutes.
@@ -18,7 +18,7 @@ import { configured, residentExps } from '../lib/airtable.mjs';
 import { syncFromAirtable, todayIST } from '../lib/residency.mjs';
 import { TICKETS } from '../lib/core.mjs';
 import { listKeys, getJSON, setJSON, remove, finalize, queueAlert } from '../lib/store.mjs';
-import { keys, orderPayments } from '../lib/razorpay.mjs';
+import { keys, orderPayments, collect } from '../lib/razorpay.mjs';
 import { mailReady, sendAlert, sendPickReminder, sendClaimReminder } from '../lib/notify.mjs';
 import { claimLink, daysFor, linkPhone } from '../lib/passes.mjs';
 import { markerAge } from '../lib/limit.mjs';
@@ -63,7 +63,11 @@ export default async function () {
     }
     if (!k) continue;
     try {
-      var got = (await orderPayments(k, id)).filter(function (x) { return x.status === 'captured'; })[0];
+      var list = await orderPayments(k, id), got = list.filter(function (x) { return x.status === 'captured'; })[0];
+      if (!got) {   /* approved but not collected: collect it (our order, its exact amount only) */
+        var held = list.filter(function (x) { return x.status === 'authorized'; })[0];
+        if (held) { var c = await collect(k, held, await getJSON('pending/' + id)); if (c && c.status === 'captured') got = c; }
+      }
       if (got) { var f = await finalize(id, got.id, 'reconcile', { amount: got.amount, currency: got.currency }); if (f.ok && !f.busy) { await remove(watch[j]); done.found++; } }
     } catch (e) { console.error('Razorpay check failed for ' + id); }
   }

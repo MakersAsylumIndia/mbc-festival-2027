@@ -27,6 +27,23 @@ export async function getPayment(k, paymentId) {
   return d;
 }
 
+/* Collect ("capture") a payment the bank approved. The Razorpay account isn't set to collect
+   by itself, so the website does it, but only for one of our own orders and only for exactly
+   the amount the order was created for (anything else is left alone: Razorpay refunds an
+   uncollected payment by itself after a few days). Returns the payment as it is afterwards. */
+export async function collect(k, pay, pending) {
+  if (!pay || pay.status !== 'authorized') return pay;
+  if (!pending || pending.orderId !== pay.order_id || Math.round(pending.total * 100) !== pay.amount || pay.currency !== 'INR') return pay;
+  var r = await fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(pay.id) + '/capture', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + Buffer.from(k.id + ':' + k.secret).toString('base64') },
+    body: JSON.stringify({ amount: pay.amount, currency: 'INR' })
+  });
+  var d = await r.json().catch(function () { return {}; });
+  if (r.ok && d.id) return d;
+  return getPayment(k, pay.id);   /* e.g. collected a moment ago by the webhook or the background job */
+}
+
 /* every payment made against one of our orders (used to find payments the browser and
    the webhook both missed) */
 export async function orderPayments(k, orderId) {
