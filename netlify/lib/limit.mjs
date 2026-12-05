@@ -32,6 +32,7 @@ export var LIMITS = {
   'apply-residency': { max: 5,  min: 10 },
   'apply-photo':    { max: 60,  min: 10 },
   'offer-space':    { max: 5,   min: 10 },
+  'submit-form':    { max: 8,   min: 10 },
   /* team scanner: counted per team member, not per address (the whole team shares the venue Wi-Fi) */
   'team':           { max: 1500, min: 10 },
   'team-cancel':    { max: 120, min: 10 },

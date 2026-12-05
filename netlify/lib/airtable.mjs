@@ -177,10 +177,45 @@ export async function pushSpaceOffer(s) {
   f[S.contact] = s.contact; f[S.role] = s.role; f[S.email] = s.email; f[S.phone] = s.phone; f[S.expected] = s.photos;
   return (await upsert(S.id, [S.offerId], [f]))[0].id;
 }
+/* ---------- the simple forms (site/forms-config.js → submit-form.mjs) ----------
+   For each form: its table, the column for each answer (by the field's k in forms-config.js),
+   and the columns every form has (Ref, Status, Received). photos: kind → attachment column;
+   expected: the "Photos expected" column. */
+export var FORM_TABLES = {
+  nominate: { id: 'tblQGiVOpJ1EexxpN', ref: 'fldaloVqjiWo0JE1m', status: 'fldUYx08uLX3jRDS6', at: 'fld9b0pXBKaIM8Rb2', expected: 'fldLiZBc1ujmDKNAs',
+    photos: { project: 'fldbF1pKuMHAqnTIh' },
+    cols: { by: 'fldLtRghvAugrndYm', email: 'fld5LFBKMVxzUIjjq', phone: 'fldTW91I6dBijIMHS', own: 'fldcgN3NSIn3x5Dt3', name: 'fldWGUHmZ2QqWXom7', makers: 'fldSGOV6YuuAus3LU',
+      desc: 'fldE8QhSfXExDzwYn', problem: 'flda37Brofe3l0I6c', open: 'fldXUllTHgrUQhy3i', source: 'fldDrwD1WbzQu2Fzc', link: 'fldGKQVtx86YguACa', stage: 'fld0U0p8biUUXDmKk', impact: 'fldNyQWzVDvoU1ISy' } },
+  speak: { id: 'tblIOYScBQUuapMCs', ref: 'flddep40a429048TF', status: 'fldu5T0Upg7VnjvUk', at: 'fldEUn3T1yKsBGdhA', expected: 'fldiN5sSEDfisMh1q',
+    photos: { speaker: 'fldiWfCUxgZ66eMYZ' },
+    cols: { name: 'fldidgziFT559GWyL', email: 'fldr13YYMymVyb8pZ', phone: 'fldL6ErMIrt19iM7B', links: 'fldgZr5YeZ8gdMZwc', bio: 'fldQ5m49WAjA3VYxQ',
+      topic: 'fld3Ci416wwOBCT8j', fit: 'fld9pWqjCa98OquZK', why: 'fldAjj9rzwSenz2c3' } },
+  volunteer: { id: 'tblwHNfwhBTw8VwND', ref: 'fldyoXHfWwLH7ScGg', status: 'fldNmGX9s24ji8H9c', at: 'fldpx4vUhmwNLmhCP',
+    cols: { name: 'fldDWFOyYuc7luPYV', email: 'fldHqoMyFRAHUW9dD', phone: 'fldnK7uWUKl6boqbg', age: 'fld61ivbi1mQo2xh0', does: 'fldRwlgpjnyjiP7EF',
+      school: 'fldi28d6fvdZMxcff', org: 'fldqX0bx04Bis3Ia2', other: 'fldMFglV07G5VVAEN', why: 'fldmniK6XWJEFg5s9', interest: 'fld2fyjzE7HgHd2od' } },
+  partner: { id: 'tblp8arQuenqcZwbl', ref: 'fldrnwVxK0YCd20Jb', status: 'fld4P2eqAbky7eJZk', at: 'fldvx8kkC5RFXQ98f',
+    cols: { contact: 'fldUIPC3hwQZnq4Xh', role: 'fldq4HLLhQx5DO9Cn', email: 'flduRoi6sQgCjV7AZ', phone: 'fld3KI8LaFB6hXk2q', org: 'fldTOOmh15Ui1O3JV',
+      site: 'fldyYif5OIQmYhxDJ', about: 'fldvZ5KFgNWXwi6rs', links: 'fldHCJThl6cgBMnB8', amount: 'fldjhC8gF56vJwepP', why: 'fldEahU8FOcQVXgaY' } }
+};
+/* a new row (matched on Ref, so a retry doesn't add a second one). data: forms-config check().data */
+export async function pushForm(key, ref, at, data, photoCount) {
+  var X = FORM_TABLES[key], f = {};
+  f[X.ref] = ref; f[X.status] = 'New'; f[X.at] = at;
+  Object.keys(X.cols).forEach(function (k) {
+    var v = data[k];
+    f[X.cols[k]] = Array.isArray(v) ? (v.length && typeof v[0] === 'string' && /^https?:/.test(v[0]) ? v.join('\n') : v) : v === '' || v === undefined ? null : v;
+  });
+  if (X.expected) f[X.expected] = photoCount || 0;
+  return (await upsert(X.id, [X.ref], [f]))[0].id;
+}
+
 /* one photo straight into the row's attachment field (Airtable keeps it; up to 5 MB).
-   kind: host / work (Residency applications) or space (Space offers) */
+   kind: host / work (Residency applications), space (Space offers), project (Award
+   nominations), speaker (Speaker applications) */
+var PHOTO_FIELD = { host: T.apps.hostPhoto, work: T.apps.workPhotos, space: T.spaces.photos, project: FORM_TABLES.nominate.photos.project, speaker: FORM_TABLES.speak.photos.speaker };
 export async function uploadAppPhoto(recordId, kind, bytes, contentType, filename) {
-  var field = kind === 'host' ? T.apps.hostPhoto : kind === 'space' ? T.spaces.photos : T.apps.workPhotos;
+  var field = PHOTO_FIELD[kind];
+  if (!field) throw new Error('unknown photo kind');
   var r = await fetch('https://content.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + recordId + '/' + field + '/uploadAttachment', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN, 'Content-Type': 'application/json' },

@@ -100,6 +100,15 @@ export async function sendSpaceEmail(to, name, space, id) {
       '<p>The team looks at every space and will get back to you by phone or email, usually with a visit. Nothing is published until we\'ve agreed it with you.</p><p>Questions? Reply to this email.</p>') });
 }
 
+/* the thank-you email for the simple forms (site/forms-config.js: email.subject / thanks / next) */
+export async function sendFormEmail(to, name, e, values, ref) {
+  var fill = function (s) { return String(s || '').replace(/\{(\w+)\}/g, function (m, k) { return values[k] == null ? '' : String(values[k]); }); };
+  var thanks = fill(e.thanks), next = fill(e.next);
+  return sendMail({ to: to, subject: e.subject + ' · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\n' + thanks + ' Your reference is ' + ref + '.\n\n' + next + '\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame(e.subject, '<p>Hi ' + esc(name) + ',</p><p>' + esc(thanks) + ' Your reference is <b>' + esc(ref) + '</b>.</p><p>' + esc(next) + '</p><p>Questions? Reply to this email.</p>') });
+}
+
 /* one email per person with their QR code(s): their own pass, plus any children they look after */
 export async function sendPassEmail(to, passes) {
   var att = [], blocks = '';

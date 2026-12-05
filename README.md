@@ -75,6 +75,13 @@ Two Airtable tables, kept apart on purpose:
 - The tick-box list and the closing date are in `site/tickets-config.js` (`spaces`). A new tick box must also be added as a choice in the Airtable **Facilities** field, with exactly the same wording.
 - The map is Leaflet (loaded from jsDelivr, checked against a fixed fingerprint) with OpenStreetMap tiles; `netlify.toml` allows both, and allows "use my location" on our own pages.
 
+## Nominations, speakers, volunteers, partners (the simple forms)
+
+- Pages: `site/nominate.html` (Maker Awards), `site/speak.html`, `site/volunteer.html`, `site/partner.html`. Each lands in its own Airtable table with Status *New*: **Award nominations**, **Speaker applications**, **Volunteers**, **Partner enquiries**. The person gets a thank-you email with a reference (NOM-, SPK-, VOL-, PAR-…). Nothing from these is shown on the website.
+- The questions live in one file, `site/forms-config.js`. The pages draw themselves from it (`site/form-kit.js`), and the server (`submit-form.mjs`) checks the answers with the same rules. Rewording a question there is safe. A new question also needs a column in its Airtable table and a line in `FORM_TABLES` (`netlify/lib/airtable.mjs`); the checks (`npm test`) fail if one is missing. A choice must be spelled exactly as the option in Airtable.
+- Closing dates: `closes` on each form in `forms-config.js` (none set yet, so they stay open).
+- Photos (nominations: 1–8 of the project; speakers: their photo) go through `apply-photo.mjs`, shrunk to WebP in the browser first.
+
 ## Residencies picked later (early bird)
 
 - Until early bird ends, a resident can be booked with "Decide later" instead of a Studio Experiment. In Airtable, Residents → Residency is then empty.

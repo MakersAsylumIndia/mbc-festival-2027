@@ -1,0 +1,263 @@
+/* Draws one of the simple forms (forms-config.js) into the page and sends it.
+   The page sets <body data-form="nominate"> (or speak, volunteer, partner) and has the empty
+   #form, #done and #closed blocks. Uses photo-shrink.js for photos.
+   What it does: draws the questions, shows follow-up questions when their answer is picked,
+   keeps the typing on this device until it's sent (not photos), checks the answers with the
+   same rules as the server, sends them to submit-form, then uploads each photo. With no
+   server (a preview), sending just shows what the person would see. */
+(function () {
+  var KEY = document.body.getAttribute('data-form'), API = window.MBC_FORMS, F = API && API.forms[KEY];
+  var form = document.getElementById('form'), FN = '/.netlify/functions/';
+  if (!F) return;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dmy(d) { var p = d.split('-'); return +p[2] + ' ' + MON[+p[1] - 1]; }
+  var FIELDS = API.fields(F), COLORS = ['--mk', '--br', '--cr', '--or'];
+
+  var th = $('#theme'); if (th) th.addEventListener('click', function () {
+    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('mbc-theme', t); } catch (e) {}
+  });
+
+  /* closed after the last day (India time) */
+  var today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  if (F.closes) {
+    var cl = $('#closes'); if (cl) cl.textContent = 'Closes ' + dmy(F.closes) + '.';
+    if (today > F.closes) { form.hidden = true; $('#closed').hidden = false; $('#closedText').textContent = 'This form closed on ' + dmy(F.closes) + '. Write to us from the contact page instead.'; return; }
+  }
+
+  /* ---------- draw the questions ---------- */
+  function hint(x) { return x.hint ? ' <em>' + esc(x.hint) + '</em>' : ''; }
+  function opt(x) { return x.req || x.t === 'photos' ? '' : ' <span class="opt">(optional)</span>'; }
+  function field(x) {
+    var full = x.full || x.t === 'textarea' || x.t === 'links' || x.t === 'photos' || x.t === 'choice' || x.t === 'checks';
+    var wrapA = '<div class="f' + (full ? ' full' : '') + '" data-k="' + x.k + '"' + (x.show ? ' hidden' : '') + '>';
+    var id = 'f-' + x.k, lab = '<label for="' + id + '">' + esc(x.label) + opt(x) + hint(x) + '</label>';
+    var span = '<span>' + esc(x.label) + opt(x) + hint(x) + '</span>';
+    var common = ' class="in" id="' + id + '" name="' + x.k + '"' + (x.req ? ' required' : '') + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + (x.auto ? ' autocomplete="' + x.auto + '"' : '');
+    switch (x.t) {
+      case 'text': return wrapA + lab + '<input' + common + ' maxlength="' + (x.max || 200) + '"></div>';
+      case 'email': return wrapA + lab + '<input' + common + ' type="email" maxlength="120"></div>';
+      case 'phone': return wrapA + lab + '<input' + common + ' type="tel" maxlength="24"></div>';
+      case 'url': return wrapA + lab + '<input' + common + ' type="url" inputmode="url" maxlength="500"></div>';
+      case 'number': return wrapA + lab + '<input' + common + ' type="number" inputmode="numeric" min="' + (x.min || 0) + '" max="' + (x.max || 1e9) + '"></div>';
+      case 'money': return wrapA + lab + '<div class="rup"><span>₹</span><input' + common + ' inputmode="numeric" placeholder="0"></div></div>';
+      case 'textarea': return wrapA + lab + '<textarea' + common + ' maxlength="' + (x.max || 2000) + '" rows="' + (x.rows || 4) + '"></textarea>' + (x.count ? '<span class="count" data-count="' + x.k + '"></span>' : '') + '</div>';
+      case 'choice': case 'checks':
+        return wrapA + span + '<div class="choice" role="' + (x.t === 'choice' ? 'radiogroup' : 'group') + '" aria-label="' + esc(x.label) + '">' + x.opts.map(function (o) {
+          return '<label><input type="' + (x.t === 'choice' ? 'radio' : 'checkbox') + '" name="' + x.k + '" value="' + esc(o) + '">' + esc(o) + '</label>';
+        }).join('') + '</div></div>';
+      case 'links': return wrapA + span + '<div class="links" data-links="' + x.k + '"></div><button class="link-add" type="button" data-addlink="' + x.k + '">+ ADD ANOTHER LINK</button></div>';
+      case 'photos':
+        var one = x.max === 1;
+        return wrapA + span + '<div class="drop" data-drop="' + x.kind + '">' + (one ? '<div class="me-pic" data-pic="' + x.kind + '" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' : '') +
+          '<p data-note="' + x.kind + '">' + (one ? 'No photo yet.' : 'No photos yet. ' + (x.min || 1) + ' to ' + x.max + ' photos, any photo format; we shrink them before sending.') + '</p>' +
+          '<label class="btn sm">' + (one ? 'CHOOSE PHOTO' : 'ADD PHOTOS') + '<input type="file" accept="image/*" data-file="' + x.kind + '"' + (one ? '' : ' multiple') + ' hidden></label></div>' +
+          (one ? '' : '<div class="thumbs" data-thumbs="' + x.kind + '"></div>') + '</div>';
+    }
+    return '';
+  }
+  form.innerHTML = '<p class="prev" id="prev" hidden>PREVIEW: no server here, so sending only shows what you would see. Nothing is saved.</p><div class="errs" id="errs" role="alert" tabindex="-1" hidden></div>' +
+    F.sections.map(function (s, i) {
+      return '<section class="blk" aria-labelledby="h' + (i + 1) + '"><h2 class="u" id="h' + (i + 1) + '"><span class="n">' + (i + 1) + '</span>' + esc(s.h) + '</h2>' + (s.sub ? '<p class="sub">' + esc(s.sub) + '</p>' : '') +
+        '<div class="card" style="--c:var(' + COLORS[i % COLORS.length] + ')"><div class="grid">' + s.fields.map(field).join('') + '</div></div></section>';
+    }).join('') +
+    '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
+    '<label class="agree"><input type="checkbox" name="consent"><span>The Make Break Create team may contact me about this. (<a href="privacy.html" style="text-decoration:underline">Privacy</a>)</span></label>' +
+    '<button class="btn y" type="submit" id="send">' + esc(F.page.send) + '</button>' +
+    '<div class="prog" id="prog" aria-live="polite" hidden><span id="progText"></span><div class="bar2"><i id="progBar"></i></div></div>';
+  var steps = $('#steps'); if (steps) steps.innerHTML = F.sections.map(function (s, i) { return '<li><b>0' + (i + 1) + '</b>' + esc(s.h.toUpperCase()) + '</li>'; }).join('');
+
+  /* ---------- links: up to 6 boxes ---------- */
+  function addLink(k, v) {
+    var box = $('[data-links=' + k + ']'); if (!box || box.children.length >= 6) return;
+    var i = document.createElement('input'); i.className = 'in'; i.type = 'url'; i.inputMode = 'url'; i.maxLength = 300; i.placeholder = 'https://'; i.value = v || '';
+    i.setAttribute('aria-label', 'Link ' + (box.children.length + 1)); box.appendChild(i);
+    $('[data-addlink=' + k + ']').hidden = box.children.length >= 6; return i;
+  }
+  $$('[data-addlink]').forEach(function (b) { b.addEventListener('click', function () { var i = addLink(b.dataset.addlink); if (i) i.focus(); }); });
+  form.addEventListener('change', function (e) {
+    var t = e.target;
+    if ((t.type === 'url' || t.closest('[data-links]')) && t.value.trim() && !/^https?:\/\//i.test(t.value.trim())) t.value = 'https://' + t.value.trim().replace(/^\/+/, '');
+  });
+  /* money: shown with Indian commas */
+  FIELDS.filter(function (x) { return x.t === 'money'; }).forEach(function (x) {
+    form[x.k].addEventListener('blur', function () { var v = this.value.replace(/[,\s₹]/g, ''); if (/^\d+$/.test(v)) this.value = (+v).toLocaleString('en-IN'); });
+  });
+
+  /* ---------- reading the answers ---------- */
+  function value(x) {
+    if (x.t === 'choice') { var r = form.querySelector('[name=' + x.k + ']:checked'); return r ? r.value : ''; }
+    if (x.t === 'checks') return $$('[name=' + x.k + ']:checked', form).map(function (i) { return i.value; });
+    if (x.t === 'links') return $$('[data-links=' + x.k + '] input').map(function (i) { return i.value.trim(); }).filter(Boolean);
+    if (x.t === 'photos') return null;
+    return form[x.k].value;
+  }
+  function answers() {
+    var b = { photos: {} };
+    FIELDS.forEach(function (x) { if (x.t === 'photos') b.photos[x.kind] = (photos[x.kind] || []).length; else b[x.k] = value(x); });
+    b.consent = form.consent.checked; b.website = form.website.value;
+    return b;
+  }
+  /* follow-up questions */
+  function toggles() {
+    var d = {}; FIELDS.forEach(function (x) { if (x.t === 'choice') d[x.k] = value(x); });
+    FIELDS.forEach(function (x) { if (x.show) $('[data-k=' + x.k + ']').hidden = x.show.in.indexOf(d[x.show.k]) < 0; });
+  }
+  form.addEventListener('change', toggles);
+  function counters() {
+    FIELDS.forEach(function (x) {
+      if (!x.count) return; var t = form[x.k], c = $('[data-count=' + x.k + ']'), n = t.value.length, min = x.min || 0;
+      c.textContent = n < min ? (min - n) + ' more characters at least' : n + ' / ' + (x.max || 2000);
+    });
+  }
+  form.addEventListener('input', counters);
+
+  /* ---------- photos (shrunk here first: photo-shrink.js) ---------- */
+  var photos = {}, busy = 0;
+  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
+  function noteOf(kind) { return $('[data-note=' + kind + ']'); }
+  function drawPhotos(x) {
+    var list = photos[x.kind] || [], note = noteOf(x.kind);
+    if (x.max === 1) {
+      var p = list[0], pic = $('[data-pic=' + x.kind + ']');
+      if (p && !p.busy) { pic.style.backgroundImage = 'url("' + p.url + '")'; pic.innerHTML = ''; note.classList.remove('err'); note.textContent = p.name + ' · ' + kb(p.blob.size) + ' ' + (p.blob.type === 'image/webp' ? 'WebP' : 'JPEG') + '. Choose another to replace it.'; }
+      else if (p) note.textContent = 'Shrinking ' + p.name + '…';
+      return;
+    }
+    $('[data-thumbs=' + x.kind + ']').innerHTML = list.map(function (p, i) {
+      return p.busy ? '<div class="th busy">shrinking…</div>' :
+        '<div class="th" style="background-image:url(\'' + p.url + '\')"><button type="button" data-rm="' + x.kind + ':' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button><small>' + kb(p.blob.size) + '</small></div>';
+    }).join('');
+    var n = list.filter(function (p) { return !p.busy; }).length;
+    if (!note.classList.contains('err') || !n) {
+      note.classList.remove('err');
+      note.textContent = !n ? 'No photos yet.' : n + ' photo' + (n === 1 ? '' : 's') + (n < (x.min || 1) ? ': add ' + ((x.min || 1) - n) + ' more.' : n >= x.max ? ' (the most you can add).' : '.');
+    }
+  }
+  function addPhotos(x, files) {
+    files = [].slice.call(files || []);
+    var list = photos[x.kind] = photos[x.kind] || [], note = noteOf(x.kind);
+    if (x.max === 1) { files = files.slice(0, 1); if (files.length) { list.forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); }); list.length = 0; } }
+    var room = x.max - list.length;
+    if (files.length > room) { note.textContent = 'Up to ' + x.max + ' photos: ' + (room > 0 ? 'only the first ' + room + ' were added.' : 'remove one to add another.'); note.classList.add('err'); files = files.slice(0, Math.max(0, room)); }
+    files.forEach(function (file) {
+      var slot = { name: file.name, busy: true }; list.push(slot); busy++; drawPhotos(x);
+      window.MBC_SHRINK(file, x.edge || 2000).then(function (b) { slot.blob = b; slot.url = URL.createObjectURL(b); slot.busy = false; },
+        function (e) { list.splice(list.indexOf(slot), 1); note.textContent = file.name + ': ' + e.message; note.classList.add('err'); })
+        .then(function () { busy--; drawPhotos(x); });
+    });
+  }
+  FIELDS.filter(function (x) { return x.t === 'photos'; }).forEach(function (x) {
+    $('[data-file=' + x.kind + ']').addEventListener('change', function () { noteOf(x.kind).classList.remove('err'); addPhotos(x, this.files); this.value = ''; });
+    var d = $('[data-drop=' + x.kind + ']');
+    d.addEventListener('dragover', function (e) { e.preventDefault(); d.classList.add('over'); });
+    d.addEventListener('dragleave', function () { d.classList.remove('over'); });
+    d.addEventListener('drop', function (e) { e.preventDefault(); d.classList.remove('over'); addPhotos(x, e.dataTransfer.files); });
+  });
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]'); if (!b) return;
+    var parts = b.dataset.rm.split(':'), x = FIELDS.filter(function (f) { return f.kind === parts[0]; })[0], p = photos[parts[0]].splice(+parts[1], 1)[0];
+    if (p && p.url) URL.revokeObjectURL(p.url); noteOf(parts[0]).classList.remove('err'); drawPhotos(x);
+  });
+
+  /* ---------- the typing is kept on this device until it's sent (photos aren't) ---------- */
+  var DRAFT = 'mbc-form-' + KEY;
+  function save() { var b = answers(); delete b.photos; delete b.website; delete b.consent; try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) {} }
+  var draft = null; try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) {}
+  FIELDS.forEach(function (x) {
+    var v = draft && draft[x.k];
+    if (x.t === 'links') { (v || []).forEach(function (l) { addLink(x.k, l); }); if (!$('[data-links=' + x.k + ']').children.length) addLink(x.k); return; }
+    if (v == null || x.t === 'photos') return;
+    if (x.t === 'choice') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = i.value === v; }); return; }
+    if (x.t === 'checks') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = v.indexOf(i.value) >= 0; }); return; }
+    form[x.k].value = v;
+  });
+  toggles(); counters();
+  form.addEventListener('input', save); form.addEventListener('change', save);
+
+  /* ---------- errors ---------- */
+  function showErrors(list) {
+    var box = $('#errs');
+    $$('[aria-invalid]', form).forEach(function (x) { x.removeAttribute('aria-invalid'); });
+    if (!list.length) { box.hidden = true; return; }
+    box.innerHTML = '<b>Please fix ' + (list.length === 1 ? 'this' : 'these ' + list.length + ' things') + ':</b><ul>' + list.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+    box.hidden = false; box.focus(); box.scrollIntoView({ block: 'start' });
+  }
+  /* mark the boxes that still need an answer */
+  function markBad(keys) {
+    keys.forEach(function (k) { var el = form.querySelector('#f-' + k) || form.querySelector('[data-links=' + k + '] input'); if (el) el.setAttribute('aria-invalid', 'true'); });
+  }
+
+  /* ---------- sending: the words first, then each photo ---------- */
+  var demo = false, sent = null;
+  function post(body) {
+    if (demo) return Promise.resolve({ status: 200, body: { ok: true, id: F.ref + '-PREVIEW1', upload: Object.keys(body.photos).some(function (k) { return body.photos[k]; }) ? { exp: 0, sig: '' } : null } });
+    return fetch(FN + 'submit-form?form=' + KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+      if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
+      return r.json().then(function (b) { return { status: r.status, body: b }; });
+    }, function () { return { status: -1, body: { message: 'No connection. Check your internet and press Send again.' } }; });
+  }
+  function upload(p) {
+    if (demo) return new Promise(function (ok) { setTimeout(function () { ok({ status: 200, body: { ok: true } }); }, 180); });
+    var u = sent.upload, q = '?id=' + encodeURIComponent(sent.id) + '&exp=' + u.exp + '&sig=' + u.sig + '&kind=' + p.kind;
+    return fetch(FN + 'apply-photo' + q, { method: 'POST', headers: { 'Content-Type': p.blob.type }, body: p.blob })
+      .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: {} }; }); },
+        function () { return { status: -1, body: { message: 'No connection.' } }; });
+  }
+  function progress(text, done, total) { $('#prog').hidden = false; $('#progText').textContent = text; $('#progBar').style.width = (total ? Math.round(done / total * 100) : 0) + '%'; }
+  var queue = null;
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) { showErrors(['Photos are still being shrunk. Give it a few seconds and press Send again.']); return; }
+    var body = answers(), c = API.check(KEY, body);
+    showErrors(c.errors); if (c.errors.length) { markBad(c.bad); return; }
+    var btn = $('#send'); btn.disabled = true; btn.textContent = 'SENDING…';
+    /* the photos to upload (fixed once the answers are saved, so a retry only resends the missing ones) */
+    if (!sent) { queue = []; Object.keys(photos).forEach(function (k) { photos[k].forEach(function (p) { queue.push({ kind: k, blob: p.blob, name: 'photo ' + (queue.length + 1) }); }); }); }
+    var step = sent ? Promise.resolve({ status: 200, body: sent }) : (progress('Sending…', 0, queue.length + 1), post(body));
+    step.then(function (r) {
+      if (r.status === 0 && !demo) { demo = true; $('#prev').hidden = false; return post(body); }
+      return r;
+    }).then(function (r) {
+      if (r.status !== 200) {
+        btn.disabled = false; btn.textContent = F.page.send; $('#prog').hidden = true;
+        showErrors(r.body.errors || [r.body.message || 'Something went wrong. Press Send again.']); return;
+      }
+      sent = r.body;
+      if (!sent.upload) return finish([]);
+      var todo = queue.filter(function (p) { return !p.done; }), failed = [], i = 0;
+      function next() {
+        if (i >= todo.length) return finish(failed);
+        var p = todo[i++];
+        progress('Uploading ' + p.name + ' (' + i + ' of ' + todo.length + ')…', i - 1, todo.length);
+        return upload(p).then(function (u) {
+          if (u.status === 200 || (u.status === 409 && !u.body.busy)) { p.done = true; return next(); }
+          if (u.status === 409 && u.body.busy) { i--; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(next); }
+          failed.push({ p: p, why: u.body.message || 'It didn’t go through.' }); return next();
+        });
+      }
+      return next();
+    });
+    function finish(failed) {
+      progress('Done.', 1, 1);
+      if (failed.length) {
+        btn.disabled = false; btn.textContent = 'TRY THE PHOTOS AGAIN';
+        showErrors(['Your answers are saved (' + sent.id + '), but ' + failed.length + ' photo' + (failed.length === 1 ? '' : 's') + ' didn’t upload: ' +
+          failed.map(function (f) { return f.p.name + ' (' + f.why + ')'; }).join('; ') + '. Press "Try the photos again", or email them to us with your reference.']);
+        return;
+      }
+      try { localStorage.removeItem(DRAFT); } catch (e) {}
+      var who = String(c.data[F.greet] || '').trim().split(' ')[0];
+      form.hidden = true; $('#done').hidden = false;
+      $('#doneCard').innerHTML = '<span class="kick">// SENT</span><h2 class="u">Thank you' + (who ? ', ' + esc(who) : '') + '</h2>' +
+        '<p>Your reference is <code>' + esc(sent.id) + '</code>. We’ve emailed a copy to ' + esc(c.data.email) + '.</p>' +
+        '<p>' + esc(F.email.next) + '</p>' +
+        (demo ? '<p class="kick">PREVIEW: nothing was actually sent.</p>' : '') + '<p><a class="btn" href="index.html">BACK TO THE FESTIVAL</a></p>';
+      $('#doneCard').focus(); window.scrollTo(0, 0);
+    }
+  });
+})();

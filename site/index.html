@@ -718,7 +718,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
       </svg>
       <p>For independent makers, in 4–5 categories. Nominate yourself or someone else. Every nominee is listed here, gathers votes and is invited to the festival. A jury has the final say.</p>
       <div class="noms" id="noms"><span class="more">+ NOMINEES, LIVE</span></div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn y" href="#">NOMINATE</a><a class="btn" href="#">SEE NOMINEES</a></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn y" href="nominate.html">NOMINATE</a><a class="btn" href="#">SEE NOMINEES</a></div>
     </div>
   </div>
 </section>
@@ -886,10 +886,10 @@ var CONTENT = {
     { icon: 'wrench', text: 'Propose a Studio Experiment', href: 'apply.html' },
     { icon: 'home', text: 'Host a studio', href: 'host.html' },
     { icon: 'store', text: 'Sell at the market' },
-    { icon: 'mic', text: 'Speak' },
-    { icon: 'star', text: 'Nominate a maker' },
-    { icon: 'link', text: 'Partner with us' },
-    { icon: 'heart', text: 'Volunteer' }
+    { icon: 'mic', text: 'Speak', href: 'speak.html' },
+    { icon: 'star', text: 'Nominate a maker', href: 'nominate.html' },
+    { icon: 'link', text: 'Partner with us', href: 'partner.html' },
+    { icon: 'heart', text: 'Volunteer', href: 'volunteer.html' }
   ]
 };
 
@@ -1110,7 +1110,7 @@ function avatar(i, bare) {
 }
 $('#spk').innerHTML = CONTENT.speakers.map(function (p, i) {
   return '<div class="sp rv" style="--i:' + i + '"><div class="av">' + avatar(i) + '</div><b>' + p.name + '</b><span class="chip y" style="align-self:flex-start">' + p.tag + '</span></div>';
-}).join('') + '<a class="ask rv" href="#" style="--i:5">' + ic('mic') + '<b class="u" style="font-size:17px">Want to speak?</b><span style="font-size:13px">Apply to give a talk at The Festival.</span><span class="mono" style="font-size:12px;font-weight:700">APPLY →</span></a>';
+}).join('') + '<a class="ask rv" href="speak.html" style="--i:5">' + ic('mic') + '<b class="u" style="font-size:17px">Want to speak?</b><span style="font-size:13px">Apply to give a talk at The Festival.</span><span class="mono" style="font-size:12px;font-weight:700">APPLY →</span></a>';
 $('#noms').insertAdjacentHTML('afterbegin', [0, 1, 2, 4].map(function (i) { return avatar(i); }).join(''));
 
 /* ---------- get involved ---------- */
