@@ -217,7 +217,7 @@ document.getElementById('theme').addEventListener('click', function () {
 (function () {
   var F = '/.netlify/functions/';
   var qs = new URLSearchParams(location.search), claim = qs.get('c') || '', next = qs.get('next') || '';
-  if (next !== 'team.html') next = '';   /* the only page a login sends you on to */
+  if (next !== 'team.html' && next !== 'orders.html') next = '';   /* the only pages a login sends you on to */
   var demo = false, current = '', timer = null, ME = null, byPhone = false;
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -396,14 +396,14 @@ document.getElementById('theme').addEventListener('click', function () {
   function fmtDate(d) { var p = String(d || '').split('-'), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return p.length === 3 ? +p[2] + ' ' + m[+p[1] - 1] + ' ' + p[0] : d; }
   function orderBlock(o, oi) {
     return '<p class="kick">BOOKING ' + esc(o.ref) + (o.cancelled ? ' · CANCELLED ' + fmtDate(String(o.cancelled).slice(0, 10)) : '') + '</p><ul class="tks">' + o.tickets.map(function (t, ti) {
-      var editable = t.kind !== 'child' && !o.cancelled;
+      var off = o.cancelled || t.cancelled, editable = t.kind !== 'child' && !off;
       var chip = t.kind === 'resident' ? 'RESIDENT' : t.kind === 'child' ? 'CHILD · FREE' : 'DAY PASS';
-      return '<li class="tkt" data-o="' + oi + '" data-t="' + ti + '"><div class="tkt-h"><b>' + esc(t.name) + '</b><span class="chip' + (t.kind === 'resident' ? '' : ' y') + '">' + chip + '</span></div><dl>' +
+      return '<li class="tkt" data-o="' + oi + '" data-t="' + ti + '"><div class="tkt-h"><b>' + esc(t.name) + '</b><span class="chip' + (t.kind === 'resident' ? '' : ' y') + '">' + chip + '</span></div>' + (t.cancelled && !o.cancelled ? '<p class="note" style="margin:10px 0 0"><b>Cancelled ' + fmtDate(String(t.cancelled).slice(0, 10)) + '.</b> This pass no longer works.</p>' : '') + '<dl>' +
         (t.dob ? '<dt>BORN</dt><dd class="lockd">' + fmtDate(t.dob) + ' · locked</dd>' : '') +
         (editable ? '<dt>EMAIL</dt><dd>' + esc(t.email) + '</dd><dt>PHONE</dt><dd>' + esc(t.phone) + '</dd>' : '') +
         (t.exp ? '<dt>STUDIO</dt><dd>' + esc(t.exp) + '</dd>' : t.kind === 'resident' ? '<dt>STUDIO</dt><dd>Not chosen yet</dd>' : '') + (t.day ? '<dt>DAY</dt><dd>' + esc(t.day) + '</dd>' : '') +
         (t.kind !== 'day' ? '<dt>ADD-ONS</dt><dd>' + ([t.meal ? 'Meal pass' : '', t.stay ? 'Founder bed' : ''].filter(Boolean).join(' + ') || 'None') + '</dd>' : '') +
-        '</dl>' + (t.kind === 'resident' && !t.exp && !o.cancelled && t.pass ? pickBlock(t.pass, t.name) : '') + (editable ? '<div class="acts"><button class="btn sm" type="button" data-edit>EDIT EMAIL / PHONE</button><span class="done" aria-live="polite"></span></div>' : '') + '</li>';
+        '</dl>' + (t.kind === 'resident' && !t.exp && !off && t.pass ? pickBlock(t.pass, t.name) : '') + (editable ? '<div class="acts"><button class="btn sm" type="button" data-edit>EDIT EMAIL / PHONE</button><span class="done" aria-live="polite"></span></div>' : '') + '</li>';
     }).join('') + '</ul>';
   }
   $('#orderList').addEventListener('click', function (e) {

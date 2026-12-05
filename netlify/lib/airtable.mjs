@@ -20,10 +20,10 @@ var T = {
                rzpOrder: 'fldeDldr5L6sFpded', rzpPay: 'fldu244hIKH73l82c', via: 'fld7m1JC7Pjtr2xMw', test: 'fldRK4148mnkQ76yW', updates: 'fldXkIjqfVtwKNCjS' },
   residents: { id: 'tblWU1a68c8wWp82Q', name: 'fldl8LY8BRK7l7AWt', order: 'flddo1y0veAXumLG9', dob: 'fldeskWHt5kRcRh3J', email: 'fldDrL2qLS1hIEy9V', phone: 'fld5kdqU9i2VrJ4kl',
                pincode: 'fldaGznbuV3BS7iti', city: 'fldfzLkTZMThV6ZGV', district: 'fldxfAQaNnFnKzwlw', state: 'fldxMb831HVFfRLDT', country: 'fldDPpXjJl2TlYuuc',
-               exp: 'fldfC2ExZ61nNDzSo', meal: 'fld3f0byWZJ123sG7', stay: 'fldpXggub2FDdDV1S', test: 'fldLQl02AaNzJotQu',
+               exp: 'fldfC2ExZ61nNDzSo', cancelled: 'fldqM6ykTjm6zGWTx', meal: 'fld3f0byWZJ123sG7', stay: 'fldpXggub2FDdDV1S', test: 'fldLQl02AaNzJotQu',
                pass: 'fldhtxmsEWqG9SorB', claim: 'fldGurrhDvjI5RNHk', claimedAt: 'fldYqmUPm0ILxx2pS' },
-  children:  { id: 'tblytutbQKIa8qDcb', name: 'fldYqkjGkoG6BsEe0', order: 'fldtxt4nzq2t3yJDj', dob: 'fldvBhM7pLGmwVRBv', meal: 'fld1rJ9ZYnaIcu3l4', stay: 'fldOUcvUrS8XUgw0O', test: 'fldidhbWBK0C95cfn', pass: 'fldfswJoEjFSDf46a' },
-  dayPasses: { id: 'tblHQ4dRMJ5HI8J2Q', name: 'fldmvnqmI1NLLEFLT', order: 'fldt9zXzfr9PaaoUP', day: 'fldfVVq174T4Fze0J', email: 'fldA9PAxRz7u5a4Lj', phone: 'fldZDkkmmLuC0JUnh', test: 'fldRqsr2QTxLMzgaS',
+  children:  { id: 'tblytutbQKIa8qDcb', name: 'fldYqkjGkoG6BsEe0', order: 'fldtxt4nzq2t3yJDj', dob: 'fldvBhM7pLGmwVRBv', meal: 'fld1rJ9ZYnaIcu3l4', stay: 'fldOUcvUrS8XUgw0O', cancelled: 'fldWyKySChkZZbzp7', test: 'fldidhbWBK0C95cfn', pass: 'fldfswJoEjFSDf46a' },
+  dayPasses: { id: 'tblHQ4dRMJ5HI8J2Q', name: 'fldmvnqmI1NLLEFLT', order: 'fldt9zXzfr9PaaoUP', day: 'fldfVVq174T4Fze0J', cancelled: 'fldhwSLQpc8VNEPFn', email: 'fldA9PAxRz7u5a4Lj', phone: 'fldZDkkmmLuC0JUnh', test: 'fldRqsr2QTxLMzgaS',
                pass: 'fldOQUW3DUbFNSgle', claim: 'fldxdffIs1G1TxDQB', claimedAt: 'fld8CLfmIXQf1zi58' },
   checkins:  { id: 'tblUoPppFfiQMsWe5', key: 'fldutecTeW7KRFB7e', pass: 'fldUkRjSDfgZG56vz', name: 'fldXkmaCWZyRL3so7', kind: 'fldZlf5iArZkNswnL', ref: 'fldXobuXqnNQLKIqm',
                point: 'fldxLDqxaXS2mWEP9', day: 'fld8S5kdzrlWoFXk4', at: 'fldCcdu9mmEd72ip9', by: 'flddTbyWsqSWoi1pB', cover: 'fldf6FL7363r3Kn85', paid: 'fldEocU9bpZ9k5wDs', method: 'fldQ7DtuHZaXpzNjF', test: 'fld6MDFT7CjCsM5Fm' }
@@ -56,7 +56,9 @@ export async function pushOrder(rec) {
   var test = !!rec.test;
 
   var o = {};
-  o[O.ref] = rec.ref; o[O.status] = rec.status === 'cancelled' ? 'Cancelled' : rec.flags && rec.flags.length ? 'Needs check' : 'Paid';
+  o[O.ref] = rec.ref; o[O.status] = rec.status === 'cancelled' ? 'Cancelled' : rec.flags && rec.flags.length ? 'Needs check' : rec.partly ? 'Partly cancelled' : 'Paid';
+  /* the date a person's pass was cancelled (on its own, or with the whole order); empty = it works */
+  function off(x) { var at = x.cancelled || (rec.status === 'cancelled' && rec.cancelled && rec.cancelled.at); return at ? String(at).slice(0, 10) : null; }
   o[O.name] = b.name; o[O.email] = b.email; o[O.phone] = b.phone;
   o[O.pincode] = b.pincode || ''; o[O.city] = b.city || ''; o[O.district] = b.district || ''; o[O.state] = b.state || ''; o[O.country] = b.country || ''; o[O.org] = b.org || '';
   o[O.subtotal] = rec.subtotal; o[O.discount] = rec.discount || 0; o[O.coupon] = rec.coupon ? rec.coupon.code : ''; o[O.total] = rec.total;
@@ -70,17 +72,17 @@ export async function pushOrder(rec) {
     var f = {}, e = exps[p.experiment - 1];
     f[R.name] = p.name; f[R.order] = link; f[R.dob] = p.dob; f[R.email] = p.email; f[R.phone] = p.phone;
     f[R.pincode] = p.pincode || ''; f[R.city] = p.city || ''; f[R.district] = p.district || ''; f[R.state] = p.state || ''; f[R.country] = p.country || '';
-    f[R.exp] = e ? e.name + ' · ' + e.theme : TICKETS.residency.notChosen; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test;
+    f[R.exp] = e ? e.name + ' · ' + e.theme : TICKETS.residency.notChosen; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test; f[R.cancelled] = off(p);
     if (p.pass) { f[R.pass] = p.pass; if (secret()) f[R.claim] = claimLink(p.pass); }
     return f;
   }));
   if (rec.children.length) await upsert(C.id, [C.pass], rec.children.map(function (k) {
-    var f = {}; f[C.name] = k.name; f[C.order] = link; f[C.dob] = k.dob; f[C.meal] = !!k.meal; f[C.stay] = !!k.stay; f[C.test] = test;
+    var f = {}; f[C.name] = k.name; f[C.order] = link; f[C.dob] = k.dob; f[C.meal] = !!k.meal; f[C.stay] = !!k.stay; f[C.test] = test; f[C.cancelled] = off(k);
     if (k.pass) f[C.pass] = k.pass;
     return f;
   }));
   if (rec.dayPasses.length) await upsert(D.id, [D.pass], rec.dayPasses.map(function (d) {
-    var f = {}; f[D.name] = d.name; f[D.order] = link; f[D.day] = days[d.day] || d.day; f[D.email] = d.email; f[D.phone] = d.phone; f[D.test] = test;
+    var f = {}; f[D.name] = d.name; f[D.order] = link; f[D.day] = days[d.day] || d.day; f[D.email] = d.email; f[D.phone] = d.phone; f[D.test] = test; f[D.cancelled] = off(d);
     if (d.pass) { f[D.pass] = d.pass; if (secret()) f[D.claim] = claimLink(d.pass); }
     return f;
   }));

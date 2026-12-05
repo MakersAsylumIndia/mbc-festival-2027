@@ -198,6 +198,30 @@ export function addUse(s, u) {
 }
 /* people at the Festival on a day from day passes: that day's passes plus "both days" */
 export function dayUsed(s, id) { return (s[id] || 0) + (id === 'sat' || id === 'sun' ? (s.both || 0) : 0); }
+
+/* What each person on a paid order cost, in rupees: their pass (less their share of the
+   coupon, which only takes money off passes), plus their meal pass and founder bed.
+   Prices come from the order's own lines (what was charged then). Adds up to the order total.
+   Returns [{ pass, kind, name, value, adult, cancelled }]: residents, children, day passes. */
+export function personValues(rec) {
+  var R = TICKETS.resident, M = TICKETS.addons[0], S = TICKETS.addons[1], lines = rec.lines || [];
+  function each(test, fallback) { var l = lines.filter(test)[0]; return l ? +l.each : fallback; }
+  var resPrice = each(function (l) { return l.label.indexOf(R.label) === 0; }, R.early);
+  var meal = each(function (l) { return l.label === M.label; }, M.price), bed = each(function (l) { return l.label === S.label; }, S.price);
+  var dayPrice = {};
+  TICKETS.festival.forEach(function (f) { dayPrice[f.id] = each(function (l) { return l.label === 'Festival · ' + f.label; }, f.price); });
+  function extra(x) { return (x.meal ? meal : 0) + (x.stay ? bed : 0); }
+  var out = rec.residents.map(function (x) { return { x: x, kind: 'resident', pass: resPrice, extra: extra(x) }; })
+    .concat(rec.children.map(function (x) { return { x: x, kind: 'child', pass: 0, extra: extra(x) }; }))
+    .concat(rec.dayPasses.map(function (x) { return { x: x, kind: 'day', pass: dayPrice[x.day] || 0, extra: 0 }; }));
+  var passes = out.reduce(function (s, o) { return s + o.pass; }, 0), disc = +rec.discount || 0;
+  out.forEach(function (o) { o.value = Math.round((o.pass + o.extra - (passes ? disc * o.pass / passes : 0)) * 100) / 100; });
+  /* rounding: put the odd paise on the first person who paid something */
+  var diff = Math.round((rec.total - out.reduce(function (s, o) { return s + o.value; }, 0)) * 100) / 100;
+  var first = out.filter(function (o) { return o.value > 0; })[0];
+  if (first && Math.abs(diff) < 1) first.value = Math.round((first.value + diff) * 100) / 100;
+  return out.map(function (o) { return { pass: o.x.pass, kind: o.kind, name: o.x.name, value: o.value, adult: !!o.x.adult, cancelled: o.x.cancelled || null }; });
+}
 /* total: everything paid for, this order included. Lists what this order uses that's now over the limit. */
 export function overCaps(total, mine) {
   var out = [], bedCap = TICKETS.addons[1].bedsLeft;

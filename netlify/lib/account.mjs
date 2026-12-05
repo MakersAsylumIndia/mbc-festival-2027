@@ -62,13 +62,13 @@ export async function view(email, team) {
     var r = o.rec;
     out.orders.push({ ref: r.ref, id: o.id, cancelled: r.status === 'cancelled' ? r.cancelled.at : null, tickets:
       r.residents.map(function (x, i) { var e = exps[x.experiment - 1];
-        return { i: i, kind: 'resident', pass: x.pass, name: x.name, dob: x.dob, email: x.email, phone: x.phone, exp: e ? e.name + ' · ' + e.theme : '', meal: x.meal, stay: x.stay }; })
-      .concat(r.children.map(function (x) { return { kind: 'child', pass: x.pass, name: x.name, dob: x.dob, meal: x.meal, stay: x.stay }; }))
-      .concat(r.dayPasses.map(function (x, i) { return { i: i, kind: 'day', pass: x.pass, name: x.name, email: x.email, phone: x.phone, day: DAY[x.day] || x.day }; })) });
+        return { i: i, kind: 'resident', pass: x.pass, name: x.name, dob: x.dob, email: x.email, phone: x.phone, exp: e ? e.name + ' · ' + e.theme : '', meal: x.meal, stay: x.stay, cancelled: x.cancelled || null }; })
+      .concat(r.children.map(function (x) { return { kind: 'child', pass: x.pass, name: x.name, dob: x.dob, meal: x.meal, stay: x.stay, cancelled: x.cancelled || null }; }))
+      .concat(r.dayPasses.map(function (x, i) { return { i: i, kind: 'day', pass: x.pass, name: x.name, email: x.email, phone: x.phone, day: DAY[x.day] || x.day, cancelled: x.cancelled || null }; })) });
   });
   /* residents booked without a residency: what they can pick, and until when */
   var needs = out.passes.some(function (p) { return p.kind === 'resident' && !p.experiment && !p.cancelled; }) ||
-    out.orders.some(function (o) { return !o.cancelled && o.tickets.some(function (t) { return t.kind === 'resident' && !t.exp; }); });
+    out.orders.some(function (o) { return !o.cancelled && o.tickets.some(function (t) { return t.kind === 'resident' && !t.exp && !t.cancelled; }); });
   if (needs) out.pick = { soft: TICKETS.residency.softBy, by: TICKETS.residency.pickBy, open: pickOpen(), grace: pickGrace(), studios: await studios() };
   return out;
 }

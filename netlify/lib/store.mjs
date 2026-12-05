@@ -16,7 +16,9 @@
      watch/<ms>/<order id>        an order waiting for payment, checked by reconcile.mjs
      todo/<order id>              a paid order not yet fully done (passes, Airtable)
      alert/<ms>-<id>              an email to the admins, sent by reconcile.mjs
-     lock/<order id>              one finalize() or cancellation at a time */
+     lock/<order id>              one finalize() or cancellation at a time
+   A paid order can also lose some of its people (voidPasses): each one gets
+   cancelled: <date> on the order, and the order's count key is rewritten without them. */
 import { TICKETS, summary, emailKey, phoneKey, overCaps, addUse, zeroUse } from './core.mjs';
 import { configured, pushOrder } from './airtable.mjs';
 import { assignPasses, savePasses } from './passes.mjs';
@@ -160,7 +162,7 @@ export async function finalize(orderId, paymentId, via, pay) {
     }
     if (rec.flags && rec.flags.length && !rec.alerted) {
       console.error('Order ' + rec.ref + ' needs a check (' + rec.flags.length + ' issue' + (rec.flags.length > 1 ? 's' : '') + ').');
-      await queueAlert('MBC order ' + rec.ref + ' needs a check', 'Order ' + rec.ref + ' was paid, but:\n- ' + rec.flags.join('\n- ') + '\n\nIt shows as "Needs check" in Airtable. Sort it out with the buyer, or cancel and refund it in the team scanner.');
+      await queueAlert('MBC order ' + rec.ref + ' needs a check', 'Order ' + rec.ref + ' was paid, but:\n- ' + rec.flags.join('\n- ') + '\n\nIt shows as "Needs check" in Airtable. Sort it out with the buyer, or cancel and refund it on the Orders page (orders.html).');
       rec.alerted = true;
     }
 
@@ -220,6 +222,68 @@ export async function voidOrder(orderId, info) {
     await queueAlert('MBC order ' + rec.ref + ' cancelled', 'Order ' + rec.ref + ' (' + rec.buyer.name + ') was cancelled: ' + info.reason + '.' +
       (r ? '\nRefund: ₹' + r.amount + (r.id ? ' (' + r.id + ')' : '') + '.' : '') + '\nIts ' + ids.length + ' pass' + (ids.length === 1 ? '' : 'es') + ' no longer work at the venue, and its beds and seats are back on sale.' + (info.by ? '\nBy: ' + info.by : ''));
     return { ok: true, record: rec };
+  } finally {
+    await dropLock(lock);
+  }
+}
+
+/* what an order uses up, leaving out the people who were cancelled */
+export function useOf(rec) {
+  function live(x) { return !x.cancelled; }
+  var res = rec.residents.filter(live), all = res.concat(rec.children.filter(live)), dps = rec.dayPasses.filter(live);
+  function n(list, f) { return list.filter(f).length; }
+  return { residents: res.length, beds: n(all, function (x) { return x.stay; }), meals: n(all, function (x) { return x.meal; }),
+    exp: TICKETS.experiments.map(function (e, i) { return n(res, function (x) { return x.experiment === i + 1; }); }),
+    sat: n(dps, function (d) { return d.day === 'sat'; }), sun: n(dps, function (d) { return d.day === 'sun'; }), both: n(dps, function (d) { return d.day === 'both'; }) };
+}
+/* rewrite an order's count key after its people changed (one key per order) */
+export async function recount(orderId, rec) {
+  rec.use = useOf(rec);
+  var olds = await listKeys('count/' + orderId + '/'), next = countKey(orderId, rec.use);
+  if (rec.status !== 'cancelled' && rec.counted) await setJSON(next, { ref: rec.ref });
+  for (var i = 0; i < olds.length; i++) if (olds[i] !== next) await remove(olds[i]);
+}
+
+/* ---------- cancelling some of the people on an order ----------
+   Their passes stop working, their beds and seats go back on sale, their email and phone
+   can be booked again. The rest of the order keeps working. info: { reason, by, refund } */
+export async function voidPasses(orderId, ids, info) {
+  var lock = await takeLock('lock/' + orderId, LOCK_AGE);
+  if (!lock) return { ok: false, busy: true, message: 'This order is being updated. Try again in a minute.' };
+  try {
+    var rec = await getJSON('paid/' + orderId);
+    if (!rec) return { ok: false, message: 'No paid order found.' };
+    if (rec.status === 'cancelled') return { ok: false, message: 'This order is already cancelled.' };
+    var at = new Date().toISOString();
+    var pick = rec.residents.concat(rec.children, rec.dayPasses).filter(function (x) { return x.pass && ids.indexOf(x.pass) >= 0 && !x.cancelled; });
+    if (!pick.length) return { ok: false, message: 'Those passes are already cancelled.' };
+    pick.forEach(function (x) { x.cancelled = at; });
+    rec.partly = true;
+    rec.partCancels = (rec.partCancels || []).concat([{ at: at, passes: pick.map(function (x) { return x.pass; }), names: pick.map(function (x) { return x.name; }),
+      reason: info.reason, by: info.by || '', refund: info.refund || null }]);
+    await recount(orderId, rec);
+    await setJSON('paid/' + orderId, rec);
+    for (var i = 0; i < pick.length; i++) {
+      var p = await getJSON('pass/' + pick[i].pass);
+      if (p && !p.void) { p.void = { at: at, reason: info.reason }; await setJSON('pass/' + p.id, p); }
+      await remove('unclaimed/' + pick[i].pass); await remove('nopick/' + pick[i].pass);
+      var ks = [emailKey(pick[i].email), phoneKey(pick[i].phone)];
+      for (var j = 0; j < ks.length; j++) {
+        if (!ks[j]) continue;
+        var had = await getJSON('contact/' + ks[j]);
+        if (had && had.ref === rec.ref) await remove('contact/' + ks[j]);
+      }
+    }
+    rec.airtable = Object.assign({}, rec.airtable, { done: false });
+    await setJSON('paid/' + orderId, rec);
+    await setJSON('todo/' + orderId, { since: Date.now() });
+    await toAirtable(orderId, rec);
+    if (!configured() || rec.airtable.done) await remove('todo/' + orderId);
+    var r = info.refund, names = pick.map(function (x) { return x.name; }).join(', ');
+    await queueAlert('MBC order ' + rec.ref + ': ' + pick.length + ' pass' + (pick.length === 1 ? '' : 'es') + ' cancelled',
+      'On order ' + rec.ref + ' (' + rec.buyer.name + '), these were cancelled: ' + names + '. Reason: ' + info.reason + '.' +
+      (r ? '\nRefund: ₹' + r.amount + (r.id ? ' (' + r.id + ')' : '') + '.' : '') + '\nTheir passes no longer work at the venue, and their beds and seats are back on sale. The rest of the order still works.' + (info.by ? '\nBy: ' + info.by : ''));
+    return { ok: true, record: rec, cancelled: pick.length };
   } finally {
     await dropLock(lock);
   }

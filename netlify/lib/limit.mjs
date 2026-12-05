@@ -31,7 +31,8 @@ export var LIMITS = {
   'logout':         { max: 30,  min: 10 },
   /* team scanner: counted per team member, not per address (the whole team shares the venue Wi-Fi) */
   'team':           { max: 1500, min: 10 },
-  'team-cancel':    { max: 30,  min: 10 }
+  'team-cancel':    { max: 120, min: 10 },
+  'team-orders':    { max: 60,  min: 10 }
 };
 
 export function visitor(req, context) {

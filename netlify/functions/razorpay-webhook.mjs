@@ -56,6 +56,9 @@ async function refunded(P, pay) {
   var rec = await getJSON('paid/' + pay.order_id);
   if (!rec) return json(200, { ignored: 'not one of our paid orders' });
   if (rec.status === 'cancelled') return json(200, { ok: true, already: true });
+  /* a refund the team made on the Orders page (it carries who made it): that page has
+     already cancelled the right passes, which may be only some of them */
+  if (rf && rf.notes && rf.notes.by && rf.notes.ref === rec.ref) return json(200, { ok: true, ours: true });
 
   var back = +pay.amount_refunded || 0, whole = (+pay.amount || 0) - (+pay.fee || 0);
   if (back >= whole) {
@@ -67,7 +70,7 @@ async function refunded(P, pay) {
   var seen = 'refund-seen/' + (rf ? rf.id : pay.id + '-' + back);
   if (!(await getJSON(seen))) {
     await queueAlert('MBC order ' + rec.ref + ': part refund', 'Razorpay refunded ₹' + (back / 100) + ' of ₹' + (pay.amount / 100) + ' on order ' + rec.ref + ' (' + rec.buyer.name + ').\n' +
-      'That isn\'t the whole order, so its passes still work. If the whole order should be cancelled, open the team scanner, choose Cancel an order, and cancel it without a second refund.');
+      'That isn\'t the whole order, so its passes still work. If the whole order should be cancelled, open the Orders page (orders.html) and cancel it with a refund of ₹0.');
     await setJSON(seen, { at: new Date().toISOString() });
   }
   return json(200, { ok: true, partial: true });

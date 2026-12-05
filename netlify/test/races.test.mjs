@@ -61,7 +61,7 @@ globalThis.fetch = async function (url, opt) {
   if ((m = /\/v1\/payments\/([^/]+)\/refund$/.exec(url))) {
     var p = pays[decodeURIComponent(m[1])], amt = JSON.parse(opt.body).amount;
     if (!p || p.amount_refunded + amt > p.amount) return new Response('{"error":{"description":"The refund amount is more than what\'s left."}}', { status: 400 });
-    p.amount_refunded += amt; var rf = { id: 'rfnd_' + refunds.length, amount: amt, payment_id: p.id }; refunds.push(rf);
+    p.amount_refunded += amt; var rf = { id: 'rfnd_' + refunds.length, amount: amt, payment_id: p.id, notes: JSON.parse(opt.body).notes || {} }; refunds.push(rf);
     return new Response(JSON.stringify(rf), { status: 200 });
   }
   if ((m = /\/v1\/payments\/([^/]+)$/.exec(url))) {
@@ -82,7 +82,7 @@ process.env.URL = 'https://mbc.example';
 var fn = async function (name) { return (await import('../functions/' + name + '.mjs')).default; };
 var createOrder = await fn('create-order'), verify = await fn('verify-payment'), hook = await fn('razorpay-webhook'), sendCode = await fn('send-code'),
   verifyCode = await fn('verify-code'), me = await fn('me'), logout = await fn('logout'), scan = await fn('team-scan'), mark = await fn('team-mark'),
-  cancel = await fn('team-cancel'), updTicket = await fn('update-ticket'), pickRes = await fn('pick-residency'), qrImage = await fn('qr-image'), coupon = await fn('check-coupon'), reconcile = await fn('reconcile'), backup = await fn('backup');
+  cancel = await fn('team-cancel'), teamOrders = await fn('team-orders'), updTicket = await fn('update-ticket'), pickRes = await fn('pick-residency'), qrImage = await fn('qr-image'), coupon = await fn('check-coupon'), reconcile = await fn('reconcile'), backup = await fn('backup');
 var P = await import('../lib/passes.mjs'), STORE = await import('../lib/store.mjs'), CORE = await import('../lib/core.mjs');
 
 var cookie = '';
@@ -254,6 +254,11 @@ await t('day pass limits: a "both days" pass counts on Saturday and Sunday', asy
   sat.cap = null;
 });
 
+/* the refund the Orders page fills in for the chosen passes (all that still work if none chosen) */
+function policy(about, ids) {
+  return Math.round(about.passes.filter(function (x) { return !x.cancelled && (!ids || ids.indexOf(x.id) >= 0); }).reduce(function (s, x) { return s + x.refund; }, 0) * 100) / 100;
+}
+
 await t('only admins can cancel orders', async function () {
   var o = await paidOrder({ dayPasses: [{ day: 'sat', name: 'Not Yours', email: 'notyours@example.com', phone: '+91 9700000006' }] });
   var crew = await login('crew@makersasylum.com');
@@ -269,12 +274,14 @@ await t('the team cancels an order and refunds it: the QR codes stop working, th
   var beds = (await STORE.sold()).beds;
   var look = await call(cancel, { ref: o.rec.ref }, boss);
   assert.equal(look.status, 200); assert.equal(look.body.paid, pay.amount / 100); assert.equal(look.body.inTime, true);
-  assert.equal(look.body.suggest, (pay.amount - pay.fee) / 100); assert.equal(look.body.passes.length, 2);
+  assert.equal(look.body.passes.length, 2);
+  var suggest = policy(look.body);   /* everyone: what was paid less Razorpay's fee (to the paisa) */
+  assert.ok(Math.abs(suggest - (pay.amount - pay.fee) / 100) <= 0.02, suggest + ' vs ' + (pay.amount - pay.fee) / 100);
   assert.equal(refunds.length, 0);   /* looking changes nothing */
   assert.equal((await call(cancel, { ref: o.rec.ref, confirm: true, refund: pay.amount / 100 + 1 }, boss)).status, 422);   /* more than was paid */
-  var done = await call(cancel, { ref: o.rec.ref, confirm: true, refund: look.body.suggest, reason: 'asked to cancel' }, boss);
-  assert.equal(done.status, 200, JSON.stringify(done.body)); assert.equal(done.body.refund.amount, look.body.suggest);
-  assert.equal(refunds.length, 1); assert.equal(refunds[0].amount, pay.amount - pay.fee);
+  var done = await call(cancel, { ref: o.rec.ref, confirm: true, refund: suggest, reason: 'asked to cancel' }, boss);
+  assert.equal(done.status, 200, JSON.stringify(done.body)); assert.equal(done.body.refund.amount, suggest); assert.equal(done.body.whole, true);
+  assert.equal(refunds.length, 1); assert.equal(refunds[0].amount, Math.round(suggest * 100));
   assert.equal((await call(cancel, { ref: o.rec.ref, confirm: true, refund: 1 }, boss)).status, 409);   /* no second refund */
   assert.equal(refunds.length, 1);
   /* passes: refused at the scanner, no QR code on My pass, no QR picture */
@@ -299,7 +306,7 @@ await t('after the refund deadline the suggested refund is ₹0', async function
   globalThis.__MBC_NOW = Date.parse('2026-12-22T12:00:00+05:30');
   var o = await paidOrder({ dayPasses: [{ day: 'sun', name: 'Too Late', email: 'late@example.com', phone: '+91 9700000007' }] }), boss = await login('boss@makersasylum.com');
   var look = await call(cancel, { ref: o.rec.ref }, boss);
-  assert.equal(look.body.inTime, false); assert.equal(look.body.suggest, 0);
+  assert.equal(look.body.inTime, false); assert.equal(policy(look.body), 0);
   delete globalThis.__MBC_NOW;
 });
 
@@ -375,6 +382,90 @@ await t('rate limits: too many calls from one address get 429; another address i
   assert.equal((await b(coupon, { code: 'GUESS' })).status, 200);
   assert.equal([...mem.keys()].some(function (k) { return k.indexOf('203.0.113.7') >= 0; }), false);   /* addresses are only kept hashed */
   globalThis.__MBC_RATE = false;
+});
+
+/* ---------- cancelling some of the people on an order ---------- */
+await t('one person drops out: their pass stops, their bed goes back, the rest keep working, refund less their fee share', async function () {
+  globalThis.__MBC_NOW = Date.parse('2026-12-05T12:00:00+05:30');
+  var a = Object.assign(person(true), { meal: true }), b = person(), d = { day: 'sat', name: 'Day Guest', email: 'dayguest@example.com', phone: '+91 9700000031' };
+  var o = await paidOrder({ residents: [a, b], dayPasses: [d] }), boss = await login('boss@makersasylum.com'), pay = pays[o.rec.paymentId];
+  var ida = o.rec.residents[0].pass, idb = o.rec.residents[1].pass, idd = o.rec.dayPasses[0].pass, beds = (await STORE.sold()).beds;
+  var look = await call(cancel, { ref: o.rec.ref }, boss);
+  assert.equal(look.status, 200);
+  var vals = look.body.passes.reduce(function (s, x) { return s + x.value; }, 0);
+  assert.ok(Math.abs(vals - o.rec.total) < 0.005, 'the values add up to the total');
+  var pa = look.body.passes.find(function (x) { return x.id === ida; });
+  assert.ok(Math.abs(pa.fee - (pay.fee / 100) * pa.value / o.rec.total) < 0.01, 'fee share by value');
+  assert.equal(pa.refund, Math.round((pa.value - pa.fee) * 100) / 100);
+  var want = policy(look.body, [ida]);
+  var done = await call(cancel, { ref: o.rec.ref, confirm: true, passes: [ida], refund: want, reason: 'dropped out' }, boss);
+  assert.equal(done.status, 200, JSON.stringify(done.body)); assert.equal(done.body.whole, false); assert.equal(done.body.cancelled, 1);
+  assert.equal(refunds[refunds.length - 1].amount, Math.round(want * 100));
+  /* Razorpay tells the webhook about our refund: the order is NOT cancelled whole */
+  var rf = refunds[refunds.length - 1];
+  var wh = await hookCall('refund.processed', { refund: { entity: rf }, payment: { entity: pay } });
+  assert.equal(wh.status, 200); assert.equal(wh.body.ours, true);
+  var rec = JSON.parse(mem.get('paid/' + o.c.orderId));
+  assert.equal(rec.status, 'paid'); assert.equal(rec.partly, true); assert.ok(rec.residents[0].cancelled); assert.equal(rec.residents[1].cancelled, undefined);
+  assert.ok(JSON.parse(mem.get('pass/' + ida)).void); assert.equal(JSON.parse(mem.get('pass/' + idb)).void, undefined); assert.equal(JSON.parse(mem.get('pass/' + idd)).void, undefined);
+  assert.equal((await STORE.sold()).beds, beds - 1);
+  assert.equal([...mem.keys()].filter(function (k) { return k.indexOf('count/' + o.c.orderId + '/') === 0; }).length, 1);
+  assert.equal(mem.has('contact/e:' + a.email), false); assert.equal(mem.has('contact/e:' + b.email), true);
+  /* Airtable: Partly cancelled, and the date on that one person's row only */
+  assert.equal(at.tblf9FMuBJCEz8GBc.find(function (x) { return x.fields.fld6jDWhPfyD2ipFg === o.rec.ref; }).fields.fldGshaBrhYxgJpZ2, 'Partly cancelled');
+  assert.ok(rowOf(ida).fields.fldqM6ykTjm6zGWTx); assert.equal(rowOf(idb).fields.fldqM6ykTjm6zGWTx, null); assert.equal(rowOf(idd).fields.fldhwSLQpc8VNEPFn, null);
+  /* the buyer sees that ticket as cancelled and can't edit it */
+  var mine = await call(me, {}, await login(buyer.email));
+  var ord = mine.body.me.orders.find(function (x) { return x.ref === o.rec.ref; });
+  assert.ok(ord.tickets[0].cancelled); assert.equal(ord.tickets[1].cancelled, null);
+  assert.equal((await call(updTicket, { order: o.c.orderId, kind: 'resident', i: 0, email: 'new@example.com', phone: '+91 9700000032' }, await login(buyer.email))).status, 409);
+  /* the same person can't be cancelled twice; the preview now leaves them out of the policy */
+  assert.equal((await call(cancel, { ref: o.rec.ref, confirm: true, passes: [ida], refund: 0 }, boss)).status, 422);
+  var look2 = await call(cancel, { ref: o.rec.ref }, boss);
+  assert.equal(look2.body.history.length, 1); assert.ok(look2.body.passes.find(function (x) { return x.id === ida; }).cancelled);
+  /* then everyone else: the order is cancelled; Razorpay's fee was taken off once overall */
+  var rest = policy(look2.body);
+  var all = await call(cancel, { ref: o.rec.ref, confirm: true, passes: [idb, idd], refund: rest, reason: 'whole group out' }, boss);
+  assert.equal(all.status, 200, JSON.stringify(all.body)); assert.equal(all.body.whole, true);
+  assert.equal(JSON.parse(mem.get('paid/' + o.c.orderId)).status, 'cancelled');
+  assert.ok(Math.abs(pay.amount_refunded - (pay.amount - pay.fee)) <= 3, 'total refunded ' + pay.amount_refunded + ' vs ' + (pay.amount - pay.fee));
+  assert.equal(at.tblf9FMuBJCEz8GBc.find(function (x) { return x.fields.fld6jDWhPfyD2ipFg === o.rec.ref; }).fields.fldGshaBrhYxgJpZ2, 'Cancelled');
+  assert.ok(rowOf(idb).fields.fldqM6ykTjm6zGWTx); assert.ok(rowOf(idd).fields.fldhwSLQpc8VNEPFn);
+  delete globalThis.__MBC_NOW;
+});
+
+await t('children can\'t be left on an order without an adult resident', async function () {
+  var adult = person(), teen = Object.assign(person(), { dob: '2011-06-01' });
+  var o = await paidOrder({ residents: [adult, teen], children: [{ name: 'Small One', dob: '2019-02-02' }] }), boss = await login('boss@makersasylum.com');
+  var r1 = await call(cancel, { ref: o.rec.ref, confirm: true, passes: [o.rec.residents[0].pass], refund: 0 }, boss);
+  assert.equal(r1.status, 422); assert.match(r1.body.message, /adult/);
+  assert.equal(JSON.parse(mem.get('pass/' + o.rec.residents[0].pass)).void, undefined);
+  /* cancelling the teenager is fine: the adult stays */
+  assert.equal((await call(cancel, { ref: o.rec.ref, confirm: true, passes: [o.rec.residents[1].pass], refund: 0 }, boss)).status, 200);
+  /* adult and child together is fine too (that's everyone left: the order is cancelled) */
+  var r3 = await call(cancel, { ref: o.rec.ref, confirm: true, passes: [o.rec.residents[0].pass, o.rec.children[0].pass], refund: 0 }, boss);
+  assert.equal(r3.status, 200); assert.equal(r3.body.whole, true);
+});
+
+await t('a payment that was never collected: nothing to refund, ₹0 suggested, cancelling still works', async function () {
+  var o = await paidOrder({ dayPasses: [{ day: 'sun', name: 'Held Pay', email: 'heldpay@example.com', phone: '+91 9700000033' }] }), boss = await login('boss@makersasylum.com');
+  pays[o.rec.paymentId].status = 'authorized';
+  var look = await call(cancel, { ref: o.rec.ref }, boss);
+  assert.equal(look.body.held, true); assert.equal(look.body.left, 0);
+  assert.equal((await call(cancel, { ref: o.rec.ref, confirm: true, refund: 10 }, boss)).status, 422);
+  assert.equal((await call(cancel, { ref: o.rec.ref, confirm: true, refund: 0 }, boss)).status, 200);
+});
+
+await t('the Orders list: admins see every order with its people and status; others can\'t', async function () {
+  var o = await paidOrder({ dayPasses: [{ day: 'sat', name: 'Listed Person', email: 'listed@example.com', phone: '+91 9700000034' }] });
+  async function list(ck) { var res = await teamOrders(new Request('http://x/', { method: 'GET', headers: { Cookie: ck } })); return { status: res.status, body: await res.json() }; }
+  assert.equal((await list(await login('crew@makersasylum.com'))).status, 403);
+  var l = await list(await login('boss@makersasylum.com'));
+  assert.equal(l.status, 200);
+  var row = l.body.orders.find(function (x) { return x.ref === o.rec.ref; });
+  assert.equal(row.status, 'paid'); assert.equal(row.people[0].name, 'Listed Person'); assert.equal(row.buyer, buyer.name);
+  assert.ok(l.body.orders.some(function (x) { return x.status === 'partly' || x.status === 'cancelled'; }));
+  for (var i = 1; i < l.body.orders.length; i++) assert.ok(String(l.body.orders[i - 1].paidAt) >= String(l.body.orders[i].paidAt), 'newest first');
 });
 
 /* ---------- payments the bank approved but nobody collected ---------- */

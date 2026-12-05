@@ -22,6 +22,7 @@ export default async function (req, context) {
   if (rec.status === 'cancelled') return json(409, { ok: false, message: 'This order was cancelled, so its tickets can\'t be changed.' });
   var list = b.kind === 'day' ? rec.dayPasses : b.kind === 'resident' ? rec.residents : null, t = list && list[+b.i];
   if (!t) return json(404, { ok: false, message: 'Ticket not found.' });
+  if (t.cancelled) return json(409, { ok: false, message: 'This ticket was cancelled, so it can\'t be changed.' });
 
   var email = String(b.email || '').trim().toLowerCase(), phone = String(b.phone || '').trim().slice(0, 24);
   if (!EMAIL.test(email)) return json(422, { ok: false, message: 'Enter a valid email, like name@example.com.' });

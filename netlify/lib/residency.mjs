@@ -10,7 +10,7 @@
    Store keys:
      nopick/<pass id>    a resident with no residency yet (for reminders) */
 import { TICKETS, overCaps } from './core.mjs';
-import { getJSON, setJSON, remove, listKeys, takeLock, dropLock, sold, queueAlert, countKey } from './store.mjs';
+import { getJSON, setJSON, remove, listKeys, takeLock, dropLock, sold, queueAlert, recount } from './store.mjs';
 import { configured, pushResidency } from './airtable.mjs';
 import { sendResidencyEmail } from './notify.mjs';
 
@@ -57,10 +57,7 @@ export async function setResidency(passId, n, by, who) {
     }
     /* move the seat: the order's count key is rewritten from its residents */
     r.experiment = n;
-    rec.use.exp = TICKETS.experiments.map(function (e, i) { return rec.residents.filter(function (x) { return x.experiment === i + 1; }).length; });
-    var olds = await listKeys('count/' + p.orderId + '/'), next = countKey(p.orderId, rec.use);
-    if (rec.status !== 'cancelled') await setJSON(next, { ref: rec.ref });
-    for (var i = 0; i < olds.length; i++) if (olds[i] !== next) await remove(olds[i]);
+    await recount(p.orderId, rec);
     var over = rec.status === 'cancelled' ? [] : overCaps(await sold(), { exp: rec.use.exp.map(function (x, i) { return i === n - 1 ? 1 : 0; }) });
     await setJSON('paid/' + p.orderId, rec);
 
