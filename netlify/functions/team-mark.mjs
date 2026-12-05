@@ -26,6 +26,7 @@ export default async function (req) {
     paid = { amount: r.price, method: b.paid };
   }
   var use = { at: new Date().toISOString(), by: s.email, paid: paid, day: r.day };
+  if (r.practice) use.practice = true;
   var key = r.key;
   if (await getJSON(key)) return json(409, Object.assign({ ok: false, message: 'Already marked.' }, r));   /* someone else just did */
   await setJSON(key, use);

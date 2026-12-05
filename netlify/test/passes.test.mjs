@@ -245,6 +245,39 @@ await t('The Festival only on 23–24 Jan; the scanner picks the checkpoint from
   assert.deepEqual(RULES.allDays(), ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25']);
 });
 
+await t('test mode: practice marks until 17 Jan or until an admin switches it off; then the clock decides', async function () {
+  var mode = await fn('team-mode'), crew = await login('crew@makersasylum.com'), dev = rec.residents[1].pass;
+  var g = await get(mode, '', crew); assert.equal(g.body.test, true); assert.equal(g.body.admin, false);
+  /* everything marked so far (in December) was practice: kept apart, ticked Test in Airtable */
+  assert.ok(mem.has('try/' + asha + '/2027-01-19/breakfast')); assert.equal(mem.has('use/' + asha + '/2027-01-19/breakfast'), false);
+  var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === asha + ' · 2027-01-19 · breakfast'; });
+  assert.equal(row.fields.fld6MDFT7CjCsM5Fm, true);
+  assert.equal((await call(mode, { test: false }, crew)).status, 403);   /* not an admin */
+  process.env.MBC_ADMIN = 'lead@makersasylum.com'; var lead = await login('lead@makersasylum.com');
+  var off = await call(mode, { test: false }, lead); assert.equal(off.status, 200); assert.equal(off.body.test, false); assert.equal(off.body.offBy, 'lead@makersasylum.com');
+  var s = await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew);
+  assert.equal(s.status, 422); assert.match(s.body.message, /opens on Sun 17 Jan/);
+  assert.equal((await call(mode, { test: true }, lead)).body.test, true);
+  assert.equal((await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
+  /* Tue 19 Jan, 8:15 am: live, whatever the switch says */
+  globalThis.__MBC_NOW = Date.parse('2027-01-19T08:15:00+05:30');
+  g = await get(mode, '', lead); assert.equal(g.body.test, false); assert.equal(g.body.started, true); assert.equal(g.body.admin, false);
+  assert.equal((await call(mode, { test: true }, lead)).status, 403);
+  s = await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew);
+  assert.equal(s.status, 200); assert.equal(s.body.practice, false); assert.equal(s.body.used, null);   /* the practice mark doesn't count */
+  assert.equal((await call(mark, { id: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
+  assert.ok(mem.has('use/' + asha + '/2027-01-19/breakfast'));
+  s = await call(scan, { code: asha, point: 'lunch', day: '2027-01-19' }, crew); assert.equal(s.status, 422); assert.match(s.body.message, /breakfast time/);
+  s = await call(scan, { code: asha, point: 'breakfast', day: '2027-01-20' }, crew); assert.equal(s.status, 422); assert.match(s.body.message, /today/);
+  var b = await call(scan, { code: dev, point: 'bedin', day: '2027-01-19' }, crew);   /* a late arrival: beds any time */
+  assert.equal(b.status, 200); assert.equal(b.body.used, null);
+  globalThis.__MBC_NOW = Date.parse('2027-01-19T09:40:00+05:30');   /* a few minutes after breakfast ends: still OK */
+  assert.equal((await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
+  globalThis.__MBC_NOW = Date.parse('2027-01-19T09:50:00+05:30');
+  assert.equal((await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 422);
+  delete globalThis.__MBC_NOW;
+});
+
 await t('WhatsApp: opt in sends the pass, with a signed QR image link', async function () {
   process.env.WHATSAPP_TOKEN = 'x'; process.env.WHATSAPP_PHONE_ID = '123';
   var ck = await login('asha@example.com');

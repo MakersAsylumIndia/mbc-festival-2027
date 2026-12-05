@@ -38,6 +38,13 @@ select{width:100%;padding:10px;border:2px solid var(--line);background:var(--car
 .chip.on{background:var(--gr);border-color:var(--gr);color:#0D0D12}
 .pts button{padding:10px 2px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 10.5px/1.15 'JetBrains Mono',monospace;letter-spacing:.02em;cursor:pointer;border-radius:0}
 .pts button[aria-pressed=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.pts button:disabled{opacity:.35;cursor:default}
+.mode{margin-top:10px;padding:8px 10px;background:var(--or);color:#0D0D12;font:400 11.5px/1.45 'JetBrains Mono',monospace;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mode b{font-weight:700}
+.mode.live{background:var(--bg2);color:var(--ink);border:2px solid var(--line)}
+.mode .chip{border-color:#0D0D12;color:#0D0D12;background:#fff}
+.mode.live .chip{border-color:var(--line);color:var(--ink);background:none}
+.closed{font:400 13px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
 main{padding:16px;max-width:560px;margin:0 auto}
 .cam{position:relative;aspect-ratio:1/1;border:2px solid var(--line);background:#0D0D12;overflow:hidden;display:grid;place-items:center}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
@@ -88,6 +95,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
 <div id="app" hidden>
   <div class="bar">
     <div class="bar-h"><div class="brand">MBC 2027<span>TEAM</span></div><div class="me"><span id="who"></span><br><button type="button" id="logout">LOG OUT</button></div></div>
+    <div class="mode" id="mode" hidden></div>
     <div class="ctl">
       <label for="day">DAY</label><div><select id="day"></select><div class="dayAuto" id="dayAuto" hidden></div></div>
       <label>FOR</label><div class="pts" id="pts" role="group" aria-label="What you're scanning for"></div>
@@ -136,43 +144,58 @@ main{padding:16px;max-width:560px;margin:0 auto}
   }
 
   /* ---------- day + checkpoint ----------
-     Before the event, the team member picks the day and the checkpoint.
-     During it (17–25 Jan), the day is today and the checkpoint follows the clock
-     (times in tickets-config.js); tapping another checkpoint keeps it for the rest
-     of the day, until AUTO is tapped again. Only checkpoints open that day show. */
+     TEST MODE (until 17 Jan, or until an admin switches it off): the team member
+     picks the day and the checkpoint, and every mark is practice.
+     LIVE: the day is today and the checkpoint follows the clock (times in
+     tickets-config.js). Only bed check-in and check-out can be picked by hand,
+     for people who arrive or leave at odd hours. The server checks the same. */
   var RULES = window.MBC_CHECKIN, DAYS = RULES.allDays(), POINTS = CFG.checkpoints;
   var M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function dayLabel(d) { var p = d.split('-').map(Number), x = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return W[x.getUTCDay()] + ' ' + p[2] + ' ' + M[p[1] - 1]; }
   var fakeNow = null;   /* preview only: "pretend it's…" */
-  function nowIST() { var d = fakeNow || new Date(Date.now() + 5.5 * 3600e3).toISOString(); return { day: d.slice(0, 10), hm: d.slice(11, 16) }; }
-  var day, point = store('mbc-team-point') || 'breakfast', pin = null, auto = false;
+  var MODE = { test: true, admin: false, opens: DAYS[0] }, skew = 0;   /* skew: the server's clock minus this phone's */
+  function nowIST() { var d = fakeNow || new Date(Date.now() + skew + 5.5 * 3600e3).toISOString(); return { day: d.slice(0, 10), hm: d.slice(11, 16) }; }
+  var day, point = store('mbc-team-point') || 'breakfast', pin = null, live = false, autoNow = null;
   try { pin = JSON.parse(store('mbc-team-pin') || 'null'); } catch (e) { pin = null; }
 
   function refresh() {
     var n = nowIST();
-    auto = DAYS.indexOf(n.day) >= 0;
-    if (auto) {
+    live = !MODE.test;
+    if (live) {
+      if (DAYS.indexOf(n.day) < 0) { day = null; point = null; return paint([], n); }   /* test mode off before the 17th */
       day = n.day;
       if (pin && pin.day !== day) pin = null;
-      var a = RULES.autoPoint(day, n.hm);
-      if (pin) point = pin.p; else if (a) point = a.id;
+      autoNow = RULES.autoPoint(day, n.hm);
+      point = pin ? pin.p : autoNow ? autoNow.id : null;
     } else {
       day = (day && DAYS.indexOf(day) >= 0) ? day : (DAYS.indexOf(store('mbc-team-day')) >= 0 ? store('mbc-team-day') : DAYS[1]);
     }
     var open = RULES.pointsOn(day);
-    if (!open.some(function (c) { return c.id === point; })) point = open[0].id;
+    if (!live && !open.some(function (c) { return c.id === point; })) point = open[0].id;
     paint(open, n);
   }
   function paint(open, n) {
-    $('#day').hidden = auto;
+    var m = $('#mode');
+    if (MODE.test) {
+      m.className = 'mode'; m.hidden = false;
+      m.innerHTML = '<span><b>TEST MODE.</b> Pick any day and checkpoint. Scans are practice and use nothing up. From ' + esc(dayLabel(MODE.opens)) + ' the scanner follows the date and time.</span>' +
+        (MODE.admin ? '<button class="chip" type="button" data-mode="off">SWITCH TEST MODE OFF</button>' : '');
+    } else if (!day) {
+      m.className = 'mode live'; m.hidden = false;
+      m.innerHTML = '<span><b>TEST MODE IS OFF.</b> Scanning opens on ' + esc(dayLabel(MODE.opens)) + '.</span>' + (MODE.admin ? '<button class="chip" type="button" data-mode="on">TURN TEST MODE ON</button>' : '');
+    } else m.hidden = true;
+    $('#day').hidden = live;
     $('#day').innerHTML = DAYS.map(function (d) { return '<option value="' + d + '"' + (d === day ? ' selected' : '') + '>' + dayLabel(d) + '</option>'; }).join('');
-    $('#dayAuto').hidden = !auto;
-    $('#dayAuto').innerHTML = auto ? esc(dayLabel(day).toUpperCase()) + ' · ' + n.hm + ' <i>' + (pin ? 'CHECKPOINT PICKED BY HAND' : 'AUTOMATIC') + '</i>' +
-      (pin ? ' <button class="chip" type="button" id="autoBtn">BACK TO AUTO</button>' : ' <span class="chip on">AUTO</span>') : '';
+    $('#dayAuto').hidden = !live;
+    $('#dayAuto').innerHTML = !live ? '' : !day ? '<span class="closed">Not open yet.</span>' :
+      esc(dayLabel(day).toUpperCase()) + ' · ' + n.hm + ' <i>' + (pin ? 'BED PICKED BY HAND' : point ? 'AUTOMATIC' : 'NOTHING ON RIGHT NOW') + '</i>' +
+      (pin ? ' <button class="chip" type="button" id="autoBtn">BACK TO AUTO</button>' : point ? ' <span class="chip on">AUTO</span>' : '');
     $('#pts').innerHTML = open.map(function (c) {
-      return '<button type="button" data-p="' + c.id + '" aria-label="' + esc(c.label) + '" aria-pressed="' + (c.id === point) + '">' + esc(c.short || c.label).replace('|', '<br>') + '</button>';
+      var can = !live || c.bed || (autoNow && autoNow.id === c.id);
+      return '<button type="button" data-p="' + c.id + '" aria-label="' + esc(c.label) + '" aria-pressed="' + (c.id === point) + '"' + (can ? '' : ' disabled') + '>' + esc(c.short || c.label).replace('|', '<br>') + '</button>';
     }).join('');
-    var st = pointObj().studio;
+    $('#pts').hidden = !open.length;
+    var st = point && pointObj().studio;
     $('#exp').hidden = $('#expL').hidden = !st;
   }
   $('#exp').innerHTML = '<option value="">Pick the studio you\'re at</option>' + CFG.experiments.map(function (e, i) { return '<option value="' + (i + 1) + '">' + esc(e.name + ' · ' + e.theme) + '</option>'; }).join('');
@@ -180,15 +203,28 @@ main{padding:16px;max-width:560px;margin:0 auto}
   $('#exp').addEventListener('change', function () { store('mbc-team-exp', this.value); $('#manMsg').textContent = ''; });
   $('#day').addEventListener('change', function () { day = this.value; store('mbc-team-day', day); refresh(); });
   $('#pts').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-p]'); if (!b) return;
-    point = b.dataset.p; store('mbc-team-point', point);
-    if (auto) { var a = RULES.autoPoint(day, nowIST().hm); pin = a && a.id === point ? null : { day: day, p: point }; store('mbc-team-pin', JSON.stringify(pin)); }
+    var b = e.target.closest('[data-p]'); if (!b || b.disabled) return;
+    point = b.dataset.p;
+    if (live) { pin = autoNow && autoNow.id === point ? null : { day: day, p: point }; store('mbc-team-pin', JSON.stringify(pin)); }
+    else store('mbc-team-point', point);
     refresh();
   });
   $('#dayAuto').addEventListener('click', function (e) { if (e.target.id === 'autoBtn') { pin = null; store('mbc-team-pin', 'null'); refresh(); } });
+  $('#mode').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode]'); if (!b) return;
+    var on = b.dataset.mode === 'on';
+    if (!confirm(on ? 'Turn test mode back on for the whole team? Everyone can pick any day and checkpoint again, and scans become practice.'
+      : 'Switch test mode off for the whole team? Until ' + dayLabel(MODE.opens) + ' nobody can scan; from then on the scanner follows the date and time and every scan counts.')) return;
+    b.disabled = true;
+    api('team-mode', { test: on }).then(function (r) { if (r.status === 200) setMode(r.body); else { alert(r.body.message || 'Couldn\'t switch it. Try again.'); b.disabled = false; } });
+  });
+  function setMode(b) { if (MODE.test !== b.test) $('#manMsg').textContent = ''; MODE = b; if (b.now) skew = b.now - Date.now(); refresh(); }
+  function loadMode() { return api('team-mode').then(function (r) { if (r.status === 200) setMode(r.body); }); }
   function pointObj() { return RULES.point(point); }
   refresh();
   setInterval(function () { if ($('#res').hidden) refresh(); }, 30000);
+  setInterval(function () { if ($('#res').hidden && !demo) loadMode(); }, 300000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !demo) loadMode(); });
 
   /* ---------- camera ---------- */
   var video = $('#video'), stream = null, detector = null, jsQR = null, canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -245,6 +281,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
   /* ---------- scan → result → mark ---------- */
   var R = null;
   function lookup(q) {
+    if (!point) { $('#manMsg').textContent = !day ? 'Scanning opens on ' + dayLabel(MODE.opens) + '.' : 'Nothing is on right now. For a bed check-in or check-out, tap BED IN or BED OUT.'; return; }
     if (pointObj().studio && !$('#exp').value) { $('#manMsg').textContent = 'Pick the studio you\'re at first (next to STUDIO, at the top).'; $('#exp').focus(); return; }
     paused = true;
     api('team-scan', Object.assign({ point: point, day: day, exp: pointObj().studio ? Number($('#exp').value) : undefined }, q)).then(function (r) {
@@ -255,7 +292,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
   }
   function timeOf(iso) { var d = new Date(new Date(iso).getTime() + 5.5 * 3600e3); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2); }
   function render() {
-    var p = R.pass, pt = R.point, sub = esc(p.label) + ' · ' + esc(p.ref) + (p.test ? '<span class="tag">TEST</span>' : '') + (!p.claimed ? '<br>Pass not claimed online yet (that\'s fine).' : '');
+    var p = R.pass, pt = R.point, sub = esc(p.label) + ' · ' + esc(p.ref) + (p.test ? '<span class="tag">TEST</span>' : '') + (R.practice ? '<span class="tag">PRACTICE</span>' : '') + (!p.claimed ? '<br>Pass not claimed online yet (that\'s fine).' : '');
     var forWhat = pt.label.toLowerCase(), bedWord = pt.id === 'bedin' ? 'CHECKED IN' : 'CHECKED OUT';
     if (!R.valid) return sheet('no', pt.bed ? 'NO FOUNDER BED' : pt.studio ? 'WRONG STUDIO' : 'NOT VALID TODAY', R.reason, p.name, sub, [['SCAN NEXT', 'next']]);
     if (pt.bed && R.used) return sheet('no', 'ALREADY ' + bedWord, 'On ' + dayLabel(R.used.day || R.day) + ' at ' + timeOf(R.used.at) + ' by ' + R.used.by, p.name, sub, [['SCAN NEXT', 'next']]);
@@ -284,7 +321,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
     api('team-mark', body).then(function (r) {
       if (r.status === 200) {
         addLog(R.pass.name, R.point.label + (r.body.used.paid ? ' · ₹' + r.body.used.paid.amount + ' ' + r.body.used.paid.method.toUpperCase() : ''));
-        sheet('done', 'MARKED ✓', R.point.label + ' · ' + dayLabel(R.day), R.pass.name, '', []);
+        sheet('done', R.practice ? 'MARKED ✓ (PRACTICE)' : 'MARKED ✓', R.point.label + ' · ' + dayLabel(R.day), R.pass.name, '', []);
         if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
         setTimeout(close, 1600); return;
       }
@@ -310,7 +347,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
     if (!r.body.me.team) return gate('<h1>Team scanner</h1><p>You\'re logged in as <b>' + esc(r.body.me.email) + '</b>, which isn\'t on the MBC team list. Ask the festival lead to add it.</p><p><a class="btn" href="pass.html">GO TO MY PASS</a></p>');
     open(r.body.me);
   });
-  function open(me) { $('#who').textContent = me.email; $('#app').hidden = false; }
+  function open(me) { $('#who').textContent = me.email; $('#app').hidden = false; loadMode(); }
 
   /* ---------- sample scans for the static preview ---------- */
   var DEMO = {
@@ -327,19 +364,24 @@ main{padding:16px;max-width:560px;margin:0 auto}
       var times = [['', 'Today (the real date)'], ['2027-01-17T15:00', 'Sun 17 Jan, 3 pm · beds open'], ['2027-01-19T06:40', 'Tue 19 Jan, 6:40 am'], ['2027-01-19T08:15', 'Tue 19 Jan, 8:15 am'],
         ['2027-01-19T11:00', 'Tue 19 Jan, 11 am'], ['2027-01-19T13:30', 'Tue 19 Jan, 1:30 pm'], ['2027-01-19T19:30', 'Tue 19 Jan, 7:30 pm'], ['2027-01-23T13:30', 'Sat 23 Jan, 1:30 pm · Festival'], ['2027-01-25T10:00', 'Mon 25 Jan, 10 am · check-out']];
       $('#demoClock').innerHTML = times.map(function (t) { return '<option value="' + t[0] + '">' + esc(t[1]) + '</option>'; }).join('');
-      $('#demoClock').addEventListener('change', function () { fakeNow = this.value ? this.value + ':00' : null; pin = null; refresh(); window.scrollTo(0, 0); });
+      $('#demoClock').addEventListener('change', function () { fakeNow = this.value ? this.value + ':00' : null; pin = null; loadMode(); window.scrollTo(0, 0); });
     },
     call: function (name, b) {
       if (name === 'logout') return { status: 200, body: {} };
+      /* test mode: on until a "pretend it's…" time in the festival, or until switched off here */
+      if (name === 'team-mode') {
+        if (b) DEMO.off = !b.test;
+        return { status: 200, body: { ok: true, test: !fakeNow && !DEMO.off, started: !!fakeNow, opens: DAYS[0], admin: !fakeNow } };
+      }
       /* the sample QR on My pass says MBC1.P-DEMO2027.…; any other QR is "not a pass" */
       var m = /^MBC1\.(P-[A-Z0-9]{8})\./.exec(String(b.qr || '')), typed = String(b.code || b.id || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       var p = DEMO.passes[m ? m[1] : typed ? 'P-' + typed.replace(/^P/, '') : ''];
       if (!p) return { status: 404, body: { message: b.qr ? 'That QR code isn\'t an MBC pass. (Camera works!)' : 'No pass found. Check the code, or scan again.' } };
       var j = RULES.judge(p, b.point, b.day, b.exp);
       if (j.error) return { status: 422, body: { message: j.error } };
-      var key = p.id + '/' + j.key;
-      var res = { ok: true, pass: p, point: j.point, day: b.day, exp: b.exp, used: DEMO.used[key] || null, valid: j.valid, reason: j.reason, note: j.note, covered: j.covered, price: j.price };
-      if (j.valid && b.point === 'bedout' && !res.used && !DEMO.used[p.id + '/event/bedin']) res.note = 'No bed check-in was recorded for this pass.';
+      var key = (MODE.test ? 'try/' : '') + p.id + '/' + j.key;
+      var res = { ok: true, practice: MODE.test, pass: p, point: j.point, day: b.day, exp: b.exp, used: DEMO.used[key] || null, valid: j.valid, reason: j.reason, note: j.note, covered: j.covered, price: j.price };
+      if (j.valid && b.point === 'bedout' && !res.used && !DEMO.used[(MODE.test ? 'try/' : '') + p.id + '/event/bedin']) res.note = 'No bed check-in was recorded for this pass.';
       if (name === 'team-scan') return { status: 200, body: res };
       if (!res.valid) return { status: 422, body: { message: res.reason } };
       if (res.used) return { status: 409, body: Object.assign(res, { ok: false }) };
