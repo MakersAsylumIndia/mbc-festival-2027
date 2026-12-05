@@ -36,7 +36,7 @@ async function todayUse(p) {
   var day = todayIST(), out = {};
   if (daysFor(p).indexOf(day) < 0) return null;
   for (var i = 0; i < TICKETS.checkpoints.length; i++) {
-    var c = TICKETS.checkpoints[i], u = await getJSON('use/' + p.id + '/' + day + '/' + c.id);
+    var c = TICKETS.checkpoints[i], u = await getJSON('use/' + p.id + '/' + (c.once ? 'event' : day) + '/' + c.id);
     if (u) out[c.id] = u.at;
   }
   return out;

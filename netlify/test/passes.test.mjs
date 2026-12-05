@@ -60,7 +60,7 @@ var ok = 0, t = function (name, f) { return f().then(function () { ok++; console
 /* a paid order: buyer Meera, residents Asha (meal) + Dev, child Kabir, day pass Ravi (Saturday) */
 var c = await call(createOrder, { buyer: { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 9820011223', state: 'Goa' },
   residents: [{ name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 2, meal: true },
-              { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 4 }],
+              { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 4, stay: true }],
   children: [{ name: 'Kabir Rao', dob: '2017-05-20', meal: true }],
   dayPasses: [{ day: 'sat', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 9820099887' }], updates: true });
 await call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_1', razorpay_signature: crypto.createHmac('sha256', 'test_secret').update(c.body.orderId + '|pay_1').digest('hex') });
@@ -192,6 +192,57 @@ await t('a Saturday day pass doesn\'t work on Sunday or in the week', async func
   assert.equal((await call(mark, { id: ravi, point: 'am', day: '2027-01-20' }, crew)).status, 422);
   assert.equal((await call(mark, { id: ravi, point: 'entry', day: '2027-01-23' }, crew)).status, 200);
   assert.equal((await call(scan, { qr: 'MBC1.P-AAAAAAAA.AAAAAAAAAAAAAAAA', point: 'entry', day: '2027-01-23' }, crew)).status, 404);
+});
+
+await t('founder beds: check-in and check-out once each, 17–25 Jan, only for passes with a bed', async function () {
+  var crew = await login('crew@makersasylum.com'), dev = rec.residents[1].pass;
+  assert.equal((await call(scan, { id: dev, code: dev, point: 'bedin', day: '2027-01-16' }, crew)).status, 422);   /* before the 17th */
+  var s = await call(scan, { code: dev, point: 'bedin', day: '2027-01-17' }, crew);
+  assert.equal(s.body.valid, true);
+  assert.equal((await call(mark, { id: dev, point: 'bedin', day: '2027-01-17' }, crew)).status, 200);
+  assert.equal((await call(mark, { id: dev, point: 'bedin', day: '2027-01-20' }, crew)).status, 409);   /* once in the whole event */
+  var a = await call(scan, { code: asha, point: 'bedin', day: '2027-01-17' }, crew);
+  assert.equal(a.body.valid, false); assert.match(a.body.reason, /No founder bed/);
+  var o = await call(scan, { code: dev, point: 'bedout', day: '2027-01-25' }, crew);
+  assert.equal(o.body.valid, true); assert.equal(o.body.note, undefined);
+  assert.equal((await call(mark, { id: dev, point: 'bedout', day: '2027-01-25' }, crew)).status, 200);
+  assert.equal((await call(mark, { id: dev, point: 'bedout', day: '2027-01-25' }, crew)).status, 409);
+  var row = at.tblUoPppFfiQMsWe5.filter(function (x) { return x.fields.fldUkRjSDfgZG56vz === dev; });
+  assert.deepEqual(row.map(function (x) { return x.fields.fldutecTeW7KRFB7e; }).sort(), [dev + ' · event · bedin', dev + ' · event · bedout']);
+  assert.equal(row[0].fields.fld8S5kdzrlWoFXk4, '2027-01-17');
+});
+
+await t('studio attendance: once a day, only in the studio the resident booked, 18–22 Jan', async function () {
+  var crew = await login('crew@makersasylum.com');
+  assert.equal((await call(scan, { code: asha, point: 'studio', day: '2027-01-19' }, crew)).status, 422);   /* no studio picked */
+  var wrong = await call(scan, { code: asha, point: 'studio', day: '2027-01-19', exp: 4 }, crew);
+  assert.equal(wrong.body.valid, false); assert.match(wrong.body.reason, /Booked for Experiment 02/);
+  var right = await call(scan, { code: asha, point: 'studio', day: '2027-01-19', exp: 2 }, crew);
+  assert.equal(right.body.valid, true); assert.equal(right.body.point.label, 'Studio attendance · Experiment 02 · Textiles + soft circuits');
+  assert.equal((await call(mark, { id: asha, point: 'studio', day: '2027-01-19', exp: 2 }, crew)).status, 200);
+  assert.equal((await call(mark, { id: asha, point: 'studio', day: '2027-01-19', exp: 2 }, crew)).status, 409);
+  assert.equal((await call(mark, { id: asha, point: 'studio', day: '2027-01-20', exp: 2 }, crew)).status, 200);
+  assert.equal((await call(scan, { code: asha, point: 'studio', day: '2027-01-23', exp: 2 }, crew)).status, 422);   /* Festival day */
+  var kid = await call(scan, { code: kabir, point: 'studio', day: '2027-01-19', exp: 2 }, crew);
+  assert.equal(kid.body.valid, false);
+});
+
+await t('The Festival only on 23–24 Jan; the scanner picks the checkpoint from the clock', async function () {
+  var crew = await login('crew@makersasylum.com');
+  assert.equal((await call(scan, { code: asha, point: 'entry', day: '2027-01-19' }, crew)).status, 422);
+  var { RULES } = await import('../lib/checkin.mjs');
+  assert.deepEqual(RULES.pointsOn('2027-01-19').map(function (c) { return c.id; }), ['bedin', 'breakfast', 'am', 'studio', 'lunch', 'pm', 'bedout']);
+  assert.deepEqual(RULES.pointsOn('2027-01-17').map(function (c) { return c.id; }), ['bedin', 'bedout']);
+  assert.equal(RULES.pointsOn('2027-01-23').some(function (c) { return c.id === 'studio'; }), false);
+  var at = function (d, t) { var c = RULES.autoPoint(d, t); return c && c.id; };
+  assert.equal(at('2027-01-19', '06:40'), 'am'); assert.equal(at('2027-01-19', '08:15'), 'breakfast');
+  assert.equal(at('2027-01-19', '11:00'), 'studio'); assert.equal(at('2027-01-19', '13:30'), 'lunch');
+  assert.equal(at('2027-01-19', '16:00'), 'studio'); assert.equal(at('2027-01-19', '19:30'), 'pm');
+  assert.equal(at('2027-01-23', '13:30'), 'entry');   /* on Festival days the gate wins */
+  assert.equal(at('2027-01-23', '08:00'), 'breakfast'); assert.equal(at('2027-01-19', '03:00'), null);
+  assert.equal(at('2027-01-19', '17:45'), 'pm'); assert.equal(at('2027-01-23', '19:00'), 'pm');
+  assert.equal(at('2027-01-17', '15:00'), 'bedin'); assert.equal(at('2027-01-25', '10:00'), 'bedout'); assert.equal(at('2027-01-20', '02:00'), null);
+  assert.deepEqual(RULES.allDays(), ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25']);
 });
 
 await t('WhatsApp: opt in sends the pass, with a signed QR image link', async function () {

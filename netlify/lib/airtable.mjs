@@ -98,11 +98,11 @@ export async function pushContact(pass) {
   f[X.pass] = pass.id; f[X.email] = pass.email; f[X.phone] = pass.phone;
   await upsert(X.id, [X.pass], [f]);
 }
-/* one row per pass per checkpoint per day */
+/* one row per pass per checkpoint per day (founder beds: per event) */
 export async function pushCheckin(pass, day, point, use) {
   if (!configured()) return;
   var K = T.checkins, f = {};
-  f[K.key] = pass.id + ' · ' + day + ' · ' + point.id; f[K.pass] = pass.id; f[K.name] = pass.name;
+  f[K.key] = pass.id + ' · ' + (point.once ? 'event' : day) + ' · ' + point.id; f[K.pass] = pass.id; f[K.name] = pass.name;
   f[K.kind] = { resident: 'Resident', child: 'Child', day: 'Day pass' }[pass.kind]; f[K.ref] = pass.ref;
   f[K.point] = point.label; f[K.day] = day; f[K.at] = use.at; f[K.by] = use.by;
   f[K.cover] = use.paid ? 'Paid on the spot' : point.meal ? 'Meal pass' : 'Pass';

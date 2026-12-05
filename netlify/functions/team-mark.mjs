@@ -2,7 +2,8 @@
    attended the evening activity, came in to The Festival). Once per pass per
    checkpoint per day. A meal without a meal pass needs { paid: 'cash' | 'upi' }:
    the team member confirms the person paid the walk-in price on the spot.
-   Body: { id, point, day, paid? } */
+   Founder beds: check-in and check-out once each in the whole event.
+   Body: { id, point, day, exp?, paid? } */
 import { json } from '../lib/core.mjs';
 import { readSession, normId } from '../lib/passes.mjs';
 import { getJSON, setJSON } from '../lib/store.mjs';
@@ -15,7 +16,7 @@ export default async function (req) {
   if (!s) return json(401, { ok: false, message: 'Log in again.' });
   if (!s.team) return json(403, { ok: false, message: 'This email isn\'t on the MBC team list.' });
   var b; try { b = await req.json(); } catch (e) { b = {}; }
-  var r = await check(normId(b.id), String(b.point || ''), String(b.day || ''));
+  var r = await check(normId(b.id), String(b.point || ''), String(b.day || ''), b.exp);
   if (r.error) return json(r.notFound ? 404 : 422, { ok: false, message: r.error });
   if (!r.valid) return json(422, { ok: false, message: r.reason });
   if (r.used) return json(409, Object.assign({ ok: false, message: 'Already marked.' }, r));
@@ -24,8 +25,8 @@ export default async function (req) {
     if (b.paid !== 'cash' && b.paid !== 'upi') return json(402, { ok: false, message: 'No meal pass. Take ₹' + r.price + ' first, then mark it paid.' });
     paid = { amount: r.price, method: b.paid };
   }
-  var use = { at: new Date().toISOString(), by: s.email, paid: paid };
-  var key = 'use/' + r.pass.id + '/' + r.day + '/' + r.point.id;
+  var use = { at: new Date().toISOString(), by: s.email, paid: paid, day: r.day };
+  var key = r.key;
   if (await getJSON(key)) return json(409, Object.assign({ ok: false, message: 'Already marked.' }, r));   /* someone else just did */
   await setJSON(key, use);
   try { await pushCheckin(Object.assign({}, await getJSON('pass/' + r.pass.id)), r.day, r.point, use); }

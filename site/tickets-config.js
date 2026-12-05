@@ -34,19 +34,34 @@
       { name: 'Experiment 04', theme: 'Kinetic machines',         taken: 0, cap: 15 },
       { name: 'Experiment 05', theme: 'Repair + rebuild',         taken: 0, cap: 12 }
     ],
-    /* What the team app scans at the venue. Every pass can be scanned once per
-       checkpoint per day. Meals: a meal pass covers them, otherwise the person pays
-       `walkIn` rupees on the spot (confirmed 4 Dec 2026). Resident passes (and
-       children) are valid every day, The Festival included; day passes only on their day. */
+    /* What the team app scans at the venue (rules in site/checkin-rules.js).
+       days     the days a checkpoint is open (default: the festival week, 18–24 Jan)
+       at       the time window, India time, used to pick the checkpoint by itself during
+                the event: the first one in autoOrder whose window covers the time now
+       once     scanned once in the whole event, not once a day (founder beds)
+       Meals: a meal pass covers them, otherwise the person pays `walkIn` rupees on the
+       spot (confirmed 4 Dec 2026). Resident passes (and children) are valid every day,
+       The Festival included; day passes only on their day. */
     days: ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24'],
     festivalDays: { sat: ['2027-01-23'], sun: ['2027-01-24'], both: ['2027-01-23', '2027-01-24'] },
     checkpoints: [
-      { id: 'breakfast', label: 'Breakfast', meal: true, walkIn: 250 },
-      { id: 'lunch',     label: 'Lunch',     meal: true, walkIn: 350 },
-      { id: 'am',        label: 'Morning activity' },
-      { id: 'pm',        label: 'Evening activity' },
-      { id: 'entry',     label: 'Festival entry' }
-    ]
+      { id: 'bedin',     label: 'Founder bed check-in',  short: 'BED|IN',      bed: true, once: true, at: ['00:00', '24:00'], autoDays: ['2027-01-17'],
+        days: ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25'] },
+      { id: 'breakfast', label: 'Breakfast',             short: 'BREAK-|FAST', meal: true, walkIn: 250, at: ['08:00', '09:30'] },
+      { id: 'am',        label: 'Morning activity',      short: 'MORN-|ING',   at: ['06:00', '08:00'] },
+      { id: 'studio',    label: 'Studio attendance',     short: 'STU-|DIO',    studio: true, at: ['09:30', '17:30'],
+        days: ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22'] },
+      { id: 'lunch',     label: 'Lunch',                 short: 'LUNCH',        meal: true, walkIn: 350, at: ['13:00', '14:30'] },
+      { id: 'pm',        label: 'Evening activity',      short: 'EVEN-|ING',   at: ['17:30', '24:00'] },
+      { id: 'entry',     label: 'Festival entry',        short: 'FESTI-|VAL',  at: ['09:30', '18:00'],
+        days: ['2027-01-23', '2027-01-24'] },
+      { id: 'bedout',    label: 'Founder bed check-out', short: 'BED|OUT',     bed: true, once: true, at: ['00:00', '24:00'], autoDays: ['2027-01-25'],
+        days: ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25'] }
+    ],
+    /* Times follow the agenda (Festival agenda artifact, 4 Dec 2026), India time.
+       Earlier in this list wins when windows overlap: on Festival days the gate comes before lunch.
+       Bed check-in is picked by itself only on the 17th, check-out only on the 25th (autoDays). */
+    autoOrder: ['entry', 'breakfast', 'lunch', 'studio', 'am', 'pm', 'bedin', 'bedout']
     /* Coupon codes are NOT here: they live in Netlify's environment settings
        (MBC_COUPONS), so nobody can read them from the website. */
   };

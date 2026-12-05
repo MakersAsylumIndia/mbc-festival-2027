@@ -1,0 +1,66 @@
+/* =====================================================================
+   CHECK-IN RULES for the team scanner. One copy, used twice:
+   - the team scanner page (team.html) uses it to show only the checkpoints
+     open on a day, and to pick the day and checkpoint by itself during the event,
+   - the server (netlify/lib/checkin.mjs) uses it to decide whether a scan is valid.
+   The checkpoints themselves (days, times, prices) are in tickets-config.js.
+   ===================================================================== */
+(function (root) {
+  function make(T) {
+    var R = {};
+    R.point = function (id) { return T.checkpoints.filter(function (c) { return c.id === id; })[0] || null; };
+    R.daysOf = function (c) { return c.days || T.days; };
+
+    /* every day the scanner is used, first to last (17–25 Jan) */
+    R.allDays = function () {
+      var seen = {};
+      T.checkpoints.forEach(function (c) { R.daysOf(c).forEach(function (d) { seen[d] = true; }); });
+      return Object.keys(seen).sort();
+    };
+    R.pointsOn = function (day) { return T.checkpoints.filter(function (c) { return R.daysOf(c).indexOf(day) >= 0; }); };
+
+    /* the checkpoint for this day and time ('HH:MM', India time), or null */
+    R.autoPoint = function (day, hhmm) {
+      for (var i = 0; i < T.autoOrder.length; i++) {
+        var c = R.point(T.autoOrder[i]);
+        if (c && c.at && R.daysOf(c).indexOf(day) >= 0 && (!c.autoDays || c.autoDays.indexOf(day) >= 0) && hhmm >= c.at[0] && hhmm < c.at[1]) return c;
+      }
+      return null;
+    };
+
+    R.expLabel = function (n) { var e = T.experiments[n - 1]; return e ? e.name + ' · ' + e.theme : ''; };
+
+    /* the days a pass is good for (meals, activities, The Festival) */
+    R.passDays = function (p) { return p.kind === 'day' ? (T.festivalDays[p.day] || []) : T.days.slice(); };
+
+    /* Is this pass OK at this checkpoint on this day? Doesn't look at what's been marked.
+       p: { kind: resident|child|day, day (day passes: sat|sun|both), meal, stay, experiment }
+       exp: for studio attendance, the number of the studio the team member is at.
+       Returns { error } or { valid, reason, note, covered, price, point, key } where
+       key says what "already marked" means: per day, or once in the whole event. */
+    R.judge = function (p, pointId, day, exp) {
+      var c = R.point(pointId);
+      if (!c) return { error: 'Pick what you\'re scanning for.' };
+      if (R.daysOf(c).indexOf(day) < 0) return { error: c.label + ' isn\'t open on this day.' };
+      var r = { point: c, valid: true, covered: true, key: (c.once ? 'event' : day) + '/' + c.id };
+      if (c.bed) {
+        if (!p.stay) { r.valid = false; r.reason = 'No founder bed on this pass.'; }
+      } else if (c.studio) {
+        var want = R.expLabel(Number(exp));
+        if (!want) return { error: 'Pick the studio you\'re at.' };
+        r.point = Object.assign({}, c, { label: c.label + ' · ' + want });
+        if (p.kind === 'day') { r.valid = false; r.reason = 'Day passes are for The Festival only.'; }
+        else if (p.kind === 'child') { r.valid = false; r.reason = 'Children come with their adult; they aren\'t booked into a studio.'; }
+        else if (p.experiment !== want) { r.valid = false; r.reason = 'Booked for ' + (p.experiment || 'no studio') + ', not this one.'; }
+      } else {
+        if (R.passDays(p).indexOf(day) < 0) { r.valid = false; r.reason = p.kind === 'day' ? 'This day pass isn\'t for this day.' : 'Not valid on this day.'; }
+        else if (c.id === 'entry' && p.kind !== 'day') r.note = 'Residents\' passes cover The Festival.';
+      }
+      if (c.meal) { r.covered = !!p.meal; r.price = c.walkIn; }
+      return r;
+    };
+    return R;
+  }
+  if (typeof module === 'object' && module.exports) module.exports = make;
+  else root.MBC_CHECKIN = make(root.MBC_TICKETS);
+})(this);
