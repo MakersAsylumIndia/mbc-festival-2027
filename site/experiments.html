@@ -73,7 +73,7 @@ var K = MBC_KIT, ic = K.ic, esc = K.esc;
 K.theme();
 var NEON = ['y', 'rd', 'pu'];
 
-/* Shown only on a local preview (no server): sample residencies, so the page can be checked. */
+/* Shown only on a preview copy (no server): sample residencies, so the page can be checked. */
 var DEMO = [
   { n: 1, name: 'Light that listens', theme: 'Electronics + light', host: '', km: '~1 km', icon: 'chip', cap: 12, taken: 5,
     desc: 'Sample text. Five days building circuits that light up, blink and react to sound, from your first solder joint to a finished piece for The Festival.\n\nWe start with the basics and end with a room full of lights that respond to the people walking past.',
@@ -134,7 +134,7 @@ function start(list, sample) {
     document.getElementById('br').innerHTML = '<div class="empty" style="grid-column:1/-1"><p>The first Studio Experiments are being confirmed. Check back soon.</p><a class="btn y" href="apply.html">PROPOSE ONE ' + ic('arrow') + '</a></div>';
     return;
   }
-  document.getElementById('count').textContent = list.length + ' STUDIO EXPERIMENT' + (list.length > 1 ? 'S' : '') + (sample ? ' · SAMPLE DATA (LOCAL PREVIEW)' : '');
+  document.getElementById('count').textContent = list.length + ' STUDIO EXPERIMENT' + (list.length > 1 ? 'S' : '') + (sample ? ' · SAMPLE DATA (PREVIEW)' : '');
   var current;
   K.browse({
     title: 'Studio Experiments · Make Break Create 2027',
@@ -159,7 +159,7 @@ function start(list, sample) {
 
 MBC_RESIDENCIES(function (d) {
   if (d) return start(d.list.slice().sort(function (a, b) { return a.n - b.n; }), false);
-  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return start(DEMO, true);
+  if (!/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) return start(DEMO, true);   /* preview copies: sample data */
   document.getElementById('detail').innerHTML = '<div class="empty"><p>The Studio Experiments couldn\'t load just now.</p><button class="btn" type="button" onclick="location.reload()">TRY AGAIN</button></div>';
 });
 </script>
