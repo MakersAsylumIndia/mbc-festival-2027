@@ -1,0 +1,74 @@
+/* The programme (programme.js): a day's slots, the daily rhythm strip, and the agenda boxes on
+   My pass and the team scanner. Uses only the colour tokens every page has. */
+.pg-sl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.pg-sl li{display:grid;grid-template-columns:150px 34px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--line) 15%,transparent)}
+.pg-sl li:first-child{border-top:0}
+.pg-t{font:700 12.5px/1.6 'JetBrains Mono',monospace;letter-spacing:.02em;white-space:nowrap}
+.pg-i{width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--line);background:var(--card)}
+.pg-i .ic{width:18px;height:18px}
+.k-move .pg-i{background:var(--or);color:#0D0D12;border-color:#0D0D12}
+.k-meal .pg-i,.k-bed .pg-i{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.k-studio .pg-i,.k-talk .pg-i{background:var(--pu);color:#fff;border-color:#0D0D12}
+.k-social .pg-i,.k-music .pg-i,.k-award .pg-i{background:var(--rd);color:#fff;border-color:#0D0D12}
+.k-fest .pg-i{background:var(--gr);color:#0D0D12;border-color:#0D0D12}
+.pg-w b{display:block;font:600 16px/1.35 Inter,sans-serif}
+.pg-w small{display:block;font-size:14px;line-height:1.45;color:var(--ink2);margin-top:2px}
+.pg-w small.pg-v{display:flex;align-items:center;gap:5px;font:700 11.5px 'JetBrains Mono',monospace;color:var(--ink);margin-top:5px}
+.pg-v .ic{width:13px;height:13px}
+.pg-w em{font:700 10px/1 'JetBrains Mono',monospace;font-style:normal;letter-spacing:.05em;padding:3px 6px;vertical-align:2px;margin-left:4px}
+.pg-now{background:var(--rd);color:#fff}
+.pg-nx{background:var(--y);color:#0D0D12}
+.pg-r{border:1.5px solid var(--line);color:var(--ink2)}
+.pg-sl li.on{background:color-mix(in srgb,var(--rd) 10%,transparent);box-shadow:inset 4px 0 0 var(--rd);padding-left:10px;margin-left:-10px}
+@media (max-width:560px){.pg-sl li{grid-template-columns:34px minmax(0,1fr);gap:4px 12px}.pg-t{grid-column:2;order:-1}.pg-i{grid-row:1/span 2}}
+
+/* the daily rhythm: blocks roughly as wide as the time they take */
+.pf{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+.pf li{flex:var(--d) 1 0;min-width:96px;border:2px solid var(--line);background:var(--card);padding:10px 8px 12px;border-top-width:10px;display:flex;flex-direction:column;gap:4px}
+.pf li.k-move{border-top-color:var(--or)}.pf li.k-meal{border-top-color:var(--y)}.pf li.k-studio{border-top-color:var(--pu)}.pf li.k-social{border-top-color:var(--rd)}
+.pf-t{font:700 11px 'JetBrains Mono',monospace;color:var(--ink2)}
+.pf b{font:700 13.5px/1.2 Inter,sans-serif;hyphens:auto;overflow-wrap:break-word}
+.pf small{font-size:12px;line-height:1.35;color:var(--ink2)}
+@media (max-width:860px){
+  .pf{flex-direction:column;gap:0}
+  .pf li{flex:none;display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:12px;row-gap:2px;min-height:calc(var(--d) * .42px);border-top-width:2px;border-left-width:10px;margin-top:-2px;padding:10px 12px}
+  .pf li.k-move{border-left-color:var(--or)}.pf li.k-meal{border-left-color:var(--y)}.pf li.k-studio{border-left-color:var(--pu)}.pf li.k-social{border-left-color:var(--rd)}
+  .pf li.k-move,.pf li.k-meal,.pf li.k-studio,.pf li.k-social{border-top-color:var(--line)}
+  .pf-t{grid-row:1/span 2;padding-top:2px}
+}
+
+/* agenda boxes inside My pass and the team scanner */
+.ag{border:2px solid var(--line);background:var(--card);box-shadow:6px 6px 0 var(--sh);margin:0 0 28px}
+.ag-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 20px;flex-wrap:wrap;padding:18px 20px;border-bottom:2px solid var(--line)}
+.ag-h h2{margin:6px 0 0;font:800 clamp(20px,2.6vw,26px)/1.15 Unbounded,sans-serif}
+.ag-b{padding:6px 20px 14px}
+.cd{display:flex;gap:8px}
+.cd div{min-width:62px;text-align:center;border:2px solid var(--line);background:var(--y);color:#0D0D12;padding:8px 6px 6px}
+.cd b{display:block;font:800 24px/1 Unbounded,sans-serif}
+.cd small{font:700 9.5px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.ag-days{display:flex;flex-direction:column}
+.ag-days details{border-top:2px solid var(--line)}
+.ag-days summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:78px minmax(0,1fr) 20px;gap:12px;align-items:start;padding:12px 20px}
+.ag-days summary::-webkit-details-marker{display:none}
+.ag-days summary::after{content:"+";font:700 18px/1 'JetBrains Mono',monospace;text-align:right}
+.ag-days details[open] summary::after{content:"–"}
+.ag-days .dd{font:800 13px/1.4 Unbounded,sans-serif}
+.ag-days .dd small{display:block;font:700 10px 'JetBrains Mono',monospace;color:var(--ink2);letter-spacing:.04em}
+.ag-days .ln{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13.5px;line-height:1.45}
+.ag-days .ln b{font:700 11px 'JetBrains Mono',monospace}
+.ag-days .ln strong{flex-basis:100%;font-size:14.5px}
+.ag-days details>.pg-sl{padding:0 20px 12px}
+.ag-days details.past{opacity:.55}
+.ag-days details.tod summary{background:var(--y);color:#0D0D12}
+.ag-days details.tod summary small{color:#0D0D12}
+.ag-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 20px;border-bottom:2px solid var(--line);scrollbar-width:none}
+.ag-tabs::-webkit-scrollbar{display:none}
+.ag-tabs button{flex:none;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.04em;padding:9px 10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.ag-tabs button[aria-selected=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.ag-tabs button.tod{box-shadow:inset 0 -4px 0 var(--rd)}
+.ag-note{margin:0;padding:10px 20px 14px;font:400 11.5px/1.5 'JetBrains Mono',monospace;color:var(--ink2)}
+/* chips look the same on every page that shows the agenda */
+.ag .chip,.pg-dh .chip{display:inline-flex;align-items:center;gap:6px;font:700 10.5px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:6px 8px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:default}
+.ag .chip.y,.pg-dh .chip.y{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.ag .chip.o,.pg-dh .chip.o{background:var(--or);color:#0D0D12;border-color:#0D0D12}
+.ag-note b{color:var(--ink)}

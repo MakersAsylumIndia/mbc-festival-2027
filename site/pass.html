@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
 <link rel="stylesheet" href="legal.css">
+<link rel="stylesheet" href="programme.css">
 <style>
 :root{--err:#C4102C}[data-theme=dark]{--err:#FF6B81}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--sh);transition:transform .15s,box-shadow .15s;cursor:pointer;white-space:nowrap;text-decoration:none}
@@ -172,6 +173,9 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
       <div class="passes" id="passes"></div>
       <p class="tip" id="tip" hidden>TIP: turn your screen brightness up when you show the code. A screenshot works too.</p>
 
+      <!-- the agenda for this person's days (programme.js): a countdown before, today in full during -->
+      <section class="ag" id="agenda" aria-labelledby="agT" hidden></section>
+
       <div class="mod" id="waMod" hidden>
         <h2>Get it on WhatsApp</h2>
         <p>We'll send your pass to WhatsApp, along with login codes and live updates during the festival (schedule changes, meal times, where things are). Turn it off any time.</p>
@@ -200,6 +204,8 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
     <p class="credits">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p>
   </div>
 </footer>
+<script src="kit.js"></script>
+<script src="programme.js"></script>
 <script>
 document.getElementById('theme').addEventListener('click', function () {
   var h = document.documentElement, t = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -335,7 +341,63 @@ document.getElementById('theme').addEventListener('click', function () {
     setSwitch(me.whatsapp);
     $('#orders').hidden = !me.orders.length;
     $('#orderList').innerHTML = me.orders.map(orderBlock).join('');
+    agenda(me);
     var flip = $('#flip'); if (flip) flip.textContent = DEMO.role === 'buyer' ? 'See what a resident sees' : 'See what the buyer sees';
+  }
+  /* ---------- the agenda ----------
+     Residents (and children) see 17–24 Jan, the welcome evening included; Festival day-pass holders
+     see 23–24 Jan; the team sees every day (and has the full view in the team scanner).
+     Before their first day: a countdown and every day in one line each (tap a day for its times).
+     During: today in full, with what's on now and next; the other days in one line each. */
+  var agTimer = null;
+  function agenda(me) {
+    var box = $('#agenda'), P = window.MBC_PROGRAMME;
+    clearInterval(agTimer);
+    var kinds = me.passes.filter(function (p) { return !p.cancelled; }).map(function (p) { return p.kind; });
+    var who = me.team ? 'team' : kinds.indexOf('resident') >= 0 || kinds.indexOf('child') >= 0 ? 'resident' : kinds.indexOf('day') >= 0 ? 'day' : '';
+    if (!P || !who) { box.hidden = true; return; }
+    /* a day-pass holder's own day(s) */
+    var mine = {};
+    me.passes.forEach(function (p) {
+      if (p.kind !== 'day') return;
+      if (/^Sat/.test(p.day) || /Both/i.test(p.day)) mine['2027-01-23'] = true;
+      if (/^Sun/.test(p.day) || /Both/i.test(p.day)) mine['2027-01-24'] = true;
+    });
+    var days = P.view(who), t = P.today(), first = days[0], last = days[days.length - 1];
+    var phase = t < first.date ? 'before' : t > last.date ? 'after' : 'during';
+    var tod = days.filter(function (d) { return d.date === t; })[0];
+    var head = '';
+    if (phase === 'before') {
+      var go = first.slots.filter(function (s) { return s.t; })[0];
+      head = '<div><span class="kick">// ' + (who === 'day' ? 'THE FESTIVAL' : 'YOUR FESTIVAL WEEK') + '</span><h2 id="agT">Starts in</h2>' +
+        '<p class="sub" style="margin:8px 0 0">First up: ' + esc(go ? go.what : first.title) + ', ' + esc(first.long) + (go ? ', ' + esc(P.clock(go.t)) : '') + '.</p></div>' +
+        '<div class="cd" id="cd" aria-live="off"></div>';
+    } else if (phase === 'during') {
+      head = '<div><span class="kick">// TODAY · ' + esc(tod.long.toUpperCase()) + '</span><h2 id="agT">' + esc(tod.title) + '</h2></div>' + P.tag(tod);
+    } else {
+      head = '<div><span class="kick">// MAKE BREAK CREATE 2027</span><h2 id="agT">Thank you for coming</h2></div>';
+    }
+    box.innerHTML = '<div class="ag-h">' + head + '</div>' +
+      (phase === 'during' ? '<div class="ag-b">' + P.dayHTML(tod) + '</div>' : '') +
+      '<div class="ag-days">' + days.filter(function (d) { return phase !== 'during' || d.date !== t; }).map(function (d) {
+        var past = d.date < t, own = mine[d.date];
+        return '<details class="' + (past ? 'past' : '') + '"><summary><span class="dd">' + esc(d.short) + '<small>' + (own ? 'YOUR DAY' : past ? 'DONE' : d.tag === 'fest' ? 'FESTIVAL' : d.tag === 'pre' ? 'ARRIVAL' : '') + '</small></span>' +
+          '<span class="ln"><strong>' + esc(d.title) + '</strong>' + P.lineHTML(d) + '</span></summary>' + P.dayHTML(d) + '</details>';
+      }).join('') + '</div>' +
+      '<p class="ag-note">Times are proposals and may still move' + (who === 'team' ? '' : '; we\'ll tell you if they do') + '. <a href="programme.html">Full programme</a></p>';
+    box.hidden = false;
+    if (phase === 'before') {
+      var at = P.startOf(first);
+      var tick = function () {
+        var ms = Math.max(0, at - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+        var cd = $('#cd'); if (!cd) return clearInterval(agTimer);
+        cd.innerHTML = [[d, d === 1 ? 'DAY' : 'DAYS'], [h, 'HRS'], [m, 'MIN']].map(function (x) { return '<div><b>' + x[0] + '</b><small>' + x[1] + '</small></div>'; }).join('');
+        cd.setAttribute('aria-label', d + ' days, ' + h + ' hours and ' + m + ' minutes to go');
+      };
+      tick(); agTimer = setInterval(tick, 30e3);
+    } else if (phase === 'during') {
+      agTimer = setInterval(function () { if ($('#agenda') && !$('#agenda').hidden) agenda(ME); }, 5 * 60e3);
+    }
   }
   function passCard(p) {
     var kind = p.kind === 'resident' ? 'RESIDENT PASS' : p.kind === 'child' ? 'CHILD · FREE' : 'FESTIVAL DAY PASS';
@@ -479,6 +541,7 @@ document.getElementById('theme').addEventListener('click', function () {
       var pick = DEMO.picked ? null : { soft: '2026-12-21', by: '2026-12-23', open: !/closed/.test(location.search), grace: /grace/.test(location.search), studios: DEMO.studios.map(function (x, i) { return { n: i + 1, label: x[0], left: x[1] }; }) };
       return DEMO.role === 'buyer'
         ? { email: DEMO.email || 'meera.k@example.com', team: false, whatsapp: true, passes: [kabir], orders: [order], pick: pick }
+        : /daypass/.test(location.search) ? { email: 'ravi@example.com', team: false, whatsapp: false, orders: [], pick: null, passes: [{ id: 'P-DAY2027X', kind: 'day', name: 'Ravi Shah', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: '', day: 'Saturday 23 Jan', qr: QR, today: {} }] }
         : { email: DEMO.email || 'asha.rao@example.com', team: false, whatsapp: false, passes: [asha, kabir], orders: [], pick: pick };
     },
     session: false,

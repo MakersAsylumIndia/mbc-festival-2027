@@ -285,44 +285,12 @@ html.js .rv.in{opacity:1;transform:none}
 .rc.full{opacity:.82}
 .rc{cursor:pointer;outline:none}
 .rc:focus-visible{box-shadow:8px 8px 0 var(--c);outline:2px solid var(--line);outline-offset:3px}
-.rc-art img,.rd-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rc-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rc-art .num{z-index:1;background:#1A1A20;padding:3px 6px}
 .rc-more{display:inline-flex;align-items:center;gap:6px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em;margin-top:4px}
 .rc-more .ic{width:14px;height:14px;transition:transform .2s}
 .rc:hover .rc-more .ic{transform:translateX(4px)}
-/* residency details pop-up */
-html:has(.rd[open]){overflow:hidden}
-.rd{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0;width:min(760px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 48px);box-shadow:10px 10px 0 var(--y);overflow:auto;overscroll-behavior:contain}
-.rd[open]{animation:rdIn .28s cubic-bezier(.2,.9,.3,1.2)}
-@keyframes rdIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
-.rd::backdrop{background:rgba(13,13,18,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.rd-x{position:sticky;top:12px;float:right;margin:12px 12px -52px 0;z-index:2}
-.rd-img{height:240px;position:relative;overflow:hidden;display:grid;place-items:center;background:#1A1A20;background-image:radial-gradient(rgba(242,242,236,.12) 1.5px,transparent 1.5px);background-size:14px 14px;border-bottom:2px solid var(--line)}
-.rd-img>.ic{width:110px;height:110px;color:var(--y);stroke-width:1.4}
-.rd-img .num{position:absolute;left:14px;top:14px;font:800 15px Unbounded,sans-serif;color:#F2F2EC;background:#1A1A20;padding:4px 8px;z-index:1}
-.rd-img.full::after{content:"FULL";position:absolute;font:800 40px Unbounded,sans-serif;color:#0D0D12;background:var(--y);padding:4px 18px;transform:rotate(-10deg)}
-.rd-b{padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:24px}
-.rd-h{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-.rd-h h3{margin:0;font-size:clamp(26px,3.6vw,38px)}
-.rd-h .kick{display:inline-flex;align-items:center;gap:6px}
-.rd-h .kick .ic{width:14px;height:14px}
-.rd-d{margin:0;font-size:17px;line-height:1.6;color:var(--ink2)}
-.rd-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;border-top:2px solid var(--line);padding-top:22px}
-.rd-g h4{margin:0 0 12px}
-.rd-leads,.rd-bring{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.rd-leads li{display:flex;align-items:center;gap:12px}
-.rd-leads .av{width:44px;height:44px;flex:none;display:grid;place-items:center;background:var(--y);color:#0D0D12;border:2px solid var(--line);font:800 14px Unbounded,sans-serif;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
-.rd-leads .av{overflow:hidden}.rd-leads .av img{width:100%;height:100%;object-fit:cover}
-.rd-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:0 0 18px}
-.rd-gal img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border:2px solid var(--line)}
-.rd-leads b{display:block;font-size:15px}
-.rd-leads small{font:400 11px 'JetBrains Mono',monospace;color:var(--ink2);letter-spacing:.04em}
-.rd-pre{margin:0 0 12px;font-size:15px}
-.rd-bring li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
-.rd-bring .ic{width:18px;height:18px;flex:none;margin-top:2px;padding:2px;background:var(--y);color:#0D0D12;stroke-width:3}
-.rd-f{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:22px}
-.rd-f .meter{flex:1;min-width:200px;margin:0}
-@media (max-width:600px){.rd-g{grid-template-columns:1fr}.rd-img{height:180px}.rd-f .btn{flex:1;justify-content:center}}.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:32px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:32px}
 
 /* map */
 .mapwrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px;align-items:center;margin-top:72px}
@@ -550,7 +518,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
     <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
     <a href="#" class="wm h logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
     <nav class="links" id="links" aria-label="Main">
-      <a href="#week">Programme</a><a href="#experiments">Studio Experiments</a><a href="#open">The Festival</a><a href="#awards">Maker Awards</a><a href="#speakers">Speakers</a><a href="#involve">Apply</a>
+      <a href="programme.html">Programme</a><a href="#experiments">Studio Experiments</a><a href="#open">The Festival</a><a href="#awards">Maker Awards</a><a href="#speakers">Speakers</a><a href="#involve">Apply</a>
     </nav>
     <div class="nav-r">
       <button class="ib" id="theme" aria-label="Switch between light and dark">
@@ -643,7 +611,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <div class="wrap">
     <div class="sh rv"><div><span class="kick">// 01 · THE WEEK</span><h2 class="u">Seven days on the floor</h2></div><p>Hover or tap a day to flip it and see the times.</p></div>
     <div class="days" id="days"></div>
-    <div class="rv" style="margin-top:32px"><a class="btn" href="#">VIEW THE FULL PROGRAMME <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div class="rv" style="margin-top:32px"><a class="btn" href="programme.html">VIEW THE FULL PROGRAMME <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
 </section>
 
@@ -652,7 +620,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <div class="wrap">
     <div class="sh rv"><div><span class="kick">// 02 · STUDIO EXPERIMENTS</span><h2 class="u">Pick a Studio Experiment.<br>Build for five days.</h2></div><p>Five or more, run by makers in studios around Moira. Pick one when you buy a resident pass.</p></div>
     <div class="res" id="res"></div>
-    <div class="cta-row rv"><a class="btn y" href="apply.html">PROPOSE A STUDIO EXPERIMENT</a><a class="btn" href="host.html">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
+    <div class="cta-row rv"><a class="btn y" href="experiments.html">SEE EVERY STUDIO EXPERIMENT <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="apply.html">PROPOSE ONE</a><a class="btn" href="host.html">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
 
     <div class="mapwrap">
       <div class="rv">
@@ -781,11 +749,6 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
     <div class="parts rv" style="margin-top:18px"><div class="pt">GOA INSTITUTE OF MANAGEMENT</div><div class="pt">[ COMMUNITY PARTNER ]</div><div class="pt">[ COMMUNITY PARTNER ]</div><div class="pt">[ F&amp;B ]</div><div class="pt">[ PRIZE PARTNER ]</div><div class="pt">[ VENUE ]</div></div>
   </div>
 </section>
-<!-- residency details pop-up (filled in by script) -->
-<dialog class="rd" id="resDlg" aria-labelledby="resTitle">
-  <button class="ib rd-x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div id="resBody"></div>
-</dialog>
 </main>
 
 <footer data-theme="dark">
@@ -824,7 +787,8 @@ var CONTENT = {
     { date: '23–24 Jan', tag: 'Day pass', pre: 'The', hl: 'Festival', text: 'Maker Market, open-hardware talks, music and the Maker Awards.' }
   ],
   // From the Festival Agenda (Richa, 4 Dec 2026). Kept short so it reads on the back of a hexagon;
-  // venues are still to confirm, so they stay off the site for now.
+  // venues are still to confirm, so they stay off the site for now. The full programme (and the
+  // daily rhythm) is in programme.js; change a time there and here.
   week: [
     { day: 'MON 18', title: 'Opening day', icon: 'cut', rows: [['6:30 AM', 'Sunrise hike'], ['9:30 AM–5:30 PM', 'Kickoff + studio loop'], ['7:30 PM', 'Studio dinners']] },
     { day: 'TUE 19', title: 'Studio Experiments', icon: 'wrench', rows: [['6:30 AM', 'Yoga'], ['9:30 AM–5:30 PM', 'Studio Experiments'], ['5:30 PM', 'Pickle social']] },
@@ -834,19 +798,10 @@ var CONTENT = {
     { day: 'SAT 23', title: 'Festival day 1', icon: 'tent', open: true, rows: [['10 AM–6 PM', 'Market, workshops + round tables'], ['7 PM', 'Live gig + after-party']] },
     { day: 'SUN 24', title: 'Festival day 2', icon: 'trophy', open: true, rows: [['10 AM–5 PM', 'Demo day, talks + panels'], ['6 PM', 'Maker Awards + farewell dinner']] }
   ],
-  // The daily rhythm of a residency day, from the same agenda. Not shown yet: it's for the Programme page.
-  dailyFlow: [
-    { time: '06:30', what: 'Move', note: 'Hike, yoga or meditation' },
-    { time: '08:30', what: 'Community breakfast', note: 'Shared tables, no assigned seats' },
-    { time: '09:30', what: 'Studio Experiments', note: 'With your host studio' },
-    { time: '13:00', what: 'Community lunch', note: 'Three-minute show-and-tell per studio' },
-    { time: '14:30', what: 'Studio Experiments', note: 'Build, test, break, repeat' },
-    { time: '18:00', what: 'Evening social', note: 'One shared plan, every studio invited' },
-    { time: '20:00', what: 'Dinner', note: 'Community dinner or a free night' }
-  ],  /* Studio Experiments (called residencies in code). CMS (Airtable) fields, one row per experiment:
+  /* Studio Experiments (called residencies in code). Placeholders until the live list loads. CMS (Airtable) fields:
      name, theme, host (venue), km (distance from Maker's Asylum), icon (fallback when there's no photo),
      image   → a real photo (Airtable attachment URL). Landscape, about 4:3, at least 1200px wide.
-               Shown on the card and as the banner in the details pop-up. Leave empty to show the icon.
+               Shown on the card and as the banner on experiments.html. Leave empty to show the icon.
      imageAlt→ a short description of the photo, for screen readers.
      desc    → a paragraph or two about the residency.
      leads   → who is leading it: one or more { name, role }.
@@ -972,45 +927,13 @@ function resPic(src, w, alt, extra) {
   var fast = /^\/residency-photo\/att[A-Za-z0-9]+$/.test(src) ? '/.netlify/images?url=' + encodeURIComponent(src) + '&w=' + w + '&fm=webp&q=80' : src;
   return '<img src="' + resEsc(fast) + '"' + (fast !== src ? ' onerror="this.onerror=null;this.src=\'' + resEsc(src) + '\'"' : '') + ' alt="' + resEsc(alt || '') + '"' + (extra || '') + '>';
 }
-var openRes = (function () {
-  var dlg = $('#resDlg'), body = $('#resBody'), lastFocus = null;
-  function initials(n) { return String(n || '?').split(/\s+/).map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase(); }
-  function open(i) {
-    var r = CONTENT.residencies[i], full = r.taken >= r.cap, left = r.cap - r.taken, gal = (r.gallery || []).slice(1);
-    body.innerHTML =
-      '<div class="rd-img' + (full ? ' full' : '') + '">' + (r.image ? resPic(r.image, 1400, r.imageAlt) : ic(r.icon)) + '<span class="num">' + resNum(r, i) + '</span></div>' +
-      '<div class="rd-b">' +
-        '<div class="rd-h">' + (r.theme ? '<span class="chip y">' + resEsc(r.theme.toUpperCase()) + '</span>' : '') +
-        '<h3 class="u" id="resTitle">' + resEsc(r.name) + '</h3>' +
-        '<span class="kick">' + ic('pin') + resEsc([r.host, r.km && r.km + ' FROM MAKER\'S ASYLUM'].filter(Boolean).join(' · ')) + ' · 18–22 JAN</span></div>' +
-        String(r.desc || '').split(/\n{2,}/).map(function (p) { return '<p class="rd-d">' + resEsc(p) + '</p>'; }).join('') +
-        (gal.length ? '<div class="rd-gal">' + gal.map(function (g) { return '<a href="' + resEsc(g) + '" target="_blank" rel="noopener">' + resPic(g, 400, 'Photo from ' + r.name, ' loading="lazy"') + '</a>'; }).join('') + '</div>' : '') +
-        '<div class="rd-g">' +
-          ((r.leads || []).length ? '<div><h4 class="kick">// LED BY</h4><ul class="rd-leads">' + r.leads.map(function (l) {
-            return '<li><span class="av">' + (l.photo ? resPic(l.photo, 120, '') : resEsc(initials(l.name))) + '</span><span><b>' + resEsc(l.name) + '</b><small>' + resEsc(l.role) + '</small></span></li>';
-          }).join('') + '</ul></div>' : '') +
-          '<div><h4 class="kick">// BEFORE YOU COME</h4><p class="rd-pre"><b>Pre-requisites:</b> ' + resEsc(r.prereq || 'None.') + '</p>' +
-          '<ul class="rd-bring">' + (r.bring || []).map(function (b) { return '<li>' + ic('check') + resEsc(b) + '</li>'; }).join('') + '</ul></div>' +
-        '</div>' +
-        '<div class="rd-f"><div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' +
-          (full ? 'FULL · ' + r.cap + ' / ' + r.cap : left + ' OF ' + r.cap + ' SEATS LEFT') + '</span></div>' +
-          (full ? '<a class="btn" href="#involve" data-close>JOIN THE WAITLIST</a>' : '<a class="btn y" href="tickets.html?pass=resident&exp=' + (r.n || i + 1) + '" data-close>CHOOSE THIS EXPERIMENT ' + ic('arrow') + '</a>') + '</div>' +
-      '</div>';
-    lastFocus = document.activeElement;
-    dlg.showModal();
-    dlg.scrollTop = 0;
-  }
-  dlg.addEventListener('click', function (e) {
-    if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); // backdrop, close button or a CTA
-  });
-  dlg.addEventListener('close', function () { if (lastFocus) lastFocus.focus({ preventScroll: true }); });
-  return open;
-})();
+/* a card or a pin opens that Studio Experiment on its own page, where every one is a tap away */
+function openRes(i) { var r = CONTENT.residencies[i]; location.href = 'experiments.html#' + (r.n || i + 1); }
 function drawResidencies() {
   var R = CONTENT.residencies;
   $('#res').innerHTML = R.length ? R.map(function (r, i) {
     var full = r.taken >= r.cap;
-    return '<article class="rc tilt rv' + (full ? ' full' : '') + '" style="--i:' + i + '" data-i="' + i + '" tabindex="0" role="button" aria-haspopup="dialog" aria-label="' + resEsc(r.name) + ': see details">' +
+    return '<article class="rc tilt rv' + (full ? ' full' : '') + '" style="--i:' + i + '" data-i="' + i + '" tabindex="0" role="link" aria-label="' + resEsc(r.name) + ': see details">' +
       '<div class="rc-art">' + (r.image ? resPic(r.image, 800, r.imageAlt, ' loading="lazy"') : ic(r.icon)) + '<span class="num">' + resNum(r, i) + '</span></div>' +
       '<div class="rc-b"><span class="chip y" style="align-self:flex-start">' + resEsc((r.theme || 'TBA').toUpperCase()) + '</span><b>' + resEsc(r.name) + '</b><span class="h">' + resEsc([r.host, r.km].filter(Boolean).join(' · ')) + '</span>' +
       '<div class="meter"><div class="bar"><i data-w="' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '"></i></div><span>' + (full ? r.cap + ' / ' + r.cap + ' · FULL' : r.taken + ' / ' + r.cap + ' SIGNED UP') + '</span></div>' +
@@ -1111,6 +1034,16 @@ function avatar(i, bare) {
 $('#spk').innerHTML = CONTENT.speakers.map(function (p, i) {
   return '<div class="sp rv" style="--i:' + i + '"><div class="av">' + avatar(i) + '</div><b>' + p.name + '</b><span class="chip y" style="align-self:flex-start">' + p.tag + '</span></div>';
 }).join('') + '<a class="ask rv" href="speak.html" style="--i:5">' + ic('mic') + '<b class="u" style="font-size:17px">Want to speak?</b><span style="font-size:13px">Apply to give a talk at The Festival.</span><span class="mono" style="font-size:12px;font-weight:700">APPLY →</span></a>';
+fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } })
+  .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+  .then(function (d) {
+    if (!d || !Array.isArray(d.list) || !d.list.length) return;
+    var L = d.list.slice(0, 5);
+    $('#spk').innerHTML = L.map(function (p, i) {
+      return '<a class="sp" href="speakers.html#' + p.n + '"><div class="av">' + (p.photo ? resPic(p.photo, 400, 'Photo of ' + p.name, ' loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"') : avatar(i)) + '</div><b>' + resEsc(p.name) + '</b>' +
+        (p.role ? '<span class="chip y" style="align-self:flex-start">' + resEsc(p.role.toUpperCase()) + '</span>' : '') + '</a>';
+    }).join('') + '<a class="ask" href="speakers.html">' + ic('mic') + '<b class="u" style="font-size:17px">All the speakers</b><span style="font-size:13px">Their talks, and where to find their work.</span><span class="mono" style="font-size:12px;font-weight:700">SEE ALL →</span></a>';
+  }, function () {});
 $('#noms').insertAdjacentHTML('afterbegin', [0, 1, 2, 4].map(function (i) { return avatar(i); }).join(''));
 
 /* ---------- get involved ---------- */

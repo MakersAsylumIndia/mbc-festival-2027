@@ -6,7 +6,9 @@ Website for **Make Break Create 2027**, a Maker's Asylum festival in Moira, Goa 
 
 - `site/index.html` is the homepage: one self-contained file with its styles and scripts. Open it in a browser to preview.
 - The Maker's Asylum logo sits top left on every page and in the footer (`site/ma-logo.css`, files `site/ma-logo*.png` and `site/ma-symbol*.png`, from the Maker's Asylum style guide on Frontify). Phones show the symbol only. In the dark theme the header shows the plain white logo.
-- Page content (numbers, the week, Studio Experiments, speakers and so on) sits in the `CONTENT` object near the bottom of the file. Later it will come from Airtable through a Netlify Function.
+- Page content (numbers, the week, Studio Experiments, speakers and so on) sits in the `CONTENT` object near the bottom of the file. The Studio Experiments and speakers come from Airtable when they load; `CONTENT` holds the placeholders.
+- `site/experiments.html` and `site/speakers.html` show one Studio Experiment (or speaker) at a time, with a list to jump straight to any other (a side list on wide screens, a strip on phones), previous/next, arrow keys and swipe. A link like `experiments.html#3` opens No. 3; the homepage cards and map pins link there. Shared bits: `site/kit.js` and `site/browse.css`.
+- `site/programme.html` is the whole week on one scrolling page (no tapping through days), with the daily rhythm of a Studio Experiment day at the top and a strip of days that jumps to a day and follows the reading. During the festival it opens on today.
 
 ## Tickets and payments
 
@@ -56,7 +58,9 @@ Netlify environment variables (Site configuration → Environment variables). No
 Two Airtable tables, kept apart on purpose:
 
 - **Residency applications**: proposals from the Apply page (`site/apply.html`, one of the forms below). Photos arrive already shrunk and turned into WebP in the applicant's browser. The applicant gets an email with their application ID. Nothing in this table is ever shown on the website. A host who says they have a space answers the same space questions as Host a studio; that space also lands in **Space offers**, with the same reference (APP-…), linked back to the proposal in **Residency application**.
-- **Live residencies**: the Studio Experiments people can pick. The team creates a row once they've agreed the residency with the host. Link it to the application in **Application**: the host's name, host photo and workshop photos are then used for anything left empty on the row.
+- **Live residencies**: the Studio Experiments people can pick. The team creates a row once they've agreed the residency with the host. Link it to the application in **Application**: the host's name, host photo, workshop photos, outcome, bio, links and description are then used for anything left empty on the row.
+  - **Outcome**, **About the host** and **Host links** (one per line; only https links are shown) are shown on `experiments.html`.
+  - **Studio** links to the space in **Space offers**. Its name, description, facilities and photos are shown on the page; its address, map pin and contact never leave Airtable.
   - **Status**: *Draft* (being set up, not on the website), *Live* (on the website and bookable; needs a Name and Seats), *Hidden* (off the website; people already booked keep their seat).
   - **No.** is the residency's permanent number. Bookings, seat counts and studio check-in use it. Don't delete a row someone has booked: set it to Hidden.
   - **Led by**: one person per line, `Name — role`. **What to bring**: one item per line. **Map X / Map Y** place the pin on the illustrated map (0–600 across, 0–400 down).
@@ -95,6 +99,19 @@ Policy pages for Razorpay's review: `site/terms.html`, `refunds.html`, `delivery
 Ticket emails are Airtable automations in the same base (order confirmation + GST invoice to the buyer, a pass to each resident and day-pass holder). The organiser details on the invoice come from the "Seller details" formula field in Orders. Invoice numbers (MBC/26-27/0001…) come from an Autonumber field: after deleting the test rows before going live, change that field to Number and back to Autonumber so real invoices start at 0001.
 
 In Airtable you can rename columns and add new ones freely. Don't delete or change the type of the existing columns: the website writes to them.
+
+## Live speakers
+
+- The table **Live speakers** feeds `site/speakers.html` and the homepage. Add a row (or link one from **Speaker applications** in **Application**: their name, bio, photo, links and topic fill anything left empty) and set **Status** to *Live*. *Draft* and *Hidden* rows stay off the website.
+- **Order** sets the order on the page (lowest first). **Day** and **Time** show when the talk is; leave them empty while they're not decided.
+- Copied the same way as Live residencies (`netlify/lib/speakers.mjs`, every 10 minutes and when a page loads and the copy is more than 3 minutes old). Photos go through `residency-photo.mjs`. No email or phone ever reaches the website.
+
+## The programme (agenda)
+
+- One file, `site/programme.js`, holds the agenda (from Richa's Festival Agenda) and the daily rhythm. Change a time there and every page follows: the Programme page, My pass and the team scanner. The homepage hexagons (`CONTENT.week` in `index.html`) are a short copy: change them too.
+- Who sees what: the public page shows 18–24 Jan. My pass shows a resident (or child) 17–24 Jan, the Sunday welcome evening and meals included; a Festival day-pass holder sees only 23–24 Jan, without the residents-only mornings. Before their first day My pass shows a countdown and each day in one line (tap for times); during the festival, today in full with what's on now and next. The team scanner has every day, 17–25 Jan, with venues and the scanner checkpoints open that day.
+- Venues are still being confirmed, so only the team sees them (`VENUES_FOR` in `programme.js`; add `'resident'` when they're final).
+- To try the festival views early, add `?today=2027-01-19&now=10:15` to the address of any of these pages.
 
 ## Plan
 

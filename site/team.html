@@ -96,7 +96,10 @@ main{padding:16px;max-width:560px;margin:0 auto}
 /* admins: link to the Orders page */
 .adm{margin-top:26px;border:2px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .adm p{margin:0;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
+.agl{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:7px 9px;border:2px solid var(--line);color:var(--ink);text-decoration:none;margin-left:auto}
+#agenda{margin-top:26px;scroll-margin-top:290px}
 </style>
+<link rel="stylesheet" href="programme.css">
 </head>
 <body>
 <!-- MBC team scanner. Scans pass QR codes at meals, activities and The Festival.
@@ -106,7 +109,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
 
 <div id="app" hidden>
   <div class="bar">
-    <div class="bar-h"><div class="brand">MBC 2027<span>TEAM</span></div><div class="me"><span id="who"></span><br><button type="button" id="logout">LOG OUT</button></div></div>
+    <div class="bar-h"><div class="brand">MBC 2027<span>TEAM</span></div><a class="agl" href="#agenda">AGENDA</a><div class="me"><span id="who"></span><br><button type="button" id="logout">LOG OUT</button></div></div>
     <div class="mode" id="mode" hidden></div>
     <div class="ctl">
       <label for="day">DAY</label><div><select id="day"></select><div class="dayAuto" id="dayAuto" hidden></div></div>
@@ -126,6 +129,8 @@ main{padding:16px;max-width:560px;margin:0 auto}
     <div class="demo" id="demo" hidden><p>PREVIEW: no server here, so these sample scans show what the team will see.</p><div id="demoBtns"></div>
       <p style="margin-top:14px">PRETEND IT'S… (to try the automatic day and checkpoint)</p><select id="demoClock"></select></div>
     <section class="log"><h3>MARKED ON THIS PHONE</h3><ol id="log"><li><span>Nothing yet.</span></li></ol></section>
+    <!-- the whole agenda, every day from arrival (17 Jan) to check-out (25 Jan), with venues (programme.js) -->
+    <section class="ag" id="agenda" aria-labelledby="agT"></section>
     <!-- admins only (MBC_ADMIN): all orders, cancellations and refunds are on orders.html -->
     <div class="adm" id="adm" hidden><p>ADMINS: find any order, cancel some or all of its passes, refund.</p><a class="btn" href="orders.html">ORDERS</a></div>
   </main>
@@ -140,6 +145,39 @@ main{padding:16px;max-width:560px;margin:0 auto}
 <script src="tickets-config.js"></script>
 <script src="checkin-rules.js"></script>
 <script src="residencies.js"></script>
+<script src="kit.js"></script>
+<script src="programme.js"></script>
+<script>
+/* the team's agenda: today's (or, before the festival, the arrival day's), and any other day a tap away */
+(function () {
+  var P = window.MBC_PROGRAMME, CFG = window.MBC_TICKETS, RULES = window.MBC_CHECKIN, box = document.getElementById('agenda');
+  if (!P || !box) return;
+  var days = P.view('team'), t = P.today(), sel;
+  var has = days.some(function (d) { return d.date === t; });
+  sel = has ? t : t < days[0].date ? days[0].date : days[days.length - 1].date;
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* which scanner checkpoints are open that day, and when */
+  function points(date) {
+    if (!CFG || !CFG.checkpoints || !RULES) return '';
+    var list = CFG.checkpoints.filter(function (c) { return RULES.daysOf(c).indexOf(date) >= 0 && (!c.bed || (c.autoDays || []).indexOf(date) >= 0); });
+    if (!list.length) return '';
+    return '<p class="ag-note"><b>SCANNER:</b> ' + list.map(function (c) { return esc(c.label) + (c.bed ? '' : ' ' + esc(c.at[0]) + '–' + esc(c.at[1])); }).join(' · ') + '</p>';
+  }
+  function draw() {
+    var d = days.filter(function (x) { return x.date === sel; })[0];
+    box.innerHTML = '<div class="ag-h"><div><span class="kick">// AGENDA · ' + (d.date === t ? 'TODAY · ' : '') + esc(d.long.toUpperCase()) + '</span><h2 id="agT">' + esc(d.title) + '</h2></div>' + P.tag(d) + '</div>' +
+      '<div class="ag-tabs" role="tablist" aria-label="Day">' + days.map(function (x) {
+        return '<button type="button" role="tab" data-d="' + x.date + '" aria-selected="' + (x.date === sel) + '" class="' + (x.date === t ? 'tod' : '') + '">' + esc(x.short) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="ag-b">' + P.dayHTML(d) + '</div>' + points(d.date) +
+      '<p class="ag-note">Venues are shown to the team only until they\'re confirmed. Times are proposals. Change them in site/programme.js.</p>';
+    var on = box.querySelector('[aria-selected=true]'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  box.addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (b) { sel = b.dataset.d; draw(); } });
+  draw();
+  setInterval(function () { if (sel === t) draw(); }, 5 * 60e3);   /* keeps "now" and "next" current */
+})();
+</script>
 <script>
 (function () {
   var F = '/.netlify/functions/';

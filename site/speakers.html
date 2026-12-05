@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Make Break Create 2027">
+<meta property="og:title" content="Speakers · Make Break Create 2027">
+<meta property="og:description" content="The makers, thinkers and builders speaking at Make Break Create 2027, Moira, Goa: their talks and where to find their work.">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
+<meta name="twitter:card" content="summary_large_image">
+<title>Speakers · Make Break Create 2027</title>
+<meta name="description" content="The makers, thinkers and builders speaking at Make Break Create 2027, Moira, Goa: their talks and where to find their work.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="stylesheet" href="legal.css">
+<link rel="stylesheet" href="browse.css">
+<link rel="stylesheet" href="ma-logo.css">
+</head>
+<body>
+<!-- Speakers: one at a time, with a list to jump between them. Everything comes from the Airtable
+     table "Live speakers" (through /.netlify/functions/speakers); only rows with Status Live show.
+     A link to speakers.html#3 opens speaker No. 3. -->
+<header class="top">
+  <div class="wrap nav" style="max-width:1240px">
+    <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
+    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+    <nav class="sub" aria-label="Programme"><a href="programme.html">PROGRAMME</a><a href="experiments.html">STUDIO EXPERIMENTS</a><a href="speakers.html" aria-current="page">SPEAKERS</a></nav>
+    <a class="back" href="index.html#speakers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>HOME</span></a>
+    <button class="ib" id="theme" type="button" aria-label="Switch between light and dark">
+      <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
+      <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+  <section class="hero sm"><div class="wrap" style="max-width:1240px">
+    <span class="kick">// SPEAKERS · TALKS + PANELS · MOIRA, GOA</span>
+    <h1 class="u">Speakers</h1>
+    <p>Makers, researchers and builders sharing what they've made, broken and learned. Talks and panels are on Sunday 24 Jan, at The Festival.</p>
+  </div></section>
+
+  <div class="wrap br" id="br">
+    <div class="br-side"><p class="br-count" id="count"></p><nav class="br-nav" id="list" aria-label="All speakers"></nav>
+      <p class="tip"><span class="keys">Tip: ← → keys switch. </span><a href="speak.html">Want to speak? Apply here.</a></p></div>
+    <article class="dt" id="detail" aria-live="polite"><p class="kick" style="padding:28px">LOADING…</p></article>
+  </div>
+</main>
+<footer data-theme="dark">
+  <div class="wrap">
+    <div class="ft">
+      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+      <nav aria-label="Footer"><a href="programme.html">PROGRAMME</a><a href="experiments.html">STUDIO EXPERIMENTS</a><a href="tickets.html">TICKETS</a><a href="speak.html">SPEAK</a><a href="contact.html">CONTACT</a></nav>
+    </div>
+    <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
+    <p class="credits">A MAKER'S ASYLUM FESTIVAL · MOIRA, GOA · 18–24 JAN 2027</p>
+  </div>
+</footer>
+<script src="kit.js"></script>
+<script>
+var K = MBC_KIT, ic = K.ic, esc = K.esc;
+K.theme();
+var NEON = ['y', 'rd', 'pu'];
+
+/* Shown only on a local preview (no server): sample speakers, so the page can be checked. */
+var DEMO = [
+  { n: 1, name: 'Sample Speaker', role: 'Designer · repair-café organiser', title: 'Repair as a public service', day: 'Sun 24 Jan', time: '11:00',
+    talk: 'Sample text. Most of what we own is thrown away for want of a small fix. How a neighbourhood repair café started, what broke, and how to start one.',
+    bio: 'Sample bio. Runs repair cafés in Bengaluru and teaches product design.', links: ['https://example.org'], photo: '' },
+  { n: 2, name: 'Second Speaker', role: 'Researcher', title: 'Open hardware in rural workshops', day: 'Sun 24 Jan', time: '14:00', talk: 'Sample text.', bio: '', links: [], photo: '' },
+  { n: 3, name: 'Third Speaker', role: 'Artist', title: '', day: '', time: '', talk: '', bio: 'Sample bio.', links: [], photo: '' }
+];
+
+function render(p, i) {
+  var links = (p.links || []).filter(K.safeLink), when = [p.day, p.time].filter(Boolean).join(' · ');
+  document.getElementById('detail').style.setProperty('--c', 'var(--' + NEON[i % 3] + ')');
+  return '<div class="dt-img sp">' + (p.photo ? K.pic(p.photo, 1200, 'Photo of ' + p.name) + '<button type="button" data-pics aria-label="See the photo larger"></button>' : ic('mic')) + '</div>' +
+    '<div class="dt-b">' +
+      '<div class="dt-h">' + (p.role ? '<span class="chip y">' + esc(p.role.toUpperCase()) + '</span>' : '') +
+        '<h2 class="u" tabindex="-1">' + esc(p.name) + '</h2>' +
+        (p.title ? '<p class="talk">' + esc(p.title) + '</p>' : '') + '</div>' +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + esc((when || 'Day and time to be announced').toUpperCase()) + '</li><li>' + ic('pin') + 'MOIRA, GOA</li></ul>' +
+        '<a class="btn y" href="tickets.html">GET TICKETS ' + ic('arrow') + '</a></div>' +
+      (p.talk ? '<section class="dt-sec"><h3>THE TALK</h3>' + K.paras(p.talk) + '</section>' : '') +
+      (p.bio || links.length ? '<section class="dt-sec"><h3>ABOUT ' + esc(p.name.split(/\s+/)[0].toUpperCase()) + '</h3>' + K.paras(p.bio) +
+        (links.length ? '<ul class="lk">' + links.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + ic('link') + esc(K.linkText(u)) + '</a></li>'; }).join('') + '</ul>' : '') + '</section>' : '') +
+    '</div>';
+}
+
+function start(list, sample) {
+  var detail = document.getElementById('detail');
+  if (!list.length) {
+    document.getElementById('br').innerHTML = '<div class="empty" style="grid-column:1/-1"><p>Speakers are being confirmed. Check back soon.</p><a class="btn y" href="speak.html">APPLY TO SPEAK ' + ic('arrow') + '</a></div>';
+    return;
+  }
+  document.getElementById('count').textContent = list.length + ' SPEAKER' + (list.length > 1 ? 'S' : '') + (sample ? ' · SAMPLE DATA (LOCAL PREVIEW)' : '');
+  var current;
+  K.browse({
+    title: 'Speakers · Make Break Create 2027',
+    items: list, nav: document.getElementById('list'), detail: detail,
+    key: function (p) { return p.n; },
+    name: function (p) { return p.name; },
+    navItem: function (p) {
+      return '<span class="no">' + (p.photo ? K.pic(p.photo, 96, '') : esc(K.initials(p.name))) + '</span><span><b>' + esc(p.name) + '</b><small>' + esc(p.title || p.role || '') + '</small></span>';
+    },
+    render: render,
+    after: function (p) { current = p; }
+  });
+  detail.addEventListener('click', function (e) { if (e.target.closest('button[data-pics]')) K.view([current.photo], 0, 'Photo of ' + current.name); });
+}
+
+var timer = setTimeout(function () { done(null); }, 6000), finished = false;
+function done(d) {
+  if (finished) return; finished = true; clearTimeout(timer);
+  if (d && Array.isArray(d.list)) return start(d.list, false);
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return start(DEMO, true);
+  document.getElementById('detail').innerHTML = '<div class="empty"><p>The speakers couldn\'t load just now.</p><button class="btn" type="button" onclick="location.reload()">TRY AGAIN</button></div>';
+}
+fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } })
+  .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+  .then(done, function () { done(null); });
+</script>
+</body>
+</html>

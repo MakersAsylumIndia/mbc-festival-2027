@@ -25,6 +25,7 @@ globalThis.fetch = async function (url) {
     if (down) return new Response('{}', { status: 503 });
     return new Response(JSON.stringify({ records: rows }), { status: 200 });
   }
+  if (url.indexOf('https://api.airtable.com/v0/appluoInSWbZ7x3uS/tblpbw7fcmfxcXZCU') === 0) return new Response('{"records":[]}', { status: 200 });   /* Live speakers: none */
   if (url.indexOf('https://v5.airtableusercontent.com/') === 0) { fetched.push(url); return new Response(webp(), { status: 200 }); }
   throw new Error('unexpected fetch ' + url);
 };
@@ -91,6 +92,30 @@ await t('photos: served from our own copy for live residencies (and their applic
   assert.equal((await getPhoto('attPHOTODRAFT001A')).status, 404);
   assert.equal((await getPhoto('attNOTINTHELIST1A')).status, 404);
   assert.equal((await getPhoto('../../etc/passwd')).status, 404);
+});
+
+await t('the Studio Experiments page gets everything from the host form: outcome, host bio + links, the studio (never its address)', async function () {
+  Object.assign(rows[5].fields, {
+    fldTxHFOxhEn7Zlfl: ['A woven panel that lights up when touched.'],            /* outcome, from the application */
+    fldX6w2rV04il3qla: ['Textile engineer.\n\nRuns a handloom studio.'],          /* host bio, from the application */
+    fldLPD5UdFS0F3nnk: 'anita.example.in\nhttp://insecure.example.com\njavascript:alert(1)\nhttps://instagram.com/anita',
+    fldyY06e33Xr8H5Sg: ['Weaver\'s shed'], fldFiojP101w5Vlqn: ['A shed with six looms.'], fld5XJKynmdrYurCU: [['Wi-Fi', 'Power backup'], ['Wi-Fi']],
+    fld9G3i3cDUIQOC7X: [att('attSTUDIOLIVE001A')]
+  });
+  rows[6].fields.fld9G3i3cDUIQOC7X = [att('attSTUDIODRAFT01A')];
+  await CAT.refreshResidencies();
+  var six = (await getList()).list[4];
+  assert.equal(six.outcome, 'A woven panel that lights up when touched.');
+  assert.equal(six.bio, 'Textile engineer.\n\nRuns a handloom studio.');
+  assert.deepEqual(six.links, ['https://anita.example.in/', 'https://instagram.com/anita'], 'only https links reach the page');
+  assert.deepEqual(six.studio, { name: 'Weaver\'s shed', desc: 'A shed with six looms.', facilities: ['Wi-Fi', 'Power backup'], photos: ['/residency-photo/attSTUDIOLIVE001A'] });
+  assert.ok(!/address|lat|lng|phone|email|contact/i.test(JSON.stringify(six.studio)), 'no address or contact');
+  assert.equal((await getPhoto('attSTUDIOLIVE001A')).status, 200);
+  assert.equal((await getPhoto('attSTUDIODRAFT01A')).status, 404, 'a draft\'s studio photos stay private');
+  /* the row's own text wins over the application's */
+  rows[5].fields.fldn1MpdbgeATi6oK = 'Edited by the team.';
+  await CAT.refreshResidencies();
+  assert.equal((await getList()).list[4].outcome, 'Edited by the team.');
 });
 
 await t('Airtable down, an empty table or a deleted row: the website keeps working with what it had', async function () {

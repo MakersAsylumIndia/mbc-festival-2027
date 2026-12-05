@@ -31,7 +31,15 @@ var T = {
   live:      { id: 'tbl3tzBzNBXfmwvGW', name: 'fldChltTYF2rkIUAy', n: 'flddc2bKUqAHGfVod', status: 'fldgnXlT7tFrqQpNo', theme: 'fldrBJYcQOBdwXNFQ', seats: 'fldsTU75laCPJ2uZ2',
                desc: 'fldlIKUgarYGGhHUZ', leads: 'fldYkPobxgFHZLqAH', photos: 'fldQVu2RWcwZnmCGN', alt: 'fldgtSQOOZBi9FC3K', venue: 'fldMVJr2Su99SRewo', km: 'fldSiaj2BpCAQZIE8',
                prereq: 'fldXKq9N5p4GPQ2XH', bring: 'flda7NwJW1nrRQXAx', icon: 'flda20VeAhyNKTj8E', x: 'fldbBrjBDZauzUMNN', y: 'fld1HZZ0XmfAYgOfR', hostPhoto: 'fldpF3TNIlgKtgrIo',
-               appHost: 'fldPeqj2FMSq2mPId', appHostPhoto: 'fldUXJEpLPcxfiDHC', appPhotos: 'fldrh5KSUNOkEcN6u' },
+               appHost: 'fldPeqj2FMSq2mPId', appHostPhoto: 'fldUXJEpLPcxfiDHC', appPhotos: 'fldrh5KSUNOkEcN6u',
+               outcome: 'fldn1MpdbgeATi6oK', bio: 'fldPJXwrzg8FipOD7', links: 'fldLPD5UdFS0F3nnk',
+               appOutcome: 'fldTxHFOxhEn7Zlfl', appBio: 'fldX6w2rV04il3qla', appLinks: 'fldkS9GaJKoqjg9lI', appAbout: 'fldFWI2s8RuqStSxT',
+               /* the studio (a linked Space offers row): only these four are read; never its address or contact */
+               studioName: 'fldyY06e33Xr8H5Sg', studioDesc: 'fldFiojP101w5Vlqn', studioFac: 'fld5XJKynmdrYurCU', studioPhotos: 'fld9G3i3cDUIQOC7X' },
+  /* the speakers on the website (speakers.html); fields ending in "app" come from the linked Speaker application */
+  speakers:  { id: 'tblpbw7fcmfxcXZCU', name: 'fldp3Ww3FWF3y3Gcb', n: 'fld59yD9klMSUztJr', status: 'flddx2xVxWmjEJPuz', order: 'fldcPYC2T52iCtmZS', role: 'fldVp7bxJ3fyLBIK3',
+               title: 'fld7UfOedRQnCSTro', talk: 'fldxDsSA6C7aouIxZ', bio: 'flddaXDstHdXGzVBu', photo: 'fldhFR5YMrVXin6BR', links: 'fldsZ5r9mxJvjVXcu', day: 'fldpZL6ZOESat4ULQ', time: 'fldjsWIoTG0jjQq31',
+               nameApp: 'fld5JaLQU0lpOrHoP', bioApp: 'fld2jwcr4nVtZI6m2', photoApp: 'fldJeAcUKG3pvaVSJ', linksApp: 'fldQsMlRf744j5doL', topicApp: 'fldnuO9S5ssMYLZhY', whyApp: 'fldaR5ICJwQEQBRlR' },
   /* Studio Experiment proposals from apply.html, for the team to review */
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
@@ -230,30 +238,57 @@ export async function uploadAppPhoto(recordId, kind, bytes, contentType, filenam
 
 /* every row, as the website needs it (catalog.mjs turns these into the list). Photos are
    Airtable attachments: { id, url, type, size, large } (url and large expire after a few hours). */
-export async function liveResidencyRows() {
-  var L = T.live, out = [], offset = '';
-  function photos(v) {
-    return (Array.isArray(v) ? v : []).filter(function (a) { return a && a.id && /^image\//.test(a.type || ''); }).map(function (a) {
-      var th = a.thumbnails || {};
-      return { id: a.id, url: a.url, type: a.type, size: +a.size || 0, large: th.full ? th.full.url : th.large ? th.large.url : '' };
-    });
-  }
-  function text(v) { return v == null ? '' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? (v.name || '') : String(v); }
+function photos(v) {
+  return (Array.isArray(v) ? v : []).filter(function (a) { return a && a.id && /^image\//.test(a.type || ''); }).map(function (a) {
+    var th = a.thumbnails || {};
+    return { id: a.id, url: a.url, type: a.type, size: +a.size || 0, large: th.full ? th.full.url : th.large ? th.large.url : '' };
+  });
+}
+function text(v) { return v == null ? '' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? (v.name || '') : String(v); }
+/* long text, possibly looked up from a linked row (a list): paragraphs kept apart */
+function long(v) { return Array.isArray(v) ? v.map(text).filter(Boolean).join('\n\n') : text(v); }
+/* a list of names, however Airtable nests a looked-up list */
+function list(v) { return (Array.isArray(v) ? v : v ? [v] : []).reduce(function (o, x) { return o.concat(Array.isArray(x) ? list(x) : [text(x)]); }, []).filter(Boolean); }
+/* every row of a table (by field ID) */
+async function allRows(table) {
+  var out = [], offset = '';
   do {
-    var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + L.id + '?returnFieldsByFieldId=true&pageSize=100' + (offset ? '&offset=' + encodeURIComponent(offset) : '');
+    var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table + '?returnFieldsByFieldId=true&pageSize=100' + (offset ? '&offset=' + encodeURIComponent(offset) : '');
     var r = await fetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
     if (!r.ok) throw new Error('Airtable ' + r.status);
     var d = await r.json();
-    (d.records || []).forEach(function (x) {
-      var f = x.fields || {}, n = +f[L.n];
-      if (!(n >= 1)) return;
-      out.push({ rec: x.id, n: n, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0,
-        desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
-        icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]),
-        photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]),
-        appHost: text(f[L.appHost]), appHostPhoto: photos(f[L.appHostPhoto]), appPhotos: photos(f[L.appPhotos]) });
-    });
+    out = out.concat(d.records || []);
     offset = d.offset || '';
   } while (offset);
+  return out;
+}
+export async function liveResidencyRows() {
+  var L = T.live, out = [];
+  (await allRows(L.id)).forEach(function (x) {
+    var f = x.fields || {}, n = +f[L.n];
+    if (!(n >= 1)) return;
+    out.push({ rec: x.id, n: n, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0,
+      desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
+      icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]),
+      photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]),
+      appHost: text(f[L.appHost]), appHostPhoto: photos(f[L.appHostPhoto]), appPhotos: photos(f[L.appPhotos]),
+      outcome: long(f[L.outcome]), bio: long(f[L.bio]), links: long(f[L.links]),
+      appOutcome: long(f[L.appOutcome]), appBio: long(f[L.appBio]), appLinks: long(f[L.appLinks]).replace(/\n\n/g, '\n'), appAbout: long(f[L.appAbout]),
+      studioName: list(f[L.studioName]).join(' + '), studioDesc: long(f[L.studioDesc]), studioFac: list(f[L.studioFac]).filter(function (v, i, a) { return a.indexOf(v) === i; }),
+      studioPhotos: photos(f[L.studioPhotos]) });
+  });
+  return out;
+}
+export async function liveSpeakerRows() {
+  var P = T.speakers, out = [];
+  (await allRows(P.id)).forEach(function (x) {
+    var f = x.fields || {}, n = +f[P.n];
+    if (!(n >= 1)) return;
+    out.push({ rec: x.id, n: n, status: text(f[P.status]) || 'Draft', order: f[P.order] == null ? null : +f[P.order],
+      name: text(f[P.name]).trim() || list(f[P.nameApp])[0] || '', role: text(f[P.role]).trim(),
+      title: text(f[P.title]).trim() || list(f[P.topicApp])[0] || '', talk: long(f[P.talk]) || long(f[P.whyApp]),
+      bio: long(f[P.bio]) || long(f[P.bioApp]), links: (text(f[P.links]) || long(f[P.linksApp])).replace(/\n\n/g, '\n'),
+      photo: photos(f[P.photo]).concat(photos(f[P.photoApp])), day: text(f[P.day]), time: text(f[P.time]).trim() });
+  });
   return out;
 }

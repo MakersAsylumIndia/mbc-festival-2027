@@ -32,6 +32,13 @@ function leadsOf(text) {
   });
 }
 function lines(text) { return String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 12); }
+/* web links, one per line or comma: only https:// ones reach the page (bare ones get https://) */
+export function links(text) {
+  return String(text || '').split(/[\s,]+/).map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+    if (!/^[a-z]+:/i.test(l)) l = 'https://' + l;
+    try { var u = new URL(l); return u.protocol === 'https:' && u.hostname.indexOf('.') > 0 ? u.href : null; } catch (e) { return null; }
+  }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).slice(0, 6);
+}
 function num(v, lo, hi) { v = +v; return isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null; }
 
 /* one Airtable row → one entry. Anything left empty falls back to the linked application. */
@@ -46,10 +53,17 @@ function entry(r, photos) {
   if (face && leads[0]) leads[0].photo = photoUrl(face.id);
   var pin = PINS[(r.n - 1) % PINS.length];
   var name = r.name || 'Residency ' + r.n;
+  /* the studio it happens in: name, description, facilities and photos only (never its address or contact) */
+  var studio = null;
+  if (r.studioName || r.studioDesc || (r.studioFac || []).length || (r.studioPhotos || []).length) {
+    studio = { name: r.studioName || '', desc: r.studioDesc || '', facilities: (r.studioFac || []).slice(0, 20),
+      photos: keep(r.studioPhotos || []).slice(0, 10).map(function (p) { return photoUrl(p.id); }) };
+  }
   return {
     n: r.n, rec: r.rec, name: name, theme: r.theme, cap: r.cap, status: r.status, live: live,
     show: {
-      host: r.venue, km: r.km, icon: r.icon || 'wrench', desc: r.desc, leads: leads, prereq: r.prereq, bring: lines(r.bring),
+      host: r.venue, km: r.km, icon: r.icon || 'wrench', desc: r.desc || r.appAbout || '', leads: leads, prereq: r.prereq, bring: lines(r.bring),
+      outcome: r.outcome || r.appOutcome || '', bio: r.bio || r.appBio || '', links: links(r.links || r.appLinks), studio: studio,
       image: pics[0] ? photoUrl(pics[0].id) : '', imageAlt: r.alt || '', gallery: pics.map(function (p) { return photoUrl(p.id); }),
       x: num(r.x, 0, 600) != null ? num(r.x, 0, 600) : pin[0], y: num(r.y, 0, 400) != null ? num(r.y, 0, 400) : pin[1]
     }
