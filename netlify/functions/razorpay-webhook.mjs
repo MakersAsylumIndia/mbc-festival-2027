@@ -22,6 +22,9 @@ export default async function (req) {
   if (!orderId) return json(200, { ignored: 'no order id' });
 
   var r = await finalize(orderId, pay ? pay.id : '', 'webhook');
-  /* 200 even if we don't know the order, so Razorpay doesn't keep retrying payments made elsewhere */
+  /* 200 even if we don't know the order, so Razorpay doesn't keep retrying payments made elsewhere.
+     But if it's ours and Airtable didn't take it, answer 503: Razorpay retries for about a day,
+     and each retry tries Airtable again (otherwise the buyer would never get their emails). */
+  if (r.ok && r.record && r.record.airtable && r.record.airtable.done === false) return json(503, { ok: true, airtable: 'retry' });
   return json(200, { ok: r.ok });
 }

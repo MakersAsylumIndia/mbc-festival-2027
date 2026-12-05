@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
 var mem = new Map();
+globalThis.__MBC_LOCK_WAIT = 5;   /* the order lock waits 0.5 s on Netlify; no need here */
 globalThis.__MBC_STORE = {
   get: async function (k) { return mem.has(k) ? JSON.parse(mem.get(k)) : null; },
   setJSON: async function (k, v) { mem.set(k, JSON.stringify(v)); },
@@ -83,6 +84,8 @@ await t('QR codes hold no personal data and can\'t be forged', async function ()
 await t('an email with no pass gets the same answer and no email', async function () {
   var n = mails.length, r = await call(sendCode, { email: 'nobody@example.com' });
   assert.equal(r.status, 200); assert.equal(r.body.ok, true); assert.equal(mails.length, n);
+  var again = await call(sendCode, { email: 'nobody@example.com' });   /* asking again too soon: same wait as a real pass holder */
+  assert.equal(again.status, 429); assert.equal(mails.length, n);
 });
 
 await t('the claim link names the pass holder (masked) and sends the code without typing', async function () {

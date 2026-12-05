@@ -108,11 +108,12 @@ function codeHash(email, code) { return sig('otp', email + '|' + code, 43); }
 export async function makeCode(email) {
   email = String(email).toLowerCase();
   var person = await getJSON('person/' + email);
-  if (!person && !isTeam(email)) return { skip: true };
   var now = Date.now(), old = (await getJSON('otp/' + email)) || {};
   var sends = (old.sends || []).filter(function (t) { return now - t < 3600e3; });
   if (sends.length && now - sends[sends.length - 1] < RESEND_S * 1000) return { wait: RESEND_S };
   if (sends.length >= PER_HOUR) return { wait: 3600 };
+  /* emails with no pass get the same waits as real ones (so the answers give nothing away), but no code */
+  if (!person && !isTeam(email)) { sends.push(now); await setJSON('otp/' + email, { sends: sends }); return { skip: true }; }
   var code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
   sends.push(now);
   await setJSON('otp/' + email, { h: codeHash(email, code), x: now + CODE_MIN * 60e3, tries: 0, sends: sends });

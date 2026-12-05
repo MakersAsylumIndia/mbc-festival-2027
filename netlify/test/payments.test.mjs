@@ -4,9 +4,12 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 
 /* in-memory stand-in for Netlify Blobs */
-var mem = new Map();
+var mem = new Map(), slowLocks = false;   /* slowLocks: slow reads, so two calls overlap like on a real network */
+globalThis.__MBC_LOCK_WAIT = 5;   /* the order lock waits 0.5 s on Netlify; no need here */
 globalThis.__MBC_STORE = {
-  get: async function (k) { return mem.has(k) ? JSON.parse(mem.get(k)) : null; },
+  get: async function (k) { var v = mem.has(k) ? JSON.parse(mem.get(k)) : null;
+    if (slowLocks) await new Promise(function (ok) { setTimeout(ok, 20); });   /* the answer was read before the wait, so it can be out of date */
+    return v; },
   setJSON: async function (k, v) { mem.set(k, JSON.stringify(v)); },
   delete: async function (k) { mem.delete(k); }
 };
@@ -181,6 +184,49 @@ await t('no keys in Netlify means a polite "not set up yet"', async function () 
   var id = process.env.RAZORPAY_KEY_ID; delete process.env.RAZORPAY_KEY_ID;
   var r = await call(createOrder, order); process.env.RAZORPAY_KEY_ID = id;
   assert.equal(r.status, 503);
+});
+
+await t('the browser and the webhook arriving together confirm the order once', async function () {
+  var before = JSON.parse(mem.get('sold')), c = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sat', name: 'Twin Call', email: 'twin@example.com', phone: '+91 9811122233' }] });
+  var body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_T', order_id: c.body.orderId } } } });
+  slowLocks = true;
+  var both = await Promise.all([
+    call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_T', razorpay_signature: sign('test_secret', c.body.orderId + '|pay_T') }),
+    call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) })
+  ]);
+  slowLocks = false;
+  assert.equal(both[0].status, 200); assert.equal(both[0].body.ok, true); assert.equal(both[1].body.ok, true);
+  assert.equal(JSON.parse(mem.get('sold')).sat, before.sat + 1);
+  var passes = [...mem.keys()].filter(function (k) { return k.indexOf('pass/') === 0 && JSON.parse(mem.get(k)).orderId === c.body.orderId; });
+  assert.equal(passes.length, 1);
+  var rec = JSON.parse(mem.get('paid/' + c.body.orderId));
+  assert.equal(rec.complete, true); assert.equal(mem.has('lock/' + c.body.orderId), false); assert.equal(mem.has('pending/' + c.body.orderId), false);
+});
+
+await t('if Airtable is still down, the webhook asks Razorpay to retry', async function () {
+  var c = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sun', name: 'Rhea Down', email: 'rhea@example.com', phone: '+91 9811133344' }] });
+  var body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_D', order_id: c.body.orderId } } } });
+  atDown = true;
+  var h = await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
+  atDown = false;
+  assert.equal(h.status, 503);
+  var again = await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
+  assert.equal(again.status, 200); assert.equal(JSON.parse(mem.get('paid/' + c.body.orderId)).airtable.done, true);
+  var unknown = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_X', order_id: 'order_SHOPIFY' } } } });
+  assert.equal((await call(hook, unknown, { 'x-razorpay-signature': sign('hook_secret', unknown) })).status, 200);
+});
+
+await t('two people paying for the last bed: the second order is flagged "Needs check"', async function () {
+  var c = await call(createOrder, { buyer: buyer, residents: [{ name: 'Last Bed', dob: '1990-01-01', email: 'lastbed@example.com', phone: '+91 9811144455', experiment: 1, stay: true }], children: [] });
+  assert.equal(c.status, 200, JSON.stringify(c.body));
+  var saved = mem.get('sold'), s = JSON.parse(saved); s.beds = 20; mem.set('sold', JSON.stringify(s));   /* someone else paid for the last bed first */
+  var v = await call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_B', razorpay_signature: sign('test_secret', c.body.orderId + '|pay_B') });
+  assert.equal(v.body.ok, true);
+  var rec = JSON.parse(mem.get('paid/' + c.body.orderId));
+  assert.match(rec.flags.join(' '), /beds oversold/);
+  var row = at.tblf9FMuBJCEz8GBc.find(function (r) { return r.fields.fld6jDWhPfyD2ipFg === rec.ref; });
+  assert.equal(row.fields.fldGshaBrhYxgJpZ2, 'Needs check');
+  mem.set('sold', saved);
 });
 
 await t('Test-mode and Live-mode orders live in separate stores', async function () {

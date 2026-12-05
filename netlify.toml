@@ -12,3 +12,16 @@
   for = "/confirmed.html"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Basic browser protections for every page:
+#   no other site can show these pages inside a frame (stops click-jacking tricks),
+#   browsers don't guess file types, links to other sites don't carry our page addresses
+#   (claim links have a token in them), and only our own pages may use the camera
+#   (the team scanner).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(self), microphone=(), geolocation=(), payment=(self \"https://api.razorpay.com\" \"https://checkout.razorpay.com\")"

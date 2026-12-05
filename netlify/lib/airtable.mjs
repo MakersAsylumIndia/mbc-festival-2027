@@ -53,7 +53,7 @@ export async function pushOrder(rec) {
   var test = !!rec.test;
 
   var o = {};
-  o[O.ref] = rec.ref; o[O.status] = 'Paid';
+  o[O.ref] = rec.ref; o[O.status] = rec.flags && rec.flags.length ? 'Needs check' : 'Paid';
   o[O.name] = b.name; o[O.email] = b.email; o[O.phone] = b.phone;
   o[O.pincode] = b.pincode || ''; o[O.city] = b.city || ''; o[O.district] = b.district || ''; o[O.state] = b.state || ''; o[O.country] = b.country || ''; o[O.org] = b.org || '';
   o[O.subtotal] = rec.subtotal; o[O.discount] = rec.discount || 0; o[O.coupon] = rec.coupon ? rec.coupon.code : ''; o[O.total] = rec.total;

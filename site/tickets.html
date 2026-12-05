@@ -946,6 +946,7 @@ $('#cpBtn').addEventListener('click', function () {
   msg.textContent = 'Checking…';
   postJSON(PAY.couponUrl, { code: code })
     .then(function (r) {
+      if (r.network) { msg.textContent = 'Couldn\'t check the code: no connection. Try again.'; return; }
       if (r.preview) { msg.textContent = 'Coupons are checked on the live site. Your code ' + code + ' will be applied there.'; return; }
       var d = r.body;
       if (d && d.ok) { coupon = { code: code, pct: d.pct, label: d.label || code + ' · ' + d.pct + '% off' }; msg.textContent = 'Applied: ' + coupon.label + '.'; }
@@ -1002,6 +1003,7 @@ $('#order').addEventListener('submit', function (e) {
   var done = function () { renderSummary(); };
   postJSON(PAY.createOrderUrl, data)
     .then(function (o) {
+      if (o.network) { showDlg('NO CONNECTION', 'Payment didn\'t start', 'We couldn\'t reach our server, so nothing was charged. Check your internet connection and press Pay again.'); return done(); }
       if (o.preview) {   /* no payment server here (the design preview): show what would be sent */
         showDlg('PREVIEW', 'Payments aren\'t connected here',
           'On the live site this opens Razorpay\'s checkout for ' + inr(t.total) + '. Here is what would be sent:', JSON.stringify(data, null, 2));
@@ -1019,9 +1021,11 @@ $('#order').addEventListener('submit', function (e) {
           theme: { color: '#FFD60A' },
           handler: function (res) {
             btn.textContent = 'CONFIRMING…';
-            postJSON(PAY.verifyUrl, res).then(function (v) {
-              if (v.ok && v.body.ok) return confirmed(v.body.ref, v.body.summary);
-              showDlg('CHECK EMAIL', 'Payment received, still confirming', 'Razorpay has your payment. We\'re confirming it and will email you. If nothing arrives in 30 minutes, write to us with order ' + d.ref + ' and payment ID ' + res.razorpay_payment_id + '.');
+            /* The money has gone through. If the connection drops now, keep trying for about half
+               a minute; Razorpay also tells our server directly, so the order is safe either way. */
+            confirmPayment(res, 0).then(function (v) {
+              if (v.ok && v.body && v.body.ok) return confirmed(v.body.ref, v.body.summary);
+              showDlg('PAID', 'Payment received, still confirming', 'Razorpay has your payment, so please don\'t pay again. ' + (v.network ? 'Your connection dropped before we could show the confirmation. ' : '') + 'We\'re confirming it and will email you within a few minutes. If nothing arrives in 30 minutes, write to us with order ' + d.ref + ' and payment ID ' + res.razorpay_payment_id + '.');
               done();
             });
           },
@@ -1033,13 +1037,28 @@ $('#order').addEventListener('submit', function (e) {
     .catch(function () { showDlg('ERROR', 'Payment didn\'t start', 'Razorpay\'s checkout didn\'t load. Check your connection and try again.'); done(); });
 });
 
-/* POST to one of our functions. {preview:true} when there's no payment server (local or design preview). */
+/* Ask our server to confirm a payment, retrying after a dropped connection or a server hiccup
+   (waits 2, 4, 8 and 16 seconds). A clear answer (paid, or a real refusal) stops it. */
+function confirmPayment(res, tries) {
+  return postJSON(PAY.verifyUrl, res).then(function (v) {
+    var retry = v.network || v.preview || v.status >= 500;
+    if (!retry || tries >= 4) return v;
+    return new Promise(function (ok) { setTimeout(ok, 2000 * Math.pow(2, tries)); }).then(function () { return confirmPayment(res, tries + 1); });
+  });
+}
+/* POST to one of our functions. {network:true} when it didn't get through (offline, timed out,
+   or an error page instead of an answer). {preview:true} only off the live site, where there's
+   no payment server (local or design preview). */
+var LIVE = /(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname);
 function postJSON(url, body) {
-  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = ctl && setTimeout(function () { ctl.abort(); }, 25000);
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
     .then(function (r) {
+      clearTimeout(timer);
       return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; },
-        function () { return { preview: true }; });
-    }, function () { return { preview: true }; });
+        function () { return LIVE ? { network: true, status: r.status } : { preview: true }; });
+    }, function () { clearTimeout(timer); return LIVE ? { network: true } : { preview: true }; });
 }
 /* paid: keep the summary for this tab only, then show the confirmation page */
 function confirmed(ref, summary) {
