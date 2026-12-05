@@ -59,9 +59,9 @@ Netlify environment variables (Site configuration → Environment variables). No
 - **The team assigns or changes a residency in Airtable** (Residents → Studio Experiment). Within 10 minutes the website updates the pass (so the scanner knows the studio), moves the seat, and emails the resident that their residency was updated. This works for locked-in picks too.
 - A studio that's full can't be picked on the website; the team can still assign someone to it in Airtable (the admins get a note that it's over its limit).
 
-Policy pages for Razorpay's review: `site/terms.html`, `refunds.html`, `delivery.html`, `privacy.html`, `contact.html` (shared styles in `site/legal.css`). Details still to confirm (legal name, address, GSTIN, contact email and phone) are wrapped in `<mark class="tbc">` and show with an orange dashed box and "TBC". Replace them before Razorpay reviews the site.
+Policy pages for Razorpay's review: `site/terms.html`, `refunds.html`, `delivery.html`, `privacy.html`, `contact.html` (shared styles in `site/legal.css`). They carry the organiser's legal name, address and GSTIN. Anything wrapped in `<mark class="tbc">` shows with an orange dashed box and "TBC" (none left now).
 
-Ticket emails are Airtable automations in the same base (order confirmation + GST invoice to the buyer, a pass to each resident and day-pass holder). The organiser details on the invoice come from the "Seller details" formula field in Orders, and are dummy values for now.
+Ticket emails are Airtable automations in the same base (order confirmation + GST invoice to the buyer, a pass to each resident and day-pass holder). The organiser details on the invoice come from the "Seller details" formula field in Orders. Invoice numbers (MBC/26-27/0001…) come from an Autonumber field: after deleting the test rows before going live, change that field to Number and back to Autonumber so real invoices start at 0001.
 
 In Airtable you can rename columns and add new ones freely. Don't delete or change the type of the existing columns: the website writes to them.
 
