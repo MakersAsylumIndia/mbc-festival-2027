@@ -1,0 +1,33 @@
+/* The Maker's Asylum logo, in the header (top left) and the footer, on every page.
+   Files from the Maker's Asylum style guide (Frontify), sized for the web:
+     ma-logo.png       the standard colour logo
+     ma-logo-dark.png  the same, with its black parts made light, for the dark theme
+     ma-logo-mono.png  the black logo; on a dark background the page shows it white
+     ma-symbol.png, ma-symbol-dark.png  the symbol only, for phones, where the full logo doesn't fit */
+
+/* header: colour logo, then a thin line, then the festival's own wordmark */
+.ma{display:flex;align-items:center;flex:none;height:42px;padding-right:18px;margin-right:-6px;border-right:2px solid var(--line)}
+.ma img{height:42px;width:auto;display:block}
+.ma .ma-d,.ma .ms-c,.ma .ms-d{display:none}
+[data-theme=dark] .ma .ma-c{display:none}
+[data-theme=dark] .ma .ma-d{display:block}
+
+/* footer: black on a light background, white on a dark one */
+.ma-ft{display:inline-block;margin-top:28px}
+.ma-ft img{height:46px;width:auto;display:block}
+[data-theme=dark] .ma-ft img{filter:invert(1)}
+[data-theme=dark] [data-theme=light] .ma-ft img{filter:none}
+
+@media (max-width:600px){
+  /* phones: the symbol only, no dividing line, and a little less space between header items */
+  .ma{height:auto;padding-right:0;margin-right:0;border-right:0}
+  [data-theme] .ma .ma-c,[data-theme] .ma .ma-d{display:none}
+  .ma .ms-c{display:block;height:28px}
+  [data-theme=dark] .ma .ms-c{display:none}
+  [data-theme=dark] .ma .ms-d{display:block;height:28px}
+  .nav{gap:10px}
+  .nav-r{gap:8px}
+  .ma-ft img{height:38px}
+}
+@media (max-width:380px){.logo{font-size:9px}}
+@media print{.ma img{display:none!important}.ma .ma-c{display:block!important}.ma{border:0}}
