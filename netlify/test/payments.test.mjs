@@ -27,10 +27,18 @@ async function airtable(url, opt) {
     return hit;
   }) }), { status: 200 });
 }
-/* pretend Razorpay Orders API */
-var made = [];
+/* pretend Razorpay: Orders API, and payment lookups. A payment the tests haven't set up
+   is "captured" on the order the browser named (see call() below). */
+var made = [], pays = {};
+globalThis.__MBC_PAY_WAIT = 1;
 globalThis.fetch = async function (url, opt) {
   if (url.indexOf('https://api.airtable.com/v0/appluoInSWbZ7x3uS/') === 0) return airtable(url, opt);
+  if (url.indexOf('https://api.razorpay.com/v1/payments/') === 0) {
+    var pid = decodeURIComponent(url.split('/').pop()), py = pays[pid];
+    if (!py) return new Response('{"error":{"description":"not found"}}', { status: 400 });
+    if (py.after) { py.looks = (py.looks || 0) + 1; if (py.looks > py.after) py.status = 'captured'; }
+    return new Response(JSON.stringify({ id: pid, order_id: py.order_id, status: py.status }), { status: 200 });
+  }
   assert.equal(url, 'https://api.razorpay.com/v1/orders');
   var b = JSON.parse(opt.body); made.push(b);
   return new Response(JSON.stringify({ id: 'order_T' + made.length, amount: b.amount, currency: 'INR', receipt: b.receipt }), { status: 200 });
@@ -49,7 +57,8 @@ var contact = (await import('../functions/check-contact.mjs')).default;
 var { price } = await import('../lib/core.mjs');
 
 var post = function (body, headers) { return new Request('http://x/', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: typeof body === 'string' ? body : JSON.stringify(body) }); };
-var call = async function (fn, body, headers) { var r = await fn(post(body, headers)); return { status: r.status, body: await r.json() }; };
+var call = async function (fn, body, headers) {
+  if (body && body.razorpay_payment_id && !pays[body.razorpay_payment_id]) pays[body.razorpay_payment_id] = { order_id: body.razorpay_order_id, status: 'captured' }; var r = await fn(post(body, headers)); return { status: r.status, body: await r.json() }; };
 var sign = function (s, t) { return crypto.createHmac('sha256', s).update(t).digest('hex'); };
 
 var buyer = { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 9820011223', pincode: '403507', city: 'North Goa', district: 'North Goa', state: 'Goa', country: 'India' };
@@ -227,6 +236,41 @@ await t('two people paying for the last bed: the second order is flagged "Needs 
   var row = at.tblf9FMuBJCEz8GBc.find(function (r) { return r.fields.fld6jDWhPfyD2ipFg === rec.ref; });
   assert.equal(row.fields.fldGshaBrhYxgJpZ2, 'Needs check');
   mem.set('sold', saved);
+});
+
+await t('tickets wait until Razorpay has actually collected the money', async function () {
+  var mk = function (name, email, phone) { return call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sat', name: name, email: email, phone: phone }] }); };
+  var sig = function (o, p) { return { razorpay_order_id: o, razorpay_payment_id: p, razorpay_signature: sign('test_secret', o + '|' + p) }; };
+  /* collected a moment after the bank approved it: confirmed on the same request */
+  var a = await mk('Quick Pay', 'quick@example.com', '+91 9811155566');
+  pays.pay_Q = { order_id: a.body.orderId, status: 'authorized', after: 2 };
+  var qa = await call(verify, sig(a.body.orderId, 'pay_Q'));
+  assert.equal(qa.status, 200); assert.equal(qa.body.ok, true);
+  /* approved late, only held: no ticket yet */
+  var b = await mk('Slow Bank', 'slow@example.com', '+91 9811166677');
+  pays.pay_H = { order_id: b.body.orderId, status: 'authorized' };
+  var h = await call(verify, sig(b.body.orderId, 'pay_H'));
+  assert.equal(h.status, 202); assert.equal(h.body.waiting, true);
+  assert.equal(mem.has('paid/' + b.body.orderId), false);
+  /* the team collects it in Razorpay: the webhook issues the tickets */
+  pays.pay_H.status = 'captured';
+  var body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_H', order_id: b.body.orderId } } } });
+  await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
+  assert.equal(JSON.parse(mem.get('paid/' + b.body.orderId)).complete, true);
+  /* failed, or a payment from another order: refused */
+  var c = await mk('Fail Pay', 'fail@example.com', '+91 9811177788');
+  pays.pay_F = { order_id: c.body.orderId, status: 'failed' };
+  assert.equal((await call(verify, sig(c.body.orderId, 'pay_F'))).status, 402);
+  pays.pay_W = { order_id: 'order_OTHER', status: 'captured' };
+  assert.equal((await call(verify, sig(c.body.orderId, 'pay_W'))).status, 400);
+  assert.equal(mem.has('paid/' + c.body.orderId), false);
+});
+
+await t('if Razorpay is unreachable, the browser is told to try again', async function () {
+  var c = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sun', name: 'No Line', email: 'noline@example.com', phone: '+91 9811188899' }] });
+  /* pay_N isn't known to the pretend Razorpay, so the lookup fails (post() skips call()'s set-up) */
+  var v = await verify(post({ razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_N', razorpay_signature: sign('test_secret', c.body.orderId + '|pay_N') }));
+  assert.equal(v.status, 503); assert.equal(mem.has('paid/' + c.body.orderId), false);
 });
 
 await t('Test-mode and Live-mode orders live in separate stores', async function () {

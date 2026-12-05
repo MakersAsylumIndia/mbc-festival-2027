@@ -15,3 +15,14 @@ export async function createOrder(k, rupees, ref, notes) {
   if (!r.ok || !d.id) throw new Error((d.error && d.error.description) || 'Razorpay didn\'t accept the order.');
   return d;
 }
+
+/* Look up a payment, to see whether the money has actually been collected ("captured")
+   or only approved by the bank and held ("authorized"). */
+export async function getPayment(k, paymentId) {
+  var r = await fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(paymentId), {
+    headers: { Authorization: 'Basic ' + Buffer.from(k.id + ':' + k.secret).toString('base64') }
+  });
+  var d = await r.json().catch(function () { return {}; });
+  if (!r.ok || !d.id) throw new Error((d.error && d.error.description) || 'Razorpay didn\'t answer.');
+  return d;
+}

@@ -12,6 +12,7 @@ globalThis.__MBC_STORE = {
 };
 var at = {};
 globalThis.fetch = async function (url, opt) {
+  if (url.indexOf('https://api.razorpay.com/v1/payments/') === 0) return new Response(JSON.stringify({ id: 'pay_1', order_id: globalThis.__lastOrder, status: 'captured' }), { status: 200 });   /* the money was collected */
   if (url.indexOf('https://api.airtable.com/v0/appluoInSWbZ7x3uS/') === 0) {
     var table = url.split('/').pop(), b = JSON.parse(opt.body), rows = at[table] = at[table] || [];
     return new Response(JSON.stringify({ records: b.records.map(function (r) {
@@ -21,7 +22,8 @@ globalThis.fetch = async function (url, opt) {
     }) }), { status: 200 });
   }
   var b2 = JSON.parse(opt.body);
-  return new Response(JSON.stringify({ id: 'order_P' + Math.random().toString(36).slice(2, 8), amount: b2.amount, currency: 'INR' }), { status: 200 });
+  globalThis.__lastOrder = 'order_P' + Math.random().toString(36).slice(2, 8);
+  return new Response(JSON.stringify({ id: globalThis.__lastOrder, amount: b2.amount, currency: 'INR' }), { status: 200 });
 };
 var mails = [], was = [];
 globalThis.__MBC_MAIL = async function (m) { mails.push(m); };
