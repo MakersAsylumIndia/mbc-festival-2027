@@ -11,15 +11,25 @@ import { json, hmac, sameSig } from '../lib/core.mjs';
 import { finalize, getJSON, setJSON, voidOrder, queueAlert } from '../lib/store.mjs';
 import { keys, getPayment } from '../lib/razorpay.mjs';
 
+/* one log line per call (Netlify > Logs > Functions > razorpay-webhook): the event and the
+   answer only, never names, emails or payment details. 200 = done; 400 bad signature =
+   the secret in Razorpay doesn't match RAZORPAY_WEBHOOK_SECRET; 503 = Razorpay will retry. */
 export default async function (req) {
+  var info = { event: '' }, res = await handle(req, info);
+  console.log('webhook ' + (info.event || '-') + ': ' + res.status + (info.note ? ' ' + info.note : ''));
+  return res;
+}
+
+async function handle(req, info) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
   var secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-  if (!secret) return json(503, { message: 'Webhook secret not set.' });
+  if (!secret) { info.note = 'no secret set'; return json(503, { message: 'Webhook secret not set.' }); }
 
   var raw = await req.text();
-  if (!sameSig(hmac(secret, raw), req.headers.get('x-razorpay-signature'))) return json(400, { message: 'Bad signature.' });
+  if (!sameSig(hmac(secret, raw), req.headers.get('x-razorpay-signature'))) { info.note = 'bad signature'; return json(400, { message: 'Bad signature.' }); }
 
   var ev; try { ev = JSON.parse(raw); } catch (e) { return json(400, { message: 'Bad body.' }); }
+  info.event = String(ev.event || '').slice(0, 40);
   var P = ev.payload || {}, pay = P.payment && P.payment.entity;
 
   if (ev.event === 'refund.created' || ev.event === 'refund.processed') return refunded(P, pay);
