@@ -136,9 +136,12 @@ await t('every form: missing consent, bad email or phone are refused, nothing sa
 
 await t('every form question has an Airtable column', async function () {
   Object.keys(FORMS.forms).forEach(function (k) {
+    /* a form with a linked row (a proposal's space) may answer into that table too */
+    var tables = [FT[k]].concat(FT[k].also ? [FT[FT[k].also.form]] : []);
     FORMS.fields(FORMS.forms[k]).forEach(function (x) {
-      if (x.t === 'photos') assert.ok(FT[k].photos && FT[k].photos[x.kind], k + ' photos ' + x.kind);
-      else assert.ok(FT[k].cols[x.k], k + ' has no column for ' + x.k);
+      if (x.t === 'info' || x.t === 'budget') return;   /* no answer */
+      if (x.t === 'photos') assert.ok(tables.some(function (T) { return T.photos && T.photos[x.kind]; }), k + ' photos ' + x.kind);
+      else assert.ok(tables.some(function (T) { return T.cols[x.k]; }), k + ' has no column for ' + x.k);
     });
   });
 });

@@ -37,11 +37,11 @@ var T = {
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
                fixed: 'fldeTbH0EBonF2PXY', perHead: 'fld9YvqdxPJowZIic', seats: 'fldKEm7JFvcl4gztO', outcome: 'fldgqTZrp7mEC5zuG', workPhotos: 'fldDdqTlbiwpbFITx',
                space: 'fldPcmZE5QL55ZKYx', spaceWhere: 'fldNMYjbu6GJRIlmI', spaceAbout: 'fldSI5mM8uoUFES2w', at: 'flduCFrAlRoTmanRs', appId: 'fldjNtkXZpr4ZLBST', photos: 'fld0v9ua1CVZUrYV2' },
-  /* studios offered from host.html, for the team to review */
+  /* studios offered from host.html, or with a residency proposal (apply.html), for the team to review */
   spaces:    { id: 'tblG1ToKrkIqtA06a', name: 'fld47hqB7atsM52th', status: 'fldT89QSECRpdj6WR', offerId: 'fldigw5lruQ7IPKff', at: 'fldO1N4ueBeqJAHm5', address: 'fld2Nt0y1n1czgUoi',
                pin: 'fldt6HP4RNSyfZ7BW', mapLink: 'fld3bPLWBUd21I6Dn', lat: 'fldB5zdEyarMeQVOX', lng: 'fldJVBb6OE3h4luOs', desc: 'fldYBb6RQPjgT3BQH', capacity: 'fld7Z7uftzRXstGWS',
                facilities: 'fldT4Cl5KqpD2t4tJ', equipment: 'fldsrLtzMj5MxeEo8', contact: 'fldMUsaGBp5hO7IXi', role: 'fldDiPIAkYBZpcExJ', email: 'fldaOp9bR4Zo3mvsS', phone: 'fldIo6WueCN814TQG',
-               photos: 'fldq65BQyGxRhqCDS', expected: 'fldIXK5dLodcjk1Va' }
+               photos: 'fldq65BQyGxRhqCDS', expected: 'fldIXK5dLodcjk1Va', application: 'fldsz3KyQ5apeMCrl' }
 };
 
 export function configured() { return !!process.env.AIRTABLE_TOKEN; }
@@ -155,33 +155,25 @@ export async function pushCheckin(pass, day, point, use) {
   await upsert(K.id, [K.key], [f]);
 }
 
-/* ---------- Studio Experiment proposals (apply.html) ---------- */
-var SPACE = { yes: 'Yes', no: 'No', unsure: 'Not sure' };
-/* a new row in Residency applications (matched on Application ID, so a retry doesn't add a second one) */
-export async function pushApplication(a) {
-  var A = T.apps, f = {};
-  f[A.appId] = a.id; f[A.status] = 'New'; f[A.at] = a.at; f[A.title] = a.title;
-  f[A.name] = a.name; f[A.email] = a.email; f[A.phone] = a.phone; f[A.links] = a.links.join('\n'); f[A.bio] = a.bio;
-  f[A.about] = a.about; f[A.ranBefore] = a.ranBefore; f[A.before] = a.before; f[A.fixed] = a.fixed; f[A.perHead] = a.perHead;
-  f[A.seats] = a.seats; f[A.outcome] = a.outcome; f[A.space] = SPACE[a.space]; f[A.spaceWhere] = a.spaceWhere; f[A.spaceAbout] = a.spaceAbout;
-  f[A.photos] = a.photos;
-  return (await upsert(A.id, [A.appId], [f]))[0].id;
-}
-/* a new row in Space offers (matched on Offer ID) */
-export async function pushSpaceOffer(s) {
-  var S = T.spaces, f = {};
-  f[S.offerId] = s.id; f[S.status] = 'New'; f[S.at] = s.at; f[S.name] = s.name; f[S.address] = s.address;
-  f[S.pin] = s.lat != null ? 'https://www.google.com/maps?q=' + s.lat + ',' + s.lng : null;
-  f[S.mapLink] = s.mapLink || null; f[S.lat] = s.lat; f[S.lng] = s.lng;
-  f[S.desc] = s.desc; f[S.capacity] = s.capacity; f[S.facilities] = s.facilities; f[S.equipment] = s.equipment;
-  f[S.contact] = s.contact; f[S.role] = s.role; f[S.email] = s.email; f[S.phone] = s.phone; f[S.expected] = s.photos;
-  return (await upsert(S.id, [S.offerId], [f]))[0].id;
-}
-/* ---------- the simple forms (site/forms-config.js → submit-form.mjs) ----------
+/* ---------- every form (site/forms-config.js → submit-form.mjs) ----------
    For each form: its table, the column for each answer (by the field's k in forms-config.js),
    and the columns every form has (Ref, Status, Received). photos: kind → attachment column;
-   expected: the "Photos expected" column. */
+   expected: the "Photos expected" column. A map answer (place) fills four columns.
+   values: answers spelled differently in Airtable. also: a second row this form makes in
+   another form's table, when an answer says so (a residency host who has a space: the space
+   goes to Space offers too, linked to the proposal). */
+var A = T.apps, S = T.spaces;
 export var FORM_TABLES = {
+  apply: { id: A.id, ref: A.appId, status: A.status, at: A.at, expected: A.photos,
+    photos: { host: A.hostPhoto, work: A.workPhotos },
+    values: { ranBefore: { 'Yes': true, 'No, it’s new': false }, space: { 'No, I need one': 'No', 'Not sure yet': 'Not sure' } },
+    cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore,
+      before: A.before, fixed: A.fixed, perHead: A.perHead, seats: A.seats, outcome: A.outcome, space: A.space, spaceNotes: A.spaceAbout },
+    also: { form: 'host', when: { k: 'space', in: ['Yes'] }, link: S.application, as: { contact: 'name' }, fixed: { role: 'Studio Experiment host' } } },
+  host: { id: S.id, ref: S.offerId, status: S.status, at: S.at, expected: S.expected,
+    photos: { space: S.photos },
+    cols: { spaceName: S.name, spaceDesc: S.desc, capacity: S.capacity, place: { lat: S.lat, lng: S.lng, link: S.mapLink, pin: S.pin }, address: S.address,
+      facilities: S.facilities, equipment: S.equipment, contact: S.contact, role: S.role, email: S.email, phone: S.phone } },
   nominate: { id: 'tblQGiVOpJ1EexxpN', ref: 'fldaloVqjiWo0JE1m', status: 'fldUYx08uLX3jRDS6', at: 'fld9b0pXBKaIM8Rb2', expected: 'fldLiZBc1ujmDKNAs',
     photos: { project: 'fldbF1pKuMHAqnTIh' },
     cols: { by: 'fldLtRghvAugrndYm', email: 'fld5LFBKMVxzUIjjq', phone: 'fldTW91I6dBijIMHS', own: 'fldcgN3NSIn3x5Dt3', name: 'fldWGUHmZ2QqWXom7', makers: 'fldSGOV6YuuAus3LU',
@@ -197,22 +189,32 @@ export var FORM_TABLES = {
     cols: { contact: 'fldUIPC3hwQZnq4Xh', role: 'fldq4HLLhQx5DO9Cn', email: 'flduRoi6sQgCjV7AZ', phone: 'fld3KI8LaFB6hXk2q', org: 'fldTOOmh15Ui1O3JV',
       site: 'fldyYif5OIQmYhxDJ', about: 'fldvZ5KFgNWXwi6rs', links: 'fldHCJThl6cgBMnB8', amount: 'fldjhC8gF56vJwepP', why: 'fldEahU8FOcQVXgaY' } }
 };
-/* a new row (matched on Ref, so a retry doesn't add a second one). data: forms-config check().data */
-export async function pushForm(key, ref, at, data, photoCount) {
+/* a new row (matched on Ref, so a retry doesn't add a second one). data: forms-config check().data;
+   photos: check().photos (kind → count; only this table's kinds are counted); extra: more columns */
+export async function pushForm(key, ref, at, data, photos, extra) {
   var X = FORM_TABLES[key], f = {};
   f[X.ref] = ref; f[X.status] = 'New'; f[X.at] = at;
   Object.keys(X.cols).forEach(function (k) {
-    var v = data[k];
-    f[X.cols[k]] = Array.isArray(v) ? (v.length && typeof v[0] === 'string' && /^https?:/.test(v[0]) ? v.join('\n') : v) : v === '' || v === undefined ? null : v;
+    var v = data[k], col = X.cols[k], tr = X.values && X.values[k];
+    if (typeof col === 'object') {   /* a map answer */
+      v = v || {};
+      f[col.lat] = v.lat != null ? v.lat : null; f[col.lng] = v.lng != null ? v.lng : null; f[col.link] = v.link || null;
+      f[col.pin] = v.lat != null ? 'https://www.google.com/maps?q=' + v.lat + ',' + v.lng : null;
+      return;
+    }
+    if (tr && Object.prototype.hasOwnProperty.call(tr, v)) v = tr[v];
+    f[col] = Array.isArray(v) ? (v.length && typeof v[0] === 'string' && /^https?:/.test(v[0]) ? v.join('\n') : v) : v === '' || v === undefined ? null : v;
   });
-  if (X.expected) f[X.expected] = photoCount || 0;
+  if (X.expected) { var n = 0; Object.keys(X.photos || {}).forEach(function (k) { n += (photos && photos[k]) || 0; }); f[X.expected] = n; }
+  if (extra) Object.keys(extra).forEach(function (c) { f[c] = extra[c]; });
   return (await upsert(X.id, [X.ref], [f]))[0].id;
 }
 
 /* one photo straight into the row's attachment field (Airtable keeps it; up to 5 MB).
-   kind: host / work (Residency applications), space (Space offers), project (Award
-   nominations), speaker (Speaker applications) */
-var PHOTO_FIELD = { host: T.apps.hostPhoto, work: T.apps.workPhotos, space: T.spaces.photos, project: FORM_TABLES.nominate.photos.project, speaker: FORM_TABLES.speak.photos.speaker };
+   kind: any photos kind in FORM_TABLES (host / work: Residency applications, space: Space
+   offers, project: Award nominations, speaker: Speaker applications) */
+var PHOTO_FIELD = {};
+Object.keys(FORM_TABLES).forEach(function (k) { var p = FORM_TABLES[k].photos || {}; Object.keys(p).forEach(function (kind) { PHOTO_FIELD[kind] = p[kind]; }); });
 export async function uploadAppPhoto(recordId, kind, bytes, contentType, filename) {
   var field = PHOTO_FIELD[kind];
   if (!field) throw new Error('unknown photo kind');

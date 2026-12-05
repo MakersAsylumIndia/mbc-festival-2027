@@ -85,22 +85,7 @@ export async function sendCodeEmail(to, code) {
       '<p style="font-size:13px;color:#50505C">If you didn\'t ask for it, ignore this email. Nobody from MBC will ever ask you for this code.</p>') });
 }
 
-/* a Studio Experiment proposal arrived (apply.html) */
-export async function sendApplicationEmail(to, name, title, id) {
-  return sendMail({ to: to, subject: 'We got your Studio Experiment proposal · Make Break Create 2027',
-    text: 'Hi ' + name + ',\n\nThanks for proposing "' + title + '" for Make Break Create 2027. Your application ID is ' + id + '.\n\nThe team reads every proposal and will get back to you by email. Nothing is published until we\'ve talked it through with you.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
-    html: frame('Proposal received', '<p>Hi ' + esc(name) + ',</p><p>Thanks for proposing <b>' + esc(title) + '</b> for Make Break Create 2027. Your application ID is <b>' + esc(id) + '</b>.</p>' +
-      '<p>The team reads every proposal and will get back to you by email. Nothing is published until we\'ve talked it through with you.</p><p>Questions? Reply to this email.</p>') });
-}
-
-export async function sendSpaceEmail(to, name, space, id) {
-  return sendMail({ to: to, subject: 'We got your studio offer · Make Break Create 2027',
-    text: 'Hi ' + name + ',\n\nThanks for offering ' + space + ' for Make Break Create 2027. Your reference is ' + id + '.\n\nThe team looks at every space and will get back to you by phone or email, usually with a visit. Nothing is published until we\'ve agreed it with you.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
-    html: frame('Studio offer received', '<p>Hi ' + esc(name) + ',</p><p>Thanks for offering <b>' + esc(space) + '</b> for Make Break Create 2027. Your reference is <b>' + esc(id) + '</b>.</p>' +
-      '<p>The team looks at every space and will get back to you by phone or email, usually with a visit. Nothing is published until we\'ve agreed it with you.</p><p>Questions? Reply to this email.</p>') });
-}
-
-/* the thank-you email for the simple forms (site/forms-config.js: email.subject / thanks / next) */
+/* the thank-you email for every form (site/forms-config.js: email.subject / thanks / next) */
 export async function sendFormEmail(to, name, e, values, ref) {
   var fill = function (s) { return String(s || '').replace(/\{(\w+)\}/g, function (m, k) { return values[k] == null ? '' : String(values[k]); }); };
   var thanks = fill(e.thanks), next = fill(e.next);

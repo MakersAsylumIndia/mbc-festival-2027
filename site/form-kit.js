@@ -1,7 +1,8 @@
-/* Draws one of the simple forms (forms-config.js) into the page and sends it.
-   The page sets <body data-form="nominate"> (or speak, volunteer, partner) and has the empty
-   #form, #done and #closed blocks. Uses photo-shrink.js for photos.
-   What it does: draws the questions, shows follow-up questions when their answer is picked,
+/* Draws one of the forms in forms-config.js into the page and sends it.
+   The page sets <body data-form="apply"> (or host, nominate, speak, volunteer, partner) and has
+   the empty #form, #done and #closed blocks. Uses photo-shrink.js for photos, and Leaflet
+   (loaded by the page) for a map question.
+   What it does: draws the questions, shows follow-up questions (or a whole follow-up part) when their answer is picked,
    keeps the typing on this device until it's sent (not photos), checks the answers with the
    same rules as the server, sends them to submit-form, then uploads each photo. With no
    server (a preview), sending just shows what the person would see. */
@@ -32,12 +33,22 @@
   function hint(x) { return x.hint ? ' <em>' + esc(x.hint) + '</em>' : ''; }
   function opt(x) { return x.req || x.t === 'photos' ? '' : ' <span class="opt">(optional)</span>'; }
   function field(x) {
-    var full = x.full || x.t === 'textarea' || x.t === 'links' || x.t === 'photos' || x.t === 'choice' || x.t === 'checks';
+    var full = x.full || x.t === 'textarea' || x.t === 'links' || x.t === 'photos' || x.t === 'choice' || x.t === 'checks' || x.t === 'place' || x.t === 'info' || x.t === 'budget';
     var wrapA = '<div class="f' + (full ? ' full' : '') + '" data-k="' + x.k + '"' + (x.show ? ' hidden' : '') + '>';
     var id = 'f-' + x.k, lab = '<label for="' + id + '">' + esc(x.label) + opt(x) + hint(x) + '</label>';
     var span = '<span>' + esc(x.label) + opt(x) + hint(x) + '</span>';
     var common = ' class="in" id="' + id + '" name="' + x.k + '"' + (x.req ? ' required' : '') + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + (x.auto ? ' autocomplete="' + x.auto + '"' : '');
     switch (x.t) {
+      /* text written in forms-config.js (not by visitors), so it may hold <b> */
+      case 'info': return wrapA + '<div class="costs"><p>' + x.text + '</p></div></div>';
+      case 'budget': return wrapA + '<p class="ex" data-ex="' + x.k + '" aria-live="polite"></p></div>';
+      case 'place':
+        return wrapA + span + '<div class="mapbox"><div class="map" id="map-' + x.k + '" role="application" aria-label="Map: tap where it is"></div>' +
+          '<p class="maptip" data-mapfail="' + x.k + '" hidden>The map didn’t load. Paste a map link below instead.</p></div>' +
+          '<div class="maprow"><button class="btn sm" type="button" data-locate="' + x.k + '">USE MY LOCATION</button><span class="pnote" data-pnote="' + x.k + '" aria-live="polite">No pin yet.</span>' +
+          '<button class="link-add" type="button" data-unpin="' + x.k + '" hidden>REMOVE PIN</button></div>' +
+          '<label for="' + id + '" style="margin-top:10px">Or paste a map link <em>In Google Maps: open the place, press Share, then Copy link.</em></label>' +
+          '<input class="in" id="' + id + '" name="' + x.k + '" type="url" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…"></div>';
       case 'text': return wrapA + lab + '<input' + common + ' maxlength="' + (x.max || 200) + '"></div>';
       case 'email': return wrapA + lab + '<input' + common + ' type="email" maxlength="120"></div>';
       case 'phone': return wrapA + lab + '<input' + common + ' type="tel" maxlength="24"></div>';
@@ -61,14 +72,14 @@
   }
   form.innerHTML = '<p class="prev" id="prev" hidden>PREVIEW: no server here, so sending only shows what you would see. Nothing is saved.</p><div class="errs" id="errs" role="alert" tabindex="-1" hidden></div>' +
     F.sections.map(function (s, i) {
-      return '<section class="blk" aria-labelledby="h' + (i + 1) + '"><h2 class="u" id="h' + (i + 1) + '"><span class="n">' + (i + 1) + '</span>' + esc(s.h) + '</h2>' + (s.sub ? '<p class="sub">' + esc(s.sub) + '</p>' : '') +
+      return '<section class="blk" data-sec="' + i + '" aria-labelledby="h' + (i + 1) + '"' + (s.show ? ' hidden' : '') + '><h2 class="u" id="h' + (i + 1) + '"><span class="n">' + (i + 1) + '</span>' + esc(s.h) + '</h2>' + (s.sub ? '<p class="sub">' + esc(s.sub) + '</p>' : '') +
         '<div class="card" style="--c:var(' + COLORS[i % COLORS.length] + ')"><div class="grid">' + s.fields.map(field).join('') + '</div></div></section>';
     }).join('') +
     '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
     '<label class="agree"><input type="checkbox" name="consent"><span>The Make Break Create team may contact me about this. (<a href="privacy.html" style="text-decoration:underline">Privacy</a>)</span></label>' +
     '<button class="btn y" type="submit" id="send">' + esc(F.page.send) + '</button>' +
     '<div class="prog" id="prog" aria-live="polite" hidden><span id="progText"></span><div class="bar2"><i id="progBar"></i></div></div>';
-  var steps = $('#steps'); if (steps) steps.innerHTML = F.sections.map(function (s, i) { return '<li><b>0' + (i + 1) + '</b>' + esc(s.h.toUpperCase()) + '</li>'; }).join('');
+  var steps = $('#steps'); if (steps) steps.innerHTML = F.sections.map(function (s, i) { return '<li data-step="' + i + '"' + (s.show ? ' hidden' : '') + '><b>0' + (i + 1) + '</b>' + esc(s.h.toUpperCase()) + '</li>'; }).join('');
 
   /* ---------- links: up to 6 boxes ---------- */
   function addLink(k, v) {
@@ -93,11 +104,12 @@
     if (x.t === 'checks') return $$('[name=' + x.k + ']:checked', form).map(function (i) { return i.value; });
     if (x.t === 'links') return $$('[data-links=' + x.k + '] input').map(function (i) { return i.value.trim(); }).filter(Boolean);
     if (x.t === 'photos') return null;
+    if (x.t === 'place') { var P = pins[x.k]; return { lat: P.pin ? P.pin[0] : null, lng: P.pin ? P.pin[1] : null, link: form[x.k].value.trim() }; }
     return form[x.k].value;
   }
   function answers() {
     var b = { photos: {} };
-    FIELDS.forEach(function (x) { if (x.t === 'photos') b.photos[x.kind] = (photos[x.kind] || []).length; else b[x.k] = value(x); });
+    FIELDS.forEach(function (x) { if (x.t === 'photos') b.photos[x.kind] = (photos[x.kind] || []).length; else if (x.t !== 'info' && x.t !== 'budget') b[x.k] = value(x); });
     b.consent = form.consent.checked; b.website = form.website.value;
     return b;
   }
@@ -105,6 +117,15 @@
   function toggles() {
     var d = {}; FIELDS.forEach(function (x) { if (x.t === 'choice') d[x.k] = value(x); });
     FIELDS.forEach(function (x) { if (x.show) $('[data-k=' + x.k + ']').hidden = x.show.in.indexOf(d[x.show.k]) < 0; });
+    F.sections.forEach(function (s, i) {
+      if (!s.show) return; var off = s.show.in.indexOf(d[s.show.k]) < 0;
+      $('[data-sec="' + i + '"]').hidden = off; var st = $('[data-step="' + i + '"]'); if (st) st.hidden = off;
+    });
+    /* a map drawn while hidden needs telling its size once it shows */
+    Object.keys(pins).forEach(function (k) {
+      var P = pins[k]; if (!P.map || $('[data-k=' + k + ']').closest('[hidden]')) return;
+      P.map.invalidateSize(); if (P.pin && !P.seen) P.map.setView(P.pin, Math.max(P.map.getZoom(), 16)); P.seen = true;
+    });
   }
   form.addEventListener('change', toggles);
   function counters() {
@@ -114,6 +135,70 @@
     });
   }
   form.addEventListener('input', counters);
+
+  /* ---------- the map: a pin, or a pasted link (or both) ---------- */
+  var pins = {};
+  FIELDS.filter(function (x) { return x.t === 'place'; }).forEach(function (x) {
+    var P = pins[x.k] = { pin: null, map: null, marker: null }, note = $('[data-pnote=' + x.k + ']');
+    var icon = window.L && L.divIcon({ className: 'mpin', html: '<span></span>', iconSize: [30, 40], iconAnchor: [15, 40] });
+    function r6(n) { return Math.round(n * 1e6) / 1e6; }
+    P.set = function (lat, lng, why) {
+      P.pin = [r6(lat), r6(lng)];
+      if (P.map) {
+        if (!P.marker) {
+          P.marker = L.marker(P.pin, { draggable: true, icon: icon, keyboard: true, title: 'The space' }).addTo(P.map);
+          P.marker.on('dragend', function () { var p = P.marker.getLatLng(); P.set(p.lat, p.lng, 'moved'); });
+        } else P.marker.setLatLng(P.pin);
+        if (why === 'link' || why === 'gps' || why === 'draft') P.map.setView(P.pin, Math.max(P.map.getZoom(), 16));
+      }
+      note.classList.remove('err');
+      note.innerHTML = (why === 'link' ? 'Pin placed from your link: ' : 'Pin at ') + P.pin[0].toFixed(5) + ', ' + P.pin[1].toFixed(5) +
+        ' · <a href="https://www.google.com/maps?q=' + P.pin[0] + ',' + P.pin[1] + '" target="_blank" rel="noopener" style="text-decoration:underline">check in Google Maps</a>';
+      $('[data-unpin=' + x.k + ']').hidden = false; if (why !== 'draft') save();
+    };
+    function clear() { P.pin = null; if (P.marker) { P.marker.remove(); P.marker = null; } note.textContent = 'No pin yet.'; $('[data-unpin=' + x.k + ']').hidden = true; save(); }
+    if (window.L) {
+      P.map = L.map('map-' + x.k, { scrollWheelZoom: false, tap: true }).setView(API.map.centre, API.map.zoom);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(P.map);
+      P.map.on('click', function (e) { P.set(e.latlng.lat, e.latlng.lng, 'tap'); });
+      /* the mouse wheel zooms only after the map is clicked, so the page still scrolls past it */
+      P.map.on('focus click', function () { P.map.scrollWheelZoom.enable(); });
+      P.map.on('blur', function () { P.map.scrollWheelZoom.disable(); });
+    } else { $('#map-' + x.k).hidden = true; $('[data-mapfail=' + x.k + ']').hidden = false; }
+    $('[data-unpin=' + x.k + ']').addEventListener('click', clear);
+    $('[data-locate=' + x.k + ']').addEventListener('click', function () {
+      var b = this;
+      if (!navigator.geolocation) { note.textContent = 'This browser can’t share your location. Tap the map instead.'; return; }
+      b.disabled = true; b.textContent = 'FINDING YOU…';
+      navigator.geolocation.getCurrentPosition(function (p) {
+        b.disabled = false; b.textContent = 'USE MY LOCATION';
+        if (!API.inIndia(p.coords.latitude, p.coords.longitude)) { note.textContent = 'You seem to be outside India. Tap the map where the space is.'; note.classList.add('err'); return; }
+        P.set(p.coords.latitude, p.coords.longitude, 'gps');
+      }, function () {
+        b.disabled = false; b.textContent = 'USE MY LOCATION';
+        note.textContent = 'We couldn’t get your location. Tap the map where the space is instead.'; note.classList.add('err');
+      }, { enableHighAccuracy: true, timeout: 15000 });
+    });
+    form[x.k].addEventListener('change', function () {
+      var v = this.value.trim();
+      if (v && !/^https?:\/\//i.test(v)) this.value = v = 'https://' + v.replace(/^\/+/, '');
+      var c = API.coordsFromLink(v);
+      if (c && API.inIndia(c[0], c[1])) P.set(c[0], c[1], 'link');
+    });
+  });
+
+  /* ---------- the budget: a worked example under the cost questions ---------- */
+  function rupees(v) { v = String(v || '').replace(/[,\s₹]/g, ''); return /^\d+$/.test(v) ? +v : NaN; }
+  function inr(n) { return '₹' + n.toLocaleString('en-IN'); }
+  function examples() {
+    FIELDS.filter(function (x) { return x.t === 'budget'; }).forEach(function (x) {
+      var f = rupees(form[x.fixed].value), p = rupees(form[x.per].value), s = +form[x.seats].value || 0, out = $('[data-ex=' + x.k + ']');
+      if (isNaN(f) || isNaN(p)) { out.innerHTML = ''; return; }
+      var ns = [1, 5, s > 1 && s !== 5 ? s : 10].filter(function (n, i, a) { return a.indexOf(n) === i; });
+      out.innerHTML = ns.map(function (n) { return n + ' participant' + (n === 1 ? '' : 's') + ': ' + inr(f) + ' + ' + n + ' × ' + inr(p) + ' = <b>' + inr(f + n * p) + '</b>'; }).join('<br>');
+    });
+  }
+  form.addEventListener('input', examples);
 
   /* ---------- photos (shrunk here first: photo-shrink.js) ---------- */
   var photos = {}, busy = 0;
@@ -170,12 +255,13 @@
   FIELDS.forEach(function (x) {
     var v = draft && draft[x.k];
     if (x.t === 'links') { (v || []).forEach(function (l) { addLink(x.k, l); }); if (!$('[data-links=' + x.k + ']').children.length) addLink(x.k); return; }
-    if (v == null || x.t === 'photos') return;
+    if (v == null || x.t === 'photos' || x.t === 'info' || x.t === 'budget') return;
+    if (x.t === 'place') { form[x.k].value = v.link || ''; if (v.lat != null && v.lng != null && API.inIndia(+v.lat, +v.lng)) pins[x.k].set(+v.lat, +v.lng, 'draft'); return; }
     if (x.t === 'choice') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = i.value === v; }); return; }
     if (x.t === 'checks') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = v.indexOf(i.value) >= 0; }); return; }
     form[x.k].value = v;
   });
-  toggles(); counters();
+  toggles(); counters(); examples();
   form.addEventListener('input', save); form.addEventListener('change', save);
 
   /* ---------- errors ---------- */
@@ -217,7 +303,7 @@
     showErrors(c.errors); if (c.errors.length) { markBad(c.bad); return; }
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'SENDING…';
     /* the photos to upload (fixed once the answers are saved, so a retry only resends the missing ones) */
-    if (!sent) { queue = []; Object.keys(photos).forEach(function (k) { photos[k].forEach(function (p) { queue.push({ kind: k, blob: p.blob, name: 'photo ' + (queue.length + 1) }); }); }); }
+    if (!sent) { queue = []; Object.keys(photos).forEach(function (k) { if (c.photos[k]) photos[k].forEach(function (p) { queue.push({ kind: k, blob: p.blob, name: 'photo ' + (queue.length + 1) }); }); }); }
     var step = sent ? Promise.resolve({ status: 200, body: sent }) : (progress('Sending…', 0, queue.length + 1), post(body));
     step.then(function (r) {
       if (r.status === 0 && !demo) { demo = true; $('#prev').hidden = false; return post(body); }

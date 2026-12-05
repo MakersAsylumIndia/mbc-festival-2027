@@ -1,11 +1,11 @@
-/* One photo for a Studio Experiment proposal (apply.html) or a studio offer (host.html),
-   after apply-residency.mjs / offer-space.mjs saved the written part.
-   POST ?id=APP-XXXXXXXX&exp=<ms>&sig=<from apply-residency>&kind=host|work
-   POST ?id=SPC-XXXXXXXX&exp=<ms>&sig=<from offer-space>&kind=space
+/* One photo for a form, after submit-form.mjs saved the written part.
+   POST ?id=<reference>&exp=<ms>&sig=<from submit-form>&kind=<photos kind>
+   APP- (proposals) host / work / space, SPC- (studio offers) space, NOM- (nominations)
+   project, SPK- (speakers) speaker.
    body: the image itself (the browser has already shrunk it and turned it into WebP, or JPEG
    where the browser can't make WebP). Up to 4 MB.
-   The photo goes straight into the application's row in Airtable (Host photo or Workshop
-   photos). It's never put on the website from here. Only as many photos as the application
+   The photo goes straight into the answer's row in Airtable (a proposal's space photos into
+   its linked Space offers row). It's never put on the website from here. Only as many photos as the application
    said it would send are accepted. */
 import crypto from 'node:crypto';
 import { json } from '../lib/core.mjs';
@@ -13,7 +13,7 @@ import { getJSON, setJSON, takeLock, dropLock } from '../lib/store.mjs';
 import { secret } from '../lib/passes.mjs';
 import { uploadAppPhoto } from '../lib/airtable.mjs';
 import { limited } from '../lib/limit.mjs';
-import { uploadSig } from './apply-residency.mjs';
+import { uploadSig } from '../lib/forms.mjs';
 
 var MAX = 4 * 1024 * 1024;
 /* what the bytes really are (not what the browser says) */
@@ -33,7 +33,7 @@ export default async function (req, context) {
   if (Date.now() > exp) return json(403, { ok: false, message: 'This upload link has expired. Email the photos to us instead, with your reference ' + id + '.' });
   /* which photos each kind of form sends: residency proposals (APP-) host / work, studio
      offers (SPC-) space, award nominations (NOM-) project, speakers (SPK-) speaker */
-  var kinds = { APP: ['host', 'work'], SPC: ['space'], NOM: ['project'], SPK: ['speaker'] }[id.slice(0, 3)];
+  var kinds = { APP: ['host', 'work', 'space'], SPC: ['space'], NOM: ['project'], SPK: ['speaker'] }[id.slice(0, 3)];
   if (kinds.indexOf(kind) < 0) return json(400, { ok: false, message: 'Unknown photo type.' });
 
   var len = +(req.headers.get('content-length') || 0);
@@ -50,9 +50,9 @@ export default async function (req, context) {
   try {
     var a = await getJSON('apply/' + id);
     if (!a) return json(404, { ok: false, message: 'Application not found.' });
-    if (a.got[kind] >= a.expect[kind]) return json(409, { ok: false, message: 'All the photos for this application have already arrived.' });
+    if (!a.expect[kind] || a.got[kind] >= a.expect[kind]) return json(409, { ok: false, message: 'All the photos for this application have already arrived.' });
     var n = a.got[kind] + 1, name = (kind === 'host' || kind === 'speaker' ? kind + '-' : (kind === 'work' ? 'workshop' : kind) + '-' + n + '-') + id.toLowerCase() + '.' + t.ext;
-    try { await uploadAppPhoto(a.recordId, kind, bytes, t.type, name); }
+    try { await uploadAppPhoto((a.records && a.records[kind]) || a.recordId, kind, bytes, t.type, name); }
     catch (e) {
       console.error('Airtable photo upload failed for ' + id + ': ' + e.message);
       return json(503, { ok: false, message: 'We couldn\'t save that photo just now. Try again in a minute.' });

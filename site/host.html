@@ -124,18 +124,6 @@ textarea.in{min-height:110px;resize:vertical}
 .done p{color:var(--ink2);margin:0 0 12px}
 .done code{font:700 15px 'JetBrains Mono',monospace;background:var(--y);color:#0D0D12;padding:3px 7px}
 .closed{padding:56px 0 96px}
-/* the map */
-.mapbox{position:relative;border:2px solid var(--line);background:var(--bg2)}
-#map{height:340px;z-index:0}
-.maptip{margin:0;padding:24px 16px;font:400 13px 'JetBrains Mono',monospace;color:var(--ink2)}
-.maprow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;text-transform:none;letter-spacing:0}
-.maprow .pnote{margin:0;flex:1;min-width:200px}
-.mpin span{position:relative;display:block;width:30px;height:30px;background:var(--y);border:3px solid #0D0D12;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:3px 3px 0 rgba(13,13,18,.35)}
-.mpin span::after{content:"";position:absolute;left:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#0D0D12}
-.leaflet-container{font:400 12px Inter,sans-serif}
-.leaflet-container a.leaflet-control-zoom-in,.leaflet-container a.leaflet-control-zoom-out{color:#0D0D12}
-.choice label:has(input[type=checkbox]){font-size:13.5px;padding:8px 12px}
-@media (max-width:640px){#map{height:280px}}
 .prev{border:2px dashed var(--line);padding:10px 12px;margin:0 0 20px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
 footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px solid var(--line)}
 .ft{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
@@ -152,16 +140,26 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   .card{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+.choice label:has(input[type=checkbox]){font-size:13.5px;padding:8px 12px}
+/* the map (a "place" question) */
+.mapbox{position:relative;border:2px solid var(--line);background:var(--bg2)}
+.map{height:340px;z-index:0}
+.maptip{margin:0;padding:24px 16px;font:400 13px 'JetBrains Mono',monospace;color:var(--ink2)}
+.maprow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;text-transform:none;letter-spacing:0}
+.maprow .pnote{margin:0;flex:1;min-width:200px;font:400 13px Inter,sans-serif}
+.mpin span{position:relative;display:block;width:30px;height:30px;background:var(--y);border:3px solid #0D0D12;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:3px 3px 0 rgba(13,13,18,.35)}
+.mpin span::after{content:"";position:absolute;left:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#0D0D12}
+.leaflet-container{font:400 12px Inter,sans-serif}
+.leaflet-container a.leaflet-control-zoom-in,.leaflet-container a.leaflet-control-zoom-out{color:#0D0D12}
+@media (max-width:640px){.map{height:280px}}
 </style>
 <link rel="stylesheet" href="ma-logo.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
 </head>
-<body>
-<!-- Host a studio: spaces offered for Studio Experiments. Sends the written part to
-     offer-space, then each photo to apply-photo (kind=space). Photos are shrunk and turned
-     into WebP in the browser first (photo-shrink.js). The map is Leaflet with OpenStreetMap
-     tiles. Everything lands in the Airtable table "Space offers" for the team to review;
-     nothing here is published. -->
+<body data-form="host">
+<!-- Host a studio: the questions are in forms-config.js (form "host"), drawn and sent by
+     form-kit.js to submit-form. Answers land in Airtable for the team; nothing here is published.
+     Every form page is made from the same shell; the text in the top block comes from forms-config.js. -->
 <header class="top">
   <div class="wrap nav">
     <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
@@ -180,104 +178,19 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
     <span class="kick">// HOST A STUDIO · STUDIO EXPERIMENTS · MOIRA, GOA</span>
     <h1 class="u">Host a studio</h1>
     <p>Have a workshop, studio, barn, courtyard or hall in or near Moira? Lend it to a Studio Experiment: a group of makers building together for five days, 18–22 January 2027.</p>
-    <p><b id="closes">Offers close 24 Dec.</b> The team looks at every space, usually with a visit, and agrees everything with you before anything goes on the website.</p>
-    <ol class="steps" aria-label="Parts of the form"><li><b>01</b>THE SPACE</li><li><b>02</b>WHERE IT IS</li><li><b>03</b>EQUIPMENT</li><li><b>04</b>PHOTOS</li><li><b>05</b>CONTACT</li></ol>
+    <p>The team looks at every space, usually with a visit, and agrees everything with you before anything goes on the website.</p>
+    <p><b id="closes"></b></p>
+    <ol class="steps" id="steps" aria-label="Parts of the form"></ol>
   </div>
 </section>
 
 <div class="wrap">
-  <form id="form" novalidate>
-    <p class="prev" id="prev" hidden>PREVIEW: no server here, so sending only shows what the host would see. Nothing is saved.</p>
-    <div class="errs" id="errs" role="alert" tabindex="-1" hidden></div>
-
-    <!-- 1 · the space -->
-    <section class="blk" aria-labelledby="h1">
-      <h2 class="u" id="h1"><span class="n">1</span>The space</h2>
-      <p class="sub">Tell us what it's like to work there.</p>
-      <div class="card" style="--c:var(--mk)">
-        <div class="grid">
-          <label class="f full">Name of the space<input class="in" name="name" maxlength="100" placeholder="e.g. The Mango Shed" required></label>
-          <label class="f full">Description <em>What the space is, how big it is, what it's normally used for, light, power, noise, and anything a group of makers should know.</em><textarea class="in" name="desc" maxlength="3000" rows="6" required></textarea><span class="count" data-count="desc"></span></label>
-          <label class="f">How many people can it host? <em>Working at the same time, comfortably.</em><input class="in" name="capacity" type="number" inputmode="numeric" min="1" max="1000" required></label>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2 · where -->
-    <section class="blk" aria-labelledby="h2">
-      <h2 class="u" id="h2"><span class="n">2</span>Where it is</h2>
-      <p class="sub">Drop a pin on the map, or paste a link from Google Maps. Either is fine; both is best.</p>
-      <div class="card" style="--c:var(--br)">
-        <div class="grid">
-          <div class="f full"><span>Find it on the map <em>Tap or click where the space is. Drag the pin to adjust it.</em></span>
-            <div class="mapbox">
-              <div id="map" role="application" aria-label="Map: tap where the space is"></div>
-              <p class="maptip" id="mapFail" hidden>The map didn’t load. Paste a map link below instead.</p>
-            </div>
-            <div class="maprow">
-              <button class="btn sm" type="button" id="locate">USE MY LOCATION</button>
-              <span id="pinNote" class="pnote" aria-live="polite">No pin yet.</span>
-              <button class="link-add" type="button" id="unpin" hidden>REMOVE PIN</button>
-            </div>
-          </div>
-          <label class="f full">Or paste a map link <em>In Google Maps: open the place, press Share, then Copy link.</em><input class="in" name="mapLink" type="url" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…"></label>
-          <label class="f full">Address or area <em>So we can find it on the ground: house name, road, landmark, village.</em><textarea class="in" name="address" maxlength="400" rows="2" required></textarea></label>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3 · equipment -->
-    <section class="blk" aria-labelledby="h3">
-      <h2 class="u" id="h3"><span class="n">3</span>Equipment</h2>
-      <p class="sub">What the space has, or what you could provide.</p>
-      <div class="card" style="--c:var(--cr)">
-        <div class="grid">
-          <div class="f full"><span>The space has <span class="opt">(tick all that apply)</span></span>
-            <div class="choice" id="facilities"></div>
-          </div>
-          <label class="f full">Equipment and tools <em>Machines, hand tools, workbenches, tables and chairs, anything else you can provide. Say if something needs supervision.</em><textarea class="in" name="equipment" maxlength="3000" rows="5" required></textarea></label>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4 · photos -->
-    <section class="blk" aria-labelledby="h4">
-      <h2 class="u" id="h4"><span class="n">4</span>Photos</h2>
-      <p class="sub" id="photoHint">Pictures of the space: inside, outside, the work areas and the equipment.</p>
-      <div class="card" style="--c:var(--or)">
-        <div class="drop" data-drop="space">
-          <p id="photoNote">No photos yet.</p>
-          <label class="btn sm">ADD PHOTOS<input type="file" accept="image/*" id="photoFile" multiple hidden></label>
-        </div>
-        <div class="thumbs" id="thumbs"></div>
-      </div>
-    </section>
-
-    <!-- 5 · contact -->
-    <section class="blk" aria-labelledby="h5">
-      <h2 class="u" id="h5"><span class="n">5</span>Contact person</h2>
-      <p class="sub">Who we should talk to about the space.</p>
-      <div class="card" style="--c:var(--mk)">
-        <div class="grid">
-          <label class="f">Name<input class="in" name="contact" autocomplete="name" maxlength="80" required></label>
-          <label class="f">Role <span class="opt">(optional)</span> <em>Owner, manager, caretaker…</em><input class="in" name="role" maxlength="80"></label>
-          <label class="f">Email<input class="in" name="email" type="email" autocomplete="email" maxlength="120" required></label>
-          <label class="f">Phone <em>We'll call or WhatsApp to arrange a visit.</em><input class="in" name="phone" type="tel" autocomplete="tel" maxlength="24" required></label>
-        </div>
-      </div>
-    </section>
-
-    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-    <label class="agree"><input type="checkbox" name="consent"><span>The Make Break Create team may contact me about this space. Nothing about it goes on the website until we’ve agreed it. (<a href="privacy.html" style="text-decoration:underline">Privacy</a>)</span></label>
-    <button class="btn y" type="submit" id="send">OFFER THIS SPACE</button>
-    <div class="prog" id="prog" aria-live="polite" hidden><span id="progText"></span><div class="bar2"><i id="progBar"></i></div></div>
-  </form>
+  <form id="form" novalidate></form>
 </div>
 
 <section class="done" id="done" hidden><div class="wrap"><div class="card" tabindex="-1" id="doneCard"></div></div></section>
-<section class="closed" id="closed" hidden><div class="wrap"><div class="card"><h2 class="u">Offers are closed</h2><p id="closedText"></p></div></div></section>
+<section class="closed" id="closed" hidden><div class="wrap"><div class="card"><h2 class="u">This form is closed</h2><p id="closedText"></p></div></div></section>
 </main>
-
 
 <footer data-theme="dark">
   <div class="wrap">
@@ -290,245 +203,10 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   </div>
 </footer>
 
-<script src="tickets-config.js"></script>
+<script src="forms-config.js"></script>
 <script src="photo-shrink.js"></script>
 <!-- the map: Leaflet (open source), checked against a fixed fingerprint; map pictures from OpenStreetMap -->
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-<script>
-(function () {
-  var F = '/.netlify/functions/', CFG = (window.MBC_TICKETS || {}).spaces || { closes: '2026-12-24', photos: { min: 2, max: 10 }, centre: [15.6093, 73.8495], zoom: 13, facilities: [] };
-  var P = CFG.photos, form = document.getElementById('form');
-  var $ = function (s, r) { return (r || document).querySelector(s); };
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function dmy(d) { var p = d.split('-'); return +p[2] + ' ' + MON[+p[1] - 1]; }
-
-  $('#theme').addEventListener('click', function () {
-    var t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', t); try { localStorage.setItem('mbc-theme', t); } catch (e) {}
-  });
-
-  /* closed after the deadline (India time) */
-  var today = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
-  $('#closes').textContent = 'Offers close ' + dmy(CFG.closes) + '.';
-  if (today > CFG.closes) { form.hidden = true; $('#closed').hidden = false; $('#closedText').textContent = 'Studio offers closed on ' + dmy(CFG.closes) + '. Write to us from the contact page if you’d like to be considered next time.'; return; }
-
-  /* ---------- facilities tick boxes (the list is in tickets-config.js) ---------- */
-  $('#facilities').innerHTML = CFG.facilities.map(function (f) { return '<label><input type="checkbox" name="fac" value="' + esc(f) + '">' + esc(f) + '</label>'; }).join('');
-  function facs() { return [].map.call(form.querySelectorAll('[name=fac]:checked'), function (i) { return i.value; }); }
-
-  /* ---------- the map: a pin, or a pasted link ---------- */
-  var pin = null, map = null, marker = null;
-  function inIndia(a, b) { return a >= 6 && a <= 37.5 && b >= 68 && b <= 97.5; }
-  function r6(n) { return Math.round(n * 1e6) / 1e6; }
-  /* same patterns as the server (offer-space.mjs) */
-  function coordsFromLink(url) {
-    var s = String(url || ''), m; try { s = decodeURIComponent(s); } catch (e) {}
-    if ((m = s.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/))) return [+m[1], +m[2]];
-    if ((m = s.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/))) return [+m[1], +m[2]];
-    if ((m = s.match(/[?&](?:q|query|ll|destination|center)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/))) return [+m[1], +m[2]];
-    if ((m = s.match(/[?&]mlat=(-?\d{1,2}\.\d+)&mlon=(-?\d{1,3}\.\d+)/))) return [+m[1], +m[2]];
-    return null;
-  }
-  var icon = window.L && L.divIcon({ className: 'mpin', html: '<span></span>', iconSize: [30, 40], iconAnchor: [15, 40] });
-  function setPin(lat, lng, why) {
-    pin = [r6(lat), r6(lng)];
-    if (map) {
-      if (!marker) {
-        marker = L.marker(pin, { draggable: true, icon: icon, keyboard: true, title: 'The space' }).addTo(map);
-        marker.on('dragend', function () { var p = marker.getLatLng(); setPin(p.lat, p.lng, 'moved'); });
-      } else marker.setLatLng(pin);
-      if (why === 'link' || why === 'gps' || why === 'draft') map.setView(pin, Math.max(map.getZoom(), 16));
-    }
-    $('#pinNote').classList.remove('err');
-    $('#pinNote').innerHTML = (why === 'link' ? 'Pin placed from your link: ' : 'Pin at ') + pin[0].toFixed(5) + ', ' + pin[1].toFixed(5) +
-      ' · <a href="https://www.google.com/maps?q=' + pin[0] + ',' + pin[1] + '" target="_blank" rel="noopener" style="text-decoration:underline">check in Google Maps</a>';
-    $('#unpin').hidden = false; save();
-  }
-  function clearPin() {
-    pin = null; if (marker) { marker.remove(); marker = null; }
-    $('#pinNote').textContent = 'No pin yet.'; $('#unpin').hidden = true; save();
-  }
-  if (window.L) {
-    map = L.map('map', { scrollWheelZoom: false, tap: true }).setView(CFG.centre, CFG.zoom);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
-    map.on('click', function (e) { setPin(e.latlng.lat, e.latlng.lng, 'tap'); });
-    /* the mouse wheel zooms only after the map is clicked, so the page still scrolls past it */
-    map.on('focus click', function () { map.scrollWheelZoom.enable(); });
-    map.on('blur', function () { map.scrollWheelZoom.disable(); });
-  } else { $('#map').hidden = true; $('#mapFail').hidden = false; }
-  $('#unpin').addEventListener('click', clearPin);
-  $('#locate').addEventListener('click', function () {
-    var b = this;
-    if (!navigator.geolocation) { $('#pinNote').textContent = 'This browser can’t share your location. Tap the map instead.'; return; }
-    b.disabled = true; b.textContent = 'FINDING YOU…';
-    navigator.geolocation.getCurrentPosition(function (p) {
-      b.disabled = false; b.textContent = 'USE MY LOCATION';
-      if (!inIndia(p.coords.latitude, p.coords.longitude)) { $('#pinNote').textContent = 'You seem to be outside India. Tap the map where the space is.'; $('#pinNote').classList.add('err'); return; }
-      setPin(p.coords.latitude, p.coords.longitude, 'gps');
-    }, function () {
-      b.disabled = false; b.textContent = 'USE MY LOCATION';
-      $('#pinNote').textContent = 'We couldn’t get your location. Tap the map where the space is instead.'; $('#pinNote').classList.add('err');
-    }, { enableHighAccuracy: true, timeout: 15000 });
-  });
-  form.mapLink.addEventListener('change', function () {
-    var v = this.value.trim();
-    if (v && !/^https?:\/\//i.test(v)) this.value = v = 'https://' + v.replace(/^\/+/, '');
-    var c = coordsFromLink(v);
-    if (c && inIndia(c[0], c[1])) setPin(c[0], c[1], 'link');
-  });
-
-  /* ---------- photos of the space (shrunk here first: photo-shrink.js) ---------- */
-  var work = [], busy = 0, shrink = window.MBC_SHRINK;
-  $('#photoHint').textContent = 'Pictures of the space: inside, outside, the work areas and the equipment. ' + P.min + ' to ' + P.max + ' photos, any photo format; we shrink them before sending.';
-  function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
-  function addPhotos(files) {
-    files = [].slice.call(files || []);
-    var room = P.max - work.length;
-    if (files.length > room) { $('#photoNote').textContent = 'Up to ' + P.max + ' photos: ' + (room > 0 ? 'only the first ' + room + ' were added.' : 'remove one to add another.'); $('#photoNote').classList.add('err'); files = files.slice(0, Math.max(0, room)); }
-    files.forEach(function (file) {
-      var slot = { name: file.name, busy: true }; work.push(slot); busy++; draw();
-      shrink(file, 2000).then(function (b) { slot.blob = b; slot.url = URL.createObjectURL(b); slot.busy = false; },
-        function (e) { work.splice(work.indexOf(slot), 1); $('#photoNote').textContent = file.name + ': ' + e.message; $('#photoNote').classList.add('err'); })
-        .then(function () { busy--; draw(); });
-    });
-  }
-  function draw() {
-    $('#thumbs').innerHTML = work.map(function (p, i) {
-      return p.busy ? '<div class="th busy">shrinking…</div>' :
-        '<div class="th" style="background-image:url(\'' + p.url + '\')"><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button><small>' + kb(p.blob.size) + '</small></div>';
-    }).join('');
-    var n = work.filter(function (p) { return !p.busy; }).length;
-    if (!$('#photoNote').classList.contains('err') || !n) {
-      $('#photoNote').classList.remove('err');
-      $('#photoNote').textContent = !n ? 'No photos yet.' : n + ' photo' + (n === 1 ? '' : 's') + (n < P.min ? ': add ' + (P.min - n) + ' more.' : n >= P.max ? ' (the most you can add).' : '.');
-    }
-  }
-  $('#thumbs').addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; var p = work.splice(+b.dataset.rm, 1)[0]; if (p && p.url) URL.revokeObjectURL(p.url); $('#photoNote').classList.remove('err'); draw(); });
-  $('#photoFile').addEventListener('change', function () { $('#photoNote').classList.remove('err'); addPhotos(this.files); this.value = ''; });
-  var drop = $('[data-drop]');
-  drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
-  drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); addPhotos(e.dataTransfer.files); });
-
-  /* ---------- the typing (and the pin) is kept on this device until it's sent; photos aren't ---------- */
-  var KEY = 'mbc-host-draft', TEXT = ['name', 'desc', 'capacity', 'mapLink', 'address', 'equipment', 'contact', 'role', 'email', 'phone'];
-  function save() {
-    var d = { pin: pin, fac: facs() };
-    TEXT.forEach(function (n) { d[n] = form[n].value; });
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
-  }
-  var draft = null; try { draft = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  if (draft) {
-    TEXT.forEach(function (n) { if (draft[n]) form[n].value = draft[n]; });
-    (draft.fac || []).forEach(function (f) { [].forEach.call(form.querySelectorAll('[name=fac]'), function (i) { if (i.value === f) i.checked = true; }); });
-    if (draft.pin && draft.pin.length === 2) setPin(draft.pin[0], draft.pin[1], 'draft');
-  }
-  form.addEventListener('input', save); form.addEventListener('change', save);
-  function counter() { var t = form.desc, c = $('[data-count=desc]'); c.textContent = t.value.length < 40 ? (40 - t.value.length) + ' more characters at least' : t.value.length + ' / 3000'; }
-  form.desc.addEventListener('input', counter); counter();
-
-  /* ---------- checks before sending (the server checks the same again) ---------- */
-  var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
-  function check() {
-    var e = [], bad = [];
-    function no(el, msg) { e.push(msg); if (el) bad.push(el); }
-    var link = form.mapLink.value.trim();
-    if (form.name.value.trim().length < 2) no(form.name, 'Give the space a name.');
-    if (form.desc.value.trim().length < 40) no(form.desc, 'Describe the space (a few sentences at least).');
-    var c = +form.capacity.value; if (!(c >= 1 && c <= 1000 && c === Math.floor(c))) no(form.capacity, 'How many people it can host: a number from 1 to 1000.');
-    if (!pin && !link) no(form.mapLink, 'Show us where the space is: drop a pin on the map or paste a map link.');
-    if (link && !/^https:\/\/[^\s.\/]+\.[^\s]+$/i.test(link)) no(form.mapLink, 'The map link should be a full web address, starting with https://');
-    if (form.address.value.trim().length < 5) no(form.address, 'Add the address or area of the space.');
-    if (form.equipment.value.trim().length < 10) no(form.equipment, 'Tell us what equipment and tools the space has or can provide.');
-    var n = work.length; if (n < P.min) no($('#photoFile').parentNode, 'Add at least ' + P.min + ' photos of the space.');
-    if (form.contact.value.trim().length < 2) no(form.contact, 'Add the contact person’s name.');
-    if (!EMAIL.test(form.email.value.trim())) no(form.email, 'Add a valid email.');
-    if (form.phone.value.replace(/\D/g, '').length < 10) no(form.phone, 'Add a phone number.');
-    if (!form.consent.checked) no(form.consent, 'Tick the box to say we may contact you about the space.');
-    return { errors: e, bad: bad };
-  }
-  function showErrors(list, bad) {
-    [].forEach.call(form.querySelectorAll('[aria-invalid]'), function (x) { x.removeAttribute('aria-invalid'); });
-    (bad || []).forEach(function (x) { if (x.classList && x.classList.contains('in')) x.setAttribute('aria-invalid', 'true'); });
-    var box = $('#errs');
-    if (!list.length) { box.hidden = true; return; }
-    box.innerHTML = '<b>Please fix ' + (list.length === 1 ? 'this' : 'these ' + list.length + ' things') + ':</b><ul>' + list.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
-    box.hidden = false; box.focus(); box.scrollIntoView({ block: 'start' });
-  }
-
-  /* ---------- sending: the words first, then each photo ---------- */
-  var demo = false, sent = null;
-  function post(name, body) {
-    if (demo) return Promise.resolve({ status: 200, body: { ok: true, id: 'SPC-PREVIEW1', upload: { exp: 0, sig: '' } } });
-    return fetch(F + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
-      if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
-      return r.json().then(function (b) { return { status: r.status, body: b }; });
-    }, function () { return { status: -1, body: { message: 'No connection. Check your internet and press Send again.' } }; });
-  }
-  function upload(p) {
-    if (demo) return new Promise(function (ok) { setTimeout(function () { ok({ status: 200, body: { ok: true } }); }, 180); });
-    var u = sent.upload, q = '?id=' + encodeURIComponent(sent.id) + '&exp=' + u.exp + '&sig=' + u.sig + '&kind=space';
-    return fetch(F + 'apply-photo' + q, { method: 'POST', headers: { 'Content-Type': p.blob.type }, body: p.blob })
-      .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: {} }; }); },
-        function () { return { status: -1, body: { message: 'No connection.' } }; });
-  }
-  function progress(text, done, total) { $('#prog').hidden = false; $('#progText').textContent = text; $('#progBar').style.width = (total ? Math.round(done / total * 100) : 0) + '%'; }
-
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) { showErrors(['Photos are still being shrunk. Give it a few seconds and press Send again.']); return; }
-    var c = check(); showErrors(c.errors, c.bad); if (c.errors.length) return;
-    var btn = $('#send'); btn.disabled = true; btn.textContent = 'SENDING…';
-    var queue = work.map(function (p, i) { return { blob: p.blob, name: 'photo ' + (i + 1) }; });
-    var body = { name: form.name.value, desc: form.desc.value, capacity: form.capacity.value,
-      lat: pin ? pin[0] : null, lng: pin ? pin[1] : null, mapLink: form.mapLink.value.trim(), address: form.address.value,
-      facilities: facs(), equipment: form.equipment.value,
-      contact: form.contact.value, role: form.role.value, email: form.email.value, phone: form.phone.value,
-      photos: work.length, consent: form.consent.checked, website: form.website.value };
-    var step = sent ? Promise.resolve({ status: 200, body: sent }) : (progress('Sending your offer…', 0, queue.length + 1), post('offer-space', body));
-    step.then(function (r) {
-      if (r.status === 0 && !demo) { demo = true; $('#prev').hidden = false; return post('offer-space', body); }
-      return r;
-    }).then(function (r) {
-      if (r.status !== 200) {
-        btn.disabled = false; btn.textContent = 'OFFER THIS SPACE'; $('#prog').hidden = true;
-        showErrors(r.body.errors || [r.body.message || 'Something went wrong. Press Send again.']); return;
-      }
-      sent = r.body;
-      if (!sent.upload) return finish([]);   /* nothing to upload */
-      var todo = queue.filter(function (p) { return !p.done; }), failed = [], i = 0;
-      function next() {
-        if (i >= todo.length) return finish(failed);
-        var p = todo[i++];
-        progress('Uploading ' + p.name + ' (' + i + ' of ' + todo.length + ')…', i - 1, todo.length);
-        return upload(p).then(function (u) {
-          if (u.status === 200 || (u.status === 409 && !u.body.busy)) { p.done = true; return next(); }
-          if (u.status === 409 && u.body.busy) { i--; return new Promise(function (ok) { setTimeout(ok, 1500); }).then(next); }
-          failed.push({ p: p, why: u.body.message || 'It didn’t go through.' }); return next();
-        });
-      }
-      return next();
-    });
-    function finish(failed) {
-      progress('Done.', 1, 1);
-      if (failed.length) {
-        btn.disabled = false; btn.textContent = 'TRY THE PHOTOS AGAIN';
-        showErrors(['Your offer is saved (' + sent.id + '), but ' + failed.length + ' photo' + (failed.length === 1 ? '' : 's') + ' didn’t upload: ' +
-          failed.map(function (f) { return f.p.name + ' (' + f.why + ')'; }).join('; ') + '. Press "Try the photos again", or email them to us with your reference.']);
-        queue = queue.filter(function (p) { return !p.done; });
-        return;
-      }
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      form.hidden = true; $('#done').hidden = false;
-      $('#doneCard').innerHTML = '<span class="kick">// OFFER SENT</span><h2 class="u">Thank you, ' + esc(body.contact.trim().split(' ')[0]) + '</h2>' +
-        '<p>We’ve got <b>' + esc(body.name) + '</b> and ' + work.length + ' photo' + (work.length === 1 ? '' : 's') + '. Your reference is <code>' + esc(sent.id) + '</code>.</p>' +
-        '<p>We’ve emailed a copy to ' + esc(body.email) + '. The team looks at every space and will get in touch, usually to arrange a visit. Nothing goes on the website until we’ve agreed it with you.</p>' +
-        (demo ? '<p class="kick">PREVIEW: nothing was actually sent.</p>' : '') + '<p><a class="btn" href="index.html">BACK TO THE FESTIVAL</a></p>';
-      $('#doneCard').focus(); window.scrollTo(0, 0);
-    }
-  });
-})();
-</script>
+<script src="form-kit.js"></script>
 </body>
 </html>

@@ -55,7 +55,7 @@ Netlify environment variables (Site configuration → Environment variables). No
 
 Two Airtable tables, kept apart on purpose:
 
-- **Residency applications**: proposals from the Apply page (`site/apply.html`). Photos arrive already shrunk and turned into WebP in the applicant's browser. The applicant gets an email with their application ID. Nothing in this table is ever shown on the website.
+- **Residency applications**: proposals from the Apply page (`site/apply.html`, one of the forms below). Photos arrive already shrunk and turned into WebP in the applicant's browser. The applicant gets an email with their application ID. Nothing in this table is ever shown on the website. A host who says they have a space answers the same space questions as Host a studio; that space also lands in **Space offers**, with the same reference (APP-…), linked back to the proposal in **Residency application**.
 - **Live residencies**: the Studio Experiments people can pick. The team creates a row once they've agreed the residency with the host. Link it to the application in **Application**: the host's name, host photo and workshop photos are then used for anything left empty on the row.
   - **Status**: *Draft* (being set up, not on the website), *Live* (on the website and bookable; needs a Name and Seats), *Hidden* (off the website; people already booked keep their seat).
   - **No.** is the residency's permanent number. Bookings, seat counts and studio check-in use it. Don't delete a row someone has booked: set it to Hidden.
@@ -69,18 +69,18 @@ Two Airtable tables, kept apart on purpose:
 
 ## Space offers (Host a studio)
 
-- `site/host.html` lets people offer a studio or space for a Studio Experiment: name, description, how many people it can host, where it is (a pin on the map and/or a pasted map link, plus the address), facilities (tick boxes) and equipment, photos of the space (2–10, required) and a contact person with email and phone.
-- It lands in the Airtable table **Space offers** with Status *New* (then *Talking*, *Accepted* or *Not this year*). **Map pin** opens the pin in Google Maps; **Latitude/Longitude** are kept for a map later. Nothing in this table is shown on the website.
-- The function is `offer-space.mjs`; photos go through the same `apply-photo.mjs` as residency proposals (kind `space`), shrunk to WebP in the browser by `site/photo-shrink.js`. The contact gets an email with the reference (SPC-…).
-- The tick-box list and the closing date are in `site/tickets-config.js` (`spaces`). A new tick box must also be added as a choice in the Airtable **Facilities** field, with exactly the same wording.
-- The map is Leaflet (loaded from jsDelivr, checked against a fixed fingerprint) with OpenStreetMap tiles; `netlify.toml` allows both, and allows "use my location" on our own pages.
+- `site/host.html` lets people offer a studio or space for a Studio Experiment: name, description, how many people it can host, where it is (a pin on the map and/or a pasted map link, plus the address), facilities (tick boxes) and equipment, photos of the space (2–10, required) and a contact person with email and phone. The same space questions appear on the residency proposal when the host has a space.
+- It lands in the Airtable table **Space offers** with Status *New* (then *Talking*, *Accepted* or *Not this year*). Offers made from host.html have an SPC-… Offer ID; spaces that came with a residency proposal have the proposal's APP-… ID, contact role *Studio Experiment host*, and the proposal in **Residency application**. **Map pin** opens the pin in Google Maps; **Latitude/Longitude** are kept for a map later. Nothing in this table is shown on the website.
+- The space questions (`SPACE`), the tick-box list (`FACILITIES`) and where the map opens (`MAP`) are in `site/forms-config.js`. A new tick box must also be added as a choice in the Airtable **Facilities** field, with exactly the same wording.
 
-## Nominations, speakers, volunteers, partners (the simple forms)
+## The forms
 
-- Pages: `site/nominate.html` (Maker Awards), `site/speak.html`, `site/volunteer.html`, `site/partner.html`. Each lands in its own Airtable table with Status *New*: **Award nominations**, **Speaker applications**, **Volunteers**, **Partner enquiries**. The person gets a thank-you email with a reference (NOM-, SPK-, VOL-, PAR-…). Nothing from these is shown on the website.
-- The questions live in one file, `site/forms-config.js`. The pages draw themselves from it (`site/form-kit.js`), and the server (`submit-form.mjs`) checks the answers with the same rules. Rewording a question there is safe. A new question also needs a column in its Airtable table and a line in `FORM_TABLES` (`netlify/lib/airtable.mjs`); the checks (`npm test`) fail if one is missing. A choice must be spelled exactly as the option in Airtable.
-- Closing dates: `closes` on each form in `forms-config.js` (none set yet, so they stay open).
-- Photos (nominations: 1–8 of the project; speakers: their photo) go through `apply-photo.mjs`, shrunk to WebP in the browser first.
+- All six forms run on one engine: `site/apply.html` (Studio Experiment proposals), `site/host.html` (Host a studio), `site/nominate.html` (Maker Awards), `site/speak.html`, `site/volunteer.html`, `site/partner.html`. Each lands in its own Airtable table with Status *New*: **Residency applications**, **Space offers**, **Award nominations**, **Speaker applications**, **Volunteers**, **Partner enquiries**. The person gets a thank-you email with a reference (APP-, SPC-, NOM-, SPK-, VOL-, PAR-…). Nothing from these is shown on the website.
+- The questions live in one file, `site/forms-config.js`. The pages draw themselves from it (`site/form-kit.js`), and the server (`submit-form.mjs`) checks the answers with the same rules. Rewording a question there is safe. A new question also needs a column in its Airtable table and a line in `FORM_TABLES` (`netlify/lib/airtable.mjs`); the checks (`npm test`) fail if one is missing. A choice must be spelled exactly as the option in Airtable, unless `values` in `FORM_TABLES` translates it.
+- A follow-up can be one question or a whole part of the form (`show`); answers to questions that stay hidden are dropped.
+- Closing dates: `closes` on each form in `forms-config.js` (proposals and studio offers: 24 Dec; the others: none set yet, so they stay open).
+- Photos go through `apply-photo.mjs`, shrunk to WebP in the browser first (`site/photo-shrink.js`): host photo and 4–10 workshop photos (proposals), 2–10 of the space (studio offers, and proposals with a space), 1–8 of the project (nominations), the speaker's photo.
+- The map is Leaflet (loaded from jsDelivr, checked against a fixed fingerprint) with OpenStreetMap tiles, only on pages with a map question; `netlify.toml` allows both, and allows "use my location" on our own pages.
 
 ## Residencies picked later (early bird)
 
