@@ -1,10 +1,11 @@
 /* Who sent which form, so they can log in (with that email) and see or change their answers
-   until the form closes.
+   until the form closes, or until the team lists it (lockedWhy).
    Blobs: apply/<ref> holds each answer (submit-form.mjs writes it: form, email, the cleaned
    answers, photo counts); subs/<email> lists that email's references, newest last. */
 import FORMS from '../../site/forms-config.js';
 import { getJSON, setJSON, takeLock, dropLock } from './store.mjs';
 import { todayIST } from './forms.mjs';
+import { configured, listedWhy, FORM_TABLES } from './airtable.mjs';
 
 function key(email) { return 'subs/' + String(email || '').trim().toLowerCase(); }
 
@@ -32,14 +33,30 @@ export async function ownSub(email, ref) {
   return a;
 }
 
+/* the answer's Airtable rows: its own, and the Space offers row a proposal made (if any) */
+export function rowsOf(a) {
+  var out = [{ form: a.form, rec: a.recordId }], also = FORM_TABLES[a.form] && FORM_TABLES[a.form].also;
+  if (also) Object.keys(FORM_TABLES[also.form].photos || {}).forEach(function (k) {
+    var r = a.records && a.records[k];
+    if (r && r !== a.recordId && !out.some(function (x) { return x.rec === r; })) out.push({ form: also.form, rec: r });
+  });
+  return out;
+}
+/* '' while the person may still change it; else why not (the team has listed it). Throws if
+   Airtable can't be asked. */
+export async function lockedWhy(a) { return configured() ? listedWhy(rowsOf(a)) : ''; }
+
 /* the list My pass shows: what each answer is, when it was sent / changed, until when it can be changed */
 export async function listSubs(email) {
   var list = (await getJSON(key(email))) || [], out = [];
   for (var i = list.length - 1; i >= 0; i--) {
     var a = await getJSON('apply/' + list[i].ref), f = a && FORMS.forms[a.form];
     if (!f) continue;
+    var open = formOpen(a.form), locked = '';
+    /* listed by the team: shown as SEE ANSWERS (if Airtable can't be asked, the form page asks again) */
+    if (open) { try { locked = await lockedWhy(a); } catch (e) { locked = ''; } }
     out.push({ ref: a.id, form: a.form, noun: f.noun, name: f.named ? String((a.data || {})[f.named] || '') : '', at: a.at, edited: a.edited || null,
-      closes: f.closes || null, open: formOpen(a.form) });
+      closes: f.closes || null, open: open && !locked, locked: locked || null });
   }
   return out;
 }

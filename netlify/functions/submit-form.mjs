@@ -17,17 +17,22 @@
    Changing answers: POST ?form=<key>&edit=<reference>, logged in (My pass) with the email the
    form was sent from, while the form is open. The email can't change; photos already sent stay
    (photos.<kind> is the new total, so more can be added, never fewer). The Airtable row gets
-   the new answers and the time in Edited. */
+   the new answers and the time in Edited.
+   Not once the team has listed it (a proposal or space linked to a Live residency, a speaker
+   linked to Live speakers, a nomination shown on the website): 409.
+   A proposal that no longer offers its space (Yes → No / Not sure): its Space offers row gets
+   Status "Withdrawn by host" (kept, so the history is there) and the admins get an email;
+   offering it again later puts it back to New. */
 import crypto from 'node:crypto';
 import FORMS from '../../site/forms-config.js';
 import { json } from '../lib/core.mjs';
 import { setJSON } from '../lib/store.mjs';
 import { secret, readSession } from '../lib/passes.mjs';
-import { configured, pushForm, FORM_TABLES } from '../lib/airtable.mjs';
-import { sendFormEmail, mailReady } from '../lib/notify.mjs';
+import { configured, pushForm, FORM_TABLES, withdrawSpace } from '../lib/airtable.mjs';
+import { sendFormEmail, mailReady, sendAlert } from '../lib/notify.mjs';
 import { limited } from '../lib/limit.mjs';
 import { uploadSig, todayIST } from '../lib/forms.mjs';
-import { addSub, ownSub } from '../lib/submissions.mjs';
+import { addSub, ownSub, lockedWhy } from '../lib/submissions.mjs';
 
 export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
@@ -70,14 +75,28 @@ async function save(key, ref, at, c, records, edited, a) {
   var recordId = await pushForm(key, ref, at, c.data, c.photos, null, edited);
   Object.keys(X.photos || {}).forEach(function (k) { records[k] = recordId; });
   var also = X.also;
+  var kinds = Object.keys(also ? FORM_TABLES[also.form].photos || {} : {});
+  var hadRow = !!(a && a.records && kinds.some(function (k) { return a.records[k] && a.records[k] !== a.recordId; }));
   if (also && also.when.in.indexOf(c.data[also.when.k]) >= 0) {
     var d2 = Object.assign({}, c.data, also.fixed), extra = {};
     Object.keys(also.as).forEach(function (k) { d2[k] = c.data[also.as[k]]; });
     extra[also.link] = [recordId];
-    /* a space first added while editing is a new row: give it a status and time like any other */
-    var fresh = edited && !(a && a.records && Object.keys(FORM_TABLES[also.form].photos || {}).some(function (k) { return a.records[k] && a.records[k] !== a.recordId; }));
-    var r2 = await pushForm(also.form, ref, at, d2, c.photos, extra, fresh ? null : edited);
-    Object.keys(FORM_TABLES[also.form].photos || {}).forEach(function (k) { records[k] = r2; });
+    /* a space first added while editing, or offered again after being withdrawn, starts as New */
+    var fresh = edited && (!hadRow || a.spaceWithdrawn);
+    var r2 = await pushForm(also.form, ref, fresh ? edited : at, d2, c.photos, extra, fresh ? null : edited);
+    kinds.forEach(function (k) { records[k] = r2; });
+    if (a) a.spaceWithdrawn = false;
+  } else if (also && edited && hadRow && !a.spaceWithdrawn) {
+    /* the space isn't offered any more: mark its row so nobody plans anything there */
+    var marked = true;
+    try { await withdrawSpace(ref, edited); }
+    catch (e) { marked = false; console.error('Marking space ' + ref + ' withdrawn failed: ' + e.message); }
+    a.spaceWithdrawn = true;
+    try {
+      await sendAlert('Space withdrawn: ' + ref, 'The Studio Experiment proposal ' + ref + ' no longer offers its space. ' + (marked
+        ? 'Its row in Space offers is now "Withdrawn by host". Don\'t plan anything there.'
+        : 'The website couldn\'t mark its row in Space offers (Offer ID ' + ref + '): set its Status to "Withdrawn by host" by hand, and don\'t plan anything there.'));
+    } catch (e) { console.error('Withdrawn-space alert failed for ' + ref); }
   }
   return recordId;
 }
@@ -88,6 +107,11 @@ async function edit(req, key, f, ref, b) {
   if (!s) return json(401, { ok: false, message: 'Log in on My pass with the email you sent this from, then try again.' });
   var a = await ownSub(s.email, ref);
   if (!a || a.form !== key) return json(404, { ok: false, message: 'We couldn\'t find this answer under your email.' });
+  /* listed by the team: no more changes (asked fresh from Airtable; if it can't answer, nothing is saved) */
+  var why;
+  try { why = await lockedWhy(a); }
+  catch (e) { console.error('Listed check failed for ' + ref + ': ' + e.message); return json(503, { ok: false, message: 'We couldn\'t save your changes just now. Wait a minute and press Save again.' }); }
+  if (why) return json(409, { ok: false, locked: why, message: 'This can\'t be changed any more: ' + why + '. To change something, write to us.' });
   /* the email stays; photos already sent can't be taken back */
   b.email = a.email;
   var ph = b.photos && typeof b.photos === 'object' ? b.photos : {}, had = a.expect || {};
@@ -102,6 +126,6 @@ async function edit(req, key, f, ref, b) {
     return json(503, { ok: false, message: 'We couldn\'t save your changes just now. Wait a minute and press Save again.' });
   }
   var got = Object.assign({}, a.got || {}); Object.keys(c.photos).forEach(function (k) { if (got[k] == null) got[k] = 0; });
-  await setJSON('apply/' + ref, Object.assign({}, a, { data: c.data, edited: at, records: records, expect: c.photos, got: got }));
+  await setJSON('apply/' + ref, Object.assign({}, a, { data: c.data, edited: at, records: records, expect: c.photos, got: got, spaceWithdrawn: !!a.spaceWithdrawn }));
   return json(200, { ok: true, id: ref, edited: at, upload: added ? sig(ref) : null });
 }

@@ -13,10 +13,16 @@ globalThis.__MBC_STORE = {
   list: async function (o) { return { blobs: [...mem.keys()].filter(function (k) { return k.indexOf(o.prefix) === 0; }).map(function (k) { return { key: k }; }) }; }
 };
 /* Airtable rows, upserted on the Ref column like the real thing (fieldsToMergeOn) */
-var rows = [], mails = [];
+var rows = [], mails = [], down = false, appId, APPDATA, WITHSPACE;
+process.env.MBC_ADMIN = 'admin@example.com';
 globalThis.__MBC_MAIL = async function (m) { mails.push(m); };
 globalThis.fetch = async function (url, opt) {
   if (url.indexOf('https://content.airtable.com/') === 0) return new Response('{}', { status: 200 });
+  if (url.indexOf('https://api.airtable.com/') === 0 && down) return new Response('{}', { status: 503 });
+  if (url.indexOf('https://api.airtable.com/') === 0 && !(opt && opt.body)) {   /* one row, by its id */
+    var rec = url.split('/')[6].split('?')[0], hit = rows.filter(function (x) { return x.id === rec; })[0];
+    return hit ? new Response(JSON.stringify({ id: hit.id, fields: hit.fields }), { status: 200 }) : new Response('{}', { status: 404 });
+  }
   if (url.indexOf('https://api.airtable.com/') === 0) {
     var body = JSON.parse(opt.body), table = url.split('/')[5].split('?')[0], on = (body.performUpsert || {}).fieldsToMergeOn || [];
     return new Response(JSON.stringify({ records: body.records.map(function (r) {
@@ -134,11 +140,13 @@ await t('a proposal that gains a space while being changed gets a new, linked Sp
     ranBefore: 'No, it’s new', fixed: '20000', perHead: '1500', seats: '10', outcome: 'A woven, working circuit of their own.', space: 'No, I need one',
     photos: { host: 1 }, consent: true, website: '' };
   var r = await call('apply', APP); assert.equal(r.status, 200, JSON.stringify(r.body));
-  var id = r.body.id, spaceRows = function () { return rows.filter(function (x) { return x.table === FT.host.id && x.fields[FT.host.ref] === id; }); };
+  var id = appId = r.body.id; APPDATA = APP;
+  var spaceRows = function () { return rows.filter(function (x) { return x.table === FT.host.id && x.fields[FT.host.ref] === id; }); };
   assert.equal(spaceRows().length, 0);
   var withSpace = Object.assign({}, APP, { space: 'Yes', spaceName: 'The Mango Shed', spaceDesc: 'A tin-roofed shed with long tables, good daylight and power points along one wall.',
     capacity: '12', place: { lat: 15.61, lng: 73.85, link: '' }, address: 'Near the church, Moira', facilities: ['Wi-Fi'], equipment: 'Tables, chairs, two sewing machines.',
     photos: { host: 1, space: 2 } });
+  WITHSPACE = withSpace;
   var e = await call('apply', withSpace, { edit: id, as: 'rhea@example.com' });
   assert.equal(e.status, 200, JSON.stringify(e.body)); assert.ok(e.body.upload);
   assert.equal(spaceRows().length, 1);
@@ -149,6 +157,70 @@ await t('a proposal that gains a space while being changed gets a new, linked Sp
   var e2 = await call('apply', Object.assign({}, withSpace, { spaceName: 'The Mango Shed (back room)' }), { edit: id, as: 'rhea@example.com' });
   assert.equal(e2.status, 200); assert.equal(spaceRows().length, 1);
   assert.equal(S.fields[FT.host.cols.spaceName], 'The Mango Shed (back room)'); assert.ok(S.fields[FT.host.edited]);
+});
+
+/* ---------- the team has listed it: no more changes ---------- */
+var NL = (await import('../lib/airtable.mjs')).LISTED;
+
+await t('a nomination shown on the website can be seen but not changed; unticked, it can again', async function () {
+  var R = row('nominate', ref); R.fields[NL.nominate.col] = true;
+  var r = await call('nominate', nom({ name: 'Changed after listing' }), { edit: ref, as: 'asha@example.com' });
+  assert.equal(r.status, 409); assert.match(r.body.message, /Maker Awards page/); assert.ok(r.body.locked);
+  assert.equal(R.fields[FT.nominate.cols.name], 'Solar fish dryer', 'nothing written');
+  var m = await mine(ref, 'asha@example.com');
+  assert.equal(m.status, 200); assert.equal(m.body.open, false); assert.match(m.body.locked, /Maker Awards page/);
+  var l = (await SUBS.listSubs('asha@example.com'))[0]; assert.equal(l.open, false); assert.ok(l.locked);
+  R.fields[NL.nominate.col] = false;
+  assert.equal((await mine(ref, 'asha@example.com')).body.open, true);
+});
+
+await t('if Airtable can\'t say whether it\'s listed, nothing is saved', async function () {
+  down = true;
+  try {
+    var r = await call('nominate', nom({ name: 'While Airtable was down' }), { edit: ref, as: 'asha@example.com' });
+    var m = await mine(ref, 'asha@example.com');
+  } finally { down = false; }
+  assert.equal(r.status, 503); assert.equal(m.status, 502, 'not 503: the form page treats 503 as "no server, preview"');
+  assert.equal(row('nominate', ref).fields[FT.nominate.cols.name], 'Solar fish dryer');
+});
+
+await t('a proposal that drops its space: the Space offers row is marked "Withdrawn by host" and the admins hear', async function () {
+  var S = rows.filter(function (x) { return x.table === FT.host.id && x.fields[FT.host.ref] === appId; })[0];
+  S.fields[FT.host.status] = 'Talking';
+  var before = mails.length;
+  var r = await call('apply', Object.assign({}, APPDATA, { photos: { host: 1 } }), { edit: appId, as: 'rhea@example.com' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(S.fields[FT.host.status], 'Withdrawn by host'); assert.ok(S.fields[FT.host.edited]);
+  assert.equal(S.fields[FT.host.cols.spaceName], 'The Mango Shed (back room)', 'the row is kept as it was, for the record');
+  assert.equal(row('apply', appId).fields[FT.apply.cols.space], 'No', 'the proposal says no space');
+  var alert = mails.slice(before).filter(function (m) { return /admin@example\.com/.test(m.to); })[0];
+  assert.ok(alert, 'admins emailed'); assert.match(alert.subject, new RegExp(appId));
+  assert.equal(JSON.parse(mem.get('apply/' + appId)).spaceWithdrawn, true);
+  /* saving again without the space doesn't email again */
+  var n = mails.length;
+  assert.equal((await call('apply', Object.assign({}, APPDATA, { photos: { host: 1 } }), { edit: appId, as: 'rhea@example.com' })).status, 200);
+  assert.equal(mails.length, n);
+});
+
+await t('offering the space again puts the same row back to New', async function () {
+  var r = await call('apply', WITHSPACE, { edit: appId, as: 'rhea@example.com' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  var S = rows.filter(function (x) { return x.table === FT.host.id && x.fields[FT.host.ref] === appId; });
+  assert.equal(S.length, 1, 'still one row'); assert.equal(S[0].fields[FT.host.status], 'New');
+  assert.equal(JSON.parse(mem.get('apply/' + appId)).spaceWithdrawn, false);
+});
+
+await t('a proposal whose space is a Live residency\'s studio, or that became one, is locked', async function () {
+  var S = rows.filter(function (x) { return x.table === FT.host.id && x.fields[FT.host.ref] === appId; })[0];
+  S.fields[NL.host.col] = ['recLIVE1'];
+  var r = await call('apply', Object.assign({}, APPDATA, { photos: { host: 1 } }), { edit: appId, as: 'rhea@example.com' });
+  assert.equal(r.status, 409, 'can\'t drop a space the team has scheduled'); assert.match(r.body.message, /studio/);
+  assert.equal(S.fields[FT.host.status], 'New');
+  S.fields[NL.host.col] = [];
+  row('apply', appId).fields[NL.apply.col] = ['recLIVE2'];
+  var r2 = await call('apply', WITHSPACE, { edit: appId, as: 'rhea@example.com' });
+  assert.equal(r2.status, 409); assert.match(r2.body.message, /Studio Experiment/);
+  assert.equal((await mine(appId, 'rhea@example.com')).body.open, false);
 });
 
 console.log('\n' + ok + ' checks passed');

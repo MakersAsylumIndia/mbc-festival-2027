@@ -298,6 +298,11 @@
     $$('[data-addlink], [data-locate], [data-unpin], #send, .agree', form).forEach(function (b) { b.hidden = true; });
     FIELDS.filter(function (x) { return x.t === 'photos'; }).forEach(drawPhotos);
   }
+  /* the team has listed it (a Studio Experiment, a studio, a speaker, a nominee on the website) */
+  function lockedText(ref, why, when) {
+    return '<p><b>Your answers</b> · reference <code>' + esc(ref) + '</code>' + (when ? ' · ' + esc(when) : '') + '.</p><p>Good news: ' + esc(why) +
+      ', so the answers can’t be changed here any more. Need to fix something? <a href="contact.html">Write to us</a> with your reference. <a href="pass.html#forms">Back to My pass</a></p>';
+  }
   if (EDIT) {
     form.hidden = false; $('#send').disabled = true;
     fetch(FN + 'my-form?ref=' + encodeURIComponent(EDIT), { headers: { Accept: 'application/json' } }).then(function (r) {
@@ -310,6 +315,7 @@
         FIELDS.forEach(function (x) { if (x.t === 'photos' && x.req) had[x.kind] = x.min || 1; });
         var d0 = null; try { d0 = JSON.parse(localStorage.getItem('mbc-form-' + KEY) || 'null'); } catch (e) {}
         b = { ok: true, ref: EDIT, data: d0 || {}, at: new Date().toISOString(), closes: F.closes, open: !F.closes || today <= F.closes };
+        if (/[?&]locked/.test(location.search)) { b.open = false; b.locked = 'the team has listed it'; }   /* preview the locked view */
       } else if (r.status !== 200) {
         form.querySelector('.agree').hidden = true; $('#send').hidden = true;
         $$('.blk', form).forEach(function (s) { s.hidden = true; });
@@ -328,6 +334,9 @@
         $('#send').disabled = false;
         editBar('<p><b>Your answers</b> · reference <code>' + esc(b.ref) + '</code> · ' + esc(when) + '.</p><p>Change anything and press Save changes' +
           (b.closes ? ', until ' + esc(dmy(b.closes)) : '') + '. Photos you’ve sent stay; you can add more. <a href="pass.html#forms">Back to My pass</a></p>');
+      } else if (b.locked) {
+        lock();
+        editBar(lockedText(b.ref, b.locked, when));
       } else {
         lock();
         editBar('<p><b>Your answers</b> · reference <code>' + esc(b.ref) + '</code> · ' + esc(when) + '.</p><p>This form closed on ' + esc(dmy(b.closes)) +
@@ -381,6 +390,10 @@
       if (r.status === 0 && !demo) { demo = true; $('#prev').hidden = false; return post(body); }
       return r;
     }).then(function (r) {
+      if (r.status === 409 && EDIT && r.body.locked) {   /* listed by the team while the page was open */
+        $('#prog').hidden = true; btn.textContent = 'SAVE CHANGES'; lock();
+        editBar(lockedText(EDIT, r.body.locked)); $('#editbar').scrollIntoView({ block: 'start' }); return;
+      }
       if (r.status !== 200) {
         btn.disabled = false; btn.textContent = EDIT ? 'SAVE CHANGES' : F.page.send; $('#prog').hidden = true;
         showErrors(r.body.errors || [r.body.message || 'Something went wrong. Press Send again.']); return;

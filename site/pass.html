@@ -197,7 +197,7 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
       <!-- forms they sent from the website (proposals, nominations, talks, volunteering, partners) -->
       <div class="mod" id="forms" hidden>
         <h2>Your forms</h2>
-        <p>What you've sent us from the website. Open one to see your answers; you can change them until the form closes.</p>
+        <p>What you've sent us from the website. Open one to see your answers; you can change them until the form closes, or until the team takes yours forward (lists it on the website or makes it a Studio Experiment).</p>
         <ul class="tks" id="formList"></ul>
       </div>
       <p class="note" data-demo hidden>PREVIEW: this is sample data. <button class="lnk" type="button" id="flip"></button> · <a href="team.html">See the team scanner</a></p>
@@ -344,7 +344,7 @@ document.getElementById('theme').addEventListener('click', function () {
     $('#teamBar').hidden = !me.team;
     var forms = me.forms || [], formsOnly = !me.passes.length && !me.orders.length && forms.length;
     $('#title').textContent = formsOnly ? 'My forms' : me.passes.length > 1 ? 'My passes' : 'My pass';
-    $('#lede').textContent = formsOnly ? 'What you\'ve sent us from the website. Change your answers until each form closes.' : 'Your pass and its QR code. Show the QR code to the MBC team at meals, activities and The Festival.';
+    $('#lede').textContent = formsOnly ? 'What you\'ve sent us from the website. Change your answers until each form closes, or until the team takes it forward.' : 'Your pass and its QR code. Show the QR code to the MBC team at meals, activities and The Festival.';
     $('#passes').innerHTML = me.passes.length ? me.passes.map(passCard).join('') : formsOnly ? '' :
       '<div class="empty">' + (me.orders.length ? 'There\'s no pass on this email: you booked for other people. Each of them gets a pass email and claims their own QR code.' : 'There\'s no pass on this email.') + ' <a href="tickets.html" style="text-decoration:underline">Get tickets</a></div>';
     $('#forms').hidden = !forms.length;
@@ -476,7 +476,7 @@ document.getElementById('theme').addEventListener('click', function () {
     return '<li class="tkt"><div class="tkt-h"><b>' + esc(x.noun) + '</b><code>' + esc(x.ref) + '</code></div><dl>' +
       (x.name ? '<dt>' + (x.form === 'volunteer' ? 'AREA' : 'TITLE') + '</dt><dd>' + esc(x.name) + '</dd>' : '') +
       '<dt>SENT</dt><dd>' + esc(when.replace(/^Sent /, '')) + '</dd>' +
-      '<dt>CHANGES</dt><dd class="' + (x.open ? 'st-open' : 'lockd') + '">' + (x.open ? (x.closes ? 'Open until ' + esc(fmtDate(x.closes)) : 'Open') : 'Closed on ' + esc(fmtDate(x.closes))) + '</dd></dl>' +
+      '<dt>CHANGES</dt><dd class="' + (x.open ? 'st-open' : 'lockd') + '">' + (x.open ? (x.closes ? 'Open until ' + esc(fmtDate(x.closes)) : 'Open') : x.locked ? 'Locked: ' + esc(x.locked) : 'Closed on ' + esc(fmtDate(x.closes))) + '</dd></dl>' +
       '<div class="acts"><a class="btn sm' + (x.open ? ' y' : '') + '" href="' + esc(x.form) + '.html?edit=' + encodeURIComponent(x.ref) + '">' + (x.open ? 'SEE + CHANGE' : 'SEE ANSWERS') + '</a></div></li>';
   }
   function fmtDate(d) { var p = String(d || '').split('-'), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return p.length === 3 ? +p[2] + ' ' + m[+p[1] - 1] + ' ' + p[0] : d; }
@@ -565,7 +565,7 @@ document.getElementById('theme').addEventListener('click', function () {
       var pick = DEMO.picked ? null : { soft: '2026-12-21', by: '2026-12-23', open: !/closed/.test(location.search), grace: /grace/.test(location.search), studios: DEMO.studios.map(function (x, i) { return { n: i + 1, label: x[0], left: x[1] }; }) };
       var forms = [
         { ref: 'NOM-3F9A21C0', form: 'nominate', noun: 'Maker Awards nomination', name: 'Solar dryer for fish', at: '2026-12-02T09:10:00Z', edited: '2026-12-05T17:40:00Z', closes: '2027-01-11', open: true },
-        { ref: 'SPK-77B0E5D2', form: 'speak', noun: 'Talk proposal', name: 'Repair as a public service', at: '2026-11-28T11:00:00Z', edited: null, closes: '2027-01-03', open: true },
+        { ref: 'SPK-77B0E5D2', form: 'speak', noun: 'Talk proposal', name: 'Repair as a public service', at: '2026-11-28T11:00:00Z', edited: null, closes: '2027-01-03', open: false, locked: 'the team has added you to the speakers' },
         { ref: 'APP-0C1D2E3F', form: 'apply', noun: 'Studio Experiment proposal', name: 'Soft circuits on handloom', at: '2026-11-20T08:00:00Z', edited: null, closes: '2026-12-04', open: false }];
       if (/forms/.test(location.search)) return { email: DEMO.email || 'nina@example.com', team: false, whatsapp: false, passes: [], orders: [], pick: null, forms: forms };
       return DEMO.role === 'buyer'

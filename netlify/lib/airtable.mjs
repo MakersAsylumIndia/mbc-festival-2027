@@ -221,6 +221,43 @@ export async function pushForm(key, ref, at, data, photos, extra, edited) {
   return (await upsert(X.id, [X.ref], [f]))[0].id;
 }
 
+/* Once the team has listed an answer, the person can't change it any more (submit-form ?edit=,
+   my-form): a proposal or a space linked from a row in Live residencies (Application / Studio),
+   a speaker application linked from Live speakers, a nomination ticked "Show on website".
+   Columns on the form's own row, read fresh from Airtable each time (a link can be added at
+   any moment). */
+export var LISTED = {
+  apply:    { col: 'fldvWXFwwjyXXUxbR', why: 'the team has made it into a Studio Experiment' },
+  host:     { col: 'fldz0haSANnOKPM60', why: 'the team has made it the studio of a Studio Experiment' },
+  speak:    { col: 'fldh9Dpq10zpEXu6S', why: 'the team has added you to the speakers' },
+  nominate: { col: 'fldJj4CUzOajXeSPT', why: 'the team has listed it on the Maker Awards page' }
+};
+async function oneRow(table, rec) {
+  var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table + '/' + rec + '?returnFieldsByFieldId=true',
+    { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
+  if (r.status === 404) return null;   /* the team deleted the row */
+  if (!r.ok) throw new Error('Airtable ' + r.status);
+  return (await r.json()).fields || {};
+}
+/* rows: [{ form, rec }] (the answer's row, and its Space offers row if it has one).
+   → '' (still changeable) or why it's locked. Throws if Airtable can't be asked. */
+export async function listedWhy(rows) {
+  for (var i = 0; i < rows.length; i++) {
+    var L = LISTED[rows[i].form]; if (!L || !rows[i].rec) continue;
+    var f = await oneRow(FORM_TABLES[rows[i].form].id, rows[i].rec), v = f && f[L.col];
+    if (v === true || (Array.isArray(v) && v.length)) return L.why;
+  }
+  return '';
+}
+/* a proposal no longer offers its space: the Space offers row stays (for the record) but is
+   marked so nobody plans anything there */
+export var WITHDRAWN = 'Withdrawn by host';
+export async function withdrawSpace(ref, edited) {
+  var S = FORM_TABLES.host, f = {};
+  f[S.ref] = ref; f[S.status] = WITHDRAWN; f[S.edited] = edited;
+  return (await upsert(S.id, [S.ref], [f]))[0].id;
+}
+
 /* one photo straight into the row's attachment field (Airtable keeps it; up to 5 MB).
    kind: any photos kind in FORM_TABLES (host / work: Residency applications, space: Space
    offers, project: Award nominations, speaker: Speaker applications) */
