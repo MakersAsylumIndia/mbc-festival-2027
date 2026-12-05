@@ -69,7 +69,7 @@ export function siteUrl() { return (process.env.SITE_URL || process.env.URL || '
 export function claimLink(id) { return siteUrl() + '/pass.html?c=' + encodeURIComponent(claimToken(id)); }
 
 /* ---------- which days and checkpoints a pass covers ---------- */
-export function daysFor(p) { return p.kind === 'day' ? (TICKETS.festivalDays[p.day] || []) : TICKETS.days.slice(); }
+export function daysFor(p) { return p.kind === 'day' ? (TICKETS.festivalDays[p.day] || []) : p.kind === 'role' ? (p.days || []).slice() : TICKETS.days.slice(); }
 export function point(id) { return TICKETS.checkpoints.filter(function (c) { return c.id === id; })[0] || null; }
 
 /* ---------- called once when an order is paid ---------- */
@@ -98,7 +98,7 @@ export async function savePasses(orderId, rec) {
   await addToPerson(rec.buyer.email, { buyer: orderId, whatsapp: !!rec.updates });
   return flags;
 }
-async function addToPerson(email, add) {
+export async function addToPerson(email, add) {
   var key = 'person/' + String(email).toLowerCase(), p = (await getJSON(key)) || { passes: [], buyerOf: [] };
   if (add.pass && p.passes.indexOf(add.pass) < 0) p.passes.push(add.pass);
   if (add.buyer && p.buyerOf.indexOf(add.buyer) < 0) p.buyerOf.push(add.buyer);

@@ -10,7 +10,7 @@ import QRCode from 'qrcode';
 import { TICKETS, expName } from './core.mjs';
 import { getJSON, setJSON, remove, loadResidencies } from './store.mjs';
 import { qrText, getPerson, setPerson, point, daysFor, todayIST, imageLink } from './passes.mjs';
-import { label, sendPassEmail, sendPassWhatsApp } from './notify.mjs';
+import { label, niceDays, sendPassEmail, sendPassWhatsApp } from './notify.mjs';
 import { pushClaim } from './airtable.mjs';
 import { studios, pickOpen, pickGrace } from './residency.mjs';
 import { listSubs } from './submissions.mjs';
@@ -46,6 +46,7 @@ async function todayUse(p) {
 async function card(p, withQr) {
   var c = { id: p.id, kind: p.kind, name: p.name, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay,
     experiment: (p.expN && expName(TICKETS.experiments[p.expN - 1])) || p.experiment || '', day: p.day ? DAY[p.day] : '', test: !!p.test, claimedAt: p.claimedAt };
+  if (p.kind === 'role') { c.roles = p.roles || []; c.daysText = niceDays(p.days); c.experiment = ''; }
   if (p.void) { c.cancelled = p.void.at; return c; }   /* cancelled and refunded: no QR code */
   if (withQr) { c.qr = await QRCode.toString(qrText(p.id), { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }); c.today = await todayUse(p); }
   return c;

@@ -155,7 +155,7 @@ export async function pushCheckin(pass, day, point, use) {
   if (!configured()) return;
   var K = T.checkins, f = {};
   f[K.key] = pass.id + ' · ' + (point.once ? 'event' : day) + ' · ' + point.id; f[K.pass] = pass.id; f[K.name] = pass.name;
-  f[K.kind] = { resident: 'Resident', child: 'Child', day: 'Day pass' }[pass.kind]; f[K.ref] = pass.ref;
+  f[K.kind] = { resident: 'Resident', child: 'Child', day: 'Day pass', role: 'Role pass' }[pass.kind]; f[K.ref] = pass.ref;
   f[K.point] = point.label; f[K.day] = day; f[K.at] = use.at; f[K.by] = use.by;
   f[K.cover] = use.paid ? 'Paid on the spot' : point.meal ? 'Meal pass' : 'Pass';
   if (use.paid) { f[K.paid] = use.paid.amount; f[K.method] = use.paid.method === 'cash' ? 'Cash' : 'UPI'; }
@@ -184,7 +184,8 @@ export var FORM_TABLES = {
       facilities: S.facilities, equipment: S.equipment, contact: S.contact, role: S.role, email: S.email, phone: S.phone } },
   nominate: { id: 'tblQGiVOpJ1EexxpN', ref: 'fldaloVqjiWo0JE1m', status: 'fldUYx08uLX3jRDS6', at: 'fld9b0pXBKaIM8Rb2', expected: 'fldLiZBc1ujmDKNAs', edited: 'fldDp0MCpQUoGVWyF',
     photos: { project: 'fldbF1pKuMHAqnTIh' },
-    cols: { category: 'fldbLvHk17W9J5BK4', by: 'fldLtRghvAugrndYm', email: 'fld5LFBKMVxzUIjjq', phone: 'fldTW91I6dBijIMHS', own: 'fldcgN3NSIn3x5Dt3', name: 'fldWGUHmZ2QqWXom7', makers: 'fldSGOV6YuuAus3LU',
+    cols: { category: 'fldbLvHk17W9J5BK4', by: 'fldLtRghvAugrndYm', email: 'fld5LFBKMVxzUIjjq', phone: 'fldTW91I6dBijIMHS', own: 'fldcgN3NSIn3x5Dt3', name: 'fldWGUHmZ2QqWXom7',
+      nomName: 'fldAm54APMx5QNXIV', nomEmail: 'fldtgty16PSMRRiwU', nomPhone: 'fldaKeBg5fg2qG6l4', makers: 'fldSGOV6YuuAus3LU',
       desc: 'fldE8QhSfXExDzwYn', problem: 'flda37Brofe3l0I6c', open: 'fldXUllTHgrUQhy3i', source: 'fldDrwD1WbzQu2Fzc', link: 'fldGKQVtx86YguACa', stage: 'fld0U0p8biUUXDmKk', impact: 'fldNyQWzVDvoU1ISy' } },
   speak: { id: 'tblIOYScBQUuapMCs', ref: 'flddep40a429048TF', status: 'fldu5T0Upg7VnjvUk', at: 'fldEUn3T1yKsBGdhA', expected: 'fldiN5sSEDfisMh1q', edited: 'fldexblKHS6HwQKCf',
     photos: { speaker: 'fldiWfCUxgZ66eMYZ' },
@@ -351,6 +352,76 @@ export async function lineupRows() {
       photo: photos(f[L.photo]), links: text(f[L.links]) });
   });
   return out;
+}
+
+/* ---------- Role passes: free passes for the people the team selected ----------
+   rolepasses.mjs decides who gets one; these read the tables and write the "Role passes" rows. */
+var RP = { id: 'tblhmn2pxwDCpf51N', name: 'fldUXStnAYyc5eeSV', email: 'fldxDN814PVNymK1W', phone: 'fldUXNJUbhxgGscB0', role: 'fldFcDi4ktHJgSmba',
+  status: 'fldyqbmrKw2R3gBsj', by: 'flduav8gERNtmwfHq', for: 'fldgzjgcF6nUcCL8p', talkDay: 'fldFG0awUVfa3QGsT', days: 'fldjRzxAMDVmvI4z9',
+  pass: 'fldXENThgzHd9Vfsm', sent: 'fldvskgBKDFFtEn60', key: 'fldrReoFfaTQAisf7', exps: 'fldCtMDJyDvcRncp7' };
+export var ROLES = { host: 'Studio Experiment host', space: 'Space host', speaker: 'Speaker', volunteer: 'Volunteer', nominee: 'Award nominee' };
+var LIVE_LINKS = { app: 'fld6ZMajA68vEyqtK', studio: 'fldx48ZCpdTEKuW9V' }, SPK_APP = 'fldUD4DsdGuks7JZW';
+var NOM_CONTACT = { own: 'fldcgN3NSIn3x5Dt3', name: 'fldAm54APMx5QNXIV', email: 'fldtgty16PSMRRiwU', phone: 'fldaKeBg5fg2qG6l4' };
+function byId(rows) { var o = {}; rows.forEach(function (x) { o[x.id] = x.fields || {}; }); return o; }
+function links(v) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; }
+/* Everything in one go, so a table that can't be read stops the whole sync (nobody loses a pass
+   because of a hiccup). → { people: [{ key, role, name, email, phone, for, talkDay, exps }],
+   rows: the Role passes rows, nOf: Live residencies record → its number } */
+export async function rolePassData() {
+  var L = T.live, P = T.speakers, V = FORM_TABLES.volunteer, SP = FORM_TABLES.speak, N = NOMS, C = NOM_CONTACT, people = [], nOf = {};
+  var live = await allRows(L.id), apps = byId(await allRows(A.id)), spaces = byId(await allRows(S.id));
+  live.forEach(function (x) {
+    var f = x.fields || {}; if (+f[L.n] >= 1) nOf[x.id] = +f[L.n];
+    if (text(f[L.status]) !== 'Live') return;
+    var what = text(f[L.name]).trim();
+    links(f[LIVE_LINKS.app]).forEach(function (r) { var a = apps[r]; if (!a) return;
+      people.push({ key: 'host/' + x.id + '/' + r, role: ROLES.host, name: text(a[A.name]).trim(), email: text(a[A.email]).trim(), phone: text(a[A.phone]), for: what, exps: [x.id] }); });
+    links(f[LIVE_LINKS.studio]).forEach(function (r) { var s = spaces[r]; if (!s || text(s[S.status]) === WITHDRAWN) return;
+      people.push({ key: 'space/' + x.id + '/' + r, role: ROLES.space, name: text(s[S.contact]).trim(), email: text(s[S.email]).trim(), phone: text(s[S.phone]),
+        for: (text(s[S.name]).trim() ? text(s[S.name]).trim() + ', for ' : '') + what, exps: [x.id] }); });
+  });
+  var spk = byId(await allRows(SP.id));
+  (await allRows(P.id)).forEach(function (x) {
+    var f = x.fields || {}; if (text(f[P.status]) !== 'Live') return;
+    links(f[SPK_APP]).forEach(function (r) { var a = spk[r]; if (!a) return;
+      people.push({ key: 'speaker/' + x.id + '/' + r, role: ROLES.speaker, name: text(a[SP.cols.name]).trim(), email: text(a[SP.cols.email]).trim(), phone: text(a[SP.cols.phone]),
+        for: text(f[P.title]).trim() || list(f[P.topicApp])[0] || text(a[SP.cols.topic]).trim(), talkDay: text(f[P.day]) }); });
+  });
+  (await allRows(N.id)).forEach(function (x) {
+    var f = x.fields || {}; if (f[N.show] !== true) return;
+    var mine = /^yes/i.test(text(f[C.own])), cols = FORM_TABLES.nominate.cols;
+    people.push({ key: 'nominee/' + x.id, role: ROLES.nominee, for: text(f[N.name]).trim(),
+      name: text(f[mine ? cols.by : C.name]).trim(), email: text(f[mine ? cols.email : C.email]).trim(), phone: text(f[mine ? cols.phone : C.phone]) });
+  });
+  (await allRows(V.id)).forEach(function (x) {
+    var f = x.fields || {}; if (text(f[V.status]) !== 'Confirmed') return;
+    people.push({ key: 'volunteer/' + x.id, role: ROLES.volunteer, for: '', name: text(f[V.cols.name]).trim(), email: text(f[V.cols.email]).trim(), phone: text(f[V.cols.phone]) });
+  });
+  var rows = (await allRows(RP.id)).map(function (x) {
+    var f = x.fields || {};
+    return { rec: x.id, key: text(f[RP.key]).trim(), role: text(f[RP.role]), status: text(f[RP.status]), name: text(f[RP.name]).trim(), email: text(f[RP.email]).trim(),
+      phone: text(f[RP.phone]), for: text(f[RP.for]), talkDay: text(f[RP.talkDay]), days: text(f[RP.days]), pass: text(f[RP.pass]), sent: text(f[RP.sent]), exps: links(f[RP.exps]) };
+  });
+  return { people: people, rows: rows, nOf: nOf };
+}
+/* rows: [{ rec? , ...the same names as rolePassData's rows }]; rec set = change that row, none = a new row. Returns the new rows' ids, in order. */
+var RP_COL = { key: RP.key, role: RP.role, status: RP.status, name: RP.name, email: RP.email, phone: RP.phone, for: RP.for, talkDay: RP.talkDay, days: RP.days, pass: RP.pass, sent: RP.sent, exps: RP.exps, by: RP.by };
+async function sendRows(method, recs) {
+  var out = [];
+  for (var i = 0; i < recs.length; i += 10) {
+    var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + RP.id, {
+      method: method, headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ typecast: true, returnFieldsByFieldId: true, records: recs.slice(i, i + 10) }) });
+    if (!r.ok) { var e = await r.json().catch(function () { return {}; }); throw new Error('Airtable ' + r.status + ' ' + String((e.error && (e.error.type || e.error)) || '').slice(0, 60)); }
+    out = out.concat((await r.json()).records.map(function (x) { return x.id; }));
+  }
+  return out;
+}
+function rpFields(o) { var f = {}; Object.keys(o).forEach(function (k) { if (RP_COL[k]) f[RP_COL[k]] = o[k] === '' ? null : o[k]; }); return f; }
+export async function writeRolePassRows(creates, updates) {
+  var ids = creates.length ? await sendRows('POST', creates.map(function (o) { return { fields: rpFields(o) }; })) : [];
+  if (updates.length) await sendRows('PATCH', updates.map(function (o) { return { id: o.rec, fields: rpFields(o) }; }));
+  return ids;
 }
 
 export async function liveSpeakerRows() {

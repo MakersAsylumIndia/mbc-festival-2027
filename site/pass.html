@@ -369,7 +369,7 @@ document.getElementById('theme').addEventListener('click', function () {
     var box = $('#agenda'), P = window.MBC_PROGRAMME;
     clearInterval(agTimer);
     var kinds = me.passes.filter(function (p) { return !p.cancelled; }).map(function (p) { return p.kind; });
-    var who = me.team ? 'team' : kinds.indexOf('resident') >= 0 || kinds.indexOf('child') >= 0 ? 'resident' : kinds.indexOf('day') >= 0 ? 'day' : '';
+    var who = me.team ? 'team' : kinds.indexOf('resident') >= 0 || kinds.indexOf('child') >= 0 || kinds.indexOf('role') >= 0 ? 'resident' : kinds.indexOf('day') >= 0 ? 'day' : '';
     if (!P || !who) { box.hidden = true; return; }
     /* a day-pass holder's own day(s) */
     var mine = {};
@@ -415,18 +415,22 @@ document.getElementById('theme').addEventListener('click', function () {
     }
   }
   function passCard(p) {
-    var kind = p.kind === 'resident' ? 'RESIDENT PASS' : p.kind === 'child' ? 'CHILD · FREE' : 'FESTIVAL DAY PASS';
+    var role = p.kind === 'role';   /* hosts, speakers, volunteers, award nominees: free, given by the team */
+    var kind = p.kind === 'resident' ? 'RESIDENT PASS' : p.kind === 'child' ? 'CHILD · FREE' : role ? ((p.roles || []).length === 1 ? p.roles[0].toUpperCase() + ' PASS' : 'ROLE PASS') + ' · FREE' : 'FESTIVAL DAY PASS';
     var rows = '';
+    if (role) rows += '<dt>ROLE</dt><dd>' + esc((p.roles || []).join(' + ')) + '</dd>';
     if (p.experiment) rows += '<dt>STUDIO</dt><dd>' + esc(p.experiment) + ' · locked</dd>';
     else if (p.kind === 'resident') rows += '<dt>STUDIO</dt><dd>Not chosen yet</dd>';
     if (p.day) rows += '<dt>DAY</dt><dd>' + esc(p.day) + '</dd>';
+    else if (role) rows += '<dt>DAYS</dt><dd>' + esc(p.daysText) + '</dd>';
     else rows += '<dt>DAYS</dt><dd>18–24 Jan 2027, The Festival included</dd>';
-    rows += '<dt>MEALS</dt><dd>' + (p.meal ? 'Meal pass: breakfast + lunch, every day' : 'No meal pass (pay at the counter)') + '</dd>';
+    rows += '<dt>MEALS</dt><dd>' + (role ? 'Meal pass: breakfast + lunch on these days' : p.meal ? 'Meal pass: breakfast + lunch, every day' : 'No meal pass (pay at the counter)') + '</dd>';
     if (p.stay) rows += '<dt>STAY</dt><dd>Founder bed, 7 nights</dd>';
-    rows += '<dt>BOOKING</dt><dd>' + esc(p.ref) + '</dd>';
+    if (!role) rows += '<dt>BOOKING</dt><dd>' + esc(p.ref) + '</dd>';
     if (p.cancelled) {   /* cancelled and refunded: no QR code */
       return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span> <span class="chip o">CANCELLED</span>' +
-        '<h3>' + esc(p.name) + '</h3><p class="sub">This pass was cancelled on ' + fmtDate(String(p.cancelled).slice(0, 10)) + ' and refunded, so it no longer works at the venue. Questions? Write to us with booking ' + esc(p.ref) + '.</p></div></article>';
+        '<h3>' + esc(p.name) + '</h3><p class="sub">' + (role ? 'This pass was cancelled on ' + fmtDate(String(p.cancelled).slice(0, 10)) + ', so it no longer works at the venue. Questions? Write to us.'
+          : 'This pass was cancelled on ' + fmtDate(String(p.cancelled).slice(0, 10)) + ' and refunded, so it no longer works at the venue. Questions? Write to us with booking ' + esc(p.ref) + '.') + '</p></div></article>';
     }
     var today = p.today ? '<div class="today" aria-label="Used today">' + POINTS.map(function (x) { return '<span class="' + (p.today[x[0]] ? 'on' : '') + '">' + (p.today[x[0]] ? '✓ ' : '') + x[1] + '</span>'; }).join('') + '</div>' : '';
     return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span>' + (p.test ? ' <span class="chip o">TEST</span>' : '') +
@@ -570,6 +574,7 @@ document.getElementById('theme').addEventListener('click', function () {
       if (/forms/.test(location.search)) return { email: DEMO.email || 'nina@example.com', team: false, whatsapp: false, passes: [], orders: [], pick: null, forms: forms };
       return DEMO.role === 'buyer'
         ? { email: DEMO.email || 'meera.k@example.com', team: false, whatsapp: true, passes: [kabir], orders: [order], pick: pick }
+        : /rolepass/.test(location.search) ? { email: 'zoya@example.com', team: false, whatsapp: false, orders: [], pick: null, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Zoya Khan', ref: 'ROLE', meal: true, stay: false, experiment: '', day: '', roles: ['Speaker', 'Volunteer'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] }
         : /daypass/.test(location.search) ? { email: 'ravi@example.com', team: false, whatsapp: false, orders: [], pick: null, passes: [{ id: 'P-DAY2027X', kind: 'day', name: 'Ravi Shah', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: '', day: 'Saturday 23 Jan', qr: QR, today: {} }] }
         : { email: DEMO.email || 'asha.rao@example.com', team: false, whatsapp: false, passes: [asha, kabir], orders: [], pick: pick, forms: forms.slice(0, 1) };
     },

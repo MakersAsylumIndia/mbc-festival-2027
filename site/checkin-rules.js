@@ -31,10 +31,11 @@
     R.expLabel = function (n) { var e = T.experiments[n - 1]; return e ? (e.theme ? e.name + ' · ' + e.theme : e.name) : ''; };
 
     /* the days a pass is good for (meals, activities, The Festival) */
-    R.passDays = function (p) { return p.kind === 'day' ? (T.festivalDays[p.day] || []) : T.days.slice(); };
+    R.passDays = function (p) { return p.kind === 'day' ? (T.festivalDays[p.day] || []) : p.kind === 'role' ? (p.days || []).slice() : T.days.slice(); };
 
     /* Is this pass OK at this checkpoint on this day? Doesn't look at what's been marked.
-       p: { kind: resident|child|day, day (day passes: sat|sun|both), meal, stay, experiment, expN (residency number) }
+       p: { kind: resident|child|day|role, day (day passes: sat|sun|both), meal, stay, experiment, expN (residency number),
+            days and exps (role passes: the dates it covers, the Studio Experiments they host) }
        exp: for studio attendance, the number of the studio the team member is at.
        Returns { error } or { valid, reason, note, covered, price, point, key } where
        key says what "already marked" means: per day, or once in the whole event. */
@@ -51,9 +52,11 @@
         r.point = Object.assign({}, c, { label: c.label + ' · ' + want });
         if (p.kind === 'day') { r.valid = false; r.reason = 'Day passes are for The Festival only.'; }
         else if (p.kind === 'child') { r.valid = false; r.reason = 'Children come with their adult; they aren\'t booked into a studio.'; }
+        else if (p.kind === 'role') { if ((p.exps || []).indexOf(Number(exp)) < 0) { r.valid = false; r.reason = (p.exps || []).length ? 'Hosts ' + p.exps.map(R.expLabel).join(', ') + ', not this one.' : 'Not a host of this studio.'; } }
         else if (p.expN ? p.expN !== Number(exp) : p.experiment !== want) { r.valid = false; r.reason = 'Booked for ' + ((p.expN && R.expLabel(p.expN)) || p.experiment || 'no studio') + ', not this one.'; }
       } else {
         if (R.passDays(p).indexOf(day) < 0) { r.valid = false; r.reason = p.kind === 'day' ? 'This day pass isn\'t for this day.' : 'Not valid on this day.'; }
+        else if (c.id === 'entry' && p.kind === 'role') r.note = (p.roles || []).join(' + ') + ': free pass.';
         else if (c.id === 'entry' && p.kind !== 'day') r.note = 'Residents\' passes cover The Festival.';
       }
       if (c.meal) { r.covered = !!p.meal; r.price = c.walkIn; }

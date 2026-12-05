@@ -125,6 +125,11 @@
           { k: 'phone', t: 'phone', label: 'Phone', req: true, auto: 'tel' },
           { k: 'own', t: 'choice', label: 'Is it your own project?', req: true, opts: ['Yes, it\'s mine', 'No, someone else\'s'], full: true, err: 'Tell us whether it’s your own project.' }
         ] },
+        { h: 'The maker', sub: 'Who we should contact about the nomination: the lead maker. If it’s shortlisted, they’re invited to the festival.', show: { k: 'own', in: ['No, someone else\'s'] }, fields: [
+          { k: 'nomName', t: 'text', label: 'Their name', req: true, max: 80, err: 'Add the maker’s name.' },
+          { k: 'nomEmail', t: 'email', label: 'Their email', req: true, err: 'Add the maker’s email.' },
+          { k: 'nomPhone', t: 'phone', label: 'Their phone', req: true, err: 'Add the maker’s phone number.' }
+        ] },
         { h: 'The project', sub: 'What it is and why it matters.', fields: [
           { k: 'category', t: 'choice', label: 'Which award category?', hint: 'Pick the one it fits best. The team may move it to another.', req: true, opts: AWARDS.map(function (a) { return a.name; }), full: true, err: 'Choose an award category.' },
           { k: 'name', t: 'text', label: 'Name of the project', req: true, max: 120, full: true, err: 'Add the name of the project.' },

@@ -118,7 +118,39 @@ export async function sendChangeEmail(to, what) {
     text: what + '\n\nIf this wasn\'t expected, reply to this email.',
     html: frame('Ticket details changed', '<p style="font-size:15px;line-height:1.5">' + esc(what) + '</p><p style="font-size:13px;color:#50505C">If this wasn\'t expected, reply to this email.</p>') });
 }
+/* role passes (hosts, speakers, volunteers, award nominees): the team gives these, free, with meals */
+export async function sendRolePassEmail(to, p, more) {
+  var qr = await QRCode.toBuffer(qrText(p.id), { width: 480, margin: 2, errorCorrectionLevel: 'M' });
+  var roles = (p.roles || []).join(' + '), first = String(p.name || '').split(' ')[0];
+  var intro = more ? 'Your pass now also covers your role as ' + roles.split(' + ').filter(function (r) { return more.indexOf(r) >= 0; }).join(' + ') + '.'
+    : 'You\'re at Make Break Create 2027 as ' + roles + '. Here is your pass: it\'s free, and it includes a meal pass.';
+  var days = niceDays(p.days || []);
+  return sendMail({ to: to, subject: (more ? 'Your MBC 2027 pass is updated' : 'Your MBC 2027 pass: ' + roles) + ' (QR code)',
+    attachments: [{ filename: p.id + '.png', content: qr, cid: 'qr0@mbc' }],
+    text: 'Hi ' + first + ',\n\n' + intro + '\n\nRole: ' + roles + '\nDays: ' + days + '\nMeals: breakfast + lunch on those days\nPass ID: ' + p.id +
+      '\n\nShow the QR code (attached) to the MBC team at meals, activities and The Festival. It\'s also always on ' + siteUrl() + '/pass.html (log in with this email). The pass is personal and can\'t be transferred.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Your pass', '<p>Hi ' + esc(first) + ',</p><p style="font-size:15px;line-height:1.5">' + esc(intro) + '</p>' +
+      '<div style="border:2px solid #1A1A20;padding:16px;margin:16px 0;text-align:center">' +
+      '<p style="margin:0 0 4px;font-weight:800;font-size:17px">' + esc(p.name) + '</p>' +
+      '<p style="margin:0 0 4px;font-size:13px;color:#50505C">' + esc(roles) + '</p>' +
+      '<p style="margin:0 0 10px;font-size:13px;color:#50505C">' + esc(days) + ' · meal pass: breakfast + lunch</p>' +
+      '<img src="cid:qr0@mbc" width="240" height="240" alt="QR code for pass ' + esc(p.id) + '" style="display:block;margin:0 auto">' +
+      '<p style="margin:8px 0 0;font:700 13px monospace;letter-spacing:.1em">' + esc(p.id) + '</p></div>' +
+      '<p style="font-size:15px;line-height:1.5">Show it to the MBC team at meals, activities and The Festival. It\'s also always on <a href="' + siteUrl() + '/pass.html">your My pass page</a> (log in with this email). The pass is personal and can\'t be transferred.</p><p>Questions? Reply to this email.</p>') });
+}
+/* ['2027-01-20', '2027-01-23', '2027-01-24'] → 'Wed 20, Sat 23, Sun 24 Jan'; a run of days → 'Mon 18 to Sun 24 Jan' */
+export function niceDays(days) {
+  days = (days || []).slice().sort();
+  if (!days.length) return '';
+  var W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function d(s) { var p = s.split('-').map(Number); return W[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ' ' + p[2]; }
+  var mon = M[+days[days.length - 1].slice(5, 7) - 1];
+  var run = days.every(function (x, i) { return !i || Date.parse(x) - Date.parse(days[i - 1]) === 864e5; });
+  if (run && days.length > 2) return d(days[0]) + ' to ' + d(days[days.length - 1]) + ' ' + mon;
+  return days.map(d).join(days.length === 2 && run ? ' + ' : ', ') + ' ' + mon;
+}
 export function label(p) {
+  if (p.kind === 'role') return (p.roles || []).join(' + ') + ' · ' + niceDays(p.days) + ' · meal pass';
   if (p.kind === 'child') return 'Child · free' + (p.meal ? ' · meal pass' : '');
   if (p.kind === 'day') return 'Festival day pass · ' + ({ sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday + Sunday' }[p.day] || p.day);
   return 'Resident pass' + (p.experiment ? ' · ' + p.experiment : '') + (p.meal ? ' · meal pass' : '');

@@ -44,7 +44,7 @@ async function send(up, id, kind) {
 function last() { return rows[rows.length - 1]; }
 function col(form, k) { return last().fields[FT[form].cols[k]]; }
 var GOOD = {
-  nominate: { category: 'Sustainability & Repair', by: 'Asha Rao', email: 'Asha@Example.com', phone: '+91 98450 11111', own: 'No, someone else\'s', name: 'Solar dryer for fish',
+  nominate: { category: 'Sustainability & Repair', by: 'Asha Rao', email: 'Asha@Example.com', phone: '+91 98450 11111', own: 'No, someone else\'s', nomName: 'Tomas D\'Souza', nomEmail: 'Tomas@Example.com', nomPhone: '+91 98220 33333', name: 'Solar dryer for fish',
     makers: 'Tomas D\'Souza, Chapora', desc: 'A low-cost solar dryer built from bamboo and recycled polycarbonate sheets for fishing families.',
     problem: 'Fish spoils before it reaches the market.', open: 'Yes', source: 'github.com/example/dryer', link: '', stage: 'Deployed and in use',
     impact: '40 families, 2 tonnes dried a month.', photos: { project: 3 }, consent: true, website: '' },
@@ -68,6 +68,14 @@ await t('a nomination lands in Award nominations with its answers; the source li
   assert.equal(col('nominate', 'source'), 'https://github.com/example/dryer'); assert.equal(col('nominate', 'link'), null);
   assert.equal(col('nominate', 'stage'), 'Deployed and in use'); assert.equal(col('nominate', 'impact'), '40 families, 2 tonnes dried a month.');
   assert.match(mails[mails.length - 1].subject, /nomination/); assert.match(mails[mails.length - 1].text, /Solar dryer for fish/);
+});
+
+await t('someone else\'s project: the maker\'s name, email and phone are needed and saved; your own project: not asked', async function () {
+  assert.equal(col('nominate', 'nomName'), 'Tomas D\'Souza'); assert.equal(col('nominate', 'nomEmail'), 'tomas@example.com'); assert.equal(col('nominate', 'nomPhone'), '+91 98220 33333');
+  var r = await call('nominate', good('nominate', { nomName: '', nomEmail: 'nope', nomPhone: '' }));
+  assert.equal(r.status, 422); assert.deepEqual(r.body.errors, ['Add the maker’s name.', 'Add the maker’s email.', 'Add the maker’s phone number.']);
+  r = await call('nominate', good('nominate', { own: 'Yes, it\'s mine', nomName: '', nomEmail: '', nomPhone: '' }));
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(col('nominate', 'nomEmail'), null);
 });
 
 await t('nomination follow-ups: no source link needed when it isn\'t open source; impact dropped before it\'s deployed', async function () {
