@@ -1,10 +1,15 @@
-/* Backup confirmation straight from Razorpay, in case the buyer closes the tab
-   right after paying. Set it up in Razorpay: Account & Settings > Webhooks >
-   Add new webhook, URL https://<your site>/.netlify/functions/razorpay-webhook,
-   events "payment.captured" and "order.paid", and a secret you also save in
-   Netlify as RAZORPAY_WEBHOOK_SECRET. */
+/* Straight from Razorpay: payments (in case the buyer closes the tab right after paying)
+   and refunds. Set it up in Razorpay: Account & Settings > Webhooks > Add new webhook,
+   URL https://<your site>/.netlify/functions/razorpay-webhook, events "payment.captured",
+   "order.paid", "refund.created" and "refund.processed", and a secret you also save in
+   Netlify as RAZORPAY_WEBHOOK_SECRET.
+
+   A refund of the whole order (everything except Razorpay's fee, or more) cancels it: its
+   passes stop working at the venue and its beds and seats go back on sale. A smaller
+   refund (say, just a meal pass) leaves the passes working and emails the admins. */
 import { json, hmac, sameSig } from '../lib/core.mjs';
-import { finalize } from '../lib/store.mjs';
+import { finalize, getJSON, setJSON, voidOrder, queueAlert } from '../lib/store.mjs';
+import { keys, getPayment } from '../lib/razorpay.mjs';
 
 export default async function (req) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
@@ -15,16 +20,45 @@ export default async function (req) {
   if (!sameSig(hmac(secret, raw), req.headers.get('x-razorpay-signature'))) return json(400, { message: 'Bad signature.' });
 
   var ev; try { ev = JSON.parse(raw); } catch (e) { return json(400, { message: 'Bad body.' }); }
+  var P = ev.payload || {}, pay = P.payment && P.payment.entity;
+
+  if (ev.event === 'refund.created' || ev.event === 'refund.processed') return refunded(P, pay);
   if (ev.event !== 'payment.captured' && ev.event !== 'order.paid') return json(200, { ignored: ev.event });
 
-  var pay = ev.payload && ev.payload.payment && ev.payload.payment.entity;
-  var orderId = (pay && pay.order_id) || (ev.payload && ev.payload.order && ev.payload.order.entity && ev.payload.order.entity.id);
+  var orderId = (pay && pay.order_id) || (P.order && P.order.entity && P.order.entity.id);
   if (!orderId) return json(200, { ignored: 'no order id' });
 
-  var r = await finalize(orderId, pay ? pay.id : '', 'webhook');
+  var r = await finalize(orderId, pay ? pay.id : '', 'webhook', pay ? { amount: pay.amount, currency: pay.currency } : null);
   /* 200 even if we don't know the order, so Razorpay doesn't keep retrying payments made elsewhere.
-     But if it's ours and Airtable didn't take it, answer 503: Razorpay retries for about a day,
-     and each retry tries Airtable again (otherwise the buyer would never get their emails). */
+     But if it's ours and isn't finished (the browser is confirming it this moment, or Airtable
+     didn't take it), answer 503: Razorpay retries for about a day, and each retry finishes it. */
+  if (r.ok && r.busy) return json(503, { ok: true, busy: true });
   if (r.ok && r.record && r.record.airtable && r.record.airtable.done === false) return json(503, { ok: true, airtable: 'retry' });
   return json(200, { ok: r.ok });
+}
+
+async function refunded(P, pay) {
+  var rf = P.refund && P.refund.entity;
+  if (!pay && rf && rf.payment_id && keys()) {
+    try { pay = await getPayment(keys(), rf.payment_id); } catch (e) { return json(503, { ok: false, message: 'Payment lookup failed.' }); }
+  }
+  if (!pay || !pay.order_id) return json(200, { ignored: 'no order id' });
+  var rec = await getJSON('paid/' + pay.order_id);
+  if (!rec) return json(200, { ignored: 'not one of our paid orders' });
+  if (rec.status === 'cancelled') return json(200, { ok: true, already: true });
+
+  var back = +pay.amount_refunded || 0, whole = (+pay.amount || 0) - (+pay.fee || 0);
+  if (back >= whole) {
+    var v = await voidOrder(pay.order_id, { reason: 'refunded in Razorpay', by: 'Razorpay', refund: { amount: back / 100, id: rf ? rf.id : '' } });
+    if (v.busy) return json(503, { ok: false, busy: true });
+    return json(200, { ok: v.ok, cancelled: true });
+  }
+  /* a part refund: the passes keep working; tell the admins once per refund */
+  var seen = 'refund-seen/' + (rf ? rf.id : pay.id + '-' + back);
+  if (!(await getJSON(seen))) {
+    await queueAlert('MBC order ' + rec.ref + ': part refund', 'Razorpay refunded ₹' + (back / 100) + ' of ₹' + (pay.amount / 100) + ' on order ' + rec.ref + ' (' + rec.buyer.name + ').\n' +
+      'That isn\'t the whole order, so its passes still work. If the whole order should be cancelled, open the team scanner, choose Cancel an order, and cancel it without a second refund.');
+    await setJSON(seen, { at: new Date().toISOString() });
+  }
+  return json(200, { ok: true, partial: true });
 }

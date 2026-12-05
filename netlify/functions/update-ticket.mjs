@@ -7,16 +7,19 @@ import { getJSON, setJSON, remove } from '../lib/store.mjs';
 import { getPerson } from '../lib/passes.mjs';
 import { sendChangeEmail } from '../lib/notify.mjs';
 import { pushContact } from '../lib/airtable.mjs';
+import { limited } from '../lib/limit.mjs';
 
 var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
 
-export default async function (req) {
+export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
-  var s = readSession(req); if (!s) return json(401, { ok: false, message: 'Log in again.' });
+  var lim = await limited('update-ticket', req, context); if (lim) return lim;
+  var s = await readSession(req); if (!s) return json(401, { ok: false, message: 'Log in again.' });
   var b; try { b = await req.json(); } catch (e) { b = {}; }
   var person = await getPerson(s.email), orderId = String(b.order || '');
   if (!person || person.buyerOf.indexOf(orderId) < 0) return json(403, { ok: false, message: 'Only the person who booked can change this.' });
   var rec = await getJSON('paid/' + orderId); if (!rec) return json(404, { ok: false, message: 'Order not found.' });
+  if (rec.status === 'cancelled') return json(409, { ok: false, message: 'This order was cancelled, so its tickets can\'t be changed.' });
   var list = b.kind === 'day' ? rec.dayPasses : b.kind === 'resident' ? rec.residents : null, t = list && list[+b.i];
   if (!t) return json(404, { ok: false, message: 'Ticket not found.' });
 
@@ -36,12 +39,12 @@ export default async function (req) {
     p.email = email; p.phone = phone;
     if (email !== before) { p.claimedAt = null; await movePass(p.id, before, email, phone); }   /* the new address claims it afresh */
     await setJSON('pass/' + p.id, p);
-    try { await pushContact(p); } catch (e) { console.error('Airtable contact update failed: ' + e.message); }
+    try { await pushContact(p); } catch (e) { console.error('Airtable contact update failed: ' + e.message); }   /* no personal data in it (see airtable.mjs) */
   }
   var what = 'The contact details on ' + t.name + '\'s MBC 2027 pass (order ' + rec.ref + ') were changed by the person who booked it.';
   try {
     await sendChangeEmail(before, what + (email !== before ? ' The pass now belongs to a different email address.' : ''));
     if (email !== before) await sendChangeEmail(email, what + ' Log in at the MBC website with this email to get the QR code.');
-  } catch (e) { console.error('Change email failed: ' + e.message); }
+  } catch (e) { console.error('Change email failed: ' + (e && (e.code || e.name))); }
   return json(200, { ok: true });
 }

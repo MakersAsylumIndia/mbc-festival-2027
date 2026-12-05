@@ -3,11 +3,13 @@
 import { json, price, newRef, emailKey, phoneKey } from '../lib/core.mjs';
 import { getJSON, setJSON, sold, finalize } from '../lib/store.mjs';
 import { keys, createOrder } from '../lib/razorpay.mjs';
+import { limited } from '../lib/limit.mjs';
 
-export default async function (req) {
+export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
   var k = keys();
   if (!k) return json(503, { message: 'Payments aren\'t set up yet. Please try again later.' });
+  var lim = await limited('create-order', req, context); if (lim) return lim;
 
   var input;
   try { input = await req.json(); } catch (e) { return json(400, { message: 'That order didn\'t come through. Please try again.' }); }
@@ -47,6 +49,7 @@ export default async function (req) {
   rec.orderId = order.id;
   await setJSON('pending/' + order.id, rec);
   await setJSON('ref/' + ref, { orderId: order.id });
+  await setJSON('watch/' + Date.now() + '/' + order.id, 1);   /* reconcile.mjs checks it with Razorpay if nobody confirms it */
 
   return json(200, { orderId: order.id, amount: order.amount, currency: 'INR', keyId: k.id, ref: ref, total: p.total, test: k.test });
 }

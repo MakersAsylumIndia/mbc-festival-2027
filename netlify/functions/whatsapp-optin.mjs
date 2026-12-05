@@ -5,10 +5,12 @@ import { json } from '../lib/core.mjs';
 import { readSession, getPerson, setPerson } from '../lib/passes.mjs';
 import { whatsappReady } from '../lib/notify.mjs';
 import { showable, whatsappPasses } from '../lib/account.mjs';
+import { limited } from '../lib/limit.mjs';
 
-export default async function (req) {
+export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
-  var s = readSession(req); if (!s) return json(401, { ok: false, message: 'Log in again.' });
+  var lim = await limited('whatsapp-optin', req, context); if (lim) return lim;
+  var s = await readSession(req); if (!s) return json(401, { ok: false, message: 'Log in again.' });
   var b; try { b = await req.json(); } catch (e) { b = {}; }
   var person = await getPerson(s.email); if (!person) return json(404, { ok: false, message: 'No pass on this email.' });
   person.whatsapp = !!b.on; person.whatsappAt = new Date().toISOString();

@@ -4,11 +4,13 @@
 import { json, hmac, sameSig } from '../lib/core.mjs';
 import { finalize } from '../lib/store.mjs';
 import { keys, getPayment } from '../lib/razorpay.mjs';
+import { limited } from '../lib/limit.mjs';
 
-export default async function (req) {
+export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
   var k = keys();
   if (!k) return json(503, { ok: false, message: 'Payments aren\'t set up yet.' });
+  var lim = await limited('verify-payment', req, context); if (lim) return lim;
 
   var b;
   try { b = await req.json(); } catch (e) { return json(400, { ok: false, message: 'Missing payment details.' }); }
@@ -26,14 +28,16 @@ export default async function (req) {
   for (var i = 0; i < 4; i++) {
     if (i) await new Promise(function (ok) { setTimeout(ok, globalThis.__MBC_PAY_WAIT != null ? globalThis.__MBC_PAY_WAIT : 1500); });
     try { pay = await getPayment(k, paymentId); }
-    catch (e) { console.error('Payment lookup failed for ' + paymentId + ': ' + e.message); return json(503, { ok: false, message: 'We couldn’t reach Razorpay just now.' }); }
+    catch (e) { console.error('Payment lookup failed for ' + paymentId); return json(503, { ok: false, message: 'We couldn’t reach Razorpay just now.' }); }
     if (pay.order_id !== orderId) return json(400, { ok: false, message: 'We couldn’t confirm this payment.' });
     if (pay.status !== 'authorized') break;
   }
   if (pay.status === 'authorized') return json(202, { ok: false, waiting: true, message: 'Your bank approved the payment; Razorpay is still collecting it.' });
   if (pay.status !== 'captured') return json(402, { ok: false, message: 'This payment didn’t go through (' + pay.status + '). You haven’t been charged for a ticket.' });
 
-  var r = await finalize(orderId, paymentId, 'browser');
+  var r = await finalize(orderId, paymentId, 'browser', { amount: pay.amount, currency: pay.currency });
   if (!r.ok) return json(404, { ok: false, message: r.message });
+  /* Razorpay's webhook is confirming the same payment right now: ask the browser to check again in a moment */
+  if (r.busy) return json(202, { ok: false, waiting: true, busy: true, message: 'Your payment is being confirmed.' });
   return json(200, { ok: true, ref: r.record.ref, summary: r.summary });
 }

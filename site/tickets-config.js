@@ -15,9 +15,13 @@
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },
       text: 'All 7 days, 18–24 Jan. Five days in a Studio Experiment, then The Festival. Add a meal pass or a founder bed for each person in step 2.' },
     children: { max: 6 },
+    /* the last day for a refund (less Razorpay's fee), as in refunds.html; after it, no refunds */
+    refundsUntil: '2026-12-21',
     festival: [
-      { id: 'sat',  label: 'Saturday 23 Jan', price: 300, max: 20 },
-      { id: 'sun',  label: 'Sunday 24 Jan',   price: 300, max: 20 },
+      /* cap: how many Festival day passes can be sold for that day in total (null = no limit).
+         A "both days" pass counts on Saturday and on Sunday. */
+      { id: 'sat',  label: 'Saturday 23 Jan', price: 300, max: 20, cap: null },
+      { id: 'sun',  label: 'Sunday 24 Jan',   price: 300, max: 20, cap: null },
       { id: 'both', label: 'Both days',       price: 500, max: 20 }
     ],
     festivalText: 'Maker Market, showcases, workshops, music and the Maker Awards, plus a free LED badge kit. Also sold at the gate.',

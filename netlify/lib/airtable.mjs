@@ -5,8 +5,10 @@
 
    Columns are addressed by their Airtable field ID, so renaming a column in
    Airtable is safe. Deleting a column, or changing its type, is not.
-   Rows are "upserted" (matched on Ref / Email / Pass ID / Key), so if the browser and Razorpay's
-   webhook both report the same payment, nothing is written twice. */
+   Rows are "upserted" (matched on Ref / Pass ID / Key), so if the browser and Razorpay's
+   webhook both report the same payment, nothing is written twice. Residents, children and
+   day passes are matched on their Pass ID, which is never reused, so two tickets for the
+   same email (say, a test one and a real one) never land on one row. */
 import { TICKETS } from './core.mjs';
 import { secret, claimLink } from './passes.mjs';
 
@@ -39,7 +41,8 @@ async function upsert(table, mergeOn, rows) {
       body: JSON.stringify({ performUpsert: { fieldsToMergeOn: mergeOn }, typecast: true, returnFieldsByFieldId: true,
         records: rows.slice(i, i + 10).map(function (f) { return { fields: f }; }) })
     });
-    if (!r.ok) throw new Error('Airtable ' + r.status + ': ' + (await r.text()).slice(0, 300));
+    /* keep only Airtable's error type: the rest of its answer can repeat names and emails */
+    if (!r.ok) { var e = await r.json().catch(function () { return {}; }); throw new Error('Airtable ' + r.status + ' ' + String((e.error && (e.error.type || e.error)) || '').slice(0, 60)); }
     out = out.concat((await r.json()).records);
   }
   return out;
@@ -53,7 +56,7 @@ export async function pushOrder(rec) {
   var test = !!rec.test;
 
   var o = {};
-  o[O.ref] = rec.ref; o[O.status] = rec.flags && rec.flags.length ? 'Needs check' : 'Paid';
+  o[O.ref] = rec.ref; o[O.status] = rec.status === 'cancelled' ? 'Cancelled' : rec.flags && rec.flags.length ? 'Needs check' : 'Paid';
   o[O.name] = b.name; o[O.email] = b.email; o[O.phone] = b.phone;
   o[O.pincode] = b.pincode || ''; o[O.city] = b.city || ''; o[O.district] = b.district || ''; o[O.state] = b.state || ''; o[O.country] = b.country || ''; o[O.org] = b.org || '';
   o[O.subtotal] = rec.subtotal; o[O.discount] = rec.discount || 0; o[O.coupon] = rec.coupon ? rec.coupon.code : ''; o[O.total] = rec.total;
@@ -63,7 +66,7 @@ export async function pushOrder(rec) {
   var orderId = (await upsert(O.id, [O.ref], [o]))[0].id;
 
   var link = [orderId];
-  if (rec.residents.length) await upsert(R.id, [R.email], rec.residents.map(function (p) {
+  if (rec.residents.length) await upsert(R.id, [R.pass], rec.residents.map(function (p) {
     var f = {}, e = exps[p.experiment - 1];
     f[R.name] = p.name; f[R.order] = link; f[R.dob] = p.dob; f[R.email] = p.email; f[R.phone] = p.phone;
     f[R.pincode] = p.pincode || ''; f[R.city] = p.city || ''; f[R.district] = p.district || ''; f[R.state] = p.state || ''; f[R.country] = p.country || '';
@@ -71,12 +74,12 @@ export async function pushOrder(rec) {
     if (p.pass) { f[R.pass] = p.pass; if (secret()) f[R.claim] = claimLink(p.pass); }
     return f;
   }));
-  if (rec.children.length) await upsert(C.id, [C.name, C.dob], rec.children.map(function (k) {
+  if (rec.children.length) await upsert(C.id, [C.pass], rec.children.map(function (k) {
     var f = {}; f[C.name] = k.name; f[C.order] = link; f[C.dob] = k.dob; f[C.meal] = !!k.meal; f[C.stay] = !!k.stay; f[C.test] = test;
     if (k.pass) f[C.pass] = k.pass;
     return f;
   }));
-  if (rec.dayPasses.length) await upsert(D.id, [D.email], rec.dayPasses.map(function (d) {
+  if (rec.dayPasses.length) await upsert(D.id, [D.pass], rec.dayPasses.map(function (d) {
     var f = {}; f[D.name] = d.name; f[D.order] = link; f[D.day] = days[d.day] || d.day; f[D.email] = d.email; f[D.phone] = d.phone; f[D.test] = test;
     if (d.pass) { f[D.pass] = d.pass; if (secret()) f[D.claim] = claimLink(d.pass); }
     return f;
@@ -84,12 +87,12 @@ export async function pushOrder(rec) {
   return orderId;
 }
 
-/* "Claimed at" on the Residents / Day passes row, matched on Email */
+/* "Claimed at" on the Residents / Day passes row, matched on Pass ID */
 export async function pushClaim(pass) {
   if (!configured() || (pass.kind !== 'resident' && pass.kind !== 'day')) return;
   var X = pass.kind === 'day' ? T.dayPasses : T.residents, f = {};
-  f[X.email] = pass.email; f[X.pass] = pass.id; f[X.claimedAt] = pass.claimedAt;
-  await upsert(X.id, [X.email], [f]);
+  f[X.pass] = pass.id; f[X.claimedAt] = pass.claimedAt;
+  await upsert(X.id, [X.pass], [f]);
 }
 /* contact change by the buyer: the row is matched on Pass ID */
 export async function pushContact(pass) {

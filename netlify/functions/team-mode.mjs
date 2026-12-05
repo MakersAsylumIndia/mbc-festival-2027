@@ -6,11 +6,13 @@
 import { json } from '../lib/core.mjs';
 import { readSession } from '../lib/passes.mjs';
 import { scanMode, setTestMode } from '../lib/checkin.mjs';
+import { limited } from '../lib/limit.mjs';
 
 export default async function (req) {
-  var s = readSession(req);
+  var s = await readSession(req);
   if (!s) return json(401, { ok: false, message: 'Log in again.' });
   if (!s.team) return json(403, { ok: false, message: 'This email isn’t on the MBC team list.' });
+  var lim = await limited('team', req, null, s.email); if (lim) return lim;
   var m = await scanMode(s.email);
   if (req.method === 'POST') {
     if (!m.admin) return json(403, { ok: false, message: m.started ? 'The festival has started: the scanner follows the date and time now.' : 'Only an admin can switch test mode.' });

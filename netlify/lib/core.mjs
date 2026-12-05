@@ -30,21 +30,22 @@ export function findCoupon(code) {
 }
 
 /* ---------- ages, worked out on the first day ---------- */
-var AGES = TICKETS.resident.ages;
+var AGES = Object.assign({ maxAge: 100 }, TICKETS.resident.ages);
 export function ageOf(dob) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dob || '')) return null;
   var b = dob.split('-').map(Number), on = AGES.ageOn.split('-').map(Number);
   var t = new Date(b[0], b[1] - 1, b[2]); if (t.getMonth() !== b[1] - 1) return null;
   var a = on[0] - b[0]; if (on[1] < b[1] || (on[1] === b[1] && on[2] < b[2])) a--;
-  return a;
+  return a < 0 || a > AGES.maxAge ? null : a;   /* not born yet, or older than anyone coming */
 }
 
 /* ---------- contact keys: the same shape the tickets page uses ---------- */
 export function emailKey(e) { e = String(e || '').trim().toLowerCase(); return e ? 'e:' + e : ''; }
-export function phoneKey(p) { var d = String(p || '').replace(/\D/g, ''); return d.length >= 8 ? 'p:' + d : ''; }
+export function phoneKey(p) { var d = String(p || '').replace(/\D/g, ''); return d.length >= 8 && d.length <= 15 ? 'p:' + d : ''; }   /* 15: the longest number with its country code */
 
 var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
 var clean = function (s, n) { return String(s == null ? '' : s).trim().slice(0, n || 120); };
+var yes = function (v) { return v === true; };
 
 /* =====================================================================
    price(): works out the real amount from the people in the order.
@@ -76,7 +77,7 @@ export function price(input, sold, now) {
   var res = residents.slice(0, R.max).map(function (p, i) {
     var r = { name: clean(p.name), dob: clean(p.dob, 10), email: clean(p.email).toLowerCase(), phone: clean(p.phone, 24),
       pincode: clean(p.pincode, 6), city: clean(p.city), district: clean(p.district), state: clean(p.state), country: clean(p.country) || 'India',
-      experiment: parseInt(p.experiment, 10), meal: !!p.meal, stay: !!p.stay };
+      experiment: parseInt(p.experiment, 10), meal: yes(p.meal), stay: yes(p.stay) };
     var a = ageOf(r.dob), who = 'Resident ' + (i + 1);
     if (r.name.length < 2) errors.push(who + ' needs a name.');
     if (a === null) errors.push(who + ' needs a real date of birth.');
@@ -91,7 +92,7 @@ export function price(input, sold, now) {
   /* children: free, only with an adult resident in the same order */
   if (children.length > TICKETS.children.max) errors.push('Up to ' + TICKETS.children.max + ' children per order.');
   var kids = children.slice(0, TICKETS.children.max).map(function (k, i) {
-    var c = { name: clean(k.name), dob: clean(k.dob, 10), meal: !!k.meal, stay: !!k.stay }, a = ageOf(c.dob);
+    var c = { name: clean(k.name), dob: clean(k.dob, 10), meal: yes(k.meal), stay: yes(k.stay) }, a = ageOf(c.dob);
     if (c.name.length < 2) errors.push('Child ' + (i + 1) + ' needs a name.');
     if (a === null) errors.push('Child ' + (i + 1) + ' needs a real date of birth.');
     else if (a >= AGES.minResident) errors.push('Child ' + (i + 1) + ' is 13 or older, so they need a Resident pass.');
@@ -133,6 +134,14 @@ export function price(input, sold, now) {
     var left = exps[i].cap - ((sold.exp || [])[i] || 0);
     if (n > left) errors.push(exps[i].name + ' · ' + exps[i].theme + (left > 0 ? ' has only ' + left + ' seat' + (left === 1 ? '' : 's') + ' left.' : ' is full. Choose another Studio Experiment.'));
   });
+  var wantDays = { sat: 0, sun: 0, both: 0 };
+  dps.forEach(function (d) { if (d.day in wantDays) wantDays[d.day]++; });
+  ['sat', 'sun'].forEach(function (id) {
+    var f = days[id], cap = f && f.cap;
+    if (cap == null) return;
+    var want = wantDays[id] + wantDays.both, left = cap - dayUsed(sold, id);
+    if (want && want > left) errors.push(left > 0 ? 'Only ' + left + ' Festival pass' + (left === 1 ? '' : 'es') + ' left for ' + f.label + '.' : 'Festival passes for ' + f.label + ' are sold out.');
+  });
   var everyone = res.concat(kids);
   var beds = everyone.filter(function (x) { return x.stay; }).length, meals = everyone.filter(function (x) { return x.meal; }).length;
   var bedCap = TICKETS.addons[1].bedsLeft, bedsLeft = bedCap - (sold.beds || 0);
@@ -161,11 +170,34 @@ export function price(input, sold, now) {
   var total = subtotal - discount;
 
   return {
-    buyer: buyer, residents: res, children: kids, dayPasses: dps, updates: !!o.updates,
+    buyer: buyer, residents: res, children: kids, dayPasses: dps, updates: yes(o.updates),
     lines: lines, subtotal: subtotal, coupon: coupon, discount: discount, total: total,
     use: { beds: beds, meals: meals, exp: expWant, sat: dps.filter(function (d) { return d.day === 'sat'; }).length,
       sun: dps.filter(function (d) { return d.day === 'sun'; }).length, both: dps.filter(function (d) { return d.day === 'both'; }).length, residents: res.length }
   };
+}
+
+/* ---------- what's sold: adding up, and what's over the limit ---------- */
+export function zeroUse() { return { residents: 0, beds: 0, meals: 0, sat: 0, sun: 0, both: 0, exp: TICKETS.experiments.map(function () { return 0; }) }; }
+export function addUse(s, u) {
+  ['residents', 'beds', 'meals', 'sat', 'sun', 'both'].forEach(function (k) { s[k] = (s[k] || 0) + (+u[k] || 0); });
+  s.exp = TICKETS.experiments.map(function (e, i) { return ((s.exp || [])[i] || 0) + (+(u.exp || [])[i] || 0); });
+  return s;
+}
+/* people at the Festival on a day from day passes: that day's passes plus "both days" */
+export function dayUsed(s, id) { return (s[id] || 0) + (id === 'sat' || id === 'sun' ? (s.both || 0) : 0); }
+/* total: everything paid for, this order included. Lists what this order uses that's now over the limit. */
+export function overCaps(total, mine) {
+  var out = [], bedCap = TICKETS.addons[1].bedsLeft;
+  if (mine.beds && total.beds > bedCap) out.push('Founder beds oversold: ' + total.beds + ' of ' + bedCap + '.');
+  TICKETS.experiments.forEach(function (e, i) {
+    if ((mine.exp || [])[i] && (total.exp || [])[i] > e.cap) out.push(e.name + ' · ' + e.theme + ' oversold: ' + total.exp[i] + ' of ' + e.cap + '.');
+  });
+  TICKETS.festival.forEach(function (f) {
+    if (f.cap == null || (f.id !== 'sat' && f.id !== 'sun')) return;
+    if ((mine[f.id] || mine.both) && dayUsed(total, f.id) > f.cap) out.push('Festival passes for ' + f.label + ' oversold: ' + dayUsed(total, f.id) + ' of ' + f.cap + '.');
+  });
+  return out;
 }
 
 /* what the confirmation page shows (no dates of birth, no phone numbers) */

@@ -44,6 +44,7 @@ async function todayUse(p) {
 async function card(p, withQr) {
   var c = { id: p.id, kind: p.kind, name: p.name, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay,
     experiment: p.experiment || '', day: p.day ? DAY[p.day] : '', test: !!p.test, claimedAt: p.claimedAt };
+  if (p.void) { c.cancelled = p.void.at; return c; }   /* cancelled and refunded: no QR code */
   if (withQr) { c.qr = await QRCode.toString(qrText(p.id), { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }); c.today = await todayUse(p); }
   return c;
 }
@@ -58,7 +59,7 @@ export async function view(email, team) {
   var exps = TICKETS.experiments;
   s.orders.filter(function (o) { return o.buyer; }).forEach(function (o) {
     var r = o.rec;
-    out.orders.push({ ref: r.ref, id: o.id, tickets:
+    out.orders.push({ ref: r.ref, id: o.id, cancelled: r.status === 'cancelled' ? r.cancelled.at : null, tickets:
       r.residents.map(function (x, i) { var e = exps[x.experiment - 1];
         return { i: i, kind: 'resident', pass: x.pass, name: x.name, dob: x.dob, email: x.email, phone: x.phone, exp: e ? e.name + ' · ' + e.theme : '', meal: x.meal, stay: x.stay }; })
       .concat(r.children.map(function (x) { return { kind: 'child', pass: x.pass, name: x.name, dob: x.dob, meal: x.meal, stay: x.stay }; }))
@@ -75,21 +76,22 @@ export async function claim(email) {
   var s = await showable(email, person), fresh = [];
   for (var i = 0; i < s.own.length; i++) {
     var p = s.own[i];
-    if (p.claimedAt) continue;
+    if (p.claimedAt || p.void) continue;
     p.claimedAt = new Date().toISOString(); await setJSON('pass/' + p.id, p); fresh.push(p);
-    try { await pushClaim(p); } catch (e) { console.error('Airtable claim failed for ' + p.id + ': ' + e.message); }
+    try { await pushClaim(p); } catch (e) { console.error('Airtable claim failed for ' + p.id + ': ' + e.message); }   /* e.message has no personal data (see airtable.mjs) */
   }
   if (person.mailedAt) return;
-  var send = s.own.concat(s.kids);
+  var send = s.own.concat(s.kids).filter(function (p) { return !p.void; });
   if (!send.length) return;
   try { await sendPassEmail(email, send); person.mailedAt = new Date().toISOString(); await setPerson(email, person); }
-  catch (e) { console.error('Pass email failed: ' + e.message); }
+  catch (e) { console.error('Pass email failed: ' + (e && (e.code || e.name))); }
   if (person.whatsapp) await whatsappPasses(person, s.own);
 }
 export async function whatsappPasses(person, passes) {
+  passes = passes.filter(function (p) { return !p.void; });
   for (var i = 0; i < passes.length; i++) {
     try { await sendPassWhatsApp(passes[i].phone || person.phone, passes[i], imageLink(passes[i].id)); }
-    catch (e) { console.error('WhatsApp pass failed for ' + passes[i].id + ': ' + e.message); }
+    catch (e) { console.error('WhatsApp pass failed for ' + passes[i].id + ': ' + (e && e.name)); }
   }
 }
 export { showable };

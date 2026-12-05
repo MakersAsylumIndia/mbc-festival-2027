@@ -6,8 +6,18 @@
      paid/<razorpay order id>     the order once Razorpay confirms payment
      ref/<MBC-XXXXX>              points a reference to its Razorpay order id
      contact/<e:email | p:digits> which order a pass holder's email/phone is on
-     sold                         beds, meals and Studio Experiment seats paid for */
-import { TICKETS, summary, emailKey, phoneKey } from './core.mjs';
+     count/<order id>/<what>      what one paid order uses up (beds, meals, seats, day
+                                  passes), written in the key name itself. Beds and seats
+                                  sold = all of these added up. One key per order, never
+                                  shared, so two payments at once can't overwrite each
+                                  other's count, and a cancelled order just deletes its key.
+     sold                         the old single running total (before count/ keys);
+                                  read as a starting point, never written any more
+     watch/<ms>/<order id>        an order waiting for payment, checked by reconcile.mjs
+     todo/<order id>              a paid order not yet fully done (passes, Airtable)
+     alert/<ms>-<id>              an email to the admins, sent by reconcile.mjs
+     lock/<order id>              one finalize() or cancellation at a time */
+import { TICKETS, summary, emailKey, phoneKey, overCaps, addUse, zeroUse } from './core.mjs';
 import { configured, pushOrder } from './airtable.mjs';
 import { assignPasses, savePasses } from './passes.mjs';
 
@@ -25,13 +35,31 @@ async function S() {
 export async function getJSON(key) { var s = await S(); return s.get(key, { type: 'json' }); }
 export async function setJSON(key, v) { var s = await S(); return s.setJSON(key, v); }
 export async function remove(key) { var s = await S(); return s.delete(key); }
+export async function listKeys(prefix) { var s = await S(); var r = await s.list({ prefix: prefix }); return (r.blobs || []).map(function (b) { return b.key; }); }
 
+/* ---------- what's sold: the old total plus one count key per paid order ---------- */
+function useCode(u) {
+  return ['r' + (u.residents || 0), 'b' + (u.beds || 0), 'm' + (u.meals || 0), 's' + (u.sat || 0), 'u' + (u.sun || 0), 'o' + (u.both || 0),
+    'x' + TICKETS.experiments.map(function (e, i) { return (u.exp || [])[i] || 0; }).join('-')].join('.');
+}
+function readCode(code) {
+  var u = zeroUse(), names = { r: 'residents', b: 'beds', m: 'meals', s: 'sat', u: 'sun', o: 'both' };
+  String(code).split('.').forEach(function (part) {
+    var k = part[0], v = part.slice(1);
+    if (k === 'x') u.exp = v.split('-').map(function (n) { return +n || 0; });
+    else if (names[k]) u[names[k]] = +v || 0;
+  });
+  return u;
+}
+function countKey(orderId, use) { return 'count/' + orderId + '/' + useCode(use); }
 export async function sold() {
-  return (await getJSON('sold')) || { residents: 0, beds: 0, meals: 0, sat: 0, sun: 0, both: 0, exp: TICKETS.experiments.map(function () { return 0; }) };
+  var s = addUse(zeroUse(), (await getJSON('sold')) || {});
+  (await listKeys('count/')).forEach(function (k) { addUse(s, readCode(k.split('/')[2] || '')); });
+  return s;
 }
 
-/* Copy a paid order to Airtable once. If Airtable is down or not set up, the order is
-   still paid and kept here; the next finalize() for it (e.g. Razorpay's webhook) tries again. */
+/* Copy a paid order to Airtable. If Airtable is down or not set up, the order is still
+   paid and kept here; reconcile.mjs (every 10 minutes) and Razorpay's webhook try again. */
 async function toAirtable(orderId, rec) {
   if (rec.airtable && rec.airtable.done) return;
   if (!configured()) return;
@@ -40,51 +68,55 @@ async function toAirtable(orderId, rec) {
     rec.airtable = { done: true, id: id, at: new Date().toISOString() };
   } catch (e) {
     console.error('Airtable sync failed for ' + rec.ref + ': ' + e.message);
-    rec.airtable = { done: false, error: String(e.message).slice(0, 300), at: new Date().toISOString() };
+    rec.airtable = { done: false, error: String(e.message).slice(0, 120), at: new Date().toISOString() };
   }
   await setJSON('paid/' + orderId, rec);
 }
 
-/* Only one finalize() per order at a time. The browser and Razorpay's webhook often
-   arrive together; without this both would hand out passes and count the beds twice.
+/* ---------- locks ----------
    Blobs has no "create only if new", so: write our token, wait a moment, read it back.
-   Whoever's token survived goes ahead. A lock older than a minute is from a call that
-   died half way, and is taken over (every step below is safe to repeat). */
-var LOCK_AGE = 60e3;
+   Whoever's token survived goes ahead. This makes two calls at the same moment very
+   unlikely to both go ahead, but can't rule it out completely (that would need a
+   database with atomic writes); everything that matters is also safe to run twice.
+   A lock older than `age` is from a call that died half way, and is taken over. */
 function pause(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
-async function takeLock(orderId) {
-  var key = 'lock/' + orderId, me = Math.random().toString(36).slice(2) + Date.now().toString(36);
+export async function takeLock(key, age, wait) {
+  var me = Math.random().toString(36).slice(2) + Date.now().toString(36);
   var cur = await getJSON(key);
-  if (cur && Date.now() - cur.at < LOCK_AGE) return null;
+  if (cur && Date.now() - cur.at < age) return null;
   await setJSON(key, { me: me, at: Date.now() });
-  await pause(globalThis.__MBC_LOCK_WAIT != null ? globalThis.__MBC_LOCK_WAIT : 500);
+  await pause(globalThis.__MBC_LOCK_WAIT != null ? globalThis.__MBC_LOCK_WAIT : (wait || 500));
   cur = await getJSON(key);
-  return cur && cur.me === me ? key : null;
+  return cur && cur.me === me ? { key: key, me: me } : null;
 }
+/* only remove the lock if it's still ours (a slow call mustn't remove someone else's) */
+export async function dropLock(l) {
+  if (!l) return;
+  var cur = await getJSON(l.key);
+  if (cur && cur.me === l.me) await remove(l.key);
+}
+var LOCK_AGE = 30e3;
 
-/* Paid for more than was left. Can happen when two people pay for the last bed at the
-   same moment. The order is still paid; Airtable shows it as "Needs check" so the team
-   can sort it out or refund. */
-function problems(rec, s) {
-  var out = [], u = rec.use, bedCap = TICKETS.addons[1].bedsLeft;
-  if ((u.beds || 0) && (s.beds || 0) + u.beds > bedCap) out.push('Founder beds oversold: ' + ((s.beds || 0) + u.beds) + ' of ' + bedCap + '.');
-  TICKETS.experiments.forEach(function (e, i) {
-    var n = (u.exp || [])[i] || 0, had = (s.exp || [])[i] || 0;
-    if (n && had + n > e.cap) out.push(e.name + ' · ' + e.theme + ' oversold: ' + (had + n) + ' of ' + e.cap + '.');
-  });
-  return out;
+/* ---------- emails to the admins (sent by reconcile.mjs, so paying stays fast) ---------- */
+export async function queueAlert(subject, text) {
+  await setJSON('alert/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8), { subject: subject, text: text, at: new Date().toISOString() });
+}
+function addFlags(rec, list) {
+  rec.flags = rec.flags || [];
+  list.forEach(function (f) { if (rec.flags.indexOf(f) < 0) rec.flags.push(f); });
 }
 
 /* Mark an order paid. Safe to call twice or at the same moment (the browser and
-   Razorpay's webhook both call it), and safe to call again after a crash half way. */
-export async function finalize(orderId, paymentId, via) {
+   Razorpay's webhook both call it), and safe to call again after a crash half way.
+   pay: what Razorpay says was paid ({ amount in paise, currency }), checked against the order. */
+export async function finalize(orderId, paymentId, via, pay) {
   var done = await getJSON('paid/' + orderId);
   if (done && done.complete !== false) { await toAirtable(orderId, done); return { ok: true, record: done, summary: summary(done) }; }
   var rec = done || await getJSON('pending/' + orderId);
   if (!rec) return { ok: false, message: 'We couldn\'t find this order.' };
 
-  var lock = await takeLock(orderId);
-  if (!lock) return { ok: true, busy: true, record: rec, summary: summary(rec) };   /* the other call is finishing it */
+  var lock = await takeLock('lock/' + orderId, LOCK_AGE);
+  if (!lock) return { ok: true, busy: true, record: rec, summary: summary(rec) };   /* another call is finishing it */
   try {
     done = await getJSON('paid/' + orderId);
     if (done && done.complete !== false) { await toAirtable(orderId, done); return { ok: true, record: done, summary: summary(done) }; }
@@ -94,17 +126,21 @@ export async function finalize(orderId, paymentId, via) {
     if (!done) {
       rec.status = 'paid'; rec.paymentId = paymentId; rec.paidAt = new Date().toISOString(); rec.confirmedBy = via;
       rec.complete = false;
-      assignPasses(rec);               /* a pass ID (for the QR code) per resident, child and day pass */
+      /* the amount Razorpay collected must be this order's total, in rupees */
+      if (pay && pay.amount != null && rec.total > 0 && (+pay.amount !== Math.round(rec.total * 100) || (pay.currency && pay.currency !== 'INR'))) {
+        addFlags(rec, ['Razorpay collected ' + (pay.currency || 'INR') + ' ' + (+pay.amount / 100) + ', but the order total is ₹' + rec.total + '.']);
+      }
+      assignPasses(rec, orderId);      /* a pass ID (for the QR code) per resident, child and day pass; the same IDs every time */
       await setJSON('paid/' + orderId, rec);
+      await setJSON('todo/' + orderId, { since: Date.now() });
     }
-    await savePasses(orderId, rec);    /* only adds what isn't there yet */
+    addFlags(rec, await savePasses(orderId, rec));    /* only adds what isn't there yet */
 
     if (!rec.counted) {
-      var s = await sold(), u = rec.use;
-      rec.flags = (rec.flags || []).concat(problems(rec, s));
-      ['residents', 'beds', 'meals', 'sat', 'sun', 'both'].forEach(function (k) { s[k] = (s[k] || 0) + (u[k] || 0); });
-      s.exp = TICKETS.experiments.map(function (e, i) { return ((s.exp || [])[i] || 0) + (u.exp[i] || 0); });
-      await setJSON('sold', s);
+      await setJSON(countKey(orderId, rec.use), { ref: rec.ref });   /* the same key every time: never counted twice */
+      /* everything sold, this order included: over the limit means two people paid for the
+         last places at the same moment. Each of them sees the other, so at least one is flagged. */
+      addFlags(rec, overCaps(await sold(), rec.use));
       rec.counted = true;
       await setJSON('paid/' + orderId, rec);
     }
@@ -116,20 +152,84 @@ export async function finalize(orderId, paymentId, via) {
         for (var j = 0; j < keys.length; j++) {
           if (!keys[j]) continue;
           var had = await getJSON('contact/' + keys[j]);
-          if (had && had.ref !== rec.ref) { rec.flags = (rec.flags || []).concat(holders[i].name + ' already has a pass on ' + had.ref + '.'); continue; }
+          if (had && had.ref !== rec.ref) { addFlags(rec, [holders[i].name + ' already has a pass on ' + had.ref + '.']); continue; }
           await setJSON('contact/' + keys[j], { ref: rec.ref });
         }
       }
       rec.contactsSet = true;
     }
-    if (rec.flags && rec.flags.length) console.error('Order ' + rec.ref + ' needs a check: ' + rec.flags.join(' '));
+    if (rec.flags && rec.flags.length && !rec.alerted) {
+      console.error('Order ' + rec.ref + ' needs a check (' + rec.flags.length + ' issue' + (rec.flags.length > 1 ? 's' : '') + ').');
+      await queueAlert('MBC order ' + rec.ref + ' needs a check', 'Order ' + rec.ref + ' was paid, but:\n- ' + rec.flags.join('\n- ') + '\n\nIt shows as "Needs check" in Airtable. Sort it out with the buyer, or cancel and refund it in the team scanner.');
+      rec.alerted = true;
+    }
 
     rec.complete = true;
     await setJSON('paid/' + orderId, rec);
     await remove('pending/' + orderId);
     await toAirtable(orderId, rec);
+    if (!configured() || (rec.airtable && rec.airtable.done)) await remove('todo/' + orderId);
     return { ok: true, record: rec, summary: summary(rec) };
   } finally {
-    await remove(lock);
+    await dropLock(lock);
   }
+}
+
+/* ---------- cancelling an order (refunded by the team or in Razorpay) ----------
+   Every pass on it stops working, its beds and seats go back on sale, and its emails
+   and phones can be used for a new booking. info: { reason, by, refund } */
+export function passIds(rec) {
+  return rec.residents.concat(rec.children, rec.dayPasses).map(function (x) { return x.pass; }).filter(Boolean);
+}
+export async function voidOrder(orderId, info) {
+  var lock = await takeLock('lock/' + orderId, LOCK_AGE);
+  if (!lock) return { ok: false, busy: true, message: 'This order is being updated. Try again in a minute.' };
+  try {
+    var rec = await getJSON('paid/' + orderId);
+    if (!rec) return { ok: false, message: 'No paid order found.' };
+    if (rec.status === 'cancelled') {
+      if (info.refund && !rec.cancelled.refund) { rec.cancelled.refund = info.refund; await setJSON('paid/' + orderId, rec); }
+      return { ok: true, already: true, record: rec };
+    }
+    var at = new Date().toISOString();
+    rec.status = 'cancelled';
+    rec.cancelled = Object.assign({ at: at }, info);
+    var ids = passIds(rec);
+    for (var i = 0; i < ids.length; i++) {
+      var p = await getJSON('pass/' + ids[i]);
+      if (p && !p.void) { p.void = { at: at, reason: info.reason }; await setJSON('pass/' + ids[i], p); }
+    }
+    var counts = await listKeys('count/' + orderId + '/');
+    for (var c = 0; c < counts.length; c++) await remove(counts[c]);
+    var holders = rec.residents.concat(rec.dayPasses);
+    for (var h = 0; h < holders.length; h++) {
+      var ks = [emailKey(holders[h].email), phoneKey(holders[h].phone)];
+      for (var j = 0; j < ks.length; j++) {
+        if (!ks[j]) continue;
+        var had = await getJSON('contact/' + ks[j]);
+        if (had && had.ref === rec.ref) await remove('contact/' + ks[j]);
+      }
+    }
+    rec.airtable = Object.assign({}, rec.airtable, { done: false });
+    await setJSON('paid/' + orderId, rec);
+    await setJSON('todo/' + orderId, { since: Date.now() });
+    await toAirtable(orderId, rec);
+    if (!configured() || rec.airtable.done) await remove('todo/' + orderId);
+    var r = info.refund;
+    await queueAlert('MBC order ' + rec.ref + ' cancelled', 'Order ' + rec.ref + ' (' + rec.buyer.name + ') was cancelled: ' + info.reason + '.' +
+      (r ? '\nRefund: ₹' + r.amount + (r.id ? ' (' + r.id + ')' : '') + '.' : '') + '\nIts ' + ids.length + ' pass' + (ids.length === 1 ? '' : 'es') + ' no longer work at the venue, and its beds and seats are back on sale.' + (info.by ? '\nBy: ' + info.by : ''));
+    return { ok: true, record: rec };
+  } finally {
+    await dropLock(lock);
+  }
+}
+
+/* look an order up by its reference (MBC-XXXXX) */
+export async function orderByRef(ref) {
+  ref = String(ref || '').trim().toUpperCase();
+  if (!/^MBC-[A-Z0-9]{5}$/.test(ref)) return null;
+  var r = await getJSON('ref/' + ref);
+  if (!r) return null;
+  var rec = await getJSON('paid/' + r.orderId);
+  return rec ? { orderId: r.orderId, rec: rec } : null;
 }

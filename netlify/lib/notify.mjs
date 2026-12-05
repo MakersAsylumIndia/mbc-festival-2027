@@ -33,6 +33,15 @@ async function sendMail(msg) {
   return transport.sendMail(Object.assign({ from: process.env.MAIL_FROM || 'Make Break Create 2027 <' + process.env.SMTP_USER + '>' }, msg));
 }
 
+/* a note to the admins (Netlify env MBC_ADMIN): orders that need a check, cancellations,
+   anything stuck. Plain text, no QR codes or personal data beyond names and references. */
+export function admins() { return String(process.env.MBC_ADMIN || '').toLowerCase().split(/[\s,;]+/).filter(Boolean); }
+export async function sendAlert(subject, text) {
+  var to = admins(); if (!to.length) return false;
+  await sendMail({ to: to.join(', '), subject: subject, text: text + '\n\n(Sent by the MBC 2027 website.)' });
+  return true;
+}
+
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function frame(title, inner) {
   return '<!doctype html><html><body style="margin:0;background:#F3F3EE;font-family:Arial,Helvetica,sans-serif;color:#0D0D12">' +

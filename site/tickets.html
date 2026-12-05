@@ -792,19 +792,15 @@ function dupIn(el) {
   })[0];
   return hit ? cardName(cardOf(hit)) : '';
 }
-/* already registered with us: asked of the server once the field is finished. In this preview,
-   taken@example.com and +91 99999 99999 count as already registered, so the message can be tried */
-var CONTACT = { live: true, url: '/.netlify/functions/check-contact', demo: ['e:taken@example.com', 'p:919999999999'] };
+/* Already registered with us? The website no longer answers that while you type (anyone could
+   have used it to test whose email has a pass). The server still checks when you press Pay,
+   and says so then. In this preview, taken@example.com and +91 99999 99999 show the message. */
+var CONTACT = { live: false, demo: ['e:taken@example.com', 'p:919999999999'] };
 var TAKEN = {};
 function askTaken(el) {
   var k = keyOf(el);
   if (!cardOf(el) || k in TAKEN || RULES[el.dataset.v](el.value, el, true)) return;
-  if (!CONTACT.live) { TAKEN[k] = CONTACT.demo.indexOf(k) >= 0; check(el); return; }
-  TAKEN[k] = false;
-  postJSON(CONTACT.url, { key: k }).then(function (r) {
-    TAKEN[k] = r.preview ? CONTACT.demo.indexOf(k) >= 0 : !!(r.body && r.body.taken);
-    $$('[data-v=email], [data-v=tel]').forEach(function (o) { if (keyOf(o) === k) check(o); });
-  });
+  TAKEN[k] = !LIVE && CONTACT.demo.indexOf(k) >= 0; check(el);
 }
 function uniq(el) {
   var what = el.dataset.v === 'email' ? 'email' : 'phone number';
@@ -1028,6 +1024,10 @@ $('#order').addEventListener('submit', function (e) {
                a minute; Razorpay also tells our server directly, so the order is safe either way. */
             confirmPayment(res, 0).then(function (v) {
               if (v.ok && v.body && v.body.ok) return confirmed(v.body.ref, v.body.summary);
+              if (v.status === 202 && v.body && v.body.busy) {
+                showDlg('PAID', 'Payment received, still confirming', 'Razorpay has your payment, so please don\'t pay again. We\'re finishing your booking and will email you within a few minutes. Order ' + d.ref + ', payment ID ' + res.razorpay_payment_id + '.');
+                return done();
+              }
               if (v.status === 202) {
                 showDlg('WAIT', 'Your bank approved it; collection pending', 'Your bank took longer than usual, so Razorpay is holding the payment rather than collecting it. Please don\'t pay again. We\'ll email your passes as soon as it\'s collected. If it isn\'t, Razorpay refunds it automatically within 3 days. Order ' + d.ref + ', payment ID ' + res.razorpay_payment_id + '.');
                 return done();

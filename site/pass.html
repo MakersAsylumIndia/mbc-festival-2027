@@ -202,7 +202,7 @@ document.getElementById('theme').addEventListener('click', function () {
 (function () {
   var F = '/.netlify/functions/';
   var qs = new URLSearchParams(location.search), claim = qs.get('c') || '', next = qs.get('next') || '';
-  if (!/^[a-z0-9-]+\.html$/.test(next)) next = '';
+  if (next !== 'team.html') next = '';   /* the only page a login sends you on to */
   var demo = false, current = '', timer = null, ME = null;
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -327,6 +327,10 @@ document.getElementById('theme').addEventListener('click', function () {
     rows += '<dt>MEALS</dt><dd>' + (p.meal ? 'Meal pass: breakfast + lunch, every day' : 'No meal pass (pay at the counter)') + '</dd>';
     if (p.stay) rows += '<dt>STAY</dt><dd>Founder bed, 7 nights</dd>';
     rows += '<dt>BOOKING</dt><dd>' + esc(p.ref) + '</dd>';
+    if (p.cancelled) {   /* cancelled and refunded: no QR code */
+      return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span> <span class="chip o">CANCELLED</span>' +
+        '<h3>' + esc(p.name) + '</h3><p class="sub">This pass was cancelled on ' + fmtDate(String(p.cancelled).slice(0, 10)) + ' and refunded, so it no longer works at the venue. Questions? Write to us with booking ' + esc(p.ref) + '.</p></div></article>';
+    }
     var today = p.today ? '<div class="today" aria-label="Used today">' + POINTS.map(function (x) { return '<span class="' + (p.today[x[0]] ? 'on' : '') + '">' + (p.today[x[0]] ? '✓ ' : '') + x[1] + '</span>'; }).join('') + '</div>' : '';
     return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span>' + (p.test ? ' <span class="chip o">TEST</span>' : '') +
       '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + today + '</div>' +
@@ -334,8 +338,8 @@ document.getElementById('theme').addEventListener('click', function () {
   }
   function fmtDate(d) { var p = String(d || '').split('-'), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return p.length === 3 ? +p[2] + ' ' + m[+p[1] - 1] + ' ' + p[0] : d; }
   function orderBlock(o, oi) {
-    return '<p class="kick">BOOKING ' + esc(o.ref) + '</p><ul class="tks">' + o.tickets.map(function (t, ti) {
-      var editable = t.kind !== 'child';
+    return '<p class="kick">BOOKING ' + esc(o.ref) + (o.cancelled ? ' · CANCELLED ' + fmtDate(String(o.cancelled).slice(0, 10)) : '') + '</p><ul class="tks">' + o.tickets.map(function (t, ti) {
+      var editable = t.kind !== 'child' && !o.cancelled;
       var chip = t.kind === 'resident' ? 'RESIDENT' : t.kind === 'child' ? 'CHILD · FREE' : 'DAY PASS';
       return '<li class="tkt" data-o="' + oi + '" data-t="' + ti + '"><div class="tkt-h"><b>' + esc(t.name) + '</b><span class="chip' + (t.kind === 'resident' ? '' : ' y') + '">' + chip + '</span></div><dl>' +
         (t.dob ? '<dt>BORN</dt><dd class="lockd">' + fmtDate(t.dob) + ' · locked</dd>' : '') +

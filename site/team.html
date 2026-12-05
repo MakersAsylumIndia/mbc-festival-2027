@@ -84,6 +84,18 @@ main{padding:16px;max-width:560px;margin:0 auto}
 .demo p{margin:0 0 10px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
 .demo div{display:flex;flex-wrap:wrap;gap:8px}
 .demo .btn{padding:9px 10px;font-size:11px;box-shadow:none}
+/* admins: cancel an order */
+.adm{margin-top:26px;border:2px solid var(--line);padding:0}
+.adm summary{cursor:pointer;padding:12px 14px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.05em}
+.adm form,.adm .out{padding:0 14px 14px}
+.adm form{display:flex;gap:8px}
+.adm input{flex:1;min-width:0;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px 'JetBrains Mono',monospace}
+.adm dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px}
+.adm dt{font:700 11px 'JetBrains Mono',monospace;color:var(--ink2);padding-top:2px}
+.adm dd{margin:0}
+.adm label{display:block;margin:12px 0 4px;font:700 11px 'JetBrains Mono',monospace}
+.adm .out input{width:100%;box-sizing:border-box}
+.adm .warn{background:var(--rd);color:#fff}
 </style>
 </head>
 <body>
@@ -114,6 +126,11 @@ main{padding:16px;max-width:560px;margin:0 auto}
     <div class="demo" id="demo" hidden><p>PREVIEW: no server here, so these sample scans show what the team will see.</p><div id="demoBtns"></div>
       <p style="margin-top:14px">PRETEND IT'S… (to try the automatic day and checkpoint)</p><select id="demoClock"></select></div>
     <section class="log"><h3>MARKED ON THIS PHONE</h3><ol id="log"><li><span>Nothing yet.</span></li></ol></section>
+    <!-- admins only (MBC_ADMIN): cancel a whole order, refund it, and stop its QR codes working -->
+    <details class="adm" id="adm" hidden><summary>CANCEL AN ORDER (ADMINS)</summary>
+      <form id="admForm" novalidate><input id="admRef" placeholder="MBC-XXXXX" aria-label="Booking reference" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">LOOK UP</button></form>
+      <div class="out" id="admOut" aria-live="polite"></div>
+    </details>
   </main>
 </div>
 
@@ -218,7 +235,45 @@ main{padding:16px;max-width:560px;margin:0 auto}
     b.disabled = true;
     api('team-mode', { test: on }).then(function (r) { if (r.status === 200) setMode(r.body); else { alert(r.body.message || 'Couldn\'t switch it. Try again.'); b.disabled = false; } });
   });
-  function setMode(b) { if (MODE.test !== b.test) $('#manMsg').textContent = ''; MODE = b; if (b.now) skew = b.now - Date.now(); refresh(); }
+  function setMode(b) { if (MODE.test !== b.test) $('#manMsg').textContent = ''; MODE = b; if (b.now) skew = b.now - Date.now(); $('#adm').hidden = !b.canCancel; refresh(); }
+
+  /* ---------- admins: cancel an order and refund it ----------
+     Look the booking up first (nothing changes), check the passes and the refund, then
+     confirm. The refund goes back through Razorpay; the passes stop working at once. */
+  var CX = null;
+  function rs(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+  $('#admForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ref = $('#admRef').value.trim().toUpperCase(), out = $('#admOut');
+    if (!/^MBC-[A-Z0-9]{5}$/.test(ref)) { out.innerHTML = '<p class="hint err">Type the booking reference, like MBC-7K2QF.</p>'; return; }
+    out.innerHTML = '<p class="hint">Looking it up…</p>';
+    api('team-cancel', { ref: ref }).then(function (r) {
+      if (r.status !== 200) { out.innerHTML = '<p class="hint err">' + esc(r.body.message || 'Couldn\u2019t look that up.') + '</p>'; return; }
+      CX = r.body;
+      var head = '<dl><dt>BOOKING</dt><dd>' + esc(CX.ref) + (CX.test ? ' <span class="tag">TEST</span>' : '') + '</dd><dt>BOOKED BY</dt><dd>' + esc(CX.buyer) + '</dd>' +
+        '<dt>PASSES</dt><dd>' + CX.passes.map(function (p) { return esc(p.name) + ' · ' + esc(p.label); }).join('<br>') + '</dd>' +
+        (CX.free ? '<dt>PAID</dt><dd>Nothing (free with a coupon)</dd>' : '<dt>PAID</dt><dd>' + rs(CX.paid) + ' · Razorpay\u2019s fee ' + rs(CX.fee) + (CX.refunded ? ' · already refunded ' + rs(CX.refunded) : '') + '</dd>') + '</dl>';
+      if (CX.cancelled) { out.innerHTML = head + '<p class="hint">Already cancelled on ' + esc(String(CX.cancelled.at).slice(0, 10)) + ' (' + esc(CX.cancelled.reason) + ').</p>'; return; }
+      out.innerHTML = head +
+        (CX.free ? '' : '<p class="hint">' + (CX.inTime ? 'Refund policy until ' + esc(CX.refundsUntil) + ': what was paid, less Razorpay\u2019s fee.' : 'After ' + esc(CX.refundsUntil) + ' the policy is no refund. Change the amount if you\u2019re making an exception.') + '</p>' +
+          '<label for="admAmt">REFUND (₹0 TO ' + rs(CX.left) + ')</label><input id="admAmt" type="number" inputmode="decimal" min="0" max="' + CX.left + '" step="0.01" value="' + CX.suggest + '">') +
+        '<label for="admWhy">REASON</label><input id="admWhy" maxlength="200" placeholder="e.g. asked to cancel by email">' +
+        '<div class="acts" style="padding:14px 0 0"><button class="btn big warn" type="button" id="admGo"></button></div><p class="hint err" id="admErr"></p>';
+      var amt = $('#admAmt'), go = $('#admGo');
+      function label() { var a = amt ? +amt.value || 0 : 0; go.textContent = a > 0 ? 'CANCEL AND REFUND ' + rs(a) : 'CANCEL WITHOUT A REFUND'; }
+      if (amt) amt.addEventListener('input', label); label();
+      go.addEventListener('click', function () {
+        var a = amt ? +amt.value || 0 : 0;
+        if (a < 0 || a > CX.left) { $('#admErr').textContent = 'The refund can be from ₹0 to ' + rs(CX.left) + '.'; return; }
+        if (!confirm('Cancel ' + CX.ref + (a > 0 ? ' and refund ' + rs(a) : ' without a refund') + '?\n\nIts ' + CX.passes.length + ' pass' + (CX.passes.length === 1 ? '' : 'es') + ' will stop working straight away. This can\u2019t be undone.')) return;
+        go.disabled = true; go.textContent = 'CANCELLING…';
+        api('team-cancel', { ref: CX.ref, confirm: true, refund: a, reason: $('#admWhy').value }).then(function (r) {
+          if (r.status === 200) { out.innerHTML = '<p class="hint"><b>' + esc(CX.ref) + ' is cancelled.</b> ' + (r.body.refund ? 'Refund of ' + rs(r.body.refund.amount) + ' sent through Razorpay (' + esc(r.body.refund.id) + '). ' : '') + 'Its passes no longer work.</p>'; $('#admRef').value = ''; return; }
+          go.disabled = false; label(); $('#admErr').textContent = r.body.message || 'That didn\u2019t work. Try again.';
+        });
+      });
+    });
+  });
   function loadMode() { return api('team-mode').then(function (r) { if (r.status === 200) setMode(r.body); }); }
   function pointObj() { return RULES.point(point); }
   refresh();
@@ -233,6 +288,8 @@ main{padding:16px;max-width:560px;margin:0 auto}
     return new Promise(function (ok, no) {
       if (window.jsQR) return ok(window.jsQR);
       var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      /* the browser refuses the file if it's been changed in any way */
+      s.integrity = 'sha256-vEDIoVGWI2sjFNsIVvcsoLSZgM1UE7jIUqc0n1/uCFk='; s.crossOrigin = 'anonymous';
       s.onload = function () { ok(window.jsQR); }; s.onerror = no; document.head.appendChild(s);
     });
   }
@@ -294,6 +351,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
   function render() {
     var p = R.pass, pt = R.point, sub = esc(p.label) + ' · ' + esc(p.ref) + (p.test ? '<span class="tag">TEST</span>' : '') + (R.practice ? '<span class="tag">PRACTICE</span>' : '') + (!p.claimed ? '<br>Pass not claimed online yet (that\'s fine).' : '');
     var forWhat = pt.label.toLowerCase(), bedWord = pt.id === 'bedin' ? 'CHECKED IN' : 'CHECKED OUT';
+    if (R.cancelled) return sheet('no', 'CANCELLED · REFUNDED', R.reason, p.name, sub, [['SCAN NEXT', 'next']]);
     if (!R.valid) return sheet('no', pt.bed ? 'NO FOUNDER BED' : pt.studio ? 'WRONG STUDIO' : 'NOT VALID TODAY', R.reason, p.name, sub, [['SCAN NEXT', 'next']]);
     if (pt.bed && R.used) return sheet('no', 'ALREADY ' + bedWord, 'On ' + dayLabel(R.used.day || R.day) + ' at ' + timeOf(R.used.at) + ' by ' + R.used.by, p.name, sub, [['SCAN NEXT', 'next']]);
     if (R.used) return sheet('no', pt.meal ? 'ALREADY HAD ' + forWhat.toUpperCase() : 'ALREADY MARKED', 'At ' + timeOf(R.used.at) + ' by ' + R.used.by + (R.used.paid ? ' · paid ₹' + R.used.paid.amount + ' ' + R.used.paid.method.toUpperCase() : ''), p.name, sub, [['SCAN NEXT', 'next']]);
@@ -371,7 +429,16 @@ main{padding:16px;max-width:560px;margin:0 auto}
       /* test mode: on until a "pretend it's…" time in the festival, or until switched off here */
       if (name === 'team-mode') {
         if (b) DEMO.off = !b.test;
-        return { status: 200, body: { ok: true, test: !fakeNow && !DEMO.off, started: !!fakeNow, opens: DAYS[0], admin: !fakeNow } };
+        return { status: 200, body: { ok: true, test: !fakeNow && !DEMO.off, started: !!fakeNow, opens: DAYS[0], admin: !fakeNow, canCancel: true } };
+      }
+      /* cancel an order: MBC-7K2QF (Asha and Dev) can be cancelled in this preview */
+      if (name === 'team-cancel') {
+        if (b.ref !== 'MBC-7K2QF') return { status: 404, body: { message: 'No paid order with that reference. In this preview, try MBC-7K2QF.' } };
+        var o = { ok: true, ref: 'MBC-7K2QF', buyer: 'Meera Iyer', total: 109200, paid: 109200, fee: 2577.12, refunded: 0, left: 109200, suggest: 106622.88, refundsUntil: CFG.refundsUntil, inTime: true, free: false, test: false,
+          passes: [DEMO.passes['P-DEMO2027'], DEMO.passes['P-D3VRAO22']].map(function (p) { return { id: p.id, name: p.name, label: p.label }; }), cancelled: DEMO.cancelled || null };
+        if (!b.confirm) return { status: 200, body: o };
+        DEMO.cancelled = { at: new Date().toISOString(), reason: b.reason || 'cancelled by the team' };
+        return { status: 200, body: { ok: true, cancelled: true, ref: o.ref, refund: b.refund > 0 ? { id: 'rfnd_PREVIEW', amount: b.refund } : null } };
       }
       /* the sample QR on My pass says MBC1.P-DEMO2027.…; any other QR is "not a pass" */
       var m = /^MBC1\.(P-[A-Z0-9]{8})\./.exec(String(b.qr || '')), typed = String(b.code || b.id || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -382,6 +449,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
       var key = (MODE.test ? 'try/' : '') + p.id + '/' + j.key;
       var res = { ok: true, practice: MODE.test, pass: p, point: j.point, day: b.day, exp: b.exp, used: DEMO.used[key] || null, valid: j.valid, reason: j.reason, note: j.note, covered: j.covered, price: j.price };
       if (j.valid && b.point === 'bedout' && !res.used && !DEMO.used[(MODE.test ? 'try/' : '') + p.id + '/event/bedin']) res.note = 'No bed check-in was recorded for this pass.';
+      if (DEMO.cancelled && p.ref === 'MBC-7K2QF') { res.valid = false; res.cancelled = true; res.reason = 'This pass was cancelled today (refunded). It doesn\u2019t work any more.'; }
       if (name === 'team-scan') return { status: 200, body: res };
       if (!res.valid) return { status: 422, body: { message: res.reason } };
       if (res.used) return { status: 409, body: Object.assign(res, { ok: false }) };

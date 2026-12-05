@@ -8,8 +8,10 @@ globalThis.__MBC_LOCK_WAIT = 5;   /* the order lock waits 0.5 s on Netlify; no n
 globalThis.__MBC_STORE = {
   get: async function (k) { return mem.has(k) ? JSON.parse(mem.get(k)) : null; },
   setJSON: async function (k, v) { mem.set(k, JSON.stringify(v)); },
-  delete: async function (k) { mem.delete(k); }
+  delete: async function (k) { mem.delete(k); },
+  list: async function (o) { return { blobs: [...mem.keys()].filter(function (k) { return k.indexOf(o.prefix) === 0; }).map(function (k) { return { key: k }; }) }; }
 };
+globalThis.__MBC_RATE = false;   /* rate limits have their own test (races.test.mjs) */
 var at = {};
 globalThis.fetch = async function (url, opt) {
   if (url.indexOf('https://api.razorpay.com/v1/payments/') === 0) return new Response(JSON.stringify({ id: 'pay_1', order_id: globalThis.__lastOrder, status: 'captured' }), { status: 200 });   /* the money was collected */

@@ -12,20 +12,29 @@
      pass/<id>                 one pass: who, what it covers, when it was claimed
      person/<email>            which passes and orders an email can see
      otp/<email>               the hashed 6-digit code, its expiry and tries
+     otplock/<email>           one code check (or send) at a time per email
+     revoked/<session id>      a session that logged out
      use/<id>/<day>/<point>    one check-in (meal, activity, entry) */
 import crypto from 'node:crypto';
 import { TICKETS } from './core.mjs';
-import { getJSON, setJSON, remove } from './store.mjs';
+import { getJSON, setJSON, remove, takeLock, dropLock } from './store.mjs';
 
 export function secret() { var s = process.env.MBC_SECRET || ''; return s.length >= 32 ? s : ''; }
-function sig(kind, text, n) { return crypto.createHmac('sha256', secret()).update(kind + '|' + text).digest('base64url').slice(0, n || 16); }
+/* never sign with an empty or short key: without MBC_SECRET nothing can be signed or checked */
+function sig(kind, text, n) {
+  var k = secret(); if (!k) throw new Error('MBC_SECRET is missing or too short.');
+  return crypto.createHmac('sha256', k).update(kind + '|' + text).digest('base64url').slice(0, n || 16);
+}
 function same(a, b) { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && crypto.timingSafeEqual(a, b); }
 
 var ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-export function newPassId() {
-  var b = crypto.randomBytes(8), s = '';
-  for (var i = 0; i < 8; i++) s += ABC[b[i] % ABC.length];
-  return 'P-' + s;
+function idFrom(b) { var s = ''; for (var i = 0; i < 8; i++) s += ABC[b[i] % ABC.length]; return 'P-' + s; }
+export function newPassId() { return idFrom(crypto.randomBytes(8)); }
+/* The same order always gets the same pass IDs, so two confirmations at the same moment
+   can't hand out two different sets. Made with a secret key, so they can't be guessed. */
+function passIdFor(orderId, kind, i) {
+  var k = process.env.MBC_SECRET || process.env.RAZORPAY_KEY_SECRET || 'mbc-pass-ids';
+  return idFrom(crypto.createHmac('sha256', k).update('pass|' + orderId + '|' + kind + '|' + i).digest());
 }
 export function normId(s) {
   s = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -36,17 +45,20 @@ export function normId(s) {
 /* what the QR code says, and the personal claim link in the pass email */
 export function qrText(id) { return 'MBC1.' + id + '.' + sig('qr', id); }
 export function readQr(text) {
+  if (!secret()) return '';
   var m = /^MBC1\.(P-[A-Z0-9]{8})\.([A-Za-z0-9_-]{16})$/.exec(String(text || '').trim());
   return m && same(sig('qr', m[1]), m[2]) ? m[1] : '';
 }
 export function claimToken(id) { return id + '.' + sig('claim', id, 22); }
 export function readClaim(t) {
+  if (!secret()) return '';
   var m = /^(P-[A-Z0-9]{8})\.([A-Za-z0-9_-]{22})$/.exec(String(t || ''));
   return m && same(sig('claim', m[1], 22), m[2]) ? m[1] : '';
 }
 /* a link to the QR picture, for WhatsApp's image header (Meta fetches it) */
 export function imageLink(id) { return siteUrl() + '/.netlify/functions/qr-image?t=' + encodeURIComponent(id + '.' + sig('img', id, 22)); }
 export function readImageToken(t) {
+  if (!secret()) return '';
   var m = /^(P-[A-Z0-9]{8})\.([A-Za-z0-9_-]{22})$/.exec(String(t || ''));
   return m && same(sig('img', m[1], 22), m[2]) ? m[1] : '';
 }
@@ -58,10 +70,10 @@ export function daysFor(p) { return p.kind === 'day' ? (TICKETS.festivalDays[p.d
 export function point(id) { return TICKETS.checkpoints.filter(function (c) { return c.id === id; })[0] || null; }
 
 /* ---------- called once when an order is paid ---------- */
-export function assignPasses(rec) {
-  rec.residents.forEach(function (r) { r.pass = r.pass || newPassId(); });
-  rec.children.forEach(function (k) { k.pass = k.pass || newPassId(); });
-  rec.dayPasses.forEach(function (d) { d.pass = d.pass || newPassId(); });
+export function assignPasses(rec, orderId) {
+  rec.residents.forEach(function (r, i) { r.pass = r.pass || passIdFor(orderId, 'r', i); });
+  rec.children.forEach(function (k, i) { k.pass = k.pass || passIdFor(orderId, 'c', i); });
+  rec.dayPasses.forEach(function (d, i) { d.pass = d.pass || passIdFor(orderId, 'd', i); });
 }
 export async function savePasses(orderId, rec) {
   var exps = TICKETS.experiments, test = !!rec.test, all = [];
@@ -70,12 +82,16 @@ export async function savePasses(orderId, rec) {
       experiment: e ? e.name + ' · ' + e.theme : '', meal: !!r.meal, stay: !!r.stay }); });
   rec.children.forEach(function (k) { all.push({ id: k.pass, kind: 'child', name: k.name, meal: !!k.meal, stay: !!k.stay }); });
   rec.dayPasses.forEach(function (d) { all.push({ id: d.pass, kind: 'day', name: d.name, email: d.email, phone: d.phone, day: d.day, meal: false }); });
+  var flags = [];
   for (var i = 0; i < all.length; i++) {
     var p = Object.assign(all[i], { orderId: orderId, ref: rec.ref, test: test, claimedAt: null });
-    if (!(await getJSON('pass/' + p.id))) await setJSON('pass/' + p.id, p);
+    var had = await getJSON('pass/' + p.id);
+    if (!had) await setJSON('pass/' + p.id, p);
+    else if (had.orderId !== orderId) { flags.push('Pass ID ' + p.id + ' (' + p.name + ') is already used by ' + had.ref + '.'); continue; }
     if (p.email) await addToPerson(p.email, { pass: p.id, phone: p.phone });
   }
   await addToPerson(rec.buyer.email, { buyer: orderId, whatsapp: !!rec.updates });
+  return flags;
 }
 async function addToPerson(email, add) {
   var key = 'person/' + String(email).toLowerCase(), p = (await getJSON(key)) || { passes: [], buyerOf: [] };
@@ -107,6 +123,11 @@ function codeHash(email, code) { return sig('otp', email + '|' + code, 43); }
 /* returns { code } to send, or { wait: seconds }, or { skip: true } when the email has nothing to log in to */
 export async function makeCode(email) {
   email = String(email).toLowerCase();
+  var l = await takeLock('otplock/' + email, 10e3, 300);
+  if (!l) return { wait: RESEND_S };   /* another request for this email right now */
+  try { return await makeCodeNow(email); } finally { await dropLock(l); }
+}
+async function makeCodeNow(email) {
   var person = await getJSON('person/' + email);
   var now = Date.now(), old = (await getJSON('otp/' + email)) || {};
   var sends = (old.sends || []).filter(function (t) { return now - t < 3600e3; });
@@ -119,8 +140,16 @@ export async function makeCode(email) {
   await setJSON('otp/' + email, { h: codeHash(email, code), x: now + CODE_MIN * 60e3, tries: 0, sends: sends });
   return { code: code, person: person };
 }
+/* Codes are checked one at a time per email: a request that arrives while another is
+   being checked is turned away without looking at the code, so sending many guesses at
+   once doesn't get round the 5-try limit. */
 export async function checkCode(email, code) {
   email = String(email).toLowerCase();
+  var l = await takeLock('otplock/' + email, 10e3, 300);
+  if (!l) return { ok: false, busy: true, message: 'One moment: a code for this email is being checked. Try again.' };
+  try { return await checkCodeNow(email, code); } finally { await dropLock(l); }
+}
+async function checkCodeNow(email, code) {
   var o = await getJSON('otp/' + email);
   if (!o || !o.h) return { ok: false, message: 'That code has expired. Ask for a new one.' };
   if (Date.now() > o.x) { await setJSON('otp/' + email, { sends: o.sends }); return { ok: false, message: 'That code has expired. Ask for a new one.' }; }
@@ -133,19 +162,30 @@ export async function checkCode(email, code) {
   return { ok: true };
 }
 
-/* ---------- session cookie (HttpOnly, signed, 30 days) ---------- */
-var COOKIE = 'mbc_s', DAYS = 30;
+/* ---------- session cookie (HttpOnly, signed; 30 days, team 7 days) ----------
+   Each login gets its own session id; logging out records it as ended, so a copied
+   cookie stops working too. */
+var COOKIE = 'mbc_s', DAYS = 30, TEAM_DAYS = 7;
 export function sessionCookie(email) {
-  var body = Buffer.from(JSON.stringify({ e: String(email).toLowerCase(), x: Date.now() + DAYS * 864e5 })).toString('base64url');
-  return COOKIE + '=' + body + '.' + sig('s', body, 43) + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + DAYS * 86400;
+  email = String(email).toLowerCase();
+  var days = isTeam(email) ? TEAM_DAYS : DAYS;
+  var body = Buffer.from(JSON.stringify({ e: email, x: Date.now() + days * 864e5, i: crypto.randomBytes(12).toString('base64url') })).toString('base64url');
+  return COOKIE + '=' + body + '.' + sig('s', body, 43) + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=' + days * 86400;
 }
 export function clearCookie() { return COOKIE + '=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'; }
-export function readSession(req) {
+export async function readSession(req) {
   if (!secret()) return null;
   var m = new RegExp('(?:^|;\\s*)' + COOKIE + '=([A-Za-z0-9_-]+)\\.([A-Za-z0-9_-]+)').exec(req.headers.get('cookie') || '');
   if (!m || !same(sig('s', m[1], 43), m[2])) return null;
   try { var s = JSON.parse(Buffer.from(m[1], 'base64url').toString()); } catch (e) { return null; }
-  return s && s.x > Date.now() ? { email: s.e, team: isTeam(s.e) } : null;
+  if (!s || !s.i || !(s.x > Date.now())) return null;   /* sessions from before session ids: log in again */
+  if (await getJSON('revoked/' + s.i)) return null;
+  return { email: s.e, team: isTeam(s.e), sid: s.i, x: s.x };
+}
+/* log out: this session stops working everywhere, even if the cookie was copied */
+export async function endSession(req) {
+  var s = await readSession(req);
+  if (s) await setJSON('revoked/' + s.sid, { x: s.x });
 }
 
 export function mask(email) {

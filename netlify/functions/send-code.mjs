@@ -5,12 +5,14 @@ import { json } from '../lib/core.mjs';
 import { secret, readClaim, makeCode, mask } from '../lib/passes.mjs';
 import { getJSON } from '../lib/store.mjs';
 import { mailReady, sendCodeEmail, sendCodeWhatsApp } from '../lib/notify.mjs';
+import { limited } from '../lib/limit.mjs';
 
 var EMAIL = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
 
-export default async function (req) {
+export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
   if (!secret() || (!mailReady() && !globalThis.__MBC_MAIL)) return json(503, { ok: false, message: 'Logins aren\'t switched on yet. Your pass email has everything you need for now.' });
+  var lim = await limited('send-code', req, context); if (lim) return lim;
   var b; try { b = await req.json(); } catch (e) { b = {}; }
   var email = String(b.email || '').trim().toLowerCase(), masked = '';
   if (b.claim) {
@@ -25,9 +27,9 @@ export default async function (req) {
   var phone = false;
   if (r.code) {
     try { await sendCodeEmail(email, r.code); }
-    catch (e) { console.error('Code email failed: ' + e.message); return json(502, { ok: false, message: 'We couldn\'t send the email just now. Try again in a minute.' }); }
+    catch (e) { console.error('Code email failed: ' + (e && (e.code || e.name))); return json(502, { ok: false, message: 'We couldn\'t send the email just now. Try again in a minute.' }); }
     if (r.person && r.person.whatsapp && r.person.phone) {
-      try { phone = await sendCodeWhatsApp(r.person.phone, r.code); } catch (e) { console.error('Code WhatsApp failed: ' + e.message); }
+      try { phone = await sendCodeWhatsApp(r.person.phone, r.code); } catch (e) { console.error('Code WhatsApp failed: ' + (e && e.name)); }
     }
   }
   return json(200, { ok: true, masked: masked, whatsapp: phone });

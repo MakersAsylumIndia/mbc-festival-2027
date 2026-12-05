@@ -26,3 +26,26 @@ export async function getPayment(k, paymentId) {
   if (!r.ok || !d.id) throw new Error((d.error && d.error.description) || 'Razorpay didn\'t answer.');
   return d;
 }
+
+/* every payment made against one of our orders (used to find payments the browser and
+   the webhook both missed) */
+export async function orderPayments(k, orderId) {
+  var r = await fetch('https://api.razorpay.com/v1/orders/' + encodeURIComponent(orderId) + '/payments', {
+    headers: { Authorization: 'Basic ' + Buffer.from(k.id + ':' + k.secret).toString('base64') }
+  });
+  var d = await r.json().catch(function () { return {}; });
+  if (!r.ok) throw new Error((d.error && d.error.description) || 'Razorpay didn\'t answer.');
+  return d.items || [];
+}
+
+/* refund part or all of a captured payment; paise is the amount in paise */
+export async function refund(k, paymentId, paise, notes) {
+  var r = await fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(paymentId) + '/refund', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + Buffer.from(k.id + ':' + k.secret).toString('base64') },
+    body: JSON.stringify({ amount: paise, speed: 'normal', notes: notes || {} })
+  });
+  var d = await r.json().catch(function () { return {}; });
+  if (!r.ok || !d.id) throw new Error((d.error && d.error.description) || 'Razorpay didn\'t accept the refund.');
+  return d;
+}

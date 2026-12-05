@@ -25,7 +25,7 @@ export function isAdmin(email) {
 export async function scanMode(email) {
   var ms = nowMs(), n = clock(ms), set = (await getJSON('settings/scan-test')) || {}, started = n.day >= START;
   return { test: !started && !set.off, started: started, opens: START, today: n.day, hm: n.hm, now: ms,
-    admin: !started && isAdmin(email), offBy: set.off ? set.by : null };
+    admin: !started && isAdmin(email), canCancel: isAdmin(email), offBy: set.off ? set.by : null };
 }
 export async function setTestMode(on, email) { await setJSON('settings/scan-test', on ? { off: false, by: email, at: new Date().toISOString() } : { off: true, by: email, at: new Date().toISOString() }); }
 /* live mode: is this day + checkpoint open right now? Returns an error message, or null */
@@ -59,6 +59,8 @@ export async function check(id, pointId, day, exp) {
   var r = { pass: { id: p.id, name: p.name, kind: p.kind, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay, test: !!p.test, claimed: !!p.claimedAt },
     point: j.point, day: day, practice: !live, exp: j.point.studio ? Number(exp) : undefined, used: (await getJSON(key)) || null, valid: j.valid, covered: j.covered, key: key };
   if (j.reason) r.reason = j.reason;
+  /* the order was cancelled and refunded: this pass doesn't work any more */
+  if (p.void) { r.valid = false; r.cancelled = true; r.reason = 'This pass was cancelled on ' + dayName(String(p.void.at).slice(0, 10)) + ' (refunded). It doesn\u2019t work any more.'; delete r.note; return r; }
   if (j.note) r.note = j.note;
   if (j.price) r.price = j.price;
   /* checking out a bed nobody checked in: allowed, but say so */

@@ -11,8 +11,10 @@ globalThis.__MBC_STORE = {
     if (slowLocks) await new Promise(function (ok) { setTimeout(ok, 20); });   /* the answer was read before the wait, so it can be out of date */
     return v; },
   setJSON: async function (k, v) { mem.set(k, JSON.stringify(v)); },
-  delete: async function (k) { mem.delete(k); }
+  delete: async function (k) { mem.delete(k); },
+  list: async function (o) { return { blobs: [...mem.keys()].filter(function (k) { return k.indexOf(o.prefix) === 0; }).map(function (k) { return { key: k }; }) }; }
 };
+globalThis.__MBC_RATE = false;   /* rate limits have their own test (races.test.mjs) */
 /* pretend Airtable: tables of rows, upserted on the merge fields */
 var at = {}, atDown = false, atCalls = 0;
 async function airtable(url, opt) {
@@ -53,8 +55,8 @@ var createOrder = (await import('../functions/create-order.mjs')).default;
 var verify = (await import('../functions/verify-payment.mjs')).default;
 var hook = (await import('../functions/razorpay-webhook.mjs')).default;
 var coupon = (await import('../functions/check-coupon.mjs')).default;
-var contact = (await import('../functions/check-contact.mjs')).default;
 var { price } = await import('../lib/core.mjs');
+var { sold: soldNow } = await import('../lib/store.mjs');
 
 var post = function (body, headers) { return new Request('http://x/', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: typeof body === 'string' ? body : JSON.stringify(body) }); };
 var call = async function (fn, body, headers) {
@@ -101,7 +103,7 @@ await t('a real signature marks it paid and returns the summary', async function
   assert.equal(r.body.summary.residents[1].experiment, 'Experiment 04 · Kinetic machines');
   assert.equal(r.body.summary.test, true);
   assert.equal('dob' in r.body.summary.residents[0], false);
-  var sold = JSON.parse(mem.get('sold'));
+  var sold = await soldNow();
   assert.equal(sold.beds, 2); assert.equal(sold.exp[3], 1); assert.equal(sold.residents, 2);
 });
 
@@ -123,7 +125,7 @@ await t('the webhook for the same payment changes nothing', async function () {
   var n = atCalls;
   var body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_1', order_id: 'order_T1' } } } });
   var r = await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
-  assert.equal(r.status, 200); assert.equal(JSON.parse(mem.get('sold')).beds, 2);
+  assert.equal(r.status, 200); assert.equal((await soldNow()).beds, 2);
   assert.equal(atCalls, n);   /* already in Airtable, not written again */
 });
 
@@ -149,8 +151,6 @@ await t('a webhook with a bad signature is refused', async function () {
 await t('someone who already has a pass can\'t buy another', async function () {
   var r = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sun', name: 'Asha Again', email: 'ASHA@example.com', phone: '+91 9811111111' }] });
   assert.equal(r.status, 409); assert.match(r.body.message, /already has an MBC 2027 pass/);
-  var c = await call(contact, { key: 'e:asha@example.com' }); assert.equal(c.body.taken, true);
-  var d = await call(contact, { key: 'e:new@example.com' }); assert.equal(d.body.taken, false);
 });
 
 await t('the webhook alone can confirm a payment (tab closed)', async function () {
@@ -158,7 +158,7 @@ await t('the webhook alone can confirm a payment (tab closed)', async function (
   assert.equal(r.status, 200);
   var body = JSON.stringify({ event: 'order.paid', payload: { order: { entity: { id: r.body.orderId } }, payment: { entity: { id: 'pay_2', order_id: r.body.orderId } } } });
   var h = await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
-  assert.equal(h.body.ok, true); assert.equal(JSON.parse(mem.get('sold')).both, 1);
+  assert.equal(h.body.ok, true); assert.equal((await soldNow()).both, 1);
 });
 
 await t('rules: under-13 resident, child without an adult, shared email', async function () {
@@ -196,7 +196,7 @@ await t('no keys in Netlify means a polite "not set up yet"', async function () 
 });
 
 await t('the browser and the webhook arriving together confirm the order once', async function () {
-  var before = JSON.parse(mem.get('sold')), c = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sat', name: 'Twin Call', email: 'twin@example.com', phone: '+91 9811122233' }] });
+  var before = await soldNow(), c = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sat', name: 'Twin Call', email: 'twin@example.com', phone: '+91 9811122233' }] });
   var body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_T', order_id: c.body.orderId } } } });
   slowLocks = true;
   var both = await Promise.all([
@@ -204,8 +204,13 @@ await t('the browser and the webhook arriving together confirm the order once', 
     call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) })
   ]);
   slowLocks = false;
-  assert.equal(both[0].status, 200); assert.equal(both[0].body.ok, true); assert.equal(both[1].body.ok, true);
-  assert.equal(JSON.parse(mem.get('sold')).sat, before.sat + 1);
+  /* one of them does the work; the other is told it's busy (browser: 202, try again; webhook: 503, Razorpay retries) */
+  assert.ok((both[0].status === 200 && both[0].body.ok) || (both[0].status === 202 && both[0].body.busy), JSON.stringify(both[0]));
+  assert.ok(both[1].status === 200 || (both[1].status === 503 && both[1].body.busy), JSON.stringify(both[1]));
+  assert.ok(both[0].status === 200 || both[1].status === 200);
+  var again = await call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_T', razorpay_signature: sign('test_secret', c.body.orderId + '|pay_T') });
+  assert.equal(again.status, 200);   /* the browser's retry gets the confirmation */
+  assert.equal((await soldNow()).sat, before.sat + 1);
   var passes = [...mem.keys()].filter(function (k) { return k.indexOf('pass/') === 0 && JSON.parse(mem.get(k)).orderId === c.body.orderId; });
   assert.equal(passes.length, 1);
   var rec = JSON.parse(mem.get('paid/' + c.body.orderId));
@@ -228,14 +233,15 @@ await t('if Airtable is still down, the webhook asks Razorpay to retry', async f
 await t('two people paying for the last bed: the second order is flagged "Needs check"', async function () {
   var c = await call(createOrder, { buyer: buyer, residents: [{ name: 'Last Bed', dob: '1990-01-01', email: 'lastbed@example.com', phone: '+91 9811144455', experiment: 1, stay: true }], children: [] });
   assert.equal(c.status, 200, JSON.stringify(c.body));
-  var saved = mem.get('sold'), s = JSON.parse(saved); s.beds = 20; mem.set('sold', JSON.stringify(s));   /* someone else paid for the last bed first */
+  var saved = mem.get('sold'), now = await soldNow();
+  mem.set('sold', JSON.stringify({ beds: 20 - now.beds }));   /* someone else paid for the last bed first */
   var v = await call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_B', razorpay_signature: sign('test_secret', c.body.orderId + '|pay_B') });
   assert.equal(v.body.ok, true);
   var rec = JSON.parse(mem.get('paid/' + c.body.orderId));
   assert.match(rec.flags.join(' '), /beds oversold/);
   var row = at.tblf9FMuBJCEz8GBc.find(function (r) { return r.fields.fld6jDWhPfyD2ipFg === rec.ref; });
   assert.equal(row.fields.fldGshaBrhYxgJpZ2, 'Needs check');
-  mem.set('sold', saved);
+  if (saved) mem.set('sold', saved); else mem.delete('sold');
 });
 
 await t('tickets wait until Razorpay has actually collected the money', async function () {
