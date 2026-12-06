@@ -514,9 +514,9 @@ function syncBeds() {
 
 /* ---------- step 2: one card per resident ---------- */
 function fmtDay(d) { var p = d.split('-'); return +p[2] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1]; }
-/* realExps: the Studio Experiments have come in from Airtable ("Live residencies" has live rows).
-   Until then the list is only tickets-config.js's sample one, so early birds get "Decide later"
-   first and already chosen. */
+/* realExps: at least one real Studio Experiment is live in Airtable ("Live residencies").
+   A row whose Description starts with "Placeholder" doesn't count. Until a real one is live,
+   early birds get "Decide later" first and already chosen. */
 var realExps = false;
 function laterFirst() { return early && !realExps; }
 function expOptions(sel) {
@@ -532,7 +532,7 @@ function expOptions(sel) {
 /* the live list from Airtable (residencies.js): redraw the pickers, keeping what's chosen */
 MBC_RESIDENCIES(function (d) {
   if (!d) return;
-  realExps = d.list.length > 0;
+  realExps = d.list.some(function (e) { return !/^\s*placeholder/i.test(e.desc || ''); });
   /* the real list arrived: anyone still on the automatic "Decide later" goes back to "Choose a Studio Experiment" */
   if (realExps) people.forEach(function (p) { if (p.autoLater && p.exp === 'later') p.exp = ''; p.autoLater = false; });
   $$('select[data-f=exp]').forEach(function (s, i) { s.innerHTML = expOptions(people[i] ? people[i].exp : s.value); });
