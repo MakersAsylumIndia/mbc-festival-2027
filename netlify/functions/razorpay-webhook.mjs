@@ -10,6 +10,7 @@
 import { json, hmac, sameSig } from '../lib/core.mjs';
 import { finalize, getJSON, setJSON, voidOrder, queueAlert } from '../lib/store.mjs';
 import { keys, getPayment } from '../lib/razorpay.mjs';
+import { finishStall } from '../lib/stalls.mjs';
 
 /* one log line per call (Netlify > Logs > Functions > razorpay-webhook): the event and the
    answer only, never names, emails or payment details. 200 = done; 400 bad signature =
@@ -38,6 +39,11 @@ async function handle(req, info) {
   var orderId = (pay && pay.order_id) || (P.order && P.order.entity && P.order.entity.id);
   if (!orderId) return json(200, { ignored: 'no order id' });
 
+  /* a Maker Market stall fee (lib/stalls.mjs), not a ticket */
+  if (await getJSON('stallorder/' + orderId)) {
+    var st = await finishStall(orderId, pay ? pay.id : '', 'webhook');
+    return json(st.ok || st.failed ? 200 : 503, { ok: st.ok });
+  }
   var r = await finalize(orderId, pay ? pay.id : '', 'webhook', pay ? { amount: pay.amount, currency: pay.currency } : null);
   /* 200 even if we don't know the order, so Razorpay doesn't keep retrying payments made elsewhere.
      But if it's ours and isn't finished (the browser is confirming it this moment, or Airtable

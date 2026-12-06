@@ -27,6 +27,9 @@
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },
       text: 'All 7 days, 18–24 Jan. Five days in a Studio Experiment, then The Festival. Add a meal pass or a founder bed for each person in step 2.' },
     children: { max: 6 },
+    /* a Maker Market stall at The Festival (23-24 Jan), per day. Paid only once the team approves
+       the stall (the form is market.html; the pay page is stall.html). */
+    stall: { perDay: 1500 },
     /* the last day for a refund (less Razorpay's fee), as in refunds.html; after it, no refunds */
     refundsUntil: '2026-12-21',
     festival: [

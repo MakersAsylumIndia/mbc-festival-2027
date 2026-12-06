@@ -33,7 +33,7 @@ export default async function (req, context) {
   if (Date.now() > exp) return json(403, { ok: false, message: 'This upload link has expired. Email the photos to us instead, with your reference ' + id + '.' });
   /* which photos each kind of form sends: residency proposals (APP-) host / work, studio
      offers (SPC-) space, award nominations (NOM-) project, speakers (SPK-) speaker */
-  var kinds = { APP: ['host', 'work', 'space'], SPC: ['space'], NOM: ['project'], SPK: ['speaker'] }[id.slice(0, 3)];
+  var kinds = { APP: ['host', 'work', 'space'], SPC: ['space'], NOM: ['project'], SPK: ['speaker'], MKT: ['logo', 'products'] }[id.slice(0, 3)];
   if (kinds.indexOf(kind) < 0) return json(400, { ok: false, message: 'Unknown photo type.' });
 
   var len = +(req.headers.get('content-length') || 0);

@@ -29,8 +29,7 @@
    Studio Experiment proposal asks them when the host says they have a space. Either way the
    space lands in the Airtable table Space offers. */
 (function (root) {
-  /* where the map opens (Moira), and the facilities tick boxes (must match Airtable's Facilities choices) */
-  var MAP = { centre: [15.6093, 73.8495], zoom: 13 };
+  /* the facilities tick boxes (must match Airtable's Facilities choices) */
   var FACILITIES = ['Wi-Fi', 'Power backup', 'Projector or screen', 'Electronics bench', '3D printers', 'Laser cutter', 'CNC',
     'Woodworking tools', 'Metalworking tools', 'Sewing machines or looms', 'Kitchen', 'Toilets', 'Outdoor space', 'Parking', 'Step-free access'];
   /* the space questions, used by both forms below */
@@ -39,7 +38,7 @@
       { k: 'spaceName', t: 'text', label: 'Name of the space', req: true, max: 100, full: true, ph: 'e.g. The Mango Shed', err: 'Give the space a name.' },
       { k: 'spaceDesc', t: 'textarea', label: 'Description', hint: 'What the space is, how big it is, what it’s normally used for, light, power, noise, and anything a group of makers should know.', req: true, min: 40, max: 3000, rows: 5, count: true, err: 'Describe the space (a few sentences at least).' },
       { k: 'capacity', t: 'number', label: 'How many people can it host?', hint: 'Working at the same time, comfortably.', req: true, min: 1, max: 1000, err: 'How many people it can host: a number from 1 to 1000.' },
-      { k: 'place', t: 'place', label: 'Where is it?', hint: 'Tap or click the map where the space is (drag the pin to adjust it), or paste a link from Google Maps. Both is best.', req: true, err: 'Show us where the space is: drop a pin on the map or paste a map link.' },
+      { k: 'place', t: 'place', label: 'Where is it?', hint: 'Paste a link from Google Maps. On your phone or computer: open the place in Google Maps, press Share, then Copy link.', req: true, err: 'Paste a Google Maps link to the space.' },
       { k: 'address', t: 'textarea', label: 'Address or area', hint: 'So we can find it on the ground: house name, road, landmark, village.', req: true, min: 5, max: 400, rows: 2, err: 'Add the address or area of the space.' },
       { k: 'facilities', t: 'checks', label: 'The space has', hint: 'Tick all that apply.', opts: FACILITIES },
       { k: 'equipment', t: 'textarea', label: 'Equipment and tools', hint: 'Machines, hand tools, workbenches, tables and chairs, anything else you can provide. Say if something needs supervision.', req: true, min: 10, max: 3000, rows: 4, err: 'Tell us what equipment and tools the space has or can provide.' },
@@ -49,6 +48,10 @@
   /* The Maker Awards categories: the nomination form asks for one, and the Maker Awards page
      filters by them. Placeholder wording until the awards are announced. The names must match
      the Category choices in the Airtable table Award nominations. */
+  /* Maker Market stalls: the kinds (must match the Category choices in Airtable's Maker Market
+     applications and Festival line-up tables, and KINDS in festival.html) and the days */
+  var STALL_KINDS = ['Makers & hardware', 'Craft & textiles', 'Art & prints', 'Books & zines', 'Food & drink', 'Repair & reuse', 'Other'];
+  var STALL_DAYS = ['Both days', 'Sat 23 Jan', 'Sun 24 Jan'];
   var AWARDS = [
     { name: 'Community Impact', short: 'Community', about: 'Projects that make life better for a neighbourhood, a village or a group of people, and that the people themselves helped shape.' },
     { name: 'Open Source & Open Hardware', short: 'Open source', about: 'Designs, code and files shared openly so anyone can build, fix or improve on them.' },
@@ -76,7 +79,7 @@
           { k: 'about', t: 'textarea', label: 'What is it about?', hint: 'What you’ll do together each day, the skills and tools involved, and who it’s for.', req: true, min: 40, max: 4000, rows: 6, count: true, err: 'Tell us what the residency is about (a few sentences at least).' },
           { k: 'ranBefore', t: 'choice', label: 'Have you run this before?', req: true, opts: ['Yes', 'No, it’s new'], err: 'Tell us whether you’ve run it before.' },
           { k: 'before', t: 'textarea', label: 'Where and when?', hint: 'And how it went: how many came, what they made.', max: 1500, rows: 3, show: { k: 'ranBefore', in: ['Yes'] } },
-          { k: 'costInfo', t: 'info', text: '<b>Your budget, for five days.</b> If you’ve run it before, what it cost then. <b>Fixed cost</b> is what the residency costs whether 1, 5 or 10 people come: your fee, setting up, tools you bring. <b>Cost per participant</b> grows with each person: materials, kits, consumables.' },
+          { k: 'costInfo', t: 'info', text: '<b>Your budget, for five days.</b> <b>Fixed cost</b> is what the residency costs irrespective of the number of seats: setup, tools, shared materials and so on. <b>Cost per participant</b> grows with each person: materials, kits, consumables.' },
           { k: 'fixed', t: 'money', label: 'Fixed cost', req: true, max: 10000000, err: 'Fixed cost: a whole number of rupees (0 if there is none).' },
           { k: 'perHead', t: 'money', label: 'Cost per participant', req: true, max: 1000000, err: 'Cost per participant: a whole number of rupees (0 if there is none).' },
           { k: 'seats', t: 'number', label: 'Maximum seats', hint: 'The most people you can host in one residency.', req: true, min: 1, max: 100, err: 'Maximum seats: a number from 1 to 100.' },
@@ -125,15 +128,15 @@
           { k: 'phone', t: 'phone', label: 'Phone', req: true, auto: 'tel' },
           { k: 'own', t: 'choice', label: 'Is it your own project?', req: true, opts: ['Yes, it\'s mine', 'No, someone else\'s'], full: true, err: 'Tell us whether it’s your own project.' }
         ] },
-        { h: 'The maker', sub: 'Who we should contact about the nomination: the lead maker. If it’s shortlisted, they’re invited to the festival.', show: { k: 'own', in: ['No, someone else\'s'] }, fields: [
-          { k: 'nomName', t: 'text', label: 'Their name', req: true, max: 80, err: 'Add the maker’s name.' },
-          { k: 'nomEmail', t: 'email', label: 'Their email', req: true, err: 'Add the maker’s email.' },
-          { k: 'nomPhone', t: 'phone', label: 'Their phone', req: true, err: 'Add the maker’s phone number.' }
+        { h: 'The makers', sub: 'The lead maker first: we contact them about the nomination, and if it’s shortlisted they’re invited to the festival. Then add anyone who made it with them, each with their own details.', show: { k: 'own', in: ['No, someone else\'s'] }, fields: [
+          { k: 'makers', t: 'people', label: 'The makers', one: 'Maker', lead: 'lead', add: 'Add another maker', req: true, min: 1, max: 8, err: 'Add the lead maker’s name, email and phone.' }
+        ] },
+        { h: 'Who made it with you', sub: 'You’re already in as the first maker. Add anyone who made it with you, each with their own details. Leave this empty if it’s just you.', show: { k: 'own', in: ['Yes, it\'s mine'] }, fields: [
+          { k: 'team', t: 'people', label: 'Other makers', one: 'Maker', from: 2, add: 'Add another maker', max: 7 }
         ] },
         { h: 'The project', sub: 'What it is and why it matters.', fields: [
           { k: 'category', t: 'choice', label: 'Which award category?', hint: 'Pick the one it fits best. The team may move it to another.', req: true, opts: AWARDS.map(function (a) { return a.name; }), full: true, err: 'Choose an award category.' },
           { k: 'name', t: 'text', label: 'Name of the project', req: true, max: 120, full: true, err: 'Add the name of the project.' },
-          { k: 'makers', t: 'textarea', label: 'Maker or makers', hint: 'Names, one per line. Add how to reach them if you know (email, phone, Instagram).', req: true, min: 2, max: 1500, rows: 3, full: true, err: 'Add the maker or makers.' },
           { k: 'desc', t: 'textarea', label: 'Description', hint: 'What it is, how it works, what it’s made of.', req: true, min: 40, max: 4000, rows: 5, full: true, count: true, err: 'Describe the project (a few sentences at least).' },
           { k: 'problem', t: 'textarea', label: 'What problem does it solve?', hint: 'And for whom.', req: true, min: 20, max: 2000, rows: 4, full: true, err: 'Tell us what problem it solves.' },
           { k: 'open', t: 'choice', label: 'Is it open source?', req: true, opts: ['Yes', 'Partly', 'No'], full: true, err: 'Tell us whether it’s open source.' },
@@ -158,6 +161,7 @@
           { k: 'name', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name', err: 'Add your name.' },
           { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', hint: 'We’ll call or WhatsApp you about your talk.', req: true, auto: 'tel' },
+          { k: 'org', t: 'text', label: 'Organisation', hint: 'Optional. Where you work or what you run, if you’d like it shown with your name.', max: 100 },
           { k: 'links', t: 'links', label: 'Links', hint: 'LinkedIn, Instagram, your website, or any link that shows your work. At least one.', req: true, full: true },
           { k: 'bio', t: 'textarea', label: 'A few lines about you', hint: 'What you make, what you work on, where.', req: true, min: 20, max: 800, rows: 3, full: true, err: 'Write a few lines about yourself.' },
           { k: 'photo', t: 'photos', kind: 'speaker', label: 'Your photo', hint: 'A clear photo of you, for the website.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' }
@@ -194,6 +198,46 @@
         ] }
       ],
       email: { subject: 'Thanks for signing up to volunteer', thanks: 'Thanks for offering to volunteer at Make Break Create 2027.', next: 'The team will get in touch closer to the festival with what’s needed and when.' },
+      greet: 'name'
+    },
+
+    /* a Maker Market stall. Nothing is paid with the form: once the team sets the row to
+       Approved, the website emails a pay link (stall.html); once paid, the stall is listed on
+       The Festival page. The fee per day is in tickets-config.js (stall.perDay). */
+    market: {
+      ref: 'MKT', closes: '2027-01-11', noun: 'Maker Market stall', named: 'stallName',
+      page: { title: 'Sell at the Maker Market', kick: '// MAKER MARKET · THE FESTIVAL · 23–24 JAN · MOIRA, GOA', send: 'SEND MY STALL',
+        intro: ['A market of things people make, fix, print and cook, at The Festival on Saturday 23 and Sunday 24 January.',
+          'Tell us about your stall. The team reads every application. Nothing is charged now: the stall fee is paid only once we approve your stall, and it goes on The Festival page once it’s paid.'] },
+      consent: 'The Make Break Create team may contact me about this stall, and may show its name, logo, photos, description and links on the website once it’s paid for.',
+      sections: [
+        { h: 'Contact person', sub: 'Who we talk to about the stall. If it’s approved, the pay link goes to this email.', fields: [
+          { k: 'name', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name', err: 'Add your name.' },
+          { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
+          { k: 'phone', t: 'phone', label: 'Phone', hint: 'We’ll call or WhatsApp you about your stall.', req: true, auto: 'tel' }
+        ] },
+        { h: 'Your stall', sub: 'Once the stall is paid for, its name, logo and links go on The Festival page.', fields: [
+          { k: 'stallName', t: 'text', label: 'Stall name', hint: 'Your brand, or your own name. As it should appear on the website.', req: true, max: 80, full: true, err: 'Add a name for your stall.' },
+          { k: 'brand', t: 'choice', label: 'Do you have a brand or a registered business?', req: true, opts: ['Registered business', 'A brand, not registered', 'Just me'], full: true, err: 'Tell us whether you have a brand or a registered business.' },
+          { k: 'legal', t: 'text', label: 'Registered business name', hint: 'As registered.', req: true, max: 120, show: { k: 'brand', in: ['Registered business'] }, err: 'Add the registered business name.' },
+          { k: 'gstin', t: 'text', label: 'GSTIN', hint: 'If you have one.', min: 15, max: 15, show: { k: 'brand', in: ['Registered business'] }, err: 'A GSTIN has 15 letters and numbers.' },
+          { k: 'links', t: 'links', label: 'Links', hint: 'Instagram, your website or online shop: anything that shows what you make. At least one.', req: true, full: true },
+          { k: 'logo', t: 'photos', kind: 'logo', label: 'Logo', hint: 'If you have one. A square picture works best.', min: 1, max: 1, edge: 1200 }
+        ] },
+        { h: 'What you sell', sub: 'What people will find at your stall.', fields: [
+          { k: 'category', t: 'choice', label: 'What kind of stall is it?', hint: 'Pick the closest. The team may change it.', req: true, opts: STALL_KINDS, full: true, err: 'Choose what kind of stall it is.' },
+          { k: 'products', t: 'textarea', label: 'What you sell', hint: 'What you make, what it’s made of, how it’s made. This goes on the website with your stall.', req: true, min: 40, max: 2000, rows: 5, full: true, count: true, err: 'Describe what you sell (a few sentences at least).' },
+          { k: 'prices', t: 'text', label: 'Price range', hint: 'Roughly, from the cheapest thing to the dearest.', max: 80, ph: '₹200 to ₹2,500' },
+          { k: 'shots', t: 'photos', kind: 'products', label: 'Photos of your products', hint: 'Clear photos of the things you’ll sell.', req: true, min: 3, max: 10, edge: 2000, err: 'Add at least 3 photos of your products.' }
+        ] },
+        { h: 'Your days', sub: 'The Maker Market is open on both days of The Festival.', fields: [
+          { k: 'days', t: 'choice', label: 'Which days do you want a stall?', req: true, opts: STALL_DAYS, full: true, err: 'Choose your days.' },
+          { k: 'fee', t: 'info', text: '<b>The stall fee is ₹{perDay} a day</b> (₹{bothDays} for both days). Nothing is charged now. If we approve your stall, we email you a link to pay on this website, and your stall goes on The Festival page once it’s paid.' },
+          { k: 'notes', t: 'textarea', label: 'Anything else we should know?', hint: 'Power, space or setup needs, sharing a stall, anything.', max: 1000, rows: 3, full: true }
+        ] }
+      ],
+      email: { subject: 'We got your Maker Market stall application', thanks: 'Thanks for applying for a stall at the Make Break Create 2027 Maker Market: "{stallName}".',
+        next: 'The team reads every application and will get back to you. Nothing is charged now: if your stall is approved, we email you a link to pay the stall fee, and your stall goes on The Festival page once it’s paid.' },
       greet: 'name'
     },
 
@@ -254,6 +298,8 @@
     if ((m = s.match(/[?&]mlat=(-?\d{1,2}\.\d+)&mlon=(-?\d{1,3}\.\d+)/))) return [+m[1], +m[2]];
     return null;
   }
+  /* a link from Google Maps: maps.app.goo.gl/…, goo.gl/maps/…, google.com/maps…, maps.google.com… (.com, .co.in, .in) */
+  var MAPLINK = /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.(com|co\.in|in)\/maps|maps\.google\.(com|co\.in|in)([\/?#]|$))/i;
   function toHttps(l) { l = trim(l, 500); if (l && !/^https?:\/\//i.test(l)) l = 'https://' + l.replace(/^\/+/, ''); return l.replace(/^http:\/\//i, 'https://'); }
 
   /* Check one form's answers. body: { <k>: value, ..., photos: { <kind>: count } }
@@ -275,7 +321,7 @@
         else if (n > pmax) fail(x, label(x) + ': ' + pmax + ' at most.');
         ph[x.kind] = n; return;
       }
-      if (!shown(x)) { d[x.k] = x.t === 'links' || x.t === 'checks' ? [] : x.t === 'number' || x.t === 'money' || x.t === 'place' ? null : ''; return; }
+      if (!shown(x)) { d[x.k] = x.t === 'links' || x.t === 'checks' || x.t === 'people' ? [] : x.t === 'number' || x.t === 'money' || x.t === 'place' ? null : ''; return; }
       if (x.t === 'text' || x.t === 'textarea') {
         v = trim(v, x.max || (x.t === 'textarea' ? 2000 : 200)); d[x.k] = v;
         if ((x.req && v.length < (x.min || 2)) || (!x.req && v && v.length < (x.min || 0))) fail(x, err || 'Add ' + label(x).toLowerCase() + '.');
@@ -298,6 +344,20 @@
         d[x.k] = list;
         if (x.req && !list.length) fail(x, err || 'Add at least one link.');
         if (list.some(function (l) { return !URL1.test(l); })) fail(x, 'Each link should be a full web address, starting with https://');
+      } else if (x.t === 'people') {
+        var ppl = (Array.isArray(v) ? v : []).slice(0, 30).map(function (p) {
+          p = p && typeof p === 'object' ? p : {};
+          return { name: trim(p.name, 80), email: trim(p.email, 120).toLowerCase(), phone: trim(p.phone, 24) };
+        }).filter(function (p) { return p.name || p.email || p.phone; });
+        d[x.k] = ppl;
+        if (x.req && ppl.length < (x.min || 1)) fail(x, err || 'Add the ' + (x.one || 'person').toLowerCase() + '’s name, email and phone.');
+        if (ppl.length > (x.max || 8)) fail(x, label(x) + ': ' + (x.max || 8) + ' at most.');
+        ppl.forEach(function (p, i) {
+          var who = (x.one || 'Person') + ' ' + (i + (x.from || 1)), dg = p.phone.replace(/\D/g, '').length;
+          if (p.name.length < 2) fail(x, who + ': add their name.');
+          if (!EMAIL.test(p.email)) fail(x, who + ': add a valid email.');
+          if (dg < 8 || dg > 15) fail(x, who + ': add a phone number.');
+        });
       } else if (x.t === 'choice') {
         d[x.k] = x.opts.indexOf(v) >= 0 ? v : '';
         if (x.req && !d[x.k]) fail(x, err || 'Choose an answer for: ' + label(x) + '.');
@@ -312,7 +372,8 @@
           if (inIndia(la, ln)) { p.lat = r6(la); p.lng = r6(ln); } else fail(x, 'The pin on the map is outside India. Move it to the space.');
         }
         if (p.link && !URL1.test(p.link)) fail(x, 'The map link should be a full web address, starting with https://');
-        if (x.req && !hasPin && !p.link) fail(x, err || 'Show us where it is on the map.');
+        else if (p.link && !MAPLINK.test(p.link)) fail(x, 'The map link should be a link from Google Maps (open the place, press Share, then Copy link).');
+        if (x.req && !hasPin && !p.link) fail(x, err || 'Paste a Google Maps link.');
         if (!hasPin && p.link) { var c = coordsFromLink(p.link); if (c && inIndia(c[0], c[1])) { p.lat = r6(c[0]); p.lng = r6(c[1]); } }
         d[x.k] = p;
       }
@@ -326,7 +387,7 @@
   /* today's date in India, YYYY-MM-DD */
   function todayIST(now) { return new Date((now || Date.now()) + 5.5 * 3600e3).toISOString().slice(0, 10); }
 
-  var api = { forms: FORMS, awards: AWARDS, isOpen: isOpen, todayIST: todayIST, check: check, fields: all, map: MAP, coordsFromLink: coordsFromLink, inIndia: inIndia };
+  var api = { forms: FORMS, awards: AWARDS, stallKinds: STALL_KINDS, stallDays: STALL_DAYS, isOpen: isOpen, todayIST: todayIST, check: check, fields: all, coordsFromLink: coordsFromLink, inIndia: inIndia };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MBC_FORMS = api;
 })(this);

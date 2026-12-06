@@ -77,6 +77,25 @@ function frame(title, inner) {
     '</div></body></html>';
 }
 
+/* Maker Market: the stall is approved, here's the link to pay; and, once paid, the receipt */
+function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+export async function sendStallPayEmail(to, name, s, fee, link) {
+  var line = 'Good news: your stall "' + s.stallName + '" is approved for the Make Break Create 2027 Maker Market (' + s.days + ').';
+  var pay = 'The stall fee is ' + inr(fee) + '. Pay it on our website with this link; your stall goes on The Festival page as soon as it’s paid:';
+  return sendMail({ to: to, subject: 'Your Maker Market stall is approved: pay the stall fee · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\n' + line + '\n\n' + pay + '\n' + link + '\n\nYour reference is ' + s.ref + '.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Your stall is approved', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + '</p><p>' + esc(pay) + '</p>' +
+      '<p><a href="' + esc(link) + '" style="display:inline-block;padding:12px 20px;background:#FFD400;color:#1C1C1C;font-weight:700;text-decoration:none;border:2px solid #1C1C1C">Pay ' + esc(inr(fee)) + '</a></p>' +
+      '<p style="font-size:13px;color:#50505C">Your reference is <b>' + esc(s.ref) + '</b>. Questions? Reply to this email.</p>') });
+}
+export async function sendStallPaidEmail(to, name, s, amount, payId) {
+  var line = 'Thanks: we have your stall fee of ' + inr(amount) + ' for "' + s.stallName + '" (' + s.days + '). Your stall is now on The Festival page.';
+  return sendMail({ to: to, subject: 'Stall fee received · Make Break Create 2027 Maker Market',
+    text: 'Hi ' + name + ',\n\n' + line + ' ' + siteUrl() + '/festival.html\n\nReference ' + s.ref + ', payment ID ' + payId + '.\n\nThe team will be in touch about setting up. Questions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Stall fee received', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + '</p><p><a href="' + siteUrl() + '/festival.html">See The Festival page</a></p>' +
+      '<p style="font-size:13px;color:#50505C">Reference <b>' + esc(s.ref) + '</b>, payment ID ' + esc(payId) + '. The team will be in touch about setting up. Questions? Reply to this email.</p>') });
+}
+
 export async function sendCodeEmail(to, code) {
   return sendMail({ to: to, subject: code + ' is your MBC 2027 login code',
     text: 'Your Make Break Create 2027 login code is ' + code + '. It works for 10 minutes.\n\nIf you didn\'t ask for it, ignore this email.',

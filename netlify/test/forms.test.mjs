@@ -44,8 +44,8 @@ async function send(up, id, kind) {
 function last() { return rows[rows.length - 1]; }
 function col(form, k) { return last().fields[FT[form].cols[k]]; }
 var GOOD = {
-  nominate: { category: 'Sustainability & Repair', by: 'Asha Rao', email: 'Asha@Example.com', phone: '+91 98450 11111', own: 'No, someone else\'s', nomName: 'Tomas D\'Souza', nomEmail: 'Tomas@Example.com', nomPhone: '+91 98220 33333', name: 'Solar dryer for fish',
-    makers: 'Tomas D\'Souza, Chapora', desc: 'A low-cost solar dryer built from bamboo and recycled polycarbonate sheets for fishing families.',
+  nominate: { category: 'Sustainability & Repair', by: 'Asha Rao', email: 'Asha@Example.com', phone: '+91 98450 11111', own: 'No, someone else\'s', makers: [{ name: 'Tomas D\'Souza', email: 'Tomas@Example.com', phone: '+91 98220 33333' }], name: 'Solar dryer for fish',
+    desc: 'A low-cost solar dryer built from bamboo and recycled polycarbonate sheets for fishing families.',
     problem: 'Fish spoils before it reaches the market.', open: 'Yes', source: 'github.com/example/dryer', link: '', stage: 'Deployed and in use',
     impact: '40 families, 2 tonnes dried a month.', photos: { project: 3 }, consent: true, website: '' },
   speak: { name: 'Meera Iyer', email: 'meera@example.com', phone: '9876543210', links: ['meera.example.in'], bio: 'Designer and repair-café organiser in Bengaluru.',
@@ -70,12 +70,30 @@ await t('a nomination lands in Award nominations with its answers; the source li
   assert.match(mails[mails.length - 1].subject, /nomination/); assert.match(mails[mails.length - 1].text, /Solar dryer for fish/);
 });
 
-await t('someone else\'s project: the maker\'s name, email and phone are needed and saved; your own project: not asked', async function () {
-  assert.equal(col('nominate', 'nomName'), 'Tomas D\'Souza'); assert.equal(col('nominate', 'nomEmail'), 'tomas@example.com'); assert.equal(col('nominate', 'nomPhone'), '+91 98220 33333');
-  var r = await call('nominate', good('nominate', { nomName: '', nomEmail: 'nope', nomPhone: '' }));
-  assert.equal(r.status, 422); assert.deepEqual(r.body.errors, ['Add the maker’s name.', 'Add the maker’s email.', 'Add the maker’s phone number.']);
-  r = await call('nominate', good('nominate', { own: 'Yes, it\'s mine', nomName: '', nomEmail: '', nomPhone: '' }));
-  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(col('nominate', 'nomEmail'), null);
+var NC = { nomName: 'fldAm54APMx5QNXIV', nomEmail: 'fldtgty16PSMRRiwU', nomPhone: 'fldaKeBg5fg2qG6l4', makers: 'fldSGOV6YuuAus3LU', contacts: 'fldsqzwfsrH31gh2V' };
+function ncol(k) { return last().fields[NC[k]]; }
+await t('someone else\'s project: each maker has their own name, email and phone; the first is the lead maker', async function () {
+  assert.equal(ncol('nomName'), 'Tomas D\'Souza'); assert.equal(ncol('nomEmail'), 'tomas@example.com'); assert.equal(ncol('nomPhone'), '+91 98220 33333');
+  assert.equal(ncol('makers'), 'Tomas D\'Souza'); assert.equal(ncol('contacts'), 'Tomas D\'Souza · tomas@example.com · +91 98220 33333');
+  var r = await call('nominate', good('nominate', { makers: [] }));
+  assert.equal(r.status, 422); assert.deepEqual(r.body.errors, ['Add the lead maker’s name, email and phone.']);
+  r = await call('nominate', good('nominate', { makers: [{ name: 'Tomas D\'Souza', email: 'tomas@example.com', phone: '+91 98220 33333' }, { name: 'Ria', email: 'nope', phone: '' }] }));
+  assert.equal(r.status, 422); assert.deepEqual(r.body.errors, ['Maker 2: add a valid email.', 'Maker 2: add a phone number.']);
+  r = await call('nominate', good('nominate', { makers: [{ name: 'Tomas D\'Souza', email: 'tomas@example.com', phone: '+91 98220 33333' }, { name: 'Ria Naik', email: 'Ria@Example.com', phone: '9822044444' }, { name: '', email: '', phone: '' }] }));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(ncol('nomName'), 'Tomas D\'Souza'); assert.equal(ncol('makers'), 'Tomas D\'Souza\nRia Naik');
+  assert.equal(ncol('contacts'), 'Tomas D\'Souza · tomas@example.com · +91 98220 33333\nRia Naik · ria@example.com · 9822044444');
+  var many = []; for (var i = 0; i < 9; i++) many.push({ name: 'Maker ' + i, email: 'm' + i + '@example.com', phone: '98220000' + i + '0' });
+  assert.equal((await call('nominate', good('nominate', { makers: many }))).status, 422);
+});
+await t('your own project: you are maker 1 (not asked again); others who made it with you are optional', async function () {
+  var r = await call('nominate', good('nominate', { own: 'Yes, it\'s mine', makers: [] }));
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(ncol('nomEmail'), null);
+  assert.equal(ncol('makers'), 'Asha Rao'); assert.equal(ncol('contacts'), 'Asha Rao · asha@example.com · +91 98450 11111');
+  r = await call('nominate', good('nominate', { own: 'Yes, it\'s mine', makers: [], team: [{ name: 'Dev', email: 'dev@example.com', phone: '9822055555' }] }));
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(ncol('makers'), 'Asha Rao\nDev');
+  r = await call('nominate', good('nominate', { own: 'Yes, it\'s mine', team: [{ name: 'Dev', email: '', phone: '' }] }));
+  assert.equal(r.status, 422); assert.deepEqual(r.body.errors, ['Maker 2: add a valid email.', 'Maker 2: add a phone number.']);
 });
 
 await t('nomination follow-ups: no source link needed when it isn\'t open source; impact dropped before it\'s deployed', async function () {
@@ -149,7 +167,7 @@ await t('every form question has an Airtable column', async function () {
     FORMS.fields(FORMS.forms[k]).forEach(function (x) {
       if (x.t === 'info' || x.t === 'budget') return;   /* no answer */
       if (x.t === 'photos') assert.ok(tables.some(function (T) { return T.photos && T.photos[x.kind]; }), k + ' photos ' + x.kind);
-      else assert.ok(tables.some(function (T) { return T.cols[x.k]; }), k + ' has no column for ' + x.k);
+      else assert.ok(tables.some(function (T) { return T.cols[x.k] || (T.derived || []).indexOf(x.k) >= 0; }), k + ' has no column for ' + x.k);
     });
   });
 });

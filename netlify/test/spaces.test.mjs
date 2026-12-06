@@ -80,11 +80,14 @@ await t('missing or wrong answers are refused with a reason each; nothing is sav
   var before = rows.length;
   var r = await call(good({ spaceName: '', spaceDesc: 'small', capacity: '0', place: { lat: null, lng: null, link: '' }, address: '', equipment: '', contact: '', email: 'nope', phone: '12', photos: { space: 1 }, consent: false }));
   assert.equal(r.status, 422);
-  ['name', 'Describe', 'host', 'pin', 'address', 'equipment', 'contact person', 'email', 'phone', 'Photos', 'Tick the box'].forEach(function (w) {
+  ['name', 'Describe', 'host', 'Google Maps link', 'address', 'equipment', 'contact person', 'email', 'phone', 'Photos', 'Tick the box'].forEach(function (w) {
     assert.ok(r.body.errors.some(function (e) { return e.toLowerCase().indexOf(w.toLowerCase()) >= 0; }), 'expected an error about ' + w + ': ' + r.body.errors.join(' | '));
   });
   assert.equal((await call(good({ place: { lat: 73.85, lng: 15.61, link: '' } }))).status, 422);           /* swapped: not in India */
   assert.equal((await call(good({ place: { lat: null, lng: null, link: 'my house near the church' } }))).status, 422);  /* not a link */
+  var nm = await call(good({ place: { lat: null, lng: null, link: 'https://example.com/our-studio' } }));   /* a link, but not from Google Maps */
+  assert.equal(nm.status, 422); assert.ok(nm.body.errors.some(function (e) { return /Google Maps/.test(e); }));
+  assert.equal((await call(good({ place: { lat: null, lng: null, link: 'https://maps.google.com.evil.example/maps' } }))).status, 422);
   assert.equal((await call(good({ photos: { space: 11 } }))).status, 422);
   assert.equal(rows.length, before);
   /* a bare link gets https:// in front, like every link on the forms */

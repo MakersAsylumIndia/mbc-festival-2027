@@ -74,20 +74,25 @@ K.theme();
 var NEON = ['y', 'rd', 'pu'];
 
 /* Shown only on a preview copy (no server): sample residencies, so the page can be checked. */
+function demoPic(n, bg) {
+  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><rect width="1200" height="675" fill="' + bg + '"/><text x="600" y="360" font-family="monospace" font-size="56" font-weight="700" fill="#0D0D12" text-anchor="middle">SAMPLE PHOTO ' + n + '</text></svg>');
+}
 var DEMO = [
   { n: 1, name: 'Light that listens', theme: 'Electronics + light', host: '', km: '~1 km', icon: 'chip', cap: 12, taken: 5,
     desc: 'Sample text. Five days building circuits that light up, blink and react to sound, from your first solder joint to a finished piece for The Festival.\n\nWe start with the basics and end with a room full of lights that respond to the people walking past.',
     outcome: 'Each resident leaves with a working sound-reactive light they built, and the group sets up a shared installation for The Festival.',
     leads: [{ name: 'Sample Host', role: 'Electronics · Sample Studio' }], bio: 'Sample bio. Builds interactive light pieces and runs workshops for schools across Goa.',
     links: ['https://example.org', 'https://instagram.com/example'], prereq: 'None. Beginners welcome.', bring: ['Laptop (if you have one)', 'Closed shoes', 'A notebook'],
-    image: '', gallery: [], studio: { name: 'Sample Studio', desc: 'A ground-floor workshop with big tables, good light and a garden.', facilities: ['Wi-Fi', 'Power backup', 'Drinking water', 'Toilets'], photos: [] } },
+    image: '', gallery: [demoPic(1, '#FFD21F'), demoPic(2, '#FF8A3D'), demoPic(3, '#FF4D5E'), demoPic(4, '#B48CFF'), demoPic(5, '#9BE7C4')], studio: { name: 'Sample Studio', desc: 'A ground-floor workshop with big tables, good light and a garden.', facilities: ['Wi-Fi', 'Power backup', 'Drinking water', 'Toilets'], photos: [] } },
   { n: 2, name: 'Soft circuits', theme: 'Textiles + sensing', host: '', km: '~2 km', icon: 'needle', cap: 10, taken: 10,
     desc: 'Sample text. Stitching, weaving and conductive thread: make fabric that senses and responds.', outcome: '',
-    leads: [{ name: 'Lead name', role: 'Textiles' }, { name: 'Co-lead name', role: 'Electronics' }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'], gallery: [] },
+    leads: [{ name: 'Lead name', role: 'Textiles' }, { name: 'Co-lead name', role: 'Electronics' }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'], gallery: [demoPic(1, '#B48CFF'), demoPic(2, '#FFD21F'), demoPic(3, '#FF8A3D')] },
   { n: 3, name: 'Clay + fire', theme: 'Ceramics', host: '', km: '~1.5 km', icon: 'pot', cap: 8, taken: 2,
-    desc: 'Sample text. Local clay, hand building and a wood-fired kiln at the end of the week.', leads: [{ name: 'Lead name', role: 'Ceramics' }], prereq: 'None.', bring: ['Clothes that can get muddy'], gallery: [] }
+    desc: 'Sample text. Local clay, hand building and a wood-fired kiln at the end of the week.', leads: [{ name: 'Lead name', role: 'Ceramics' }], prereq: 'None.', bring: ['Clothes that can get muddy'], gallery: [demoPic(1, '#FF4D5E'), demoPic(2, '#9BE7C4'), demoPic(3, '#FFD21F'), demoPic(4, '#B48CFF')] }
 ];
 
+/* the big photo at the top: one at a time, with arrows, a counter and thumbnails to jump */
+function heroPic(photos, k, alt) { return K.pic(photos[k], 1400, alt || ''); }
 function render(r, i) {
   var full = r.taken >= r.cap, left = Math.max(0, r.cap - r.taken), num = r.n < 10 ? '0' + r.n : String(r.n);
   var photos = (r.gallery && r.gallery.length ? r.gallery : r.image ? [r.image] : []);
@@ -95,7 +100,12 @@ function render(r, i) {
   var where = [r.host, r.km && r.km + ' from Maker\'s Asylum'].filter(Boolean).join(' · ');
   var leads = r.leads || [], links = (r.links || []).filter(K.safeLink);
   document.getElementById('detail').style.setProperty('--c', 'var(--' + NEON[i % 3] + ')');
-  return '<div class="dt-img' + (full ? ' full' : '') + '">' + (photos[0] ? K.pic(photos[0], 1400, r.imageAlt || '') + '<button type="button" data-pics="main" aria-label="See the photos larger"></button>' : ic(r.icon)) + '<span class="num">' + num + '</span></div>' +
+  var many = photos.length > 1;
+  return '<div class="dt-img' + (full ? ' full' : '') + (many ? ' noswipe' : '') + '" id="hero">' + (photos[0] ? heroPic(photos, 0, r.imageAlt) + '<button type="button" class="zoom" data-pics="main" aria-label="See this photo larger"></button>' : ic(r.icon)) + '<span class="num">' + num + '</span>' +
+      (many ? '<button class="ib ph-p" type="button" data-ph="-1" aria-label="Previous photo">' + ic('back') + '</button><button class="ib ph-n" type="button" data-ph="1" aria-label="Next photo">' + ic('arrow') + '</button><span class="ph-c kick" aria-live="polite">1 / ' + photos.length + '</span>' : '') + '</div>' +
+    (many ? '<div class="dt-th noswipe" aria-label="Photos">' + photos.map(function (p, k) {
+      return '<button type="button" data-th="' + k + '"' + (k ? '' : ' aria-current="true"') + ' aria-label="Photo ' + (k + 1) + ' of ' + photos.length + '">' + K.pic(p, 200, '', ' loading="lazy"') + '</button>';
+    }).join('') + '</div>' : '') +
     '<div class="dt-b">' +
       '<div class="dt-h">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2>' +
@@ -105,9 +115,6 @@ function render(r, i) {
         (full ? '<a class="btn" href="index.html#involve">JOIN THE WAITLIST</a>' : '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '">CHOOSE THIS ONE ' + ic('arrow') + '</a>') + '</div>' +
       (r.desc ? '<section class="dt-sec"><h3>WHAT IT\'S ABOUT</h3>' + K.paras(r.desc) + '</section>' : '') +
       (r.outcome ? '<section class="dt-sec"><h3>WHAT YOU\'LL MAKE</h3><div class="out">' + K.paras(r.outcome) + '</div></section>' : '') +
-      (photos.length > 1 ? '<section class="dt-sec"><h3>PHOTOS</h3><div class="gal noswipe">' + photos.map(function (p, k) {
-        return '<button type="button" data-pics="main" data-k="' + k + '" aria-label="Photo ' + (k + 1) + ' of ' + photos.length + ', larger">' + K.pic(p, 480, '', ' loading="lazy"') + '</button>';
-      }).join('') + '</div></section>' : '') +
       '<div class="dt-two">' +
         (leads.length || r.bio ? '<section class="dt-sec"><h3>YOUR HOST' + (leads.length > 1 ? 'S' : '') + '</h3>' +
           (leads.length ? '<ul class="ppl">' + leads.map(function (l) {
@@ -146,14 +153,37 @@ function start(list, sample) {
       return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc((r.theme || '').toUpperCase()) + (full ? ' · FULL' : ' · ' + Math.max(0, r.cap - r.taken) + ' LEFT') + '</small></span>';
     },
     render: render,
-    after: function (r) { current = r; }
+    after: function (r) { current = r; at = 0; }
   });
+  var at = 0;   /* which hero photo is showing */
+  function mainPics() { return current.gallery && current.gallery.length ? current.gallery : [current.image]; }
+  function showPhoto(k) {
+    var pics = mainPics(), hero = document.getElementById('hero'); if (!hero || pics.length < 2) return;
+    at = (k + pics.length) % pics.length;
+    var old = hero.querySelector('img'), tmp = document.createElement('div');
+    tmp.innerHTML = heroPic(pics, at, current.imageAlt);
+    if (old) old.replaceWith(tmp.firstChild);
+    hero.querySelector('.ph-c').textContent = (at + 1) + ' / ' + pics.length;
+    detail.querySelectorAll('.dt-th button').forEach(function (t, j) {
+      if (j === at) { t.setAttribute('aria-current', 'true'); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else t.removeAttribute('aria-current');
+    });
+  }
+  /* swiping on the big photo changes the photo (the rest of the page still swipes between experiments) */
+  var x0 = null, y0 = 0;
+  detail.addEventListener('touchstart', function (e) { x0 = null; if (e.touches.length === 1 && e.target.closest('#hero.noswipe')) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+  detail.addEventListener('touchend', function (e) {
+    if (x0 == null) return;
+    var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) showPhoto(at + (dx < 0 ? 1 : -1));
+  }, { passive: true });
   detail.addEventListener('click', function (e) {
+    var a = e.target.closest('button[data-ph]'); if (a) return showPhoto(at + +a.dataset.ph);
+    var t = e.target.closest('button[data-th]'); if (t) return showPhoto(+t.dataset.th);
     var b = e.target.closest('button[data-pics]'); if (!b) return;
     var studio = b.dataset.pics === 'studio';
-    var pics = studio ? current.studio.photos : (current.gallery && current.gallery.length ? current.gallery : [current.image]);
-    var k = +(b.dataset.k || 0);
-    K.view(pics.slice(k).concat(pics.slice(0, k)), 0, studio ? 'Photo of ' + (current.studio.name || 'the studio') : 'Photo from ' + current.name);
+    var pics = studio ? current.studio.photos : mainPics();
+    var k = studio ? +(b.dataset.k || 0) : at;
+    K.view(pics, k, studio ? 'Photo of ' + (current.studio.name || 'the studio') : 'Photo from ' + current.name);
   });
 }
 

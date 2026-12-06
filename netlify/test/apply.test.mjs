@@ -131,7 +131,7 @@ await t('missing or wrong answers are refused with a reason each; nothing is sav
   /* with a space, the space questions must be answered too */
   var s = await call(withSpace({ spaceName: '', place: { lat: null, lng: null, link: '' }, photos: { host: 1, work: 0, space: 1 } }));
   assert.equal(s.status, 422);
-  ['Give the space a name', 'Show us where', 'Photos of the space'].forEach(function (w) {
+  ['Give the space a name', 'Google Maps link', 'Photos of the space'].forEach(function (w) {
     assert.ok(s.body.errors.some(function (e) { return e.indexOf(w) >= 0; }), 'expected an error about ' + w + ': ' + s.body.errors.join(' | '));
   });
   assert.equal(rows.length, before);

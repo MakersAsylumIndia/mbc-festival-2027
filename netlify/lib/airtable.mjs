@@ -37,9 +37,9 @@ var T = {
                /* the studio (a linked Space offers row): only these four are read; never its address or contact */
                studioName: 'fldyY06e33Xr8H5Sg', studioDesc: 'fldFiojP101w5Vlqn', studioFac: 'fld5XJKynmdrYurCU', studioPhotos: 'fld9G3i3cDUIQOC7X' },
   /* the speakers on the website (speakers.html); fields ending in "app" come from the linked Speaker application */
-  speakers:  { id: 'tblpbw7fcmfxcXZCU', name: 'fldp3Ww3FWF3y3Gcb', n: 'fld59yD9klMSUztJr', status: 'flddx2xVxWmjEJPuz', order: 'fldcPYC2T52iCtmZS', role: 'fldVp7bxJ3fyLBIK3',
+  speakers:  { id: 'tblpbw7fcmfxcXZCU', name: 'fldp3Ww3FWF3y3Gcb', n: 'fld59yD9klMSUztJr', status: 'flddx2xVxWmjEJPuz', order: 'fldcPYC2T52iCtmZS', role: 'fldVp7bxJ3fyLBIK3', org: 'fld39vLBMnF6o3NnF',
                title: 'fld7UfOedRQnCSTro', talk: 'fldxDsSA6C7aouIxZ', bio: 'flddaXDstHdXGzVBu', photo: 'fldhFR5YMrVXin6BR', links: 'fldsZ5r9mxJvjVXcu', day: 'fldpZL6ZOESat4ULQ', time: 'fldjsWIoTG0jjQq31',
-               nameApp: 'fld5JaLQU0lpOrHoP', bioApp: 'fld2jwcr4nVtZI6m2', photoApp: 'fldJeAcUKG3pvaVSJ', linksApp: 'fldQsMlRf744j5doL', topicApp: 'fldnuO9S5ssMYLZhY', whyApp: 'fldaR5ICJwQEQBRlR' },
+               nameApp: 'fld5JaLQU0lpOrHoP', bioApp: 'fld2jwcr4nVtZI6m2', photoApp: 'fldJeAcUKG3pvaVSJ', linksApp: 'fldQsMlRf744j5doL', topicApp: 'fldnuO9S5ssMYLZhY', orgApp: 'fldJj5Ij72yRoTxYZ', whyApp: 'fldaR5ICJwQEQBRlR' },
   /* Studio Experiment proposals from apply.html, for the team to review */
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
@@ -185,12 +185,27 @@ export var FORM_TABLES = {
   nominate: { id: 'tblQGiVOpJ1EexxpN', ref: 'fldaloVqjiWo0JE1m', status: 'fldUYx08uLX3jRDS6', at: 'fld9b0pXBKaIM8Rb2', expected: 'fldLiZBc1ujmDKNAs', edited: 'fldDp0MCpQUoGVWyF',
     photos: { project: 'fldbF1pKuMHAqnTIh' },
     cols: { category: 'fldbLvHk17W9J5BK4', by: 'fldLtRghvAugrndYm', email: 'fld5LFBKMVxzUIjjq', phone: 'fldTW91I6dBijIMHS', own: 'fldcgN3NSIn3x5Dt3', name: 'fldWGUHmZ2QqWXom7',
-      nomName: 'fldAm54APMx5QNXIV', nomEmail: 'fldtgty16PSMRRiwU', nomPhone: 'fldaKeBg5fg2qG6l4', makers: 'fldSGOV6YuuAus3LU',
-      desc: 'fldE8QhSfXExDzwYn', problem: 'flda37Brofe3l0I6c', open: 'fldXUllTHgrUQhy3i', source: 'fldDrwD1WbzQu2Fzc', link: 'fldGKQVtx86YguACa', stage: 'fld0U0p8biUUXDmKk', impact: 'fldNyQWzVDvoU1ISy' } },
+      desc: 'fldE8QhSfXExDzwYn', problem: 'flda37Brofe3l0I6c', open: 'fldXUllTHgrUQhy3i', source: 'fldDrwD1WbzQu2Fzc', link: 'fldGKQVtx86YguACa', stage: 'fld0U0p8biUUXDmKk', impact: 'fldNyQWzVDvoU1ISy' },
+    /* the makers: someone else's project → the first one is the lead maker (their own columns,
+       and their role pass); one's own project → the sender is maker 1. Maker(s) holds the names
+       only (it is shown on the Maker Awards page); Maker contacts has everyone's details for the team. */
+    derived: ['makers', 'team'],
+    derive: function (d, f) {
+      var mine = /^yes/i.test(d.own || ''), all = mine ? [{ name: d.by, email: d.email, phone: d.phone }].concat(d.team || []) : (d.makers || []), lead = mine ? null : all[0];
+      f.fldAm54APMx5QNXIV = lead ? lead.name : null; f.fldtgty16PSMRRiwU = lead ? lead.email : null; f.fldaKeBg5fg2qG6l4 = lead ? lead.phone : null;
+      f.fldSGOV6YuuAus3LU = all.map(function (p) { return p.name; }).filter(Boolean).join('\n') || null;
+      f.fldsqzwfsrH31gh2V = all.map(function (p) { return [p.name, p.email, p.phone].filter(Boolean).join(' · '); }).join('\n') || null;
+    } },
   speak: { id: 'tblIOYScBQUuapMCs', ref: 'flddep40a429048TF', status: 'fldu5T0Upg7VnjvUk', at: 'fldEUn3T1yKsBGdhA', expected: 'fldiN5sSEDfisMh1q', edited: 'fldexblKHS6HwQKCf',
     photos: { speaker: 'fldiWfCUxgZ66eMYZ' },
-    cols: { name: 'fldidgziFT559GWyL', email: 'fldr13YYMymVyb8pZ', phone: 'fldL6ErMIrt19iM7B', links: 'fldgZr5YeZ8gdMZwc', bio: 'fldQ5m49WAjA3VYxQ',
+    cols: { name: 'fldidgziFT559GWyL', email: 'fldr13YYMymVyb8pZ', phone: 'fldL6ErMIrt19iM7B', links: 'fldgZr5YeZ8gdMZwc', bio: 'fldQ5m49WAjA3VYxQ', org: 'fldydtfjGGCoi9Nh4',
       topic: 'fld3Ci416wwOBCT8j', fit: 'fld9pWqjCa98OquZK', why: 'fldAjj9rzwSenz2c3' } },
+  /* Maker Market stalls (market.html); the pay link and payment columns are in MKT below */
+  market: { id: 'tblOj5E0vJRt6Vfax', ref: 'fldC12kXgJhi2PE6g', status: 'fldqOUpUUUpw0R2ms', at: 'fld8RavCwU4RqfTJZ', expected: 'fldTxpXdRepSntxNC', edited: 'fldMVXu5bdD3ja9ew',
+    photos: { logo: 'fldNhUZsWPok56RES', products: 'fldg5yZxZEDJ9nuHz' },
+    cols: { name: 'fldmE8CE5qIIWYHu1', email: 'fldERjipdiBbraVZ7', phone: 'fldfpUuuINsxYfQBh', stallName: 'fldkpkRYpk92vAAu4', brand: 'fldvIdhZa5jCM9tXn', legal: 'fldaKfCTOx6p7VmTc',
+      gstin: 'fldQVIRTQaMsw9Gkk', links: 'fldaK9ZtANZvCzBTW', category: 'fldkf2B4KeojLFFFr', products: 'fldjWGwlj8QOZFMfv', prices: 'fldH32G6LAfoIf68B', days: 'fldtvgnNT5OlOYBhZ',
+      notes: 'fldoxpUc0x9gr0ri6' } },
   volunteer: { id: 'tblwHNfwhBTw8VwND', ref: 'fldyoXHfWwLH7ScGg', status: 'fldNmGX9s24ji8H9c', at: 'fldpx4vUhmwNLmhCP', edited: 'fldmPnIp64EwwOaX5',
     cols: { name: 'fldDWFOyYuc7luPYV', email: 'fldHqoMyFRAHUW9dD', phone: 'fldnK7uWUKl6boqbg', age: 'fld61ivbi1mQo2xh0', does: 'fldRwlgpjnyjiP7EF',
       school: 'fldi28d6fvdZMxcff', org: 'fldqX0bx04Bis3Ia2', other: 'fldMFglV07G5VVAEN', why: 'fldmniK6XWJEFg5s9', interest: 'fld2fyjzE7HgHd2od' } },
@@ -218,6 +233,7 @@ export async function pushForm(key, ref, at, data, photos, extra, edited) {
     f[col] = Array.isArray(v) ? (v.length && typeof v[0] === 'string' && /^https?:/.test(v[0]) ? v.join('\n') : v) : v === '' || v === undefined ? null : v;
   });
   if (X.expected) { var n = 0; Object.keys(X.photos || {}).forEach(function (k) { n += (photos && photos[k]) || 0; }); f[X.expected] = n; }
+  if (X.derive) X.derive(data, f);
   if (extra) Object.keys(extra).forEach(function (c) { f[c] = extra[c]; });
   return (await upsert(X.id, [X.ref], [f]))[0].id;
 }
@@ -231,7 +247,9 @@ export var LISTED = {
   apply:    { col: 'fldvWXFwwjyXXUxbR', why: 'the team has made it into a Studio Experiment' },
   host:     { col: 'fldz0haSANnOKPM60', why: 'the team has made it the studio of a Studio Experiment' },
   speak:    { col: 'fldh9Dpq10zpEXu6S', why: 'the team has added you to the speakers' },
-  nominate: { col: 'fldJj4CUzOajXeSPT', why: 'the team has listed it on the Maker Awards page' }
+  nominate: { col: 'fldJj4CUzOajXeSPT', why: 'the team has listed it on the Maker Awards page' },
+  /* a stall: once approved (the fee is worked out from the days asked for) */
+  market:   { col: 'fldqOUpUUUpw0R2ms', is: ['Approved', 'Paid'], why: 'the team has approved your stall' }
 };
 async function oneRow(table, rec) {
   var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table + '/' + rec + '?returnFieldsByFieldId=true',
@@ -246,7 +264,7 @@ export async function listedWhy(rows) {
   for (var i = 0; i < rows.length; i++) {
     var L = LISTED[rows[i].form]; if (!L || !rows[i].rec) continue;
     var f = await oneRow(FORM_TABLES[rows[i].form].id, rows[i].rec), v = f && f[L.col];
-    if (v === true || (Array.isArray(v) && v.length)) return L.why;
+    if (L.is ? L.is.indexOf(text(v)) >= 0 : v === true || (Array.isArray(v) && v.length)) return L.why;
   }
   return '';
 }
@@ -406,10 +424,10 @@ export async function rolePassData() {
 }
 /* rows: [{ rec? , ...the same names as rolePassData's rows }]; rec set = change that row, none = a new row. Returns the new rows' ids, in order. */
 var RP_COL = { key: RP.key, role: RP.role, status: RP.status, name: RP.name, email: RP.email, phone: RP.phone, for: RP.for, talkDay: RP.talkDay, days: RP.days, pass: RP.pass, sent: RP.sent, exps: RP.exps, by: RP.by };
-async function sendRows(method, recs) {
+async function sendRows(method, recs, table) {
   var out = [];
   for (var i = 0; i < recs.length; i += 10) {
-    var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + RP.id, {
+    var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + (table || RP.id), {
       method: method, headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN, 'Content-Type': 'application/json' },
       body: JSON.stringify({ typecast: true, returnFieldsByFieldId: true, records: recs.slice(i, i + 10) }) });
     if (!r.ok) { var e = await r.json().catch(function () { return {}; }); throw new Error('Airtable ' + r.status + ' ' + String((e.error && (e.error.type || e.error)) || '').slice(0, 60)); }
@@ -424,13 +442,52 @@ export async function writeRolePassRows(creates, updates) {
   return ids;
 }
 
+/* ---------- Maker Market stalls: pay links, payments, and the stall on The Festival page ----------
+   stalls.mjs decides what to do; these read and write the rows. */
+var MKT = { id: 'tblOj5E0vJRt6Vfax', ref: 'fldC12kXgJhi2PE6g', status: 'fldqOUpUUUpw0R2ms', name: 'fldmE8CE5qIIWYHu1', email: 'fldERjipdiBbraVZ7', phone: 'fldfpUuuINsxYfQBh',
+  stallName: 'fldkpkRYpk92vAAu4', links: 'fldaK9ZtANZvCzBTW', logo: 'fldNhUZsWPok56RES', category: 'fldkf2B4KeojLFFFr', products: 'fldjWGwlj8QOZFMfv', shots: 'fldg5yZxZEDJ9nuHz',
+  days: 'fldtvgnNT5OlOYBhZ', fee: 'fldYbtqi1p5aYmJcH', sent: 'fldkXGu299nZKAGxK', paidAt: 'fldlnaCcPB2sSpqRJ', payId: 'fldiwQ6QLyEjUwRhy', amount: 'fldHdhdKUyfSssyKY',
+  lineup: 'fld8ZufmawdKgFpHu' };
+export var STALL_STATUS = { approved: 'Approved', paid: 'Paid' };
+function stallOf(x) {
+  var f = x.fields || {}, M = MKT;
+  return { rec: x.id, ref: text(f[M.ref]).trim(), status: text(f[M.status]), name: text(f[M.name]).trim(), email: text(f[M.email]).trim().toLowerCase(), phone: text(f[M.phone]),
+    stallName: text(f[M.stallName]).trim(), links: text(f[M.links]), category: text(f[M.category]), products: long(f[M.products]), days: text(f[M.days]),
+    fee: f[M.fee] == null ? null : +f[M.fee], sent: text(f[M.sent]), paidAt: text(f[M.paidAt]), payId: text(f[M.payId]), lineup: list(f[M.lineup]),
+    logo: photos(f[M.logo]), shots: photos(f[M.shots]) };
+}
+export async function stallRows() { return (await allRows(MKT.id)).map(stallOf); }
+export async function stallByRef(ref) {
+  if (!/^MKT-[0-9A-F]{8}$/.test(ref || '')) return null;
+  return (await stallRows()).filter(function (s) { return s.ref === ref; })[0] || null;
+}
+/* the pay link went out: the fee asked for, and when */
+export async function markStallSent(rec, fee, at) {
+  var f = {}; f[MKT.fee] = fee; f[MKT.sent] = at;
+  await sendRows('PATCH', [{ id: rec, fields: f }], MKT.id);
+}
+/* paid: the row turns Paid (with the payment) and the stall is listed on The Festival page,
+   live, with its name, kind, days, what it sells, links, logo and photos (Airtable copies the
+   pictures across). Once only: a stall already linked to a line-up row isn't listed again. */
+export async function markStallPaid(s, pay) {
+  var f = {}; f[MKT.status] = STALL_STATUS.paid; f[MKT.paidAt] = pay.at; f[MKT.payId] = pay.id; f[MKT.amount] = pay.amount;
+  if (!s.lineup.length) {
+    var L = LINEUP, g = {};
+    g[L.name] = s.stallName || s.name; g[L.type] = 'Stall'; g[L.status] = 'Live'; g[L.category] = s.category || 'Other';
+    g[L.day] = s.days || 'Both days'; g[L.about] = s.products || null; g[L.links] = s.links || null;
+    g[L.photo] = s.logo.concat(s.shots).map(function (p) { return { url: p.url }; });
+    f[MKT.lineup] = await sendRows('POST', [{ fields: g }], L.id);
+  }
+  await sendRows('PATCH', [{ id: s.rec, fields: f }], MKT.id);
+}
+
 export async function liveSpeakerRows() {
   var P = T.speakers, out = [];
   (await allRows(P.id)).forEach(function (x) {
     var f = x.fields || {}, n = +f[P.n];
     if (!(n >= 1)) return;
     out.push({ rec: x.id, n: n, status: text(f[P.status]) || 'Draft', order: f[P.order] == null ? null : +f[P.order],
-      name: text(f[P.name]).trim() || list(f[P.nameApp])[0] || '', role: text(f[P.role]).trim(),
+      name: text(f[P.name]).trim() || list(f[P.nameApp])[0] || '', role: text(f[P.role]).trim(), org: text(f[P.org]).trim() || list(f[P.orgApp])[0] || '',
       title: text(f[P.title]).trim() || list(f[P.topicApp])[0] || '', talk: long(f[P.talk]) || long(f[P.whyApp]),
       bio: long(f[P.bio]) || long(f[P.bioApp]), links: (text(f[P.links]) || long(f[P.linksApp])).replace(/\n\n/g, '\n'),
       photo: photos(f[P.photo]).concat(photos(f[P.photoApp])), day: text(f[P.day]), time: text(f[P.time]).trim() });

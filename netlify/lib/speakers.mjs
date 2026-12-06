@@ -17,7 +17,7 @@ var DAYS = ['Mon 18 Jan', 'Tue 19 Jan', 'Wed 20 Jan', 'Thu 21 Jan', 'Fri 22 Jan'
 function entry(r, photos) {
   var face = r.photo[0];
   if (face) photos[face.id] = { url: face.url, large: face.large, type: face.type, size: face.size };
-  return { n: r.n, name: r.name, role: r.role, title: r.title, talk: r.talk, bio: r.bio, links: links(r.links),
+  return { n: r.n, name: r.name, role: r.role, org: r.org || '', title: r.title, talk: r.talk, bio: r.bio, links: links(r.links),
     photo: face ? photoUrl(face.id) : '', day: DAYS.indexOf(r.day) >= 0 ? r.day : '', time: r.time.slice(0, 20), order: r.order };
 }
 

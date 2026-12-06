@@ -514,10 +514,15 @@ function syncBeds() {
 
 /* ---------- step 2: one card per resident ---------- */
 function fmtDay(d) { var p = d.split('-'); return +p[2] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1]; }
+/* realExps: the Studio Experiments have come in from Airtable ("Live residencies" has live rows).
+   Until then the list is only tickets-config.js's sample one, so early birds get "Decide later"
+   first and already chosen. */
+var realExps = false;
+function laterFirst() { return early && !realExps; }
 function expOptions(sel) {
   /* early bird: book now, pick the residency on My pass by 21 Dec */
   var later = early ? '<option value="later"' + (sel === 'later' ? ' selected' : '') + '>Decide later: pick on My pass by ' + esc(fmtDay(TICKETS.residency.softBy)) + '</option>' : '';
-  return '<option value="">Choose a Studio Experiment</option>' + later + TICKETS.experiments.map(function (e, i) {
+  return (laterFirst() ? later : '<option value="">Choose a Studio Experiment</option>' + later) + TICKETS.experiments.map(function (e, i) {
     if (e.live === false) return '';   /* hidden in Airtable: not bookable */
     var full = e.taken >= e.cap, left = e.cap - e.taken;
     return '<option value="' + (i + 1) + '"' + (full ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
@@ -527,10 +532,13 @@ function expOptions(sel) {
 /* the live list from Airtable (residencies.js): redraw the pickers, keeping what's chosen */
 MBC_RESIDENCIES(function (d) {
   if (!d) return;
-  $$('select[data-f=exp]').forEach(function (s) { s.innerHTML = expOptions(s.value); });
+  realExps = d.list.length > 0;
+  /* the real list arrived: anyone still on the automatic "Decide later" goes back to "Choose a Studio Experiment" */
+  if (realExps) people.forEach(function (p) { if (p.autoLater && p.exp === 'later') p.exp = ''; p.autoLater = false; });
+  $$('select[data-f=exp]').forEach(function (s, i) { s.innerHTML = expOptions(people[i] ? people[i].exp : s.value); });
 });
 function renderPeople() {
-  while (people.length < Q.res) people.push({ name: '', dob: '', email: '', cc: '+91 IN', phone: '', pin: '', city: '', district: '', state: '', place: '', country: '', abroad: false, exp: people.length === 0 && preExp ? preExp : '', meal: false, stay: false, me: false });
+  while (people.length < Q.res) people.push({ name: '', dob: '', email: '', cc: '+91 IN', phone: '', pin: '', city: '', district: '', state: '', place: '', country: '', abroad: false, exp: people.length === 0 && preExp ? preExp : laterFirst() ? 'later' : '', autoLater: !(people.length === 0 && preExp) && laterFirst(), meal: false, stay: false, me: false });
   people.length = Q.res;
   if (!Q.res) children = [];
   countAddons();
@@ -906,6 +914,7 @@ $('#people').addEventListener('input', function (e) {
   if (f === 'abroad') { p.abroad = e.target.checked; if (+card.dataset.p === 0 && p.me) { p.me = false; $('[data-f=me]', card).checked = false; } return; }
   if (f === 'meal' || f === 'stay') { p[f] = e.target.checked; renderSummary(); syncBeds(); return; }
   p[f] = e.target.value;
+  if (f === 'exp') p.autoLater = false;   /* their own choice now */
   if (f === 'name') renderSummary();
   if (f === 'dob') checkKidAdult();
   if (+card.dataset.p === 0 && p.me && BUY[f]) { p.me = false; $('[data-f=me]', card).checked = false; }

@@ -1,7 +1,6 @@
 /* Draws one of the forms in forms-config.js into the page and sends it.
    The page sets <body data-form="apply"> (or host, nominate, speak, volunteer, partner) and has
-   the empty #form, #done and #closed blocks. Uses photo-shrink.js for photos, and Leaflet
-   (loaded by the page) for a map question.
+   the empty #form, #done and #closed blocks. Uses photo-shrink.js for photos.
    What it does: draws the questions, shows follow-up questions (or a whole follow-up part) when their answer is picked,
    keeps the typing on this device until it's sent (not photos), checks the answers with the
    same rules as the server, sends them to submit-form, then uploads each photo. With no
@@ -39,23 +38,24 @@
   /* ---------- draw the questions ---------- */
   function hint(x) { return x.hint ? ' <em>' + esc(x.hint) + '</em>' : ''; }
   function opt(x) { return x.req || x.t === 'photos' ? '' : ' <span class="opt">(optional)</span>'; }
+  /* prices from tickets-config.js, when the page loads it: {perDay} and {bothDays} for a stall */
+  function prices(t) {
+    var st = (window.MBC_TICKETS || {}).stall; if (!st) return t;
+    return t.replace(/\{perDay\}/g, st.perDay.toLocaleString('en-IN')).replace(/\{bothDays\}/g, (2 * st.perDay).toLocaleString('en-IN'));
+  }
   function field(x) {
-    var full = x.full || x.t === 'textarea' || x.t === 'links' || x.t === 'photos' || x.t === 'choice' || x.t === 'checks' || x.t === 'place' || x.t === 'info' || x.t === 'budget';
+    var full = x.full || x.t === 'textarea' || x.t === 'links' || x.t === 'photos' || x.t === 'choice' || x.t === 'checks' || x.t === 'place' || x.t === 'info' || x.t === 'budget' || x.t === 'people';
     var wrapA = '<div class="f' + (full ? ' full' : '') + '" data-k="' + x.k + '"' + (x.show ? ' hidden' : '') + '>';
     var id = 'f-' + x.k, lab = '<label for="' + id + '">' + esc(x.label) + opt(x) + hint(x) + '</label>';
     var span = '<span>' + esc(x.label) + opt(x) + hint(x) + '</span>';
     var common = ' class="in" id="' + id + '" name="' + x.k + '"' + (x.req ? ' required' : '') + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + (x.auto ? ' autocomplete="' + x.auto + '"' : '');
     switch (x.t) {
       /* text written in forms-config.js (not by visitors), so it may hold <b> */
-      case 'info': return wrapA + '<div class="costs"><p>' + x.text + '</p></div></div>';
+      case 'info': return wrapA + '<div class="costs"><p>' + prices(x.text) + '</p></div></div>';
       case 'budget': return wrapA + '<p class="ex" data-ex="' + x.k + '" aria-live="polite"></p></div>';
       case 'place':
-        return wrapA + span + '<div class="mapbox"><div class="map" id="map-' + x.k + '" role="application" aria-label="Map: tap where it is"></div>' +
-          '<p class="maptip" data-mapfail="' + x.k + '" hidden>The map didn’t load. Paste a map link below instead.</p></div>' +
-          '<div class="maprow"><button class="btn sm" type="button" data-locate="' + x.k + '">USE MY LOCATION</button><span class="pnote" data-pnote="' + x.k + '" aria-live="polite">No pin yet.</span>' +
-          '<button class="link-add" type="button" data-unpin="' + x.k + '" hidden>REMOVE PIN</button></div>' +
-          '<label for="' + id + '" style="margin-top:10px">Or paste a map link <em>In Google Maps: open the place, press Share, then Copy link.</em></label>' +
-          '<input class="in" id="' + id + '" name="' + x.k + '" type="url" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…"></div>';
+        return wrapA + lab + '<input' + common + ' type="url" inputmode="url" maxlength="500" placeholder="https://maps.app.goo.gl/…">' +
+          '<p class="pnote" data-pnote="' + x.k + '" aria-live="polite"></p></div>';
       case 'text': return wrapA + lab + '<input' + common + ' maxlength="' + (x.max || 200) + '"></div>';
       case 'email': return wrapA + lab + '<input' + common + ' type="email" maxlength="120"></div>';
       case 'phone': return wrapA + lab + '<input' + common + ' type="tel" maxlength="24"></div>';
@@ -68,6 +68,7 @@
           return '<label><input type="' + (x.t === 'choice' ? 'radio' : 'checkbox') + '" name="' + x.k + '" value="' + esc(o) + '">' + esc(o) + '</label>';
         }).join('') + '</div></div>';
       case 'links': return wrapA + span + '<div class="links" data-links="' + x.k + '"></div><button class="link-add" type="button" data-addlink="' + x.k + '">+ ADD ANOTHER LINK</button></div>';
+      case 'people': return wrapA + span + '<div class="people" data-people="' + x.k + '"></div><button class="link-add" type="button" data-addperson="' + x.k + '">+ ' + esc((x.add || 'Add another person').toUpperCase()) + '</button></div>';
       case 'photos':
         var one = x.max === 1;
         return wrapA + span + '<div class="drop" data-drop="' + x.kind + '">' + (one ? '<div class="me-pic" data-pic="' + x.kind + '" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' : '') +
@@ -102,6 +103,34 @@
     var t = e.target;
     if ((t.type === 'url' || t.closest('[data-links]')) && t.value.trim() && !/^https?:\/\//i.test(t.value.trim())) t.value = 'https://' + t.value.trim().replace(/^\/+/, '');
   });
+  /* ---------- people: one card each (name, email, phone), "+ add another", "remove" ---------- */
+  var pid = 0;
+  function fieldOf(k) { return FIELDS.filter(function (f) { return f.k === k; })[0]; }
+  function renumber(k) {
+    var x = fieldOf(k), box = $('[data-people=' + k + ']'), cards = $$('.person', box), keep = x.req ? (x.min || 1) : 0;
+    cards.forEach(function (c, i) {
+      c.querySelector('.who b').textContent = (x.one || 'Person') + ' ' + (i + (x.from || 1)) + (i === 0 && x.lead ? ' · ' + x.lead : '');
+      c.querySelector('[data-rmperson]').hidden = locked || cards.length <= keep;
+    });
+    $('[data-addperson=' + k + ']').hidden = locked || cards.length >= (x.max || 8);
+  }
+  function addPerson(k, v) {
+    var x = fieldOf(k), box = $('[data-people=' + k + ']'); if (!box || box.children.length >= (x.max || 8)) return;
+    v = v || {}; var n = ++pid, c = document.createElement('div'); c.className = 'person';
+    function box1(p, lab, type, max) {
+      return '<div class="f"><label for="pp' + n + p + '">' + lab + '</label><input class="in" id="pp' + n + p + '" data-pk="' + p + '" type="' + type + '" maxlength="' + max + '" autocomplete="off"></div>';
+    }
+    c.innerHTML = '<p class="who"><b></b><button type="button" class="rmp" data-rmperson>REMOVE</button></p><div class="grid">' +
+      box1('name', 'Name', 'text', 80) + box1('email', 'Email', 'email', 120) + box1('phone', 'Phone', 'tel', 24) + '</div>';
+    ['name', 'email', 'phone'].forEach(function (p) { c.querySelector('[data-pk=' + p + ']').value = v[p] || ''; });
+    box.appendChild(c); renumber(k); return c;
+  }
+  $$('[data-addperson]').forEach(function (b) { b.addEventListener('click', function () { var c = addPerson(b.dataset.addperson); if (c) c.querySelector('input').focus(); save(); }); });
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rmperson]'); if (!b) return;
+    var box = b.closest('[data-people]'); box.removeChild(b.closest('.person')); renumber(box.dataset.people); save();
+  });
+
   /* money: shown with Indian commas */
   FIELDS.filter(function (x) { return x.t === 'money'; }).forEach(function (x) {
     form[x.k].addEventListener('blur', function () { var v = this.value.replace(/[,\s₹]/g, ''); if (/^\d+$/.test(v)) this.value = (+v).toLocaleString('en-IN'); });
@@ -113,6 +142,9 @@
     if (x.t === 'checks') return $$('[name=' + x.k + ']:checked', form).map(function (i) { return i.value; });
     if (x.t === 'links') return $$('[data-links=' + x.k + '] input').map(function (i) { return i.value.trim(); }).filter(Boolean);
     if (x.t === 'photos') return null;
+    if (x.t === 'people') return $$('[data-people=' + x.k + '] .person').map(function (c) {
+      var o = {}; ['name', 'email', 'phone'].forEach(function (p) { o[p] = c.querySelector('[data-pk=' + p + ']').value.trim(); }); return o;
+    }).filter(function (o) { return o.name || o.email || o.phone; });
     if (x.t === 'place') { var P = pins[x.k]; return { lat: P.pin ? P.pin[0] : null, lng: P.pin ? P.pin[1] : null, link: form[x.k].value.trim() }; }
     return form[x.k].value;
   }
@@ -130,10 +162,11 @@
       if (!s.show) return; var off = s.show.in.indexOf(d[s.show.k]) < 0;
       $('[data-sec="' + i + '"]').hidden = off; var st = $('[data-step="' + i + '"]'); if (st) st.hidden = off;
     });
-    /* a map drawn while hidden needs telling its size once it shows */
-    Object.keys(pins).forEach(function (k) {
-      var P = pins[k]; if (!P.map || $('[data-k=' + k + ']').closest('[hidden]')) return;
-      P.map.invalidateSize(); if (P.pin && !P.seen) P.map.setView(P.pin, Math.max(P.map.getZoom(), 16)); P.seen = true;
+    /* the parts showing are numbered 1, 2, 3… with no gaps */
+    var no = 0;
+    F.sections.forEach(function (s, i) {
+      if ($('[data-sec="' + i + '"]').hidden) return; no++;
+      $('[data-sec="' + i + '"] .n').textContent = no; var st = $('[data-step="' + i + '"] b'); if (st) st.textContent = '0' + no;
     });
   }
   form.addEventListener('change', toggles);
@@ -145,55 +178,25 @@
   }
   form.addEventListener('input', counters);
 
-  /* ---------- the map: a pin, or a pasted link (or both) ---------- */
+  /* ---------- where it is: a link from Google Maps ---------- */
+  /* An earlier version of the form had a map with a pin. A pin from then (in a saved draft or an
+     answer being changed) is kept until a new link is pasted, so nobody loses it. */
   var pins = {};
   FIELDS.filter(function (x) { return x.t === 'place'; }).forEach(function (x) {
-    var P = pins[x.k] = { pin: null, map: null, marker: null }, note = $('[data-pnote=' + x.k + ']');
-    var icon = window.L && L.divIcon({ className: 'mpin', html: '<span></span>', iconSize: [30, 40], iconAnchor: [15, 40] });
-    function r6(n) { return Math.round(n * 1e6) / 1e6; }
-    P.set = function (lat, lng, why) {
-      if (locked && why !== 'draft') { if (P.marker && P.pin) P.marker.setLatLng(P.pin); return; }
-      P.pin = [r6(lat), r6(lng)];
-      if (P.map) {
-        if (!P.marker) {
-          P.marker = L.marker(P.pin, { draggable: true, icon: icon, keyboard: true, title: 'The space' }).addTo(P.map);
-          P.marker.on('dragend', function () { var p = P.marker.getLatLng(); P.set(p.lat, p.lng, 'moved'); });
-        } else P.marker.setLatLng(P.pin);
-        if (why === 'link' || why === 'gps' || why === 'draft') P.map.setView(P.pin, Math.max(P.map.getZoom(), 16));
-      }
+    var P = pins[x.k] = { pin: null }, note = $('[data-pnote=' + x.k + ']');
+    function looks(v) { return /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.(com|co\.in|in)\/maps|maps\.google\.(com|co\.in|in)([\/?#]|$))/i.test(v); }
+    P.show = function () {
+      var v = form[x.k].value.trim();
       note.classList.remove('err');
-      note.innerHTML = (why === 'link' ? 'Pin placed from your link: ' : 'Pin at ') + P.pin[0].toFixed(5) + ', ' + P.pin[1].toFixed(5) +
-        ' · <a href="https://www.google.com/maps?q=' + P.pin[0] + ',' + P.pin[1] + '" target="_blank" rel="noopener" style="text-decoration:underline">check in Google Maps</a>';
-      $('[data-unpin=' + x.k + ']').hidden = false; if (why !== 'draft') save();
+      if (!v) note.textContent = P.pin ? 'We have the pin you dropped earlier. Paste a Google Maps link to replace it.' : '';
+      else if (!looks(v)) { note.textContent = 'That doesn’t look like a Google Maps link. In Google Maps: open the place, press Share, then Copy link.'; note.classList.add('err'); }
+      else note.innerHTML = '<a href="' + esc(v) + '" target="_blank" rel="noopener" style="text-decoration:underline">Open the link</a> to check it shows the right place.';
     };
-    function clear() { P.pin = null; if (P.marker) { P.marker.remove(); P.marker = null; } note.textContent = 'No pin yet.'; $('[data-unpin=' + x.k + ']').hidden = true; save(); }
-    if (window.L) {
-      P.map = L.map('map-' + x.k, { scrollWheelZoom: false, tap: true }).setView(API.map.centre, API.map.zoom);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(P.map);
-      P.map.on('click', function (e) { P.set(e.latlng.lat, e.latlng.lng, 'tap'); });
-      /* the mouse wheel zooms only after the map is clicked, so the page still scrolls past it */
-      P.map.on('focus click', function () { P.map.scrollWheelZoom.enable(); });
-      P.map.on('blur', function () { P.map.scrollWheelZoom.disable(); });
-    } else { $('#map-' + x.k).hidden = true; $('[data-mapfail=' + x.k + ']').hidden = false; }
-    $('[data-unpin=' + x.k + ']').addEventListener('click', clear);
-    $('[data-locate=' + x.k + ']').addEventListener('click', function () {
-      var b = this;
-      if (!navigator.geolocation) { note.textContent = 'This browser can’t share your location. Tap the map instead.'; return; }
-      b.disabled = true; b.textContent = 'FINDING YOU…';
-      navigator.geolocation.getCurrentPosition(function (p) {
-        b.disabled = false; b.textContent = 'USE MY LOCATION';
-        if (!API.inIndia(p.coords.latitude, p.coords.longitude)) { note.textContent = 'You seem to be outside India. Tap the map where the space is.'; note.classList.add('err'); return; }
-        P.set(p.coords.latitude, p.coords.longitude, 'gps');
-      }, function () {
-        b.disabled = false; b.textContent = 'USE MY LOCATION';
-        note.textContent = 'We couldn’t get your location. Tap the map where the space is instead.'; note.classList.add('err');
-      }, { enableHighAccuracy: true, timeout: 15000 });
-    });
     form[x.k].addEventListener('change', function () {
       var v = this.value.trim();
       if (v && !/^https?:\/\//i.test(v)) this.value = v = 'https://' + v.replace(/^\/+/, '');
-      var c = API.coordsFromLink(v);
-      if (c && API.inIndia(c[0], c[1])) P.set(c[0], c[1], 'link');
+      if (v) P.pin = null;   /* a new link replaces an old pin */
+      P.show(); save();
     });
   });
 
@@ -278,8 +281,14 @@
         var box = $('[data-links=' + x.k + ']'); box.innerHTML = '';
         (v || []).forEach(function (l) { addLink(x.k, l); }); if (!box.children.length) addLink(x.k); return;
       }
+      if (x.t === 'people') {
+        $('[data-people=' + x.k + ']').innerHTML = '';
+        (Array.isArray(v) ? v : []).forEach(function (p) { addPerson(x.k, p); });
+        while ($('[data-people=' + x.k + ']').children.length < (x.req ? (x.min || 1) : 0)) addPerson(x.k);
+        renumber(x.k); return;
+      }
       if (v == null || x.t === 'photos' || x.t === 'info' || x.t === 'budget') return;
-      if (x.t === 'place') { form[x.k].value = v.link || ''; if (v.lat != null && v.lng != null && API.inIndia(+v.lat, +v.lng)) pins[x.k].set(+v.lat, +v.lng, 'draft'); return; }
+      if (x.t === 'place') { form[x.k].value = v.link || ''; pins[x.k].pin = !v.link && v.lat != null && v.lng != null && API.inIndia(+v.lat, +v.lng) ? [+v.lat, +v.lng] : null; pins[x.k].show(); return; }
       if (x.t === 'choice') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = i.value === v; }); return; }
       if (x.t === 'checks') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = v.indexOf(i.value) >= 0; }); return; }
       form[x.k].value = x.t === 'money' && typeof v === 'number' ? v.toLocaleString('en-IN') : v;
@@ -295,7 +304,7 @@
   function lock() {
     locked = true;
     $$('input, textarea, select', form).forEach(function (i) { if (i.name !== 'website') i.disabled = true; });
-    $$('[data-addlink], [data-locate], [data-unpin], #send, .agree', form).forEach(function (b) { b.hidden = true; });
+    $$('[data-addlink], [data-addperson], [data-rmperson], [data-locate], [data-unpin], #send, .agree', form).forEach(function (b) { b.hidden = true; });
     FIELDS.filter(function (x) { return x.t === 'photos'; }).forEach(drawPhotos);
   }
   /* the team has listed it (a Studio Experiment, a studio, a speaker, a nominee on the website) */
@@ -355,7 +364,7 @@
   }
   /* mark the boxes that still need an answer */
   function markBad(keys) {
-    keys.forEach(function (k) { var el = form.querySelector('#f-' + k) || form.querySelector('[data-links=' + k + '] input'); if (el) el.setAttribute('aria-invalid', 'true'); });
+    keys.forEach(function (k) { var el = form.querySelector('#f-' + k) || form.querySelector('[data-links=' + k + '] input') || form.querySelector('[data-people=' + k + '] input'); if (el) el.setAttribute('aria-invalid', 'true'); });
   }
 
   /* ---------- sending: the words first, then each photo ---------- */

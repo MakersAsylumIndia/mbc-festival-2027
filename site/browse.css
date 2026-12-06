@@ -22,7 +22,9 @@ h2:focus{outline:none}
 
 /* ===== one at a time, with a list to jump ===== */
 .br{display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:start;padding-top:32px;padding-bottom:80px;max-width:1240px}
-.br-nav{position:sticky;top:88px;display:flex;flex-direction:column;border:2px solid var(--line);background:var(--card);box-shadow:4px 4px 0 var(--sh);max-height:calc(100vh - 110px);overflow:auto}
+/* the whole side column (count, list, tip) stays in view while the page scrolls, like the Programme day strip */
+.br-side{position:sticky;top:88px}
+.br-nav{display:flex;flex-direction:column;border:2px solid var(--line);background:var(--card);box-shadow:4px 4px 0 var(--sh);max-height:calc(100vh - 190px);overflow:auto}
 .br-nav a{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--line) 15%,transparent);transition:background .15s}
 .br-nav a:last-child{border-bottom:0}
 .br-nav a[aria-current]{background:var(--y);color:#0D0D12}
@@ -55,7 +57,18 @@ h2:focus{outline:none}
 .dt-img>.ic{width:110px;height:110px;color:var(--y);stroke-width:1.4}
 .dt-img .num{position:absolute;left:14px;top:14px;font:800 15px Unbounded,sans-serif;color:#F2F2EC;background:#1A1A20;padding:4px 8px;z-index:1}
 .dt-img.full::after{content:"FULL";position:absolute;font:800 40px Unbounded,sans-serif;color:#0D0D12;background:var(--y);padding:4px 18px;transform:rotate(-10deg)}
-.dt-img button{all:unset;position:absolute;inset:0;cursor:zoom-in}
+.dt-img button:not(.ib){all:unset;position:absolute;inset:0;cursor:zoom-in}
+/* more than one photo: arrows, a counter, and thumbnails under the photo */
+.dt-img .ib{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:#24242C;color:#F2F2EC;border-color:#F2F2EC}
+.dt-img .ph-p{left:12px}.dt-img .ph-n{right:12px}
+.dt-img .ph-c{position:absolute;right:14px;bottom:12px;z-index:1;color:#F2F2EC;background:#1A1A20;padding:4px 8px;font-size:11px}
+.dt-th{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--bg2);scrollbar-width:thin}
+.dt-th button{all:unset;flex:none;width:84px;aspect-ratio:4/3;cursor:pointer;border:2px solid var(--line);overflow:hidden;opacity:.6;transition:opacity .15s}
+.dt-th button[aria-current]{opacity:1;outline:3px solid var(--c,var(--y));outline-offset:-3px}
+@media (hover:hover){.dt-th button:hover{opacity:1}}
+.dt-th button:focus-visible{outline:3px solid var(--pu);outline-offset:2px;opacity:1}
+.dt-th img{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:600px){.dt-th button{width:64px}.dt-img .ib{width:38px;height:38px}}
 .dt-b{padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:30px}
 .dt-h{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .dt-h h2{margin:0;font-size:clamp(26px,3.6vw,40px)}

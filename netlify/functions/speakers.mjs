@@ -1,5 +1,5 @@
 /* The speakers for the website (speakers.html, home).
-   GET → { at, list: [{ n, name, role, title, talk, bio, links, photo, day, time }] }
+   GET → { at, list: [{ n, name, role, org, title, talk, bio, links, photo, day, time }] }
    Comes from the copy of the Airtable table "Live speakers" (lib/speakers.mjs), refreshed when
    it's more than 3 minutes old. Only Live speakers; no email or phone ever. */
 import { speakers } from '../lib/speakers.mjs';

@@ -61,8 +61,8 @@ async function send(up, id, kind) {
   return r.status;
 }
 function row(form, ref) { return rows.filter(function (x) { return x.table === FT[form].id && x.fields[FT[form].ref] === ref; })[0]; }
-var NOM = { category: 'Community Impact', by: 'Asha Rao', email: 'Asha@Example.com', phone: '+91 98450 11111', own: 'No, someone else\'s', nomName: 'Tomas D\'Souza', nomEmail: 'tomas@example.com', nomPhone: '+91 98220 33333', name: 'Solar dryer for fish',
-  makers: 'Tomas D\'Souza, Chapora', desc: 'A low-cost solar dryer built from bamboo and recycled polycarbonate sheets for fishing families.',
+var NOM = { category: 'Community Impact', by: 'Asha Rao', email: 'Asha@Example.com', phone: '+91 98450 11111', own: 'No, someone else\'s', makers: [{ name: 'Tomas D\'Souza', email: 'tomas@example.com', phone: '+91 98220 33333' }], name: 'Solar dryer for fish',
+  desc: 'A low-cost solar dryer built from bamboo and recycled polycarbonate sheets for fishing families.',
   problem: 'Fish spoils before it reaches the market.', open: 'No', source: '', link: '', stage: 'Prototype', impact: '', photos: { project: 2 }, consent: true, website: '' };
 function nom(over) { return Object.assign(JSON.parse(JSON.stringify(NOM)), over || {}); }
 var ref;

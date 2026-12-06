@@ -73,10 +73,10 @@ var NEON = ['y', 'rd', 'pu'];
 
 /* Shown only on a preview copy (no server): sample speakers, so the page can be checked. */
 var DEMO = [
-  { n: 1, name: 'Sample Speaker', role: 'Designer · repair-café organiser', title: 'Repair as a public service', day: 'Sun 24 Jan', time: '11:00',
+  { n: 1, name: 'Sample Speaker', role: 'Designer', org: 'Sample Repair Café', title: 'Repair as a public service', day: 'Sun 24 Jan', time: '11:00',
     talk: 'Sample text. Most of what we own is thrown away for want of a small fix. How a neighbourhood repair café started, what broke, and how to start one.',
     bio: 'Sample bio. Runs repair cafés in Bengaluru and teaches product design.', links: ['https://example.org'], photo: '' },
-  { n: 2, name: 'Second Speaker', role: 'Researcher', title: 'Open hardware in rural workshops', day: 'Sun 24 Jan', time: '14:00', talk: 'Sample text.', bio: '', links: [], photo: '' },
+  { n: 2, name: 'Second Speaker', role: 'Researcher', org: 'Sample Lab', title: 'Open hardware in rural workshops', day: 'Sun 24 Jan', time: '14:00', talk: 'Sample text.', bio: '', links: [], photo: '' },
   { n: 3, name: 'Third Speaker', role: 'Artist', title: '', day: '', time: '', talk: '', bio: 'Sample bio.', links: [], photo: '' }
 ];
 
@@ -87,6 +87,7 @@ function render(p, i) {
     '<div class="dt-b">' +
       '<div class="dt-h">' + (p.role ? '<span class="chip y">' + esc(p.role.toUpperCase()) + '</span>' : '') +
         '<h2 class="u" tabindex="-1">' + esc(p.name) + '</h2>' +
+        (p.org ? '<span class="kick">' + esc(p.org.toUpperCase()) + '</span>' : '') +
         (p.title ? '<p class="talk">' + esc(p.title) + '</p>' : '') + '</div>' +
       '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + esc((when || 'Day and time to be announced').toUpperCase()) + '</li><li>' + ic('pin') + 'MOIRA, GOA</li></ul>' +
         '<a class="btn y" href="tickets.html">GET TICKETS ' + ic('arrow') + '</a></div>' +

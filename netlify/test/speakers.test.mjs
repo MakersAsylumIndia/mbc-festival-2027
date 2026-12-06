@@ -15,7 +15,7 @@ globalThis.__MBC_STORE = {
 function webp() { var b = Buffer.alloc(3000, 7); b.write('RIFF', 0); b.write('WEBP', 8); return b; }
 function att(id) { return { id: id, url: 'https://v5.airtableusercontent.com/x/' + id, filename: id + '.webp', type: 'image/webp', size: 3000, thumbnails: {} }; }
 /* field IDs of "Live speakers" */
-var F = { name: 'fldp3Ww3FWF3y3Gcb', n: 'fld59yD9klMSUztJr', status: 'flddx2xVxWmjEJPuz', order: 'fldcPYC2T52iCtmZS', role: 'fldVp7bxJ3fyLBIK3', title: 'fld7UfOedRQnCSTro',
+var F = { name: 'fldp3Ww3FWF3y3Gcb', n: 'fld59yD9klMSUztJr', status: 'flddx2xVxWmjEJPuz', order: 'fldcPYC2T52iCtmZS', role: 'fldVp7bxJ3fyLBIK3', org: 'fld39vLBMnF6o3NnF', title: 'fld7UfOedRQnCSTro',
   talk: 'fldxDsSA6C7aouIxZ', bio: 'flddaXDstHdXGzVBu', photo: 'fldhFR5YMrVXin6BR', links: 'fldsZ5r9mxJvjVXcu', day: 'fldpZL6ZOESat4ULQ', time: 'fldjsWIoTG0jjQq31',
   bioApp: 'fld2jwcr4nVtZI6m2', photoApp: 'fldJeAcUKG3pvaVSJ', linksApp: 'fldQsMlRf744j5doL', topicApp: 'fldnuO9S5ssMYLZhY', whyApp: 'fldaR5ICJwQEQBRlR', nameApp: 'fld5JaLQU0lpOrHoP' };
 function row(n, f) { var o = {}; o[F.n] = n; o[F.status] = 'Live'; o[F.name] = 'Speaker ' + n; return { id: 'recSPK' + n, fields: Object.assign(o, f || {}) }; }
@@ -48,7 +48,7 @@ await t('no speakers yet: an empty list, not an error', async function () {
 await t('only Live speakers, in the team\'s order; the application fills what the row leaves empty', async function () {
   rows = [row(1), row(2), row(3), row(4)];
   set(1, 'order', 2); set(2, 'order', 1); set(3, 'status', 'Draft'); set(4, 'status', 'Hidden');
-  set(1, 'role', 'Designer'); set(1, 'title', 'Repair as a public service'); set(1, 'talk', 'How a repair café started.');
+  set(1, 'role', 'Designer'); set(1, 'org', 'Sample Repair Café'); set(1, 'title', 'Repair as a public service'); set(1, 'talk', 'How a repair café started.');
   set(1, 'links', 'meera.example.in\nhttp://insecure.example.com'); set(1, 'day', 'Sun 24 Jan'); set(1, 'time', '11:00');
   set(2, 'name', ''); set(2, 'nameApp', ['Kabir Shah']); set(2, 'topicApp', ['Open hardware']); set(2, 'whyApp', ['Because it matters.']); set(2, 'bioApp', ['Researcher.']);
   set(2, 'linksApp', ['https://kabir.example.org']);
@@ -57,7 +57,7 @@ await t('only Live speakers, in the team\'s order; the application fills what th
   assert.deepEqual(b.list.map(function (p) { return p.name; }), ['Kabir Shah', 'Speaker 1']);
   var k = b.list[0], m = b.list[1];
   assert.equal(k.title, 'Open hardware'); assert.equal(k.talk, 'Because it matters.'); assert.equal(k.bio, 'Researcher.'); assert.deepEqual(k.links, ['https://kabir.example.org/']);
-  assert.equal(m.role, 'Designer'); assert.equal(m.day, 'Sun 24 Jan'); assert.equal(m.time, '11:00');
+  assert.equal(m.role, 'Designer'); assert.equal(m.org, 'Sample Repair Café'); assert.equal(m.day, 'Sun 24 Jan'); assert.equal(m.time, '11:00');
   assert.deepEqual(m.links, ['https://meera.example.in/'], 'only https links');
   assert.ok(!('order' in m) && !('rec' in m) && !('status' in m), 'no Airtable internals');
   assert.ok(!/email|phone|@/.test(JSON.stringify(b.list)), 'no contact details');

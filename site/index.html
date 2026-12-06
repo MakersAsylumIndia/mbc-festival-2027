@@ -156,16 +156,21 @@ html.js .rv.in{opacity:1;transform:none}
 
 /* ===== About: the decentralised festival ===== */
 .ab-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:center}
-.ab-h{font-size:clamp(34px,4.6vw,60px);margin:10px 0 18px}
-.hl{background:linear-gradient(transparent 82%,var(--y) 82% 95%,transparent 95%);padding:0 .06em}
 .ab-sub{font-size:clamp(18px,1.9vw,24px);margin:0 0 16px;line-height:1.25}
 .ab-p{font-size:18px;line-height:1.6;color:var(--ink2);margin:0;max-width:480px}
-.ab-art{display:block;position:relative;background:var(--bg2);border:2px solid var(--line);box-shadow:10px 10px 0 var(--y);transition:transform .2s,box-shadow .2s}
-.ab-art svg{display:block;width:100%;height:auto}
-.ab-art:hover,.ab-art:focus-visible{transform:translate(-3px,-3px);box-shadow:13px 13px 0 var(--y)}
+.ab-art{display:block;width:100%;position:relative;background:var(--bg2);border:2px solid var(--line);box-shadow:10px 10px 0 var(--y)}
 .ab-go{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bar);color:var(--bar-ink);border-top:2px solid var(--line);font:700 11px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:11px 14px}
-.ab-go .ic{width:14px;height:14px;transition:transform .2s}
-.ab-art:hover .ab-go .ic{transform:translateX(4px)}
+.ab-snd{opacity:.7}
+/* the video: landscape on computers and tablets, portrait (9:16) on phones */
+.ab-frame{position:relative;aspect-ratio:16/9;background:#0D0D12;color:#F2F2EC;overflow:hidden}
+.ab-vw.tall{width:min(360px,100%);margin:0 auto}
+.ab-vw.tall .ab-frame{aspect-ratio:9/16}
+.ab-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ab-soon{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:#9a9aa6}
+.ab-soon .kick{color:var(--y)}
+.ab-soon b{font-size:clamp(22px,2.6vw,34px);color:#F2F2EC}
+.ab-h{font-size:clamp(34px,4.6vw,60px);margin:10px 0 18px}
+.hl{background:linear-gradient(transparent 82%,var(--y) 82% 95%,transparent 95%);padding:0 .06em}
 /* ===== How it unfolds ===== */
 .uf{background:var(--y);color:#0D0D12;border:2px solid var(--line);box-shadow:10px 10px 0 var(--sh);padding:clamp(28px,4vw,52px)}
 .uf-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,60px)}
@@ -188,7 +193,6 @@ html.js .rv.in{opacity:1;transform:none}
 .ph:hover h3 b::before{box-shadow:4px 4px 0 #0D0D12}
 .ph p{margin:0;font-size:16px;line-height:1.55;color:#2B2B33;max-width:320px}
 @media (max-width:900px){
-  .ab-g{grid-template-columns:1fr;gap:40px}
   .stat:nth-child(odd){border-left:0;padding-left:0}
   .stat:nth-child(n+3){margin-top:40px}
 }
@@ -326,13 +330,52 @@ html.js .rv.in{opacity:1;transform:none}
 @keyframes tw{50%{transform:scale(.3) rotate(45deg);opacity:.3}}
 .trophy{transition:transform .4s cubic-bezier(.3,1.6,.4,1);transform-box:fill-box;transform-origin:50% 100%}
 @media (hover:hover){.panel:hover .trophy{transform:scale(1.06) rotate(-4deg)}}
-.noms{display:flex;align-items:center}
-.noms svg{width:52px;height:52px;border:2px solid var(--line);border-radius:50%;margin-right:-10px;background:var(--card);transition:transform .2s}
-.noms svg:hover{transform:translateY(-6px)}
-.noms .more{margin-left:20px;font:700 12px 'JetBrains Mono',monospace}
+/* The Festival and the Maker Awards: one full-width row each (words on the left, picture on the right; the awards add a row of nominees) */
+.rows{display:grid;gap:28px}
+.panel.wide{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:22px 40px}
+.panel.wide .w-txt{display:flex;flex-direction:column;gap:18px}
+.panel.wide svg.ill{max-height:240px}
+.panel.wide .noms{grid-column:1/-1}
+/* The Festival: a carousel of photos (headliners, past Maker Markets) and the stalls' logos */
+.fx{position:relative;border:2px solid var(--line);background:var(--card);aspect-ratio:16/10;overflow:hidden;width:100%;min-width:0;align-self:center}
+.fx .sl{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.fx .sl.on{opacity:1;visibility:visible}
+.fx .sl img{width:100%;height:100%;object-fit:cover;display:block}
+.fx .sl svg.ill{position:absolute;inset:8% 4%;width:92%;height:84%;max-height:none}
+.fx .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;background:linear-gradient(transparent,rgba(13,13,18,.88));color:#F2F2EC;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fx .cap .chip{background:var(--y);color:#0D0D12;box-shadow:none}
+.fx .cap b{font:800 17px/1.2 Unbounded,sans-serif}
+.fx .go{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;cursor:pointer;z-index:2}
+.fx .go .ic{width:18px;height:18px}
+.fx .go.p{left:10px}.fx .go.p .ic{transform:scaleX(-1)}
+.fx .go.n{right:10px}
+.fx .dots{position:absolute;top:12px;right:12px;display:flex;gap:6px;z-index:2}
+.fx .dots button{width:12px;height:12px;padding:0;border:2px solid #0D0D12;background:#F2F2EC;cursor:pointer}
+.fx .dots button[aria-current=true]{background:var(--y)}
+.logos{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
+.slg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.slg a{position:relative;aspect-ratio:1;border:2px solid var(--line);background:#fff;color:#0D0D12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;text-decoration:none;font:700 10.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.04em;text-align:center;padding:8px;transition:transform .2s}
+.slg a:hover{transform:translateY(-3px)}
+.slg a{min-width:0}
+.slg img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.slg a.ph{border-style:dashed;background:transparent;color:var(--ink2)}
+.slg a.add{background:var(--y);border-color:#0D0D12}
+.slg .ic{width:22px;height:22px}
+.noms .rc-art .ic{color:var(--nc,var(--y))}
+.noms .rc-b .chip{align-self:flex-start;background:var(--nc,var(--y));color:#0D0D12;box-shadow:none}
 
 /* ===== Speakers ===== */
-.spk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
+.spk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+/* speaker cards: the same card as a Studio Experiment, with their organisation, talk topic and a few lines of bio */
+a.rc{color:inherit;text-decoration:none}
+.rc-art .av-art{position:absolute;inset:0;display:block}
+.rc-art .av-art svg{display:block;width:100%;height:100%}
+.rc-art.face img{object-position:50% 25%}
+.rc-b .bio{font-size:13px;line-height:1.45;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.rc-b .talk{display:flex;gap:6px;align-items:flex-start;margin:0;font-weight:700;font-size:14px;line-height:1.35}
+.rc-b .talk .ic{flex:none;width:15px;height:15px;margin-top:2px;color:var(--ink2)}
+.rc-b .rc-more{margin-top:auto}
+.spk .ask{aspect-ratio:auto;min-height:100%}
 .sp{display:flex;flex-direction:column;gap:10px}
 .sp .av{border:2px solid var(--line);aspect-ratio:1;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .sp .av svg{display:block;width:100%;height:100%}
@@ -483,7 +526,8 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   .nav-r{margin-left:auto}
 }
 @media (max-width:900px){
-  .hero-g,.duo,.mapwrap{grid-template-columns:1fr}
+  .hero-g,.duo,.mapwrap,.panel.wide{grid-template-columns:1fr}
+  .ab-g{grid-template-columns:1fr;gap:40px}
   .hero{padding-top:40px}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tks{grid-template-columns:1fr}
@@ -497,7 +541,8 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   .res{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4px 14px}
   .rc{scroll-snap-align:start}
   .feats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .spk{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spk{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:78%;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 4px 14px}
+  .spk>*{scroll-snap-align:start}
   .inv{grid-template-columns:repeat(2,minmax(0,1fr))}
   .parts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mq span{font-size:16px;padding:12px 16px}
@@ -577,14 +622,16 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <section class="sec" id="about">
   <div class="wrap ab-g">
     <div class="rv">
-      <span class="kick">// THE FESTIVAL</span>
+      <span class="kick">// HOW THE FESTIVAL WORKS</span>
       <h2 class="u ab-h">The <span class="hl">decentralised</span> festival</h2>
       <p class="u ab-sub">For makers, artists and technologists.</p>
-      <p class="ab-p">Experimental studios across the villages of North Goa, converging at Maker's Asylum for a weekend of building, showing and celebrating.</p>
+      <p class="ab-p">Seven days in Moira, North Goa. From Monday to Friday, Studio Experiments run in studios around the village: you pick one and build with its makers all week. On the weekend every studio converges on Maker's Asylum for The Festival, with the Maker Market, workshops, talks, live music and the Maker Awards.</p>
     </div>
-    <a class="ab-art rv" href="#experiments" id="abMap" style="--i:2" aria-label="Map of the Studio Experiment venues around Maker's Asylum. Go to the Studio Experiments">
-      <span class="ab-go">SEE THE STUDIO EXPERIMENTS <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </a>
+    <!-- The how-it-works video plays from YouTube: set the two links in HOW_VIDEO (in the script below). -->
+    <div class="ab-art ab-vw rv" id="abVid" style="--i:2">
+      <div class="ab-frame" id="abFrame"><span class="ab-soon"><span class="kick">// THE VIDEO</span><b class="u">How it works</b><span>Coming soon</span></span></div>
+      <span class="ab-go">HOW IT WORKS · 0:47 <span class="ab-snd">TAP FOR SOUND</span></span>
+    </div>
   </div>
 </section>
 
@@ -658,16 +705,28 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 
 <!-- ============ THE FESTIVAL + AWARDS ============ -->
 <section class="sec alt" id="open">
-  <div class="wrap duo">
-    <div class="panel rv" style="--c:var(--y)">
+  <div class="wrap rows">
+    <div class="panel rv wide" style="--c:var(--y)">
+      <div class="w-txt">
       <div><span class="kick">// 03 · SAT 23 + SUN 24 · DAY PASS</span><h3 class="u" style="margin-top:8px">The Festival</h3></div>
-      <svg class="ill" id="market" viewBox="0 0 520 220" aria-hidden="true"></svg>
       <div class="feats" id="feats"></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><a class="btn y" href="#tickets">₹300 / DAY · ₹500 BOTH</a><a class="btn" href="festival.html">HEADLINERS + STALLS</a><span class="kick">ALSO AT THE GATE</span></div>
+      </div>
+      <div class="fx" id="fx" role="region" aria-roledescription="carousel" aria-label="The Festival in pictures">
+        <div class="sl on" data-sl="0"><svg class="ill" id="market" viewBox="0 0 520 220" aria-hidden="true"></svg></div>
+      </div>
+      <div class="logos">
+        <span class="kick">AT THE MAKER MARKET</span>
+        <div class="slg" id="stallLogos"></div>
+      </div>
     </div>
-    <div class="panel rv" id="awards" style="--c:var(--sh);--i:1">
+    <div class="panel rv wide aw" id="awards" style="--c:var(--sh);--i:1">
+      <div class="w-txt">
       <div><span class="kick">// 04 · WINNERS ON SUN 24 JAN</span><h3 class="u" style="margin-top:8px">Maker Awards</h3></div>
-      <svg class="ill" viewBox="0 0 400 220" aria-hidden="true" style="max-height:220px">
+      <p>For independent makers, in five categories. Nominate yourself or someone else, until 11 Jan. Shortlisted nominees are shown on the Maker Awards page and invited to the festival. A jury picks the winners.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn y" href="nominate.html">NOMINATE</a><a class="btn" href="awards.html">THE AWARDS + NOMINEES</a></div>
+      </div>
+      <svg class="ill" viewBox="0 0 400 220" aria-hidden="true">
         <g class="rays" stroke="var(--or)" stroke-width="6" stroke-linecap="round" opacity=".7">
           <path d="M200 20v-14M200 200v14M110 110H96M290 110h14M136 46l-10-10M264 174l10 10M136 174l-10 10M264 46l10-10"/>
         </g>
@@ -684,9 +743,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
         <path class="tw" style="--d:1.3s" d="M300 160l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="var(--mk)"/>
         <path class="tw" style="--d:.4s" d="M100 150l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="var(--y)"/>
       </svg>
-      <p>For independent makers, in five categories. Nominate yourself or someone else, until 11 Jan. Shortlisted nominees are shown on the Maker Awards page and invited to the festival. A jury picks the winners.</p>
-      <div class="noms" id="noms"><a class="more" href="awards.html#nominees">+ SEE THE NOMINEES</a></div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn y" href="nominate.html">NOMINATE</a><a class="btn" href="awards.html">THE AWARDS + NOMINEES</a></div>
+      <div class="spk noms" id="noms" aria-label="Nominees"></div>
     </div>
   </div>
 </section>
@@ -834,13 +891,15 @@ var CONTENT = {
     { icon: 'music', text: 'Music · Sat + Sun' }
   ],
   speakers: [
-    { name: 'Speaker', tag: 'TBA' }, { name: 'Speaker', tag: 'TBA' }, { name: 'Speaker', tag: 'TBA' },
-    { name: 'Speaker', tag: 'TBA' }, { name: 'Speaker', tag: 'TBA' }
+    { name: 'Speaker', role: 'TBA', bio: 'Being confirmed. Speakers are announced here as they’re confirmed.' },
+    { name: 'Speaker', role: 'TBA', bio: 'Being confirmed. Speakers are announced here as they’re confirmed.' },
+    { name: 'Speaker', role: 'TBA', bio: 'Being confirmed. Speakers are announced here as they’re confirmed.' },
+    { name: 'Speaker', role: 'TBA', bio: 'Being confirmed. Speakers are announced here as they’re confirmed.' }
   ],
   involve: [
     { icon: 'wrench', text: 'Propose a Studio Experiment', href: 'apply.html' },
     { icon: 'home', text: 'Host a studio', href: 'host.html' },
-    { icon: 'store', text: 'Sell at the market' },
+    { icon: 'store', text: 'Sell at the market', href: 'market.html' },
     { icon: 'mic', text: 'Speak', href: 'speak.html' },
     { icon: 'star', text: 'Nominate a maker', href: 'nominate.html' },
     { icon: 'link', text: 'Partner with us', href: 'partner.html' },
@@ -969,17 +1028,6 @@ function drawResidencies() {
     p.addEventListener('click', function () { hide(); openRes(+p.dataset.i); });
     p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hide(); openRes(+p.dataset.i); } });
   });
-  /* the same map, as a still picture, in "The decentralised festival" section (links down to the residencies) */
-  var src = $('#map svg'), dst = $('#abMap'), old = dst.querySelector('svg');
-  if (old) old.remove();
-  var svg = src.cloneNode(true);
-  svg.removeAttribute('role'); svg.setAttribute('aria-hidden', 'true');
-  svg.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
-  svg.querySelectorAll('defs').forEach(function (d) { d.remove(); }); // reuses the hatch pattern from the original
-  svg.querySelectorAll('[tabindex]').forEach(function (el) { el.removeAttribute('tabindex'); });
-  svg.querySelectorAll('.ring').forEach(function (el) { el.remove(); });
-  svg.querySelectorAll('.pin').forEach(function (el) { el.setAttribute('class', 'pin-s'); });
-  dst.insertBefore(svg, dst.firstChild);
 }
 drawResidencies();
 /* the live list: redraw with it, and count it in the stats */
@@ -992,6 +1040,113 @@ MBC_RESIDENCIES(function (d) {
   var st = document.querySelector('#stats [data-count="' + CONTENT.stats[1].n + '"]');
   if (st && CONTENT.stats[1].label === 'Studio Experiments') { st.dataset.count = d.list.length; if (st.textContent !== '0') st.textContent = d.list.length; }
 });
+
+/* ---------- "How the festival works": the video, from YouTube ----------
+   Paste the two YouTube links (or just their IDs) here:
+     wide: the landscape version, for computers and tablets
+     tall: the portrait (Shorts) version, for phones
+   It starts playing, muted, when the section scrolls into view, and pauses when it scrolls away
+   (not for people who've asked their device for less motion). Until a link is set, "Coming soon" shows. */
+var HOW_VIDEO = { wide: 'https://youtu.be/9sFUvrVEmRM', tall: 'https://youtube.com/shorts/8MyJ5LewyjA' };
+(function () {
+  function ytId(v) {
+    v = String(v || '').trim();
+    var m = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/.exec(v);
+    return m ? m[1] : /^[A-Za-z0-9_-]{11}$/.test(v) ? v : '';
+  }
+  var box = $('#abVid'), frame = $('#abFrame'), phone = matchMedia('(max-width: 640px)').matches;
+  var id = ytId(phone ? HOW_VIDEO.tall : HOW_VIDEO.wide) || ytId(phone ? HOW_VIDEO.wide : HOW_VIDEO.tall);
+  var tall = id && id === ytId(HOW_VIDEO.tall);
+  box.classList.toggle('tall', phone);
+  if (!id) return;
+  if (tall !== phone) box.classList.toggle('tall', tall);   /* only one version uploaded so far: show it in its own shape */
+  var ifr = null;
+  function send(func) { if (ifr) ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: [] }), '*'); }
+  function load(play) {
+    ifr = document.createElement('iframe');
+    ifr.src = 'https://www.youtube-nocookie.com/embed/' + id + '?enablejsapi=1&playsinline=1&rel=0&modestbranding=1&mute=1&loop=1&playlist=' + id + (play ? '&autoplay=1' : '') + '&origin=' + encodeURIComponent(location.origin);
+    ifr.title = 'Video: how Make Break Create works';
+    ifr.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    ifr.allowFullscreen = true;
+    frame.innerHTML = ''; frame.appendChild(ifr);
+  }
+  if (reduce || !('IntersectionObserver' in window)) { load(false); return; }
+  new IntersectionObserver(function (es) {
+    var on = es[0].isIntersecting;
+    if (on && !ifr) load(true); else send(on ? 'playVideo' : 'pauseVideo');
+  }, { threshold: 0.5 }).observe(frame);
+})();
+
+/* ---------- The Festival: photo carousel + the stalls' logos ----------
+   Slides: photos of past Maker Markets (PAST_MARKETS: put the photos in site/ and list them here)
+   and the headline acts with a photo (from the Festival line-up). With none, the drawing shows.
+   Logos: the first picture of each Live stall in the Festival line-up (a paid stall's logo). */
+var PAST_MARKETS = [
+  /* { src: 'past-market-1.jpg', caption: 'Maker Market, Make Break Create 2025' } */
+];
+function festivalPics() {
+  var box = $('#fx'), slides = [], at = 0, timer = null;
+  function caption(chip, name) { return '<span class="cap"><span class="chip">' + resEsc(chip) + '</span>' + (name ? '<b>' + resEsc(name) + '</b>' : '') + '</span>'; }
+  function draw(list) {
+    slides = list;
+    if (!list.length) return;
+    box.innerHTML = list.map(function (x, i) {
+      return '<div class="sl' + (i ? '' : ' on') + '" data-sl="' + i + '" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + list.length + '">' +
+        '<a href="' + x.href + '" tabindex="' + (i ? -1 : 0) + '" aria-label="' + resEsc(x.name || x.chip) + '">' + resPic(x.src, 1200, x.alt || '', i ? ' loading="lazy"' : '') + caption(x.chip, x.name) + '</a></div>';
+    }).join('') + (list.length > 1 ? '<button class="go p" type="button" aria-label="Previous photo">' + ic('arrow') + '</button><button class="go n" type="button" aria-label="Next photo">' + ic('arrow') + '</button>' +
+      '<div class="dots">' + list.map(function (x, i) { return '<button type="button" aria-label="Photo ' + (i + 1) + '"' + (i ? '' : ' aria-current="true"') + ' data-go="' + i + '"></button>'; }).join('') + '</div>' : '');
+    at = 0; play();
+  }
+  function show(i) {
+    if (!slides.length) return;
+    at = (i + slides.length) % slides.length;
+    box.querySelectorAll('.sl').forEach(function (el, k) { el.classList.toggle('on', k === at); var a = el.querySelector('a'); if (a) a.tabIndex = k === at ? 0 : -1; });
+    box.querySelectorAll('.dots button').forEach(function (b, k) { if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function play() { clearInterval(timer); if (!reduce && slides.length > 1) timer = setInterval(function () { show(at + 1); }, 5000); }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('.go, [data-go]'); if (!b) return;
+    show(b.dataset.go != null ? +b.dataset.go : at + (b.classList.contains('p') ? -1 : 1)); play();
+  });
+  ['mouseenter', 'focusin'].forEach(function (ev) { box.addEventListener(ev, function () { clearInterval(timer); }); });
+  ['mouseleave', 'focusout'].forEach(function (ev) { box.addEventListener(ev, play); });
+
+  function logos(stalls) {
+    var tiles = stalls.slice(0, 11).map(function (x) {
+      return '<a href="festival.html#stall-' + x.n + '" title="' + resEsc(x.name) + '">' + (x.photo ? resPic(x.photo, 240, x.name, ' loading="lazy"') : resEsc(x.name.toUpperCase())) + '</a>';
+    });
+    if (!stalls.length) for (var i = 0; i < 5; i++) tiles.push('<a class="ph" href="festival.html">' + ic('store') + 'STALL</a>');
+    tiles.push('<a class="add" href="market.html">' + ic('store') + 'YOUR STALL HERE →</a>');
+    $('#stallLogos').innerHTML = tiles.join('');
+  }
+  logos([]);
+
+  fetch('/.netlify/functions/lineup', { headers: { Accept: 'application/json' } })
+    .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+    .then(null, function () { return null; })
+    .then(function (d) {
+      var past = PAST_MARKETS.map(function (p) { return { src: p.src, chip: 'PAST MAKER MARKET', name: p.caption || '', alt: p.caption || 'A past Maker Market', href: 'festival.html' }; });
+      /* preview copies (no server): sample pictures, so the carousel and logos can be checked */
+      if (!d && !/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) {
+        var pic = function (t, bg) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750"><rect width="1200" height="750" fill="' + bg + '"/><text x="600" y="390" font-family="monospace" font-size="54" font-weight="700" fill="#0D0D12" text-anchor="middle">' + t + '</text></svg>'); };
+        var logo = function (t, bg) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="' + bg + '"/><text x="100" y="112" font-family="monospace" font-size="30" font-weight="700" fill="#0D0D12" text-anchor="middle">' + t + '</text></svg>'); };
+        if (!past.length) past = [{ src: pic('SAMPLE: PAST MAKER MARKET', '#FF8A3D'), chip: 'PAST MAKER MARKET', name: 'Sample photo', alt: '', href: 'festival.html' }];
+        d = { list: [
+          { n: 1, type: 'act', name: 'Sample Headliner', day: 'Sat 23 Jan', photo: pic('SAMPLE: HEADLINER', '#FFD60A') },
+          { n: 2, type: 'act', name: 'Second Sample Act', day: 'Sun 24 Jan', photo: pic('SAMPLE: HEADLINER 2', '#B57BFF') },
+          { n: 3, type: 'stall', name: 'Sample Pottery', photo: logo('POT', '#FFD60A') }, { n: 4, type: 'stall', name: 'Sample Zines', photo: logo('ZINE', '#FF8A3D') },
+          { n: 5, type: 'stall', name: 'Sample Repair Co', photo: logo('FIX', '#3DDC97') }, { n: 6, type: 'stall', name: 'Sample Prints', photo: '' }] };
+      }
+      var list = d && Array.isArray(d.list) ? d.list : [];
+      var acts = list.filter(function (x) { return x.type === 'act' && x.photo; }).map(function (x) {
+        return { src: x.photo, chip: 'HEADLINER' + (x.day ? ' · ' + x.day.toUpperCase() : ''), name: x.name, alt: 'Photo of ' + x.name, href: 'festival.html#act-' + x.n };
+      });
+      /* headliners and past markets, taking turns */
+      var mix = [], i = 0; while (i < Math.max(acts.length, past.length)) { if (acts[i]) mix.push(acts[i]); if (past[i]) mix.push(past[i]); i++; }
+      draw(mix);
+      logos(list.filter(function (x) { return x.type === 'stall'; }));
+    }, function () {});
+}
 
 /* ---------- open days: market illustration + features ---------- */
 (function () {
@@ -1013,6 +1168,7 @@ MBC_RESIDENCIES(function (d) {
   });
   s += '<path d="M0 206H520" stroke="var(--line)" stroke-width="3"/>';
   $('#market').innerHTML = s;
+  festivalPics();
   $('#feats').innerHTML = CONTENT.openDays.map(function (f) { return '<div class="feat">' + ic(f.icon) + f.text + '</div>'; }).join('');
 })();
 
@@ -1031,20 +1187,62 @@ function avatar(i, bare) {
   s += '<path d="M53 65q7 6 14 0" fill="none" stroke="#1A1A20" stroke-width="2.5" stroke-linecap="round"/></g>';
   return s + '</svg>';
 }
-$('#spk').innerHTML = CONTENT.speakers.map(function (p, i) {
-  return '<div class="sp rv" style="--i:' + i + '"><div class="av">' + avatar(i) + '</div><b>' + p.name + '</b><span class="chip y" style="align-self:flex-start">' + p.tag + '</span></div>';
-}).join('') + '<a class="ask rv" href="speak.html" style="--i:5">' + ic('mic') + '<b class="u" style="font-size:17px">Want to speak?</b><span style="font-size:13px">Apply to give a talk at The Festival.</span><span class="mono" style="font-size:12px;font-weight:700">APPLY →</span></a>';
+/* a speaker card, the same shape as a Studio Experiment card: photo, role, name, organisation, talk topic, a few lines of bio */
+function spkCard(p, i, href) {
+  return '<a class="rc tilt rv" href="' + href + '" style="--i:' + i + '" aria-label="' + resEsc(p.name) + ': see their talk">' +
+    '<div class="rc-art' + (p.photo ? ' face' : '') + '">' + (p.photo ? resPic(p.photo, 600, 'Photo of ' + p.name, ' loading="lazy"') : '<span class="av-art">' + avatar(i) + '</span>') + '</div>' +
+    '<div class="rc-b">' + (p.role ? '<span class="chip y" style="align-self:flex-start">' + resEsc(p.role.toUpperCase()) + '</span>' : '') + '<b>' + resEsc(p.name) + '</b>' +
+      (p.org ? '<span class="h">' + resEsc(p.org.toUpperCase()) + '</span>' : '') +
+      (p.title ? '<p class="talk">' + ic('mic') + '<span>' + resEsc(p.title) + '</span></p>' : '') +
+      (p.bio ? '<p class="bio">' + resEsc(p.bio) + '</p>' : '') +
+      '<span class="rc-more">' + (p.title ? 'THE TALK' : 'DETAILS') + ' ' + ic('arrow') + '</span></div></a>';
+}
+$('#spk').innerHTML = CONTENT.speakers.map(function (p, i) { return spkCard(p, i, 'speakers.html'); }).join('') + '<a class="ask rv" href="speak.html" style="--i:4">' + ic('mic') + '<b class="u" style="font-size:17px">Want to speak?</b><span style="font-size:13px">Apply to give a talk at The Festival.</span><span class="mono" style="font-size:12px;font-weight:700">APPLY →</span></a>';
 fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } })
   .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+  .then(null, function () { return null; })
   .then(function (d) {
+    /* preview copies (no server): sample speakers, so the cards can be checked */
+    if (!d && !/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) d = { list: [
+      { n: 1, name: 'Sample Speaker', role: 'Designer', org: 'Sample Repair Café', title: 'Repair as a public service', bio: 'Sample bio. Runs repair cafés in Bengaluru and teaches product design.' },
+      { n: 2, name: 'Second Speaker', role: 'Researcher', org: 'Sample Lab', title: 'Open hardware in rural workshops', bio: 'Sample bio. Studies how small workshops share tools and designs.' },
+      { n: 3, name: 'Third Speaker', role: 'Artist', title: '', bio: 'Sample bio.' }] };
     if (!d || !Array.isArray(d.list) || !d.list.length) return;
-    var L = d.list.slice(0, 5);
-    $('#spk').innerHTML = L.map(function (p, i) {
-      return '<a class="sp" href="speakers.html#' + p.n + '"><div class="av">' + (p.photo ? resPic(p.photo, 400, 'Photo of ' + p.name, ' loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"') : avatar(i)) + '</div><b>' + resEsc(p.name) + '</b>' +
-        (p.role ? '<span class="chip y" style="align-self:flex-start">' + resEsc(p.role.toUpperCase()) + '</span>' : '') + '</a>';
-    }).join('') + '<a class="ask" href="speakers.html">' + ic('mic') + '<b class="u" style="font-size:17px">All the speakers</b><span style="font-size:13px">Their talks, and where to find their work.</span><span class="mono" style="font-size:12px;font-weight:700">SEE ALL →</span></a>';
+    var L = d.list.slice(0, 4);
+    $('#spk').innerHTML = L.map(function (p, i) { return spkCard(p, i, 'speakers.html#' + p.n).replace(' rv"', '"'); }).join('') + '<a class="ask" href="speakers.html">' + ic('mic') + '<b class="u" style="font-size:17px">All the speakers</b><span style="font-size:13px">Their talks, and where to find their work.</span><span class="mono" style="font-size:12px;font-weight:700">SEE ALL →</span></a>';
   }, function () {});
-$('#noms').insertAdjacentHTML('afterbegin', [0, 1, 2, 4].map(function (i) { return avatar(i); }).join(''));
+/* ---------- Maker Awards: a preview of the shortlisted nominees (from the Maker Awards page's list) ---------- */
+var NOM_CATS = { 'Community Impact': ['Community', 'var(--y)'], 'Open Source & Open Hardware': ['Open source', 'var(--or)'], 'Sustainability & Repair': ['Repair', 'var(--cr)'],
+  'Young Maker (under 25)': ['Young maker', 'var(--br)'], 'Craft & Material Innovation': ['Craft', 'var(--mk)'] };
+function nomCard(n, i) {
+  var c = NOM_CATS[n.category] || ['', 'var(--y)'], ph = n.photos && n.photos[0];
+  return '<a class="rc tilt" href="awards.html' + (n.id ? '#' + encodeURIComponent(n.id) : '#nominees') + '" style="--i:' + i + ';--nc:' + c[1] + '" aria-label="' + resEsc(n.name) + ': see the project">' +
+    '<div class="rc-art">' + (ph ? resPic(typeof ph === 'string' ? ph : ph.src || ph.url, 600, 'Photo of ' + n.name, ' loading="lazy"') : ic('trophy')) + '</div>' +
+    '<div class="rc-b">' + (c[0] ? '<span class="chip">' + resEsc(c[0].toUpperCase()) + '</span>' : '') + '<b>' + resEsc(n.name) + '</b>' +
+      (n.makers ? '<span class="h">BY ' + resEsc(n.makers.split('\n').join(' · ').toUpperCase()) + '</span>' : '') +
+      (n.desc ? '<p class="bio">' + resEsc(n.desc) + '</p>' : '') +
+      '<span class="rc-more">' + (n.id ? 'THE PROJECT' : 'NOMINEES') + ' ' + ic('arrow') + '</span></div></a>';
+}
+function nomTiles(list) {
+  var cards = list.length ? list.slice(0, 4).map(nomCard)
+    : [0, 1, 2, 3].map(function (i) { return nomCard({ name: 'Nominee', desc: 'Being shortlisted. Nominees appear here once the team has read the nominations.' }, i); });
+  $('#noms').innerHTML = cards.join('') + (list.length
+    ? '<a class="ask" href="awards.html#nominees">' + ic('trophy') + '<b class="u" style="font-size:17px">All the nominees</b><span style="font-size:13px">' + list.length + ' shortlisted so far, in five categories.</span><span class="mono" style="font-size:12px;font-weight:700">SEE ALL →</span></a>'
+    : '<a class="ask" href="nominate.html">' + ic('trophy') + '<b class="u" style="font-size:17px">Know a maker?</b><span style="font-size:13px">Nominate them, or yourself, until 11 Jan.</span><span class="mono" style="font-size:12px;font-weight:700">NOMINATE →</span></a>');
+}
+nomTiles([]);
+fetch('/.netlify/functions/awards', { headers: { Accept: 'application/json' } })
+  .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+  .then(null, function () { return null; })
+  .then(function (d) {
+    /* preview copies (no server): sample nominees, so the cards can be checked */
+    if (!d && !/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) d = { list: [
+      { id: 'demo1', name: 'Solar dryer for fish', category: 'Sustainability & Repair', makers: 'Sample Maker', desc: 'Sample text. A low-cost solar dryer built from bamboo and recycled polycarbonate sheets, for fishing families.' },
+      { id: 'demo2', name: 'Village repair van', category: 'Community Impact', makers: 'Sample Collective', desc: 'Sample text. A van that visits villages every week to fix pumps, fans and phones, and teach people to fix them.' },
+      { id: 'demo3', name: 'Open loom controller', category: 'Open Source & Open Hardware', makers: 'Second Maker\nThird Maker', desc: 'Sample text. An open-source controller that adds patterns to a handloom without changing how weavers work.' },
+      { id: 'demo4', name: 'Bamboo bicycle', category: 'Young Maker (under 25)', makers: 'Student Maker', desc: 'Sample text. A bicycle frame of local bamboo and hemp, light enough to carry up a hill.' }] };
+    if (d && Array.isArray(d.list) && d.list.length) nomTiles(d.list);
+  }, function () {});
 
 /* ---------- get involved ---------- */
 $('#inv').innerHTML = CONTENT.involve.map(function (v, i) {
