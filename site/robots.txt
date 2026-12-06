@@ -1,0 +1,7 @@
+# Make Break Create 2027 — makebreakcreate.xyz
+# Search engines may read every public page. The private pages (My pass, the team scanner,
+# orders, payment confirmations) carry a "noindex" tag, so they stay out of search results.
+User-agent: *
+Disallow: /.netlify/
+
+Sitemap: https://makebreakcreate.xyz/sitemap.xml
