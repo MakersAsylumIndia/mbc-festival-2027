@@ -1,6 +1,6 @@
 /* One photo for a form, after submit-form.mjs saved the written part.
    POST ?id=<reference>&exp=<ms>&sig=<from submit-form>&kind=<photos kind>
-   APP- (proposals) host / work / space, SPC- (studio offers) space, NOM- (nominations)
+   APP- (proposals) host / work / space / cohost (with &who=<the co-host's email>), SPC- (studio offers) space, NOM- (nominations)
    project, SPK- (speakers) speaker.
    body: the image itself (the browser has already shrunk it and turned it into WebP, or JPEG
    where the browser can't make WebP). Up to 4 MB.
@@ -11,7 +11,7 @@ import crypto from 'node:crypto';
 import { json } from '../lib/core.mjs';
 import { getJSON, setJSON, takeLock, dropLock } from '../lib/store.mjs';
 import { secret } from '../lib/passes.mjs';
-import { uploadAppPhoto } from '../lib/airtable.mjs';
+import { uploadAppPhoto, picTag } from '../lib/airtable.mjs';
 import { limited } from '../lib/limit.mjs';
 import { uploadSig } from '../lib/forms.mjs';
 
@@ -33,7 +33,7 @@ export default async function (req, context) {
   if (Date.now() > exp) return json(403, { ok: false, message: 'This upload link has expired. Email the photos to us instead, with your reference ' + id + '.' });
   /* which photos each kind of form sends: residency proposals (APP-) host / work, studio
      offers (SPC-) space, award nominations (NOM-) project, speakers (SPK-) speaker */
-  var kinds = { APP: ['host', 'work', 'space'], SPC: ['space'], NOM: ['project'], SPK: ['speaker'], MKT: ['logo', 'products'] }[id.slice(0, 3)];
+  var kinds = { APP: ['host', 'work', 'space', 'cohost'], SPC: ['space'], NOM: ['project'], SPK: ['speaker'], MKT: ['logo', 'products'] }[id.slice(0, 3)];
   if (kinds.indexOf(kind) < 0) return json(400, { ok: false, message: 'Unknown photo type.' });
 
   var len = +(req.headers.get('content-length') || 0);
@@ -51,13 +51,18 @@ export default async function (req, context) {
     var a = await getJSON('apply/' + id);
     if (!a) return json(404, { ok: false, message: 'Application not found.' });
     if (!a.expect[kind] || a.got[kind] >= a.expect[kind]) return json(409, { ok: false, message: 'All the photos for this application have already arrived.' });
-    var n = a.got[kind] + 1, name = (kind === 'host' || kind === 'speaker' ? kind + '-' : (kind === 'work' ? 'workshop' : kind) + '-' + n + '-') + id.toLowerCase() + '.' + t.ext;
+    /* a co-host's photo: they must be on the proposal; the file name carries a tag of their email,
+       so the website can match photo to co-host (catalog.mjs) without showing the email */
+    var who = String(u.searchParams.get('who') || '').trim().toLowerCase(), cos = (a.data && a.data.coHosts) || [], ci = -1;
+    if (kind === 'cohost') { cos.forEach(function (p, i) { if (p.email === who) ci = i; }); if (ci < 0) return json(400, { ok: false, message: 'That co-host isn\'t on this proposal.' }); }
+    var n = a.got[kind] + 1, name = kind === 'cohost' ? 'cohost-' + picTag(who) + '-' + id.toLowerCase() + '.' + t.ext : (kind === 'host' || kind === 'speaker' ? kind + '-' : (kind === 'work' ? 'workshop' : kind) + '-' + n + '-') + id.toLowerCase() + '.' + t.ext;
     try { await uploadAppPhoto((a.records && a.records[kind]) || a.recordId, kind, bytes, t.type, name); }
     catch (e) {
       console.error('Airtable photo upload failed for ' + id + ': ' + e.message);
       return json(503, { ok: false, message: 'We couldn\'t save that photo just now. Try again in a minute.' });
     }
     a.got[kind] = n;
+    if (ci >= 0) cos[ci].photo = true;
     await setJSON('apply/' + id, a);
     return json(200, { ok: true, kind: kind, got: a.got, expect: a.expect });
   } finally {

@@ -16,7 +16,7 @@
    Photos: Airtable's attachment links stop working after a few hours, so the website never
    shows them directly. residency-photo.mjs copies each photo into Blobs (img/<attachment id>)
    the first time it's asked for, and serves it from there. */
-import { configured, liveResidencyRows } from './airtable.mjs';
+import { configured, liveResidencyRows, coHostsOf, picTag } from './airtable.mjs';
 import { getJSON, setJSON, takeLock, dropLock, useResidencies } from './store.mjs';
 
 var KEY = 'config/residencies';
@@ -49,9 +49,20 @@ function entry(r, photos) {
   function keep(list) { if (live) list.forEach(function (p) { photos[p.id] = { url: p.url, large: p.large, type: p.type, size: p.size }; }); return list; }
   var pics = keep(r.photos.length ? r.photos : r.appPhotos).slice(0, 10);
   var face = keep(r.hostPhoto.length ? r.hostPhoto : r.appHostPhoto)[0];
-  var leads = leadsOf(r.leads);
-  if (!leads.length && r.appHost) leads = r.appHost.split(/,\s*/).filter(Boolean).map(function (n) { return { name: n, role: '' }; });
+  var leads = leadsOf(r.leads), byTeam = leads.length > 0;
+  if (!leads.length && r.appHost) leads = r.appHost.split(/,\s*/).filter(Boolean).slice(0, 1).map(function (n) { return { name: n, role: 'Studio Experiment Host' }; });
   if (face && leads[0]) leads[0].photo = photoUrl(face.id);
+  /* the co-hosts on the proposal: name, a few lines, links and photo (never their email or phone).
+     When the team wrote the Leads, a co-host there (same name) gets their lines and photo. */
+  coHostsOf(r.coHosts || '').forEach(function (c) {
+    if (!c.name) return;
+    var tag = 'cohost-' + picTag(c.email) + '-', pic = keep((r.coHostPhotos || []).filter(function (p) { return String(p.name || '').indexOf(tag) === 0; }).slice(-1))[0];
+    var l = leads.filter(function (x) { return x.name.toLowerCase() === c.name.toLowerCase(); })[0];
+    if (!l) { if (byTeam || leads.length >= 6) return; l = { name: c.name, role: 'Co-host' }; leads.push(l); }
+    if (pic && !l.photo) l.photo = photoUrl(pic.id);
+    if (c.bio && !l.bio) l.bio = c.bio.slice(0, 800);
+    var lk = links(c.links); if (lk.length && !l.links) l.links = lk.slice(0, 4);
+  });
   var pin = PINS[(r.n - 1) % PINS.length];
   var name = r.name || 'Residency ' + r.n;
   /* the studio it happens in: name, description, facilities and photos only (never its address or contact) */
@@ -61,10 +72,10 @@ function entry(r, photos) {
       photos: keep(r.studioPhotos || []).slice(0, 10).map(function (p) { return photoUrl(p.id); }) };
   }
   return {
-    n: r.n, rec: r.rec, name: name, theme: r.theme, cap: r.cap, status: r.status, live: live, slot: r.slot || '',
-    studioRec: (r.studios || [])[0] || '', studioName: r.studioName || '',
+    n: r.n, rec: r.rec, name: name, theme: r.theme, cap: r.cap, status: r.status, live: live, slot: r.slot || '', teens: !!r.teens,
+    studioRec: (r.studios || [])[0] || '', studioName: r.studioName || '', apps: r.apps || [],
     show: {
-      slot: r.slot || '',
+      slot: r.slot || '', teens: !!r.teens,
       host: r.venue, km: r.km, icon: r.icon || 'wrench', desc: r.desc || r.appAbout || '', leads: leads, prereq: r.prereq, bring: lines(r.bring),
       outcome: r.outcome || r.appOutcome || '', bio: r.bio || r.appBio || '', links: links(r.links || r.appLinks), studio: studio,
       image: pics[0] ? photoUrl(pics[0].id) : '', imageAlt: r.alt || '', gallery: pics.map(function (p) { return photoUrl(p.id); }),

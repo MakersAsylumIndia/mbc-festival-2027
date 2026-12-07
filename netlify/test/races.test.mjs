@@ -273,8 +273,8 @@ await t('only admins can cancel orders', async function () {
 
 await t('the team cancels an order and refunds it: the QR codes stop working, the bed goes back on sale', async function () {
   globalThis.__MBC_NOW = Date.parse('2026-12-05T12:00:00+05:30');   /* before the refund deadline */
-  var res = Object.assign(person(true), { meal: true }), o = await paidOrder({ residents: [res], children: [{ name: 'Little One', dob: '2018-03-03', stay: true }] });
-  var id = o.rec.residents[0].pass, kid = o.rec.children[0].pass, boss = await login('boss@makersasylum.com'), pay = pays[o.rec.paymentId];
+  var res = Object.assign(person(true), { meal: true }), o = await paidOrder({ residents: [res, person(true)] });
+  var id = o.rec.residents[0].pass, kid = o.rec.residents[1].pass, boss = await login('boss@makersasylum.com'), pay = pays[o.rec.paymentId];
   var beds = (await STORE.sold()).beds;
   var look = await call(cancel, { ref: o.rec.ref }, boss);
   assert.equal(look.status, 200); assert.equal(look.body.paid, pay.amount / 100); assert.equal(look.body.inTime, true);
@@ -440,10 +440,18 @@ await t('one person drops out: their pass stops, their bed goes back, the rest k
 
 await t('children can\'t be left on an order without an adult resident', async function () {
   var adult = person(), teen = Object.assign(person(), { dob: '2011-06-01' });
-  var o = await paidOrder({ residents: [adult, teen], children: [{ name: 'Small One', dob: '2019-02-02' }] }), boss = await login('boss@makersasylum.com');
+  /* a 15-year-old can only join Studio Experiments open to 13–17 */
+  var E = CORE.TICKETS.experiments, open = [teen.experiment, teen.experiment2];
+  open.forEach(function (n) { E[n - 1].teens = true; });
+  try { var o = await paidOrder({ residents: [adult, teen], children: [{ name: 'Small One', dob: '2019-02-02' }] }); }
+  finally { open.forEach(function (n) { E[n - 1].teens = false; }); }
+  var boss = await login('boss@makersasylum.com');
   var r1 = await call(cancel, { ref: o.rec.ref, confirm: true, passes: [o.rec.residents[0].pass], refund: 0 }, boss);
   assert.equal(r1.status, 422); assert.match(r1.body.message, /adult/);
   assert.equal(JSON.parse(mem.get('pass/' + o.rec.residents[0].pass)).void, undefined);
+  /* nor can the adult go with the child and leave the 15-year-old alone */
+  r1 = await call(cancel, { ref: o.rec.ref, confirm: true, passes: [o.rec.residents[0].pass, o.rec.children[0].pass], refund: 0 }, boss);
+  assert.equal(r1.status, 422); assert.match(r1.body.message, /under-18 residents/);
   /* cancelling the teenager is fine: the adult stays */
   assert.equal((await call(cancel, { ref: o.rec.ref, confirm: true, passes: [o.rec.residents[1].pass], refund: 0 }, boss)).status, 200);
   /* adult and child together is fine too (that's everyone left: the order is cancelled) */

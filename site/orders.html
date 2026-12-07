@@ -230,7 +230,7 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
   }
   function orphanKids(ids) {
     var rest = live().filter(function (p) { return ids.indexOf(p.id) < 0; });
-    return rest.some(function (p) { return p.kind === 'child'; }) && !rest.some(function (p) { return p.kind === 'resident' && p.adult; });
+    return rest.some(function (p) { return p.kind === 'child' || (p.kind === 'resident' && !p.adult); }) && !rest.some(function (p) { return p.kind === 'resident' && p.adult; });
   }
 
   function paintOrder() {
@@ -274,7 +274,7 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
       (O.free || O.held ? '' : '<tr><td>Less their share of Razorpay’s fee</td><td>− ' + rs(c.fee) + '</td></tr>' + (O.inTime ? '' : '<tr><td>After the refund deadline</td><td>− ' + rs(r2(c.value - c.fee)) + '</td></tr>')) +
       '<tr class="t"><td>Policy refund</td><td>' + rs(c.refund) + '</td></tr></table><p class="note">' + policy + '</p>' +
       (whole ? '<p class="note w">That’s everyone left on the booking, so the whole order will be cancelled.</p>' : '') +
-      (kids ? '<p class="note w"><b>Children can’t stay without an adult resident.</b> Tick the children too, or keep an adult on the booking.</p>' : '') +
+      (kids ? '<p class="note w"><b>Children and under-18 residents can’t stay without an adult resident.</b> Tick them too, or keep an adult on the booking.</p>' : '') +
       (O.free || O.held ? '' : '<label class="f" for="amt">REFUND THROUGH RAZORPAY (₹0 TO ' + rs(O.left) + ')</label><input class="in" id="amt" type="number" inputmode="decimal" min="0" max="' + O.left + '" step="0.01" value="' + c.refund + '"><p class="note" id="amtNote"></p>') +
       '<label class="f" for="why">REASON</label><input class="in" id="why" maxlength="200" placeholder="e.g. asked to cancel by email" style="font-family:Inter,sans-serif;font-weight:400">' +
       '<div class="go"><button class="btn warn" type="button" id="goBtn"' + (kids ? ' disabled' : '') + '></button></div><p class="err" id="goErr" role="alert"></p>';

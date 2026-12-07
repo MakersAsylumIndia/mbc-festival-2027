@@ -137,7 +137,7 @@ await t('after the form closes, it can be seen but not changed', async function 
 await t('a proposal that gains a space while being changed gets a new, linked Space offers row', async function () {
   var APP = { name: 'Rhea Kamat', email: 'rhea@example.com', phone: '9876500000', links: ['rhea.example.in'], bio: 'Textile artist working with handloom weavers.',
     title: 'Soft circuits on handloom', about: 'Five days weaving conductive thread into handloom cloth, ending with a small exhibition of wearable circuits.',
-    ranBefore: 'No, it’s new', slotPref: 'Either works', fixed: '20000', perHead: '1500', seats: '10', outcome: 'A woven, working circuit of their own.', space: 'No, I need one',
+    ranBefore: 'No, it’s new', slotPref: 'Either works', minAge: [], fixed: '20000', perHead: '1500', seats: '10', outcome: 'A woven, working circuit of their own.', space: 'No, I need one',
     photos: { host: 1 }, consent: true, website: '' };
   var r = await call('apply', APP); assert.equal(r.status, 200, JSON.stringify(r.body));
   var id = appId = r.body.id; APPDATA = APP;
@@ -221,6 +221,33 @@ await t('a proposal whose space is a Live residency\'s studio, or that became on
   var r2 = await call('apply', WITHSPACE, { edit: appId, as: 'rhea@example.com' });
   assert.equal(r2.status, 409); assert.match(r2.body.message, /Studio Experiment/);
   assert.equal((await mine(appId, 'rhea@example.com')).body.open, false);
+});
+
+await t('a co-host fills in their own card and can change the proposal; taken off it, they can\'t any more', async function () {
+  var APP = Object.assign({}, APPDATA, { email: 'lead@example.com', minAge: [], photos: { host: 1 },
+    coHosts: [{ name: 'Ravi Menon', email: 'ravi@example.com', phone: '+91 98200 11111' }] });
+  var r = await call('apply', APP); assert.equal(r.status, 200, JSON.stringify(r.body)); var id = r.body.id;
+  var m = await mine(id, 'ravi@example.com');
+  assert.equal(m.status, 200); assert.equal(m.body.open, true); assert.equal(m.body.cohost, true);
+  assert.equal((await mine(id, 'lead@example.com')).body.cohost, false);
+  /* Ravi adds his links, a few lines and a photo */
+  var mineToo = Object.assign({}, APP, { email: 'ravi@example.com', photos: { host: 1, cohost: 1 },
+    coHosts: [{ name: 'Ravi Menon', email: 'ravi@example.com', phone: '+91 98200 11111', links: ['https://ravi.example.in'], bio: 'Builds sensors into clothes.' }] });
+  var e = await call('apply', mineToo, { edit: id, as: 'ravi@example.com' });
+  assert.equal(e.status, 200, JSON.stringify(e.body)); assert.ok(e.body.upload, 'an upload link for his photo');
+  var a = JSON.parse(mem.get('apply/' + id));
+  assert.equal(a.email, 'lead@example.com', 'still sent by the lead host'); assert.equal(a.data.coHosts[0].bio, 'Builds sensors into clothes.');
+  assert.match(row('apply', id).fields.fldksj59IF0Hjlave, /About: Builds sensors into clothes\./);
+  assert.equal(await send(e.body.upload, id, 'cohost&who=ravi%40example.com'), 200);
+  assert.equal(JSON.parse(mem.get('apply/' + id)).data.coHosts[0].photo, true);
+  /* the lead saves again: Ravi's photo stays marked as sent */
+  var again = await call('apply', Object.assign({}, mineToo, { email: 'lead@example.com' }), { edit: id, as: 'lead@example.com' });
+  assert.equal(again.status, 200); assert.equal(JSON.parse(mem.get('apply/' + id)).data.coHosts[0].photo, true);
+  /* the lead takes Ravi off: he can't open or change it any more */
+  assert.equal((await call('apply', Object.assign({}, APP, { coHosts: [] }), { edit: id, as: 'lead@example.com' })).status, 200);
+  assert.equal((await mine(id, 'ravi@example.com')).status, 404);
+  assert.equal((await call('apply', mineToo, { edit: id, as: 'ravi@example.com' })).status, 404);
+  assert.equal((await SUBS.listSubs('ravi@example.com')).some(function (x) { return x.ref === id; }), false);
 });
 
 console.log('\n' + ok + ' checks passed');

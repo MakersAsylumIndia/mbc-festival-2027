@@ -14,6 +14,7 @@ import { label, niceDays, sendPassEmail, sendPassWhatsApp } from './notify.mjs';
 import { pushClaim } from './airtable.mjs';
 import { studios, pickOpen, pickGrace } from './residency.mjs';
 import { listSubs } from './submissions.mjs';
+import { hostView } from './hosting.mjs';
 
 var DAY = { sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday 23 + Sunday 24 Jan' };
 
@@ -44,7 +45,7 @@ async function todayUse(p) {
   return out;
 }
 async function card(p, withQr) {
-  var c = { id: p.id, kind: p.kind, name: p.name, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay,
+  var c = { id: p.id, kind: p.kind, name: p.name, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay, adult: p.adult !== false,
     experiment: (p.expN && expName(TICKETS.experiments[p.expN - 1])) || p.experiment || '',
     experiment2: (p.expN2 && expName(TICKETS.experiments[p.expN2 - 1])) || p.experiment2 || '', day: p.day ? DAY[p.day] : '', test: !!p.test, claimedAt: p.claimedAt };
   if (p.kind === 'role') { c.roles = p.roles || []; c.daysText = niceDays(p.days); c.experiment = ''; c.experiment2 = ''; }
@@ -58,6 +59,8 @@ export async function view(email, team) {
   var person = await getPerson(email);
   var out = { email: email, team: !!team, whatsapp: !!(person && person.whatsapp), passes: [], orders: [] };
   out.forms = await listSubs(email);   /* forms they sent from the website (see and change them until they close) */
+  try { var h = await hostView(email); if (h) out.hosting = h; }   /* Studio Experiment hosts: who signed up (hosting.mjs) */
+  catch (e) { console.error('Host view failed: ' + e.message); }
   if (!person) return out;
   var s = await showable(email, person);
   for (var i = 0; i < s.own.length; i++) out.passes.push(await card(s.own[i], true));
@@ -67,7 +70,7 @@ export async function view(email, team) {
     var r = o.rec;
     out.orders.push({ ref: r.ref, id: o.id, cancelled: r.status === 'cancelled' ? r.cancelled.at : null, tickets:
       r.residents.map(function (x, i) { var e = exps[x.experiment - 1], e2 = exps[x.experiment2 - 1];
-        return { i: i, kind: 'resident', pass: x.pass, name: x.name, dob: x.dob, email: x.email, phone: x.phone, exp: expName(e), exp2: expName(e2), meal: x.meal, stay: x.stay, cancelled: x.cancelled || null }; })
+        return { i: i, kind: 'resident', pass: x.pass, name: x.name, adult: x.adult !== false, dob: x.dob, email: x.email, phone: x.phone, exp: expName(e), exp2: expName(e2), meal: x.meal, stay: x.stay, cancelled: x.cancelled || null }; })
       .concat(r.children.map(function (x) { return { kind: 'child', pass: x.pass, name: x.name, dob: x.dob, meal: x.meal, stay: x.stay, cancelled: x.cancelled || null }; }))
       .concat(r.dayPasses.map(function (x, i) { return { i: i, kind: 'day', pass: x.pass, name: x.name, email: x.email, phone: x.phone, day: DAY[x.day] || x.day, cancelled: x.cancelled || null }; })) });
   });

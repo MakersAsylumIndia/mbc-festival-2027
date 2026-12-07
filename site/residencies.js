@@ -15,7 +15,7 @@
     if (data && root.MBC_TICKETS) {
       var x = root.MBC_TICKETS.experiments, by = {}, max = 0;
       (data.all || []).forEach(function (e) { by[e.n] = { n: e.n, name: e.label, theme: '', cap: 0, taken: 0, live: false }; if (e.n > max) max = e.n; });
-      data.list.forEach(function (e) { by[e.n] = { n: e.n, name: e.name, theme: e.theme || '', cap: e.cap, taken: e.taken, live: true, slot: e.slot || '' }; if (e.n > max) max = e.n; });
+      data.list.forEach(function (e) { by[e.n] = { n: e.n, name: e.name, theme: e.theme || '', cap: e.cap, taken: e.taken, live: true, slot: e.slot || '', teens: !!e.teens }; if (e.n > max) max = e.n; });
       x.length = 0;
       for (var n = 1; n <= max; n++) x.push(by[n] || { n: n, name: 'Residency ' + n, theme: '', cap: 0, taken: 0, live: false });
     }

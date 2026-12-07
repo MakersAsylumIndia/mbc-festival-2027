@@ -22,20 +22,32 @@ export function residentSeats(sold) {
 }
 export function expLive(n) { var e = TICKETS.experiments[n - 1]; return !!e && e.live !== false && !!SLOT[e.slot]; }
 /* Two Studio Experiments per resident. Each residency runs in one slot, every day Mon 18 to
-   Fri 22 Jan (the "Slot" in Live residencies): 'am' 10 AM to 1 PM, or 'pm' 2:30 to 5:30 PM.
+   Fri 22 Jan (the "Slot" in Live residencies): 'am' 9 AM to 1 PM, or 'pm' 2:30 to 6:30 PM (4 hours a day, 20 in all).
    A resident has one of each: the morning one in experiment (and expN on the pass), the
    afternoon one in experiment2 (expN2). A residency with no slot can't be booked. */
 export var SLOT = {
-  am: { label: 'Morning', time: '10 AM to 1 PM', r: 'experiment', n: 'expN' },
-  pm: { label: 'Afternoon', time: '2:30 to 5:30 PM', r: 'experiment2', n: 'expN2' }
+  am: { label: 'Morning', time: '9 AM to 1 PM', r: 'experiment', n: 'expN' },
+  pm: { label: 'Afternoon', time: '2:30 to 6:30 PM', r: 'experiment2', n: 'expN2' }
 };
 export var SLOTS = ['am', 'pm'];
+/* open to residents aged 13–17 ("Open to 13–17" ticked in Airtable); the rest are 18+ only */
+export function expTeens(n) { var e = TICKETS.experiments[n - 1]; return !!(e && e.teens); }
 export function expSlot(n) { var e = TICKETS.experiments[n - 1]; return (e && SLOT[e.slot] && e.slot) || ''; }
 /* how many residency numbers to count: never fewer than an order already uses */
 export function expSlots(arr) { return Math.max(TICKETS.experiments.length, (arr || []).length); }
 function slots(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
 
 /* ---------- small helpers ---------- */
+/* Did this Razorpay payment pay for an order of `total` rupees? Either exactly the total, or (with
+   Razorpay's Convenience Fee model, where the buyer pays the payment fee on top) the total plus
+   Razorpay's own fee for it (pay.fee, GST included). INR only. */
+export function paysFor(pay, total) {
+  if (!pay || pay.currency && pay.currency !== 'INR') return false;
+  var want = Math.round(total * 100), amt = +pay.amount, fee = +pay.fee || 0;
+  return amt === want || (fee > 0 && amt - fee === want);
+}
+/* the convenience fee the buyer paid on top of the total (0 if none), in rupees */
+export function feeOnTop(pay, total) { var x = (+pay.amount || 0) - Math.round(total * 100); return x > 0 ? x / 100 : 0; }
 export function json(status, body) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
@@ -117,7 +129,7 @@ export function price(input, sold, now) {
     var r = { name: clean(p.name), dob: clean(p.dob, 10), email: clean(p.email).toLowerCase(), phone: clean(p.phone, 24),
       pincode: clean(p.pincode, 6), city: clean(p.city), district: clean(p.district), state: clean(p.state), country: clean(p.country) || 'India',
       experiment: parseInt(p.experiment, 10), experiment2: parseInt(p.experiment2, 10), meal: yes(p.meal), stay: yes(p.stay) };
-    var a = ageOf(r.dob), who = 'Resident ' + (i + 1);
+    var a = ageOf(r.dob), who = 'Resident ' + (i + 1), teen = a !== null && a >= AGES.minResident && a < AGES.adultAge;
     if (r.name.length < 2) errors.push(who + ' needs a name.');
     if (a === null) errors.push(who + ' needs a real date of birth.');
     else if (a < AGES.minResident) errors.push(who + ' is under 13. Add them as a child instead; children come free.');
@@ -125,14 +137,20 @@ export function price(input, sold, now) {
     if (!phoneKey(r.phone)) errors.push(who + ' needs a phone number.');
     SLOTS.forEach(function (slot) {
       var k = SLOT[slot].r, n = r[k], word = SLOT[slot].label.toLowerCase();
-      if (expLive(n) && expSlot(n) === slot) return;
+      if (expLive(n) && expSlot(n) === slot) {
+        if (teen && !expTeens(n)) errors.push(who + ' is under 18, and their ' + word + ' Studio Experiment is for ages 18 and up. Choose one open to ages 13–17' + (early ? ', or decide later' : '') + '.');
+        return;
+      }
       /* early bird: the residencies can be picked later, on My pass */
       if (early && (p[k] === 'later' || p[k] === 0)) { r[k] = 0; return; }
       errors.push(who + (n >= 1 ? '\'s ' + word + ' Studio Experiment isn\'t open any more. Choose another.' : ' needs ' + (slot === 'am' ? 'a ' : 'an ') + word + ' Studio Experiment.'));
     });
-    r.adult = a !== null && a >= AGES.adultAge;
+    r.adult = a !== null && a >= AGES.adultAge; r.teen = teen;
     return r;
   });
+
+  /* residents aged 13–17 come only with an adult resident (18+) in the same order */
+  if (res.some(function (r) { return r.teen; }) && !res.some(function (r) { return r.adult; })) errors.push('Residents aged 13–17 need an adult resident (18 or older) in the same order.');
 
   /* children: free, only with an adult resident in the same order */
   if (children.length > TICKETS.children.max) errors.push('Up to ' + TICKETS.children.max + ' children per order.');
@@ -192,6 +210,9 @@ export function price(input, sold, now) {
     if (want && want > left) errors.push(left > 0 ? 'Only ' + left + ' Festival pass' + (left === 1 ? '' : 'es') + ' left for ' + f.label + '.' : 'Festival passes for ' + f.label + ' are sold out.');
   });
   var everyone = res.concat(kids);
+  /* founder beds aren't for orders with anyone under 18: they arrange their own stay */
+  if ((kids.length || res.some(function (r) { return r.teen; })) && everyone.some(function (x) { return x.stay; }))
+    errors.push('Founder beds aren\'t available for orders with anyone under 18. Untick the founder beds and arrange your own stay.');
   var beds = everyone.filter(function (x) { return x.stay; }).length, meals = everyone.filter(function (x) { return x.meal; }).length;
   var bedCap = TICKETS.addons[1].bedsLeft, bedsLeft = bedCap - (sold.beds || 0);
   if (beds > bedsLeft) errors.push(bedsLeft > 0 ? 'Only ' + bedsLeft + ' founder bed' + (bedsLeft === 1 ? '' : 's') + ' left.' : 'The founder beds are all taken.');

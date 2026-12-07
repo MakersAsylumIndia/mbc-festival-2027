@@ -35,7 +35,7 @@
   /* the space questions, used by both forms below */
   function SPACE() {
     return [
-      { k: 'hoursInfo', t: 'info', text: '<b>The space is needed from 10 AM to 5:30 PM, Mon 18 to Fri 22 January 2027,</b> with a lunch break in between. Every studio hosts two Studio Experiments a day: one in the morning (10 AM–1 PM) and one in the afternoon (2:30–5:30 PM).' },
+      { k: 'hoursInfo', t: 'info', text: '<b>The space is needed from 9 AM to 6:30 PM, Mon 18 to Fri 22 January 2027,</b> with a lunch break in between. Every studio hosts two Studio Experiments a day: one in the morning (9 AM–1 PM) and one in the afternoon (2:30–6:30 PM).' },
       { k: 'spaceName', t: 'text', label: 'Name of the space', req: true, max: 100, full: true, ph: 'e.g. The Mango Shed', err: 'Give the space a name.' },
       { k: 'spaceDesc', t: 'textarea', label: 'Description', hint: 'What the space is, how big it is, what it’s normally used for, light, power, noise, and anything a group of makers should know.', req: true, min: 40, max: 3000, rows: 5, count: true, err: 'Describe the space (a few sentences at least).' },
       { k: 'capacity', t: 'number', label: 'How many people can it host?', hint: 'Working at the same time, comfortably.', req: true, min: 1, max: 1000, err: 'How many people it can host: a number from 1 to 1000.' },
@@ -65,29 +65,35 @@
       ref: 'APP', closes: '2026-12-24', noun: 'Studio Experiment proposal', named: 'title',
       page: { title: 'Propose a Studio Experiment', kick: '// APPLY · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'SEND MY PROPOSAL', back: 'index.html#experiments',
         intro: ['Run a five-day residency at Make Break Create, 18–22 January 2027, for people who bought a Resident pass to build with you.',
-          'It must fit in 15 hours: 3 hours a day for 5 days, either every morning or every afternoon. Plan it for people with beginner to intermediate skills, so someone new to the craft can keep up and someone with some experience still learns something.',
+          'It must fit in 20 hours: 4 hours a day for 5 days, either every morning (9 AM–1 PM) or every afternoon (2:30–6:30 PM). Plan it for people with beginner to intermediate skills, so someone new to the craft can keep up and someone with some experience still learns something.',
           'The team reads every proposal and talks it through with you before anything goes on the website.'] },
       sections: [
-        { h: 'About you', sub: 'The person hosting the residency. If it’s accepted, your name, photo and these lines go on the website with it.', fields: [
+        { h: 'About you', sub: 'The lead host: the person we talk to about the residency. If it’s accepted, your name, photo and these lines go on the website with it.', fields: [
           { k: 'name', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name', err: 'Add your name.' },
           { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', hint: 'We’ll call or WhatsApp you about your proposal.', req: true, auto: 'tel' },
           { k: 'links', t: 'links', label: 'Links', hint: 'LinkedIn, Instagram, your website, or any link that shows your work. At least one.', req: true, err: 'Add at least one link: LinkedIn, Instagram, a website or anything that shows your work.' },
           { k: 'bio', t: 'textarea', label: 'A few lines about you', hint: 'What you make, what you teach, where you work.', req: true, min: 20, max: 800, rows: 3, err: 'Write a few lines about yourself.' },
-          { k: 'hostPhoto', t: 'photos', kind: 'host', label: 'Your photo', hint: 'A clear photo of you, for the website. Any photo format; we shrink it before sending.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' }
+          { k: 'hostPhoto', t: 'photos', kind: 'host', label: 'Your photo', hint: 'A clear photo of you, for the website. Any photo format; we shrink it before sending.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' },
+          { k: 'coHosts', t: 'people', more: true, kind: 'cohost', label: 'Co-hosts', hint: 'Running it with someone? Add each of them: their name, email and phone are enough to send this. Their links, a few lines and a photo can wait: each co-host can log in on My pass with their own email and fill those in, until the form closes or we accept the proposal. Leave this empty if it’s just you.', one: 'Co-host', add: 'Add a co-host', max: 4 }
         ] },
-        { h: 'The residency', sub: 'What would people build with you over five days, three hours a day (15 hours in all)? Each Studio Experiment runs either every morning or every afternoon.', fields: [
+        { h: 'The residency', sub: 'What would people build with you over five days, four hours a day (20 hours in all)? Each Studio Experiment runs either every morning or every afternoon.', fields: [
           { k: 'title', t: 'text', label: 'Title', req: true, min: 3, max: 100, full: true, ph: 'e.g. Soft circuits on handloom', err: 'Give your residency a title.' },
           { k: 'about', t: 'textarea', label: 'What is it about?', hint: 'What you’ll do together each day, the skills and tools involved, and who it’s for.', req: true, min: 40, max: 4000, rows: 6, count: true, err: 'Tell us what the residency is about (a few sentences at least).' },
           { k: 'ranBefore', t: 'choice', label: 'Have you run this before?', req: true, opts: ['Yes', 'No, it’s new'], err: 'Tell us whether you’ve run it before.' },
           { k: 'before', t: 'textarea', label: 'Where and when?', hint: 'And how it went: how many came, what they made.', max: 1500, rows: 3, show: { k: 'ranBefore', in: ['Yes'] } },
-          { k: 'slotPref', t: 'choice', label: 'When would you rather run it?', hint: 'Just your preference. We slot Studio Experiments by availability, so it may not be the one you pick.', req: true, opts: ['Mornings (10 AM–1 PM)', 'Afternoons (2:30–5:30 PM)', 'Either works'], err: 'Tell us whether you’d rather run it in the mornings or the afternoons (or either).' },
-          { k: 'costInfo', t: 'info', text: '<b>Your budget, for five days.</b> <b>Fixed cost</b> is what the residency costs irrespective of the number of seats: setup, tools, shared materials and so on. <b>Cost per participant</b> grows with each person: materials, kits, consumables.' },
+          { k: 'slotPref', t: 'choice', label: 'When would you rather run it?', hint: 'Just your preference. We slot Studio Experiments by availability, so it may not be the one you pick.', req: true, opts: ['Mornings (9 AM–1 PM)', 'Afternoons (2:30–6:30 PM)', 'Either works'], err: 'Tell us whether you’d rather run it in the mornings or the afternoons (or either).' },
+          { k: 'minAge', t: 'checks', label: 'Open to ages 13–17?', hint: 'Every Studio Experiment is open to adults (18+). Tick this only if it’s safe and suitable for ages 13–17 as well. Under-18s are booked by an adult on the same order, but they join your studio on their own, without an adult beside them.', opts: ['Yes, it’s safe for ages 13–17 too'] },
+          { k: 'shareInfo', t: 'info', text: '<b>How hosts are paid: a revenue share.</b> Every resident joins two Studio Experiments, one in the mornings and one in the afternoons. For every Resident pass sold, the pass price less GST is shared: <b>{hostShare}% to each of the two hosts</b>, {communityShare}% to community events, and {maShare}% to Maker’s Asylum for managing and marketing the festival. <b>Your {hostShare}% covers everything your residency costs, including the venue fee and materials.</b> It’s worked out on the pass price after any discount, less GST; meal passes and founder beds aren’t shared. For example, a ₹{earlyPrice} early-bird pass is ₹{earlyNet} before GST, so your share is ₹{hostEarly} per resident in your Studio Experiment.' },
+          { k: 'costInfo', t: 'info', text: '<b>Your costs, for five days.</b> These come out of your revenue share, so tell us what they are and we’ll check together that the residency works for you. <b>Fixed cost</b> is what it costs whatever the number of seats: the venue fee, setup, tools, shared materials and so on. <b>Cost per participant</b> grows with each person: materials, kits, consumables.' },
           { k: 'fixed', t: 'money', label: 'Fixed cost', req: true, max: 10000000, err: 'Fixed cost: a whole number of rupees (0 if there is none).' },
           { k: 'perHead', t: 'money', label: 'Cost per participant', req: true, max: 1000000, err: 'Cost per participant: a whole number of rupees (0 if there is none).' },
           { k: 'seats', t: 'number', label: 'Maximum seats', hint: 'The most people you can host in one residency.', req: true, min: 1, max: 100, err: 'Maximum seats: a number from 1 to 100.' },
           { k: 'costEx', t: 'budget', fixed: 'fixed', per: 'perHead', seats: 'seats' },
           { k: 'outcome', t: 'textarea', label: 'What will participants come away with?', hint: 'What they’ll have made, learned or be able to do.', req: true, min: 20, max: 2000, rows: 4, err: 'Tell us what participants will come away with.' },
+          { k: 'prereqInfo', t: 'info', text: '<b>Pre-requisites.</b> What participants need before they arrive: the skills they should already have, and anything they should bring. Leave these empty if anyone can join with nothing.' },
+          { k: 'skills', t: 'skills', label: 'Skills needed', hint: 'Type a skill and choose the level it’s needed at.', levels: ['Beginner', 'Intermediate'], add: 'Add a skill', max: 8 },
+          { k: 'bring', t: 'items', label: 'What to bring', hint: 'Equipment participants should bring, like a laptop or a pair of pliers. Add one at a time, or several separated by commas.', ph: 'e.g. laptop, safety glasses', max: 20 },
           { k: 'workPhotos', t: 'photos', kind: 'work', label: 'Photos from workshops you’ve run', hint: 'If you have them: 4 to 10 photos.', min: 4, max: 10, edge: 2000 }
         ] },
         { h: 'The space', sub: 'Every Studio Experiment happens in a studio in or near Moira. Don’t have one? That’s fine: we can match you with one.', fields: [
@@ -103,7 +109,7 @@
     host: {
       ref: 'SPC', closes: '2026-12-24', noun: 'Studio offer', named: 'spaceName',
       page: { title: 'Host a studio', kick: '// HOST A STUDIO · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'OFFER THIS SPACE', back: 'index.html#experiments',
-        intro: ['Have a workshop, studio, barn, courtyard or hall in or near Moira? Lend it to two Studio Experiments: groups of makers building together, one every morning and one every afternoon, 18–22 January 2027. The space is needed from 10 AM to 5:30 PM each day, with a lunch break in between.',
+        intro: ['Have a workshop, studio, barn, courtyard or hall in or near Moira? Lend it to two Studio Experiments: groups of makers building together, one every morning and one every afternoon, 18–22 January 2027. The space is needed from 9 AM to 6:30 PM each day, with a lunch break in between.',
           'The team looks at every space, usually with a visit, and agrees everything with you before anything goes on the website.'] },
       sections: [
         { h: 'The space', sub: 'Tell us what it’s like to work there.', fields: SPACE() },
@@ -324,7 +330,7 @@
         else if (n > pmax) fail(x, label(x) + ': ' + pmax + ' at most.');
         ph[x.kind] = n; return;
       }
-      if (!shown(x)) { d[x.k] = x.t === 'links' || x.t === 'checks' || x.t === 'people' ? [] : x.t === 'number' || x.t === 'money' || x.t === 'place' ? null : ''; return; }
+      if (!shown(x)) { d[x.k] = x.t === 'links' || x.t === 'checks' || x.t === 'people' || x.t === 'skills' || x.t === 'items' ? [] : x.t === 'number' || x.t === 'money' || x.t === 'place' ? null : ''; return; }
       if (x.t === 'text' || x.t === 'textarea') {
         v = trim(v, x.max || (x.t === 'textarea' ? 2000 : 200)); d[x.k] = v;
         if ((x.req && v.length < (x.min || 2)) || (!x.req && v && v.length < (x.min || 0))) fail(x, err || 'Add ' + label(x).toLowerCase() + '.');
@@ -350,17 +356,39 @@
       } else if (x.t === 'people') {
         var ppl = (Array.isArray(v) ? v : []).slice(0, 30).map(function (p) {
           p = p && typeof p === 'object' ? p : {};
-          return { name: trim(p.name, 80), email: trim(p.email, 120).toLowerCase(), phone: trim(p.phone, 24) };
+          var o = { name: trim(p.name, 80), email: trim(p.email, 120).toLowerCase(), phone: trim(p.phone, 24) };
+          /* more: a co-host's links, a few lines and whether their photo has arrived (all optional) */
+          if (x.more) { o.links = (Array.isArray(p.links) ? p.links : []).map(function (l) { return toHttps(String(l).slice(0, 300)); }).filter(Boolean).slice(0, 4); o.bio = trim(p.bio, 800); o.photo = p.photo === true; }
+          return o;
         }).filter(function (p) { return p.name || p.email || p.phone; });
         d[x.k] = ppl;
         if (x.req && ppl.length < (x.min || 1)) fail(x, err || 'Add the ' + (x.one || 'person').toLowerCase() + '’s name, email and phone.');
         if (ppl.length > (x.max || 8)) fail(x, label(x) + ': ' + (x.max || 8) + ' at most.');
+        if (x.kind) { var pn = +((body.photos || {})[x.kind]) || 0; ph[x.kind] = pn; if (pn > 3 * (x.max || 8)) fail(x, label(x) + ': too many photos.'); }
         ppl.forEach(function (p, i) {
           var who = (x.one || 'Person') + ' ' + (i + (x.from || 1)), dg = p.phone.replace(/\D/g, '').length;
           if (p.name.length < 2) fail(x, who + ': add their name.');
           if (!EMAIL.test(p.email)) fail(x, who + ': add a valid email.');
           if (dg < 8 || dg > 15) fail(x, who + ': add a phone number.');
+          if (x.more && p.links.some(function (l) { return !URL1.test(l); })) fail(x, who + ': each link should be a full web address, starting with https://');
         });
+      } else if (x.t === 'skills') {
+        /* rows of { skill, level }: a typed skill and one of x.levels */
+        var sk = (Array.isArray(v) ? v : []).slice(0, 30).map(function (s) {
+          s = s && typeof s === 'object' ? s : {};
+          return { skill: trim(s.skill, 80), level: x.levels.indexOf(s.level) >= 0 ? s.level : '' };
+        }).filter(function (s) { return s.skill; });
+        d[x.k] = sk;
+        if (x.req && !sk.length) fail(x, err || 'Add at least one skill.');
+        if (sk.length > (x.max || 8)) fail(x, label(x) + ': ' + (x.max || 8) + ' at most.');
+        sk.forEach(function (s) { if (!s.level) fail(x, label(x) + ': choose a level for “' + s.skill + '”.'); });
+      } else if (x.t === 'items') {
+        /* a list of short things; commas split one entry into several */
+        var it = [];
+        (Array.isArray(v) ? v : []).slice(0, 100).forEach(function (s) { String(s == null ? '' : s).split(',').forEach(function (p) { p = trim(p, 80); if (p && it.indexOf(p) < 0) it.push(p); }); });
+        d[x.k] = it;
+        if (x.req && !it.length) fail(x, err || 'Add at least one: ' + label(x) + '.');
+        if (it.length > (x.max || 20)) fail(x, label(x) + ': ' + (x.max || 20) + ' at most.');
       } else if (x.t === 'choice') {
         d[x.k] = x.opts.indexOf(v) >= 0 ? v : '';
         if (x.req && !d[x.k]) fail(x, err || 'Choose an answer for: ' + label(x) + '.');

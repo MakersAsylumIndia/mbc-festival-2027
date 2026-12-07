@@ -27,6 +27,7 @@ import { keys, orderPayments, collect } from '../lib/razorpay.mjs';
 import { mailReady, sendAlert, sendPickReminder, sendClaimReminder } from '../lib/notify.mjs';
 import { claimLink, daysFor, linkPhone } from '../lib/passes.mjs';
 import { markerAge } from '../lib/limit.mjs';
+import { refreshHosting } from '../lib/hosting.mjs';
 
 export const config = { schedule: '*/10 * * * *' };
 
@@ -99,11 +100,13 @@ export default async function () {
         var held = list.filter(function (x) { return x.status === 'authorized'; })[0];
         if (held) { var c = await collect(k, held, await getJSON('pending/' + id)); if (c && c.status === 'captured') got = c; }
       }
-      if (got) { var f = await finalize(id, got.id, 'reconcile', { amount: got.amount, currency: got.currency }); if (f.ok && !f.busy) { await remove(watch[j]); done.found++; } }
+      if (got) { var f = await finalize(id, got.id, 'reconcile', { amount: got.amount, currency: got.currency, fee: got.fee }); if (f.ok && !f.busy) { await remove(watch[j]); done.found++; } }
     } catch (e) { console.error('Razorpay check failed for ' + id); }
   }
 
   /* 5. residencies */
+  /* what hosts see on My pass: who signed up for their Studio Experiment (hosting.mjs) */
+  if (until(18)) { try { await refreshHosting(function () { return until(22); }); } catch (e) { console.error('Host lists: ' + e.message); } }
   if (configured()) {
     try { var rows = await residentExps(); var sync = await syncFromAirtable(rows, function () { return until(20); }); done.residencies = sync.changed; }
     catch (e) { console.error('Residency sync: ' + e.message); }

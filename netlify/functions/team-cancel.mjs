@@ -71,8 +71,8 @@ export default async function (req) {
   var pick = live.filter(function (x) { return want.indexOf(x.id) >= 0; });
   if (!pick.length) return json(422, Object.assign({ ok: false, message: 'Choose at least one pass that still works.' }, about));
   var rest = live.filter(function (x) { return pick.indexOf(x) < 0; });
-  if (rest.some(function (x) { return x.kind === 'child'; }) && !rest.some(function (x) { return x.kind === 'resident' && x.adult; }))
-    return json(422, Object.assign({ ok: false, message: 'Children can\'t stay on an order without an adult resident. Cancel the children too, or keep an adult.' }, about));
+  if (rest.some(function (x) { return x.kind === 'child' || (x.kind === 'resident' && !x.adult); }) && !rest.some(function (x) { return x.kind === 'resident' && x.adult; }))
+    return json(422, Object.assign({ ok: false, message: 'Children and under-18 residents can\'t stay on an order without an adult resident. Cancel them too, or keep an adult.' }, about));
   var whole = !rest.length;
 
   var amount = Math.round((+b.refund || 0) * 100);

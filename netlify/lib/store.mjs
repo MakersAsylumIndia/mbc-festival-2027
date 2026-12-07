@@ -21,7 +21,7 @@
      img/<attachment id>          a residency photo, copied from Airtable so the website can show it
    A paid order can also lose some of its people (voidPasses): each one gets
    cancelled: <date> on the order, and the order's count key is rewritten without them. */
-import { TICKETS, summary, emailKey, phoneKey, overCaps, addUse, zeroUse, expSlots } from './core.mjs';
+import { TICKETS, summary, emailKey, phoneKey, overCaps, addUse, zeroUse, expSlots, paysFor, feeOnTop } from './core.mjs';
 import { configured, pushOrder } from './airtable.mjs';
 import { assignPasses, savePasses } from './passes.mjs';
 
@@ -55,7 +55,7 @@ export async function loadResidencies(need) {
 }
 export function useResidencies(list) {
   TICKETS.experiments.length = 0;
-  list.forEach(function (e) { TICKETS.experiments.push({ n: e.n, name: e.name, theme: e.theme || '', cap: +e.cap || 0, live: e.live !== false, rec: e.rec || null, slot: e.slot || '' }); });
+  list.forEach(function (e) { TICKETS.experiments.push({ n: e.n, name: e.name, theme: e.theme || '', cap: +e.cap || 0, live: e.live !== false, rec: e.rec || null, slot: e.slot || '', teens: !!e.teens, apps: e.apps || [] }); });
 }
 export function forgetResidencies() { residenciesSeen = 0; }
 function maxExp(rec) { return Math.max.apply(null, [0].concat((rec.residents || []).map(function (r) { return Math.max(+r.experiment || 0, +r.experiment2 || 0); }))); }
@@ -155,8 +155,10 @@ export async function finalize(orderId, paymentId, via, pay) {
     if (!done) {
       rec.status = 'paid'; rec.paymentId = paymentId; rec.paidAt = new Date().toISOString(); rec.confirmedBy = via;
       rec.complete = false;
-      /* the amount Razorpay collected must be this order's total, in rupees */
-      if (pay && pay.amount != null && rec.total > 0 && (+pay.amount !== Math.round(rec.total * 100) || (pay.currency && pay.currency !== 'INR'))) {
+      /* the amount Razorpay collected must be this order's total, in rupees (plus Razorpay's
+         convenience fee, if the buyer paid it on top) */
+      if (pay && pay.amount != null && rec.total > 0 && paysFor(pay, rec.total) && feeOnTop(pay, rec.total)) rec.convenienceFee = feeOnTop(pay, rec.total);
+      if (pay && pay.amount != null && rec.total > 0 && !paysFor(pay, rec.total)) {
         addFlags(rec, ['Razorpay collected ' + (pay.currency || 'INR') + ' ' + (+pay.amount / 100) + ', but the order total is ₹' + rec.total + '.']);
       }
       assignPasses(rec, orderId);      /* a pass ID (for the QR code) per resident, child and day pass; the same IDs every time */

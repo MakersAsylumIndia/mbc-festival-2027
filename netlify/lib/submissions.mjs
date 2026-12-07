@@ -25,12 +25,24 @@ export async function hasSubs(email) { var l = await getJSON(key(email)); return
 /* is the form still open today? */
 export function formOpen(form) { var f = FORMS.forms[form]; return !!f && (!f.closes || todayIST() <= f.closes); }
 
-/* one answer, if this email sent it; else null */
+/* may this email open and change this answer? The person who sent it, and each co-host named on a
+   proposal (while they're on it: a co-host taken off loses it) */
+export function mayEdit(a, email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!a || !a.email || !email || !FORMS.forms[a.form]) return false;
+  return a.email === email || ((a.data && a.data.coHosts) || []).some(function (p) { return p && p.email === email; });
+}
+/* note the answer under each co-host's email too, so they can log in and find it */
+export async function addCoHosts(a) {
+  for (var p of ((a.data && a.data.coHosts) || [])) {
+    if (p && p.email && p.email !== a.email) { try { await addSub(p.email, a.id, a.form); } catch (e) { console.error('Co-host list failed for ' + a.id); } }
+  }
+}
+/* one answer, if this email may open it (mayEdit); else null */
 export async function ownSub(email, ref) {
   if (!/^[A-Z]{3}-[0-9A-F]{8}$/.test(String(ref || ''))) return null;
   var a = await getJSON('apply/' + ref);
-  if (!a || !a.email || a.email !== String(email || '').toLowerCase() || !FORMS.forms[a.form]) return null;
-  return a;
+  return mayEdit(a, email) ? a : null;
 }
 
 /* the answer's Airtable rows: its own, and the Space offers row a proposal made (if any) */
@@ -51,11 +63,11 @@ export async function listSubs(email) {
   var list = (await getJSON(key(email))) || [], out = [];
   for (var i = list.length - 1; i >= 0; i--) {
     var a = await getJSON('apply/' + list[i].ref), f = a && FORMS.forms[a.form];
-    if (!f) continue;
+    if (!f || !mayEdit(a, email)) continue;   /* e.g. a co-host taken off the proposal */
     var open = formOpen(a.form), locked = '';
     /* listed by the team: shown as SEE ANSWERS (if Airtable can't be asked, the form page asks again) */
     if (open) { try { locked = await lockedWhy(a); } catch (e) { locked = ''; } }
-    out.push({ ref: a.id, form: a.form, noun: f.noun, name: f.named ? String((a.data || {})[f.named] || '') : '', at: a.at, edited: a.edited || null,
+    out.push({ ref: a.id, form: a.form, noun: f.noun, cohost: a.email !== String(email).trim().toLowerCase(), name: f.named ? String((a.data || {})[f.named] || '') : '', at: a.at, edited: a.edited || null,
       closes: f.closes || null, open: open && !locked, locked: locked || null });
   }
   return out;

@@ -108,6 +108,16 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
 .st-open{color:var(--ink)}
 #forms{scroll-margin-top:90px}
 .empty{border:2px dashed var(--line);padding:24px;max-width:640px;color:var(--ink2)}
+#hosting{scroll-margin-top:90px}
+.hres{border:2px solid var(--line);padding:16px;background:var(--card);margin-top:14px}
+.hres h3{margin:0;font:800 17px/1.25 Unbounded,sans-serif}
+.hres .meta{margin:6px 0 0;font:700 11px/1.5 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2)}
+.roster{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+.roster th{text-align:left;font:700 10.5px/1.6 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2);border-bottom:2px solid var(--line);padding:6px 8px 6px 0}
+.roster td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);word-break:break-word;vertical-align:top}
+.roster a{text-decoration:underline}
+.u18{display:inline-block;margin-left:6px;padding:1px 6px;border:1.5px solid var(--line);font:700 10px/1.5 'JetBrains Mono',monospace}
+@media(max-width:640px){.roster thead{display:none}.roster tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.roster td{display:block;border:0;padding:2px 0}}
 .team{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;padding:16px 20px;margin-bottom:28px;max-width:720px}
 .team p{margin:0}
 
@@ -195,6 +205,13 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
         <p>Everyone on your booking gets their own pass email and logs in to claim their QR code. You can fix a ticket's email or phone, for example a typo; we'll email both the old and the new address.</p>
         <p class="rule">Passes can't be transferred, so names and dates of birth can't be changed. If a name is spelt wrong, <a href="contact.html">write to us</a>.</p>
         <div id="orderList"></div>
+      </div>
+
+      <!-- Studio Experiment hosts and co-hosts: who signed up (hosting.mjs) -->
+      <div class="mod" id="hosting" hidden>
+        <h2>Your Studio Experiment</h2>
+        <p>Everyone who has signed up for the Studio Experiment you host, so you can get in touch before the festival (what to bring, what to read up on). Please use these details only for your residency.</p>
+        <div id="hostList"></div>
       </div>
 
       <!-- forms they sent from the website (proposals, nominations, talks, volunteering, partners) -->
@@ -358,6 +375,11 @@ document.getElementById('theme').addEventListener('click', function () {
     $('#waMod').hidden = !own && !me.orders.length;
     setSwitch(me.whatsapp);
     $('#orders').hidden = !me.orders.length;
+    var hs = me.hosting && me.hosting.list || [];
+    $('#hosting').hidden = !hs.length;
+    $('#hosting h2').textContent = hs.length > 1 ? 'Your Studio Experiments' : 'Your Studio Experiment';
+    $('#hostList').innerHTML = hs.map(hostBlock).join('') + (hs.length && me.hosting.at ? '<p class="note">Updated every 10 minutes. Last updated ' + esc(new Date(me.hosting.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + '.</p>' : '');
+    if (location.hash === '#hosting' && hs.length) setTimeout(function () { $('#hosting').scrollIntoView(); }, 50);
     $('#orderList').innerHTML = me.orders.map(orderBlock).join('');
     agenda(me);
     var flip = $('#flip'); if (flip) flip.textContent = DEMO.role === 'buyer' ? 'See what a resident sees' : 'See what the buyer sees';
@@ -426,7 +448,7 @@ document.getElementById('theme').addEventListener('click', function () {
     if (p.day) rows += '<dt>DAY</dt><dd>' + esc(p.day) + '</dd>';
     else if (role) rows += '<dt>DAYS</dt><dd>' + esc(p.daysText) + '</dd>';
     else rows += '<dt>DAYS</dt><dd>18–24 Jan 2027, The Festival included</dd>';
-    rows += '<dt>MEALS</dt><dd>' + (role ? 'Meal pass: breakfast + lunch on these days' : p.meal ? 'Meal pass: breakfast + lunch, every day' : 'No meal pass (pay at the counter)') + '</dd>';
+    rows += '<dt>MEALS</dt><dd>' + (role && p.meal ? 'Meal pass: breakfast + lunch on these days' : p.meal ? 'Meal pass: breakfast + lunch, every day' : 'No meal pass (pay at the counter)') + '</dd>';
     if (p.stay) rows += '<dt>STAY</dt><dd>Founder bed, 7 nights</dd>';
     if (!role) rows += '<dt>BOOKING</dt><dd>' + esc(p.ref) + '</dd>';
     if (p.cancelled) {   /* cancelled and refunded: no QR code */
@@ -436,17 +458,17 @@ document.getElementById('theme').addEventListener('click', function () {
     }
     var today = p.today ? '<div class="today" aria-label="Used today">' + POINTS.map(function (x) { return '<span class="' + (p.today[x[0]] ? 'on' : '') + '">' + (p.today[x[0]] ? '✓ ' : '') + x[1] + '</span>'; }).join('') + '</div>' : '';
     return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span>' + (p.test ? ' <span class="chip o">TEST</span>' : '') +
-      '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + (p.kind === 'resident' ? pickBlock(p.id, '', p.experiment, p.experiment2) : '') + today + '</div>' +
+      '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + (p.kind === 'resident' ? pickBlock(p.id, '', p.experiment, p.experiment2, p.adult === false) : '') + today + '</div>' +
       '<div class="qr" role="img" aria-label="QR code for pass ' + esc(p.id) + '">' + p.qr + '<code>' + esc(p.id) + '</code><small>Show this at meals, activities<br>and The Festival</small></div></article>';
   }
   /* ---------- residencies: every resident has two, one for the mornings, one for the afternoons ---------- */
-  var SLOTS = { am: { label: 'MORNINGS', word: 'morning', time: '10 AM–1 PM' }, pm: { label: 'AFTERNOONS', word: 'afternoon', time: '2:30–5:30 PM' } };
+  var SLOTS = { am: { label: 'MORNINGS', word: 'morning', time: '9 AM–1 PM' }, pm: { label: 'AFTERNOONS', word: 'afternoon', time: '2:30–6:30 PM' } };
   function studioRows(am, pm, done) {
     return '<dt>MORNINGS</dt><dd>' + (am ? esc(am) + (done || '') : 'Not chosen yet') + '</dd><dt>AFTERNOONS</dt><dd>' + (pm ? esc(pm) + (done || '') : 'Not chosen yet') + '</dd>';
   }
   /* Pick one, check it, lock it in: for residents booked with "Decide later" (early bird), one box
      per slot still open. Two steps, so nobody locks one in by accident: once locked, only the team can change it. */
-  function pickBlock(id, name, am, pm) {
+  function pickBlock(id, name, am, pm, teen) {
     var P = ME && ME.pick; if (!P) return '';
     var open = ['am', 'pm'].filter(function (s) { return !(s === 'am' ? am : pm); });
     if (!open.length) return '';
@@ -455,11 +477,13 @@ document.getElementById('theme').addEventListener('click', function () {
     return '<div class="pick">' + (P.grace
         ? '<p><b>Grace period: pick ' + whose + ' ' + what + ' by ' + fmtDate(P.by) + '.</b> The deadline was ' + fmtDate(P.soft) + '. After ' + fmtDate(P.by) + ' the team chooses. Once you lock one in, it can\'t be changed.</p>'
         : '<p><b>Pick ' + whose + ' ' + what + ' by ' + fmtDate(P.soft) + '.</b> One for the mornings, one for the afternoons. Once you lock one in, it can\'t be changed. If you don\'t pick, the team will choose for you.</p>') +
+      (teen ? '<p>Under 18 on 18 Jan: only the Studio Experiments open to ages 13–17 can be picked.</p>' : '') +
       open.map(function (s) {
         var S = SLOTS[s], list = P.studios.filter(function (x) { return x.slot === s; });   /* only this slot's residencies */
         return '<div class="pick-slot" data-pick="' + esc(id) + '" data-name="' + esc(name) + '" data-slot="' + s + '"><p class="k">' + S.label + ' · ' + S.time + '</p>' +
           '<select data-pick-sel aria-label="' + S.word + ' Studio Experiment"><option value="">Choose a ' + S.word + ' Studio Experiment</option>' + list.map(function (x) {
-            return '<option value="' + x.n + '"' + (x.left ? '' : ' disabled') + '>' + esc(x.label) + (x.left ? ' · ' + x.left + ' seat' + (x.left === 1 ? '' : 's') + ' left' : ' · FULL') + '</option>'; }).join('') + '</select>' +
+            var adultOnly = teen && !x.teens;
+            return '<option value="' + x.n + '"' + (x.left && !adultOnly ? '' : ' disabled') + '>' + esc(x.label) + (adultOnly ? ' · 18+ ONLY' : x.left ? ' · ' + x.left + ' seat' + (x.left === 1 ? '' : 's') + ' left' : ' · FULL') + '</option>'; }).join('') + '</select>' +
           '<div class="row"><button class="btn y sm" type="button" data-pick-review>REVIEW MY CHOICE</button></div><p class="msg" data-pick-msg aria-live="polite"></p></div>';
       }).join('') + '</div>';
   }
@@ -487,6 +511,17 @@ document.getElementById('theme').addEventListener('click', function () {
       });
     }
   });
+  /* a Studio Experiment they host: who signed up, and its proposal */
+  function hostBlock(h) {
+    var r = h.residents || [], slot = h.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : h.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : '';
+    var mails = r.map(function (x) { return x.email; }).filter(Boolean);
+    return '<div class="hres"><h3>' + esc(h.name) + '</h3><p class="meta">' + [slot, r.length + ' OF ' + h.cap + ' SEATS TAKEN', h.teens ? 'AGES 13+' : 'AGES 18+'].filter(Boolean).join(' · ') + '</p>' +
+      (r.length ? '<table class="roster"><thead><tr><th>NAME</th><th>EMAIL</th><th>PHONE</th></tr></thead><tbody>' + r.map(function (x) {
+        return '<tr><td>' + esc(x.name) + (x.adult === false ? '<span class="u18">UNDER 18</span>' : '') + '</td><td>' + (x.email ? '<a href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + '</td><td>' + (x.phone ? '<a href="tel:' + esc(x.phone.replace(/s+/g, '')) + '">' + esc(x.phone) + '</a>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table>' : '<p class="lockd" style="margin:12px 0 0">Nobody has signed up yet.</p>') +
+      '<div class="acts">' + (mails.length ? '<a class="btn sm y" href="mailto:?bcc=' + esc(mails.map(encodeURIComponent).join(',')) + '">EMAIL EVERYONE</a>' : '') +
+      (h.proposals || []).map(function (ref) { return '<a class="btn sm" href="apply.html?edit=' + encodeURIComponent(ref) + '">SEE THE PROPOSAL</a>'; }).join('') + '</div></div>';
+  }
   /* one form they sent: what it is, when, and a link to see (and, while it's open, change) the answers */
   function formCard(x) {
     var when = 'Sent ' + fmtDate(String(x.at).slice(0, 10)) + (x.edited ? ' · changed ' + fmtDate(String(x.edited).slice(0, 10)) : '');
@@ -506,7 +541,7 @@ document.getElementById('theme').addEventListener('click', function () {
         (editable ? '<dt>EMAIL</dt><dd>' + esc(t.email) + '</dd><dt>PHONE</dt><dd>' + esc(t.phone) + '</dd>' : '') +
         (t.kind === 'resident' ? studioRows(t.exp, t.exp2) : '') + (t.day ? '<dt>DAY</dt><dd>' + esc(t.day) + '</dd>' : '') +
         (t.kind !== 'day' ? '<dt>ADD-ONS</dt><dd>' + ([t.meal ? 'Meal pass' : '', t.stay ? 'Founder bed' : ''].filter(Boolean).join(' + ') || 'None') + '</dd>' : '') +
-        '</dl>' + (t.kind === 'resident' && !off && t.pass ? pickBlock(t.pass, t.name, t.exp, t.exp2) : '') + (editable ? '<div class="acts"><button class="btn sm" type="button" data-edit>EDIT EMAIL / PHONE</button><span class="done" aria-live="polite"></span></div>' : '') + '</li>';
+        '</dl>' + (t.kind === 'resident' && !off && t.pass ? pickBlock(t.pass, t.name, t.exp, t.exp2, t.adult === false) : '') + (editable ? '<div class="acts"><button class="btn sm" type="button" data-edit>EDIT EMAIL / PHONE</button><span class="done" aria-live="polite"></span></div>' : '') + '</li>';
     }).join('') + '</ul>';
   }
   $('#orderList').addEventListener('click', function (e) {
@@ -585,6 +620,10 @@ document.getElementById('theme').addEventListener('click', function () {
         { ref: 'NOM-3F9A21C0', form: 'nominate', noun: 'Maker Awards nomination', name: 'Solar dryer for fish', at: '2026-12-02T09:10:00Z', edited: '2026-12-05T17:40:00Z', closes: '2027-01-11', open: true },
         { ref: 'SPK-77B0E5D2', form: 'speak', noun: 'Talk proposal', name: 'Repair as a public service', at: '2026-11-28T11:00:00Z', edited: null, closes: '2027-01-03', open: false, locked: 'the team has added you to the speakers' },
         { ref: 'APP-0C1D2E3F', form: 'apply', noun: 'Studio Experiment proposal', name: 'Soft circuits on handloom', at: '2026-11-20T08:00:00Z', edited: null, closes: '2026-12-04', open: false }];
+      var hosting = { at: new Date().toISOString(), list: [{ n: 3, name: 'Experiment 03 · Clay + fire', slot: 'am', cap: 12, teens: true, proposals: ['APP-0C1D2E3F'], residents: [
+        { name: 'Asha Rao', email: 'asha.rao@example.com', phone: '+91 98200 11223', adult: true }, { name: 'Dev Rao', email: 'dev.rao@example.com', phone: '+91 98200 44556', adult: true },
+        { name: 'Mira Iyer', email: 'mira@example.com', phone: '+91 98200 77889', adult: false }] }] };
+      if (/host/.test(location.search)) return { email: 'nina@example.com', team: false, whatsapp: false, orders: [], pick: null, forms: forms.slice(2), hosting: hosting, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Nina Joshi', ref: 'ROLE', meal: false, stay: false, experiment: '', day: '', roles: ['Studio Experiment host'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] };
       if (/forms/.test(location.search)) return { email: DEMO.email || 'nina@example.com', team: false, whatsapp: false, passes: [], orders: [], pick: null, forms: forms };
       return DEMO.role === 'buyer'
         ? { email: DEMO.email || 'meera.k@example.com', team: false, whatsapp: true, passes: [kabir], orders: [order], pick: pick }

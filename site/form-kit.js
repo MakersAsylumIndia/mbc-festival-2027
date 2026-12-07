@@ -40,11 +40,20 @@
   function opt(x) { return x.req || x.t === 'photos' ? '' : ' <span class="opt">(optional)</span>'; }
   /* prices from tickets-config.js, when the page loads it: {perDay} and {bothDays} for a stall */
   function prices(t) {
-    var st = (window.MBC_TICKETS || {}).stall; if (!st) return t;
-    return t.replace(/\{perDay\}/g, st.perDay.toLocaleString('en-IN')).replace(/\{bothDays\}/g, (2 * st.perDay).toLocaleString('en-IN'));
+    var T = window.MBC_TICKETS || {}, st = T.stall, rs = T.revenueShare, R = T.resident;
+    if (st) t = t.replace(/\{perDay\}/g, st.perDay.toLocaleString('en-IN')).replace(/\{bothDays\}/g, (2 * st.perDay).toLocaleString('en-IN'));
+    /* the revenue share (tickets-config.js): {hostShare} {communityShare} {maShare} {earlyPrice} {earlyNet} {hostEarly}.
+       The share is on the pass price less the GST inside it. */
+    if (rs && R) {
+      var net = R.early / (1 + (rs.gst || 0) / 100);
+      t = t.replace(/\{hostShare\}/g, rs.eachHost).replace(/\{communityShare\}/g, rs.community).replace(/\{maShare\}/g, rs.makersAsylum)
+        .replace(/\{earlyPrice\}/g, R.early.toLocaleString('en-IN')).replace(/\{earlyNet\}/g, Math.round(net).toLocaleString('en-IN'))
+        .replace(/\{hostEarly\}/g, Math.round(net * rs.eachHost / 100).toLocaleString('en-IN'));
+    }
+    return t;
   }
   function field(x) {
-    var full = x.full || x.t === 'textarea' || x.t === 'links' || x.t === 'photos' || x.t === 'choice' || x.t === 'checks' || x.t === 'place' || x.t === 'info' || x.t === 'budget' || x.t === 'people';
+    var full = x.full || x.t === 'textarea' || x.t === 'links' || x.t === 'photos' || x.t === 'choice' || x.t === 'checks' || x.t === 'place' || x.t === 'info' || x.t === 'budget' || x.t === 'people' || x.t === 'skills' || x.t === 'items';
     var wrapA = '<div class="f' + (full ? ' full' : '') + '" data-k="' + x.k + '"' + (x.show ? ' hidden' : '') + '>';
     var id = 'f-' + x.k, lab = '<label for="' + id + '">' + esc(x.label) + opt(x) + hint(x) + '</label>';
     var span = '<span>' + esc(x.label) + opt(x) + hint(x) + '</span>';
@@ -69,6 +78,9 @@
         }).join('') + '</div></div>';
       case 'links': return wrapA + span + '<div class="links" data-links="' + x.k + '"></div><button class="link-add" type="button" data-addlink="' + x.k + '">+ ADD ANOTHER LINK</button></div>';
       case 'people': return wrapA + span + '<div class="people" data-people="' + x.k + '"></div><button class="link-add" type="button" data-addperson="' + x.k + '">+ ' + esc((x.add || 'Add another person').toUpperCase()) + '</button></div>';
+      case 'skills': return wrapA + span + '<div class="skills" data-skills="' + x.k + '"></div><button class="link-add" type="button" data-addskill="' + x.k + '">+ ' + esc((x.add || 'Add a skill').toUpperCase()) + '</button></div>';
+      case 'items': return wrapA + lab + '<div class="items"><input class="in" id="' + id + '" data-itemin="' + x.k + '" maxlength="400" autocomplete="off"' + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + '><button class="btn sm" type="button" data-additem="' + x.k + '">ADD</button></div>' +
+        '<ul class="chips" data-items="' + x.k + '" aria-label="' + esc(x.label) + '"></ul></div>';
       case 'photos':
         var one = x.max === 1;
         return wrapA + span + '<div class="drop" data-drop="' + x.kind + '">' + (one ? '<div class="me-pic" data-pic="' + x.kind + '" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' : '') +
@@ -86,6 +98,7 @@
         '<div class="card" style="--c:var(' + COLORS[i % COLORS.length] + ')"><div class="grid">' + s.fields.map(field).join('') + '</div></div></section>';
     }).join('') +
     '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
+    (EDIT ? '' : '<p class="later" style="max-width:720px;margin:0 0 16px;padding:10px 12px;border:2px dashed var(--line);font-size:13.5px;line-height:1.5"><b>You can come back to this.</b> Once it’s sent, log in on <a href="pass.html#forms" style="text-decoration:underline">My pass</a> with the same email to see your answers and change them' + (F.closes ? ', until the form closes on ' + esc(dmy(F.closes)) : ' until the form closes') + ' or until we accept it and list it on the website, whichever comes first.</p>') +
     '<label class="agree"><input type="checkbox" name="consent"><span>' + esc(F.consent || 'The Make Break Create team may contact me about this.') + ' (<a href="privacy.html" style="text-decoration:underline">Privacy</a>)</span></label>' +
     '<button class="btn y" type="submit" id="send">' + esc(EDIT ? 'SAVE CHANGES' : F.page.send) + '</button>' +
     '<div class="prog" id="prog" aria-live="polite" hidden><span id="progText"></span><div class="bar2"><i id="progBar"></i></div></div>';
@@ -120,15 +133,83 @@
     function box1(p, lab, type, max) {
       return '<div class="f"><label for="pp' + n + p + '">' + lab + '</label><input class="in" id="pp' + n + p + '" data-pk="' + p + '" type="' + type + '" maxlength="' + max + '" autocomplete="off"></div>';
     }
+    /* more (co-hosts): links, a few lines and a photo too, all optional */
+    var more = !x.more ? '' :
+      '<div class="f full"><label for="pp' + n + 'links">Links <span class="opt">(optional)</span> <em>LinkedIn, Instagram, a website. Put a space between links.</em></label><input class="in" id="pp' + n + 'links" data-pk="links" type="text" maxlength="900" autocomplete="off" placeholder="https://"></div>' +
+      '<div class="f full"><label for="pp' + n + 'bio">A few lines about them <span class="opt">(optional)</span> <em>What they make, what they teach, where they work.</em></label><textarea class="in" id="pp' + n + 'bio" data-pk="bio" maxlength="800" rows="3"></textarea></div>' +
+      '<div class="f full"><span>Their photo <span class="opt">(optional)</span> <em>A clear photo, for the website.</em></span><div class="drop"><div class="me-pic" data-ppic aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
+      '<p data-phnote>' + (v.photo ? 'Photo already sent. Choose another to replace it.' : 'No photo yet.') + '</p><label class="btn sm" data-ppick>CHOOSE PHOTO<input type="file" accept="image/*" data-pfile hidden></label></div></div>';
     c.innerHTML = '<p class="who"><b></b><button type="button" class="rmp" data-rmperson>REMOVE</button></p><div class="grid">' +
-      box1('name', 'Name', 'text', 80) + box1('email', 'Email', 'email', 120) + box1('phone', 'Phone', 'tel', 24) + '</div>';
+      box1('name', 'Name', 'text', 80) + box1('email', 'Email', 'email', 120) + box1('phone', 'Phone', 'tel', 24) + more + '</div>';
     ['name', 'email', 'phone'].forEach(function (p) { c.querySelector('[data-pk=' + p + ']').value = v[p] || ''; });
+    if (x.more) { c.querySelector('[data-pk=links]').value = (v.links || []).join(' '); c.querySelector('[data-pk=bio]').value = v.bio || ''; c.dataset.photo = v.photo ? '1' : ''; }
     box.appendChild(c); renumber(k); return c;
   }
+  /* a co-host's photo: shrunk here, sent after the answers (kind = the field's kind, who = their email) */
+  form.addEventListener('change', function (e) {
+    var inp = e.target; if (!inp.hasAttribute || !inp.hasAttribute('data-pfile')) return;
+    var c = inp.closest('.person'), file = inp.files && inp.files[0]; inp.value = ''; if (!file) return;
+    var note = c.querySelector('[data-phnote]'), pic = c.querySelector('[data-ppic]');
+    note.classList.remove('err'); note.textContent = 'Shrinking ' + file.name + '…'; busy++;
+    window.MBC_SHRINK(file, 1200).then(function (b) {
+      if (c._pic && c._pic.url) URL.revokeObjectURL(c._pic.url);
+      c._pic = { blob: b, url: URL.createObjectURL(b) };
+      pic.style.backgroundImage = 'url("' + c._pic.url + '")'; pic.innerHTML = '';
+      note.textContent = file.name + ' · ' + kb(b.size) + '. Choose another to replace it.';
+    }, function (er) { note.textContent = file.name + ': ' + er.message; note.classList.add('err'); }).then(function () { busy--; });
+  });
   $$('[data-addperson]').forEach(function (b) { b.addEventListener('click', function () { var c = addPerson(b.dataset.addperson); if (c) c.querySelector('input').focus(); save(); }); });
   form.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rmperson]'); if (!b) return;
     var box = b.closest('[data-people]'); box.removeChild(b.closest('.person')); renumber(box.dataset.people); save();
+  });
+
+  /* ---------- skills: one row each (a typed skill + its level), "+ add", "remove" ---------- */
+  var sid = 0;
+  function skillRows(k) {
+    var x = fieldOf(k), box = $('[data-skills=' + k + ']'), rows = $$('.skill', box);
+    rows.forEach(function (r) { r.querySelector('[data-rmskill]').hidden = locked; });
+    $('[data-addskill=' + k + ']').hidden = locked || rows.length >= (x.max || 8);
+  }
+  function addSkill(k, v) {
+    var x = fieldOf(k), box = $('[data-skills=' + k + ']'); if (!box || box.children.length >= (x.max || 8)) return;
+    v = v || {}; var n = ++sid, r = document.createElement('div'); r.className = 'skill';
+    r.innerHTML = '<input class="in" data-sk="skill" maxlength="80" autocomplete="off" placeholder="Skill, e.g. soldering" aria-label="Skill ' + n + '">' +
+      '<select class="in" data-sk="level" aria-label="Level for skill ' + n + '"><option value="">Level</option>' + x.levels.map(function (l) { return '<option>' + esc(l) + '</option>'; }).join('') + '</select>' +
+      '<button type="button" class="rmp" data-rmskill aria-label="Remove this skill">REMOVE</button>';
+    r.querySelector('[data-sk=skill]').value = v.skill || ''; r.querySelector('[data-sk=level]').value = v.level || '';
+    box.appendChild(r); skillRows(k); return r;
+  }
+  $$('[data-addskill]').forEach(function (b) { b.addEventListener('click', function () { var r = addSkill(b.dataset.addskill); if (r) r.querySelector('input').focus(); save(); }); });
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rmskill]'); if (!b) return;
+    var box = b.closest('[data-skills]'); box.removeChild(b.closest('.skill')); skillRows(box.dataset.skills); save();
+  });
+  /* ---------- items: typed one at a time or as "a, b, c", shown as a list of removable chips ---------- */
+  var items = {};
+  function drawItems(k) {
+    var x = fieldOf(k), list = items[k] || [];
+    $('[data-items=' + k + ']').innerHTML = list.map(function (t, i) { return '<li><span>' + esc(t) + '</span>' + (locked ? '' : '<button type="button" data-rmitem="' + k + ':' + i + '" aria-label="Remove ' + esc(t) + '">×</button>') + '</li>'; }).join('');
+    var full = list.length >= (x.max || 20);
+    $('[data-itemin=' + k + ']').disabled = locked || full; $('[data-additem=' + k + ']').hidden = locked || full;
+    if (full) $('[data-itemin=' + k + ']').placeholder = (x.max || 20) + ' at most';
+  }
+  function addItems(k) {
+    var x = fieldOf(k), inp = $('[data-itemin=' + k + ']'), list = items[k] = items[k] || [];
+    inp.value.split(',').forEach(function (p) { p = p.trim().slice(0, 80); if (p && list.indexOf(p) < 0 && list.length < (x.max || 20)) list.push(p); });
+    inp.value = ''; drawItems(k); save();
+  }
+  $$('[data-additem]').forEach(function (b) { b.addEventListener('click', function () { addItems(b.dataset.additem); $('[data-itemin=' + b.dataset.additem + ']').focus(); }); });
+  form.addEventListener('keydown', function (e) {
+    var k = e.target.dataset && e.target.dataset.itemin; if (!k) return;
+    if (e.key === 'Enter') { e.preventDefault(); addItems(k); }
+  });
+  form.addEventListener('input', function (e) {   /* a comma finishes an item */
+    var k = e.target.dataset && e.target.dataset.itemin; if (k && e.target.value.indexOf(',') >= 0) addItems(k);
+  });
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rmitem]'); if (!b) return;
+    var p = b.dataset.rmitem.split(':'); (items[p[0]] || []).splice(+p[1], 1); drawItems(p[0]); save();
   });
 
   /* money: shown with Indian commas */
@@ -143,14 +224,25 @@
     if (x.t === 'links') return $$('[data-links=' + x.k + '] input').map(function (i) { return i.value.trim(); }).filter(Boolean);
     if (x.t === 'photos') return null;
     if (x.t === 'people') return $$('[data-people=' + x.k + '] .person').map(function (c) {
-      var o = {}; ['name', 'email', 'phone'].forEach(function (p) { o[p] = c.querySelector('[data-pk=' + p + ']').value.trim(); }); return o;
+      var o = {}; ['name', 'email', 'phone'].forEach(function (p) { o[p] = c.querySelector('[data-pk=' + p + ']').value.trim(); });
+      if (x.more) { o.links = c.querySelector('[data-pk=links]').value.split(/[\s,]+/).filter(Boolean); o.bio = c.querySelector('[data-pk=bio]').value.trim(); o.photo = c.dataset.photo === '1'; }
+      return o;
     }).filter(function (o) { return o.name || o.email || o.phone; });
+    if (x.t === 'skills') return $$('[data-skills=' + x.k + '] .skill').map(function (r) {
+      return { skill: r.querySelector('[data-sk=skill]').value.trim(), level: r.querySelector('[data-sk=level]').value };
+    }).filter(function (s) { return s.skill || s.level; });
+    if (x.t === 'items') {   /* what's in the list, plus anything typed but not added yet */
+      var typed = $('[data-itemin=' + x.k + ']').value.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+      return (items[x.k] || []).concat(typed.filter(function (p) { return (items[x.k] || []).indexOf(p) < 0; }));
+    }
     if (x.t === 'place') { var P = pins[x.k]; return { lat: P.pin ? P.pin[0] : null, lng: P.pin ? P.pin[1] : null, link: form[x.k].value.trim() }; }
     return form[x.k].value;
   }
   function answers() {
     var b = { photos: {} };
     FIELDS.forEach(function (x) { if (x.t === 'photos') b.photos[x.kind] = (had[x.kind] || 0) + (photos[x.kind] || []).length; else if (x.t !== 'info' && x.t !== 'budget') b[x.k] = value(x); });
+    /* co-host photos: the ones already sent, plus each card with a new one */
+    FIELDS.forEach(function (x) { if (x.t === 'people' && x.kind) b.photos[x.kind] = (had[x.kind] || 0) + $$('[data-people=' + x.k + '] .person').filter(function (c) { return c._pic; }).length; });
     b.consent = form.consent.checked; b.website = form.website.value;
     return b;
   }
@@ -287,6 +379,13 @@
         while ($('[data-people=' + x.k + ']').children.length < (x.req ? (x.min || 1) : 0)) addPerson(x.k);
         renumber(x.k); return;
       }
+      if (x.t === 'skills') {
+        $('[data-skills=' + x.k + ']').innerHTML = '';
+        (Array.isArray(v) ? v : []).forEach(function (s) { addSkill(x.k, s); });
+        if (!$('[data-skills=' + x.k + ']').children.length) addSkill(x.k);   /* one empty row to start */
+        skillRows(x.k); return;
+      }
+      if (x.t === 'items') { items[x.k] = (Array.isArray(v) ? v : []).map(String).slice(0, x.max || 20); $('[data-itemin=' + x.k + ']').value = ''; drawItems(x.k); return; }
       if (v == null || x.t === 'photos' || x.t === 'info' || x.t === 'budget') return;
       if (x.t === 'place') { form[x.k].value = v.link || ''; pins[x.k].pin = !v.link && v.lat != null && v.lng != null && API.inIndia(+v.lat, +v.lng) ? [+v.lat, +v.lng] : null; pins[x.k].show(); return; }
       if (x.t === 'choice') { $$('[name=' + x.k + ']', form).forEach(function (i) { i.checked = i.value === v; }); return; }
@@ -304,7 +403,8 @@
   function lock() {
     locked = true;
     $$('input, textarea, select', form).forEach(function (i) { if (i.name !== 'website') i.disabled = true; });
-    $$('[data-addlink], [data-addperson], [data-rmperson], [data-locate], [data-unpin], #send, .agree', form).forEach(function (b) { b.hidden = true; });
+    $$('[data-addlink], [data-addperson], [data-rmperson], [data-ppick], [data-addskill], [data-rmskill], [data-additem], [data-locate], [data-unpin], #send, .agree', form).forEach(function (b) { b.hidden = true; });
+    FIELDS.filter(function (x) { return x.t === 'items'; }).forEach(function (x) { drawItems(x.k); });
     FIELDS.filter(function (x) { return x.t === 'photos'; }).forEach(drawPhotos);
   }
   /* the team has listed it (a Studio Experiment, a studio, a speaker, a nominee on the website) */
@@ -341,8 +441,11 @@
       var when = 'Sent ' + dmy(String(b.at).slice(0, 10)) + (b.edited ? ', last changed ' + dmy(String(b.edited).slice(0, 10)) : '');
       if (b.open) {
         $('#send').disabled = false;
-        editBar('<p><b>Your answers</b> · reference <code>' + esc(b.ref) + '</code> · ' + esc(when) + '.</p><p>Change anything and press Save changes' +
+        editBar('<p><b>' + (b.cohost ? 'A proposal you co-host' : 'Your answers') + '</b> · reference <code>' + esc(b.ref) + '</code> · ' + esc(when) + '.</p><p>' + (b.cohost ? 'You’re named as a co-host, so you can fill in your own card under Co-hosts (links, a few lines, your photo) and change anything else. ' : '') + 'Change anything and press Save changes' +
           (b.closes ? ', until ' + esc(dmy(b.closes)) : '') + '. Photos you’ve sent stay; you can add more. <a href="pass.html#forms">Back to My pass</a></p>');
+      } else if (b.shared) {   /* a co-host reading the proposal of the Studio Experiment they host */
+        lock();
+        editBar('<p><b>Your Studio Experiment’s proposal</b> · reference <code>' + esc(b.ref) + '</code> · ' + esc(when) + '.</p><p>You can read it here because you host this Studio Experiment. It can’t be changed here any more. Need to fix something? <a href="contact.html">Write to us</a> with the reference. <a href="pass.html#hosting">Back to My pass</a></p>');
       } else if (b.locked) {
         lock();
         editBar(lockedText(b.ref, b.locked, when));
@@ -378,7 +481,7 @@
   }
   function upload(p) {
     if (demo) return new Promise(function (ok) { setTimeout(function () { ok({ status: 200, body: { ok: true } }); }, 180); });
-    var u = sent.upload, q = '?id=' + encodeURIComponent(sent.id) + '&exp=' + u.exp + '&sig=' + u.sig + '&kind=' + p.kind;
+    var u = sent.upload, q = '?id=' + encodeURIComponent(sent.id) + '&exp=' + u.exp + '&sig=' + u.sig + '&kind=' + p.kind + (p.who ? '&who=' + encodeURIComponent(p.who) : '');
     return fetch(FN + 'apply-photo' + q, { method: 'POST', headers: { 'Content-Type': p.blob.type }, body: p.blob })
       .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: {} }; }); },
         function () { return { status: -1, body: { message: 'No connection.' } }; });
@@ -393,7 +496,12 @@
     showErrors(c.errors); if (c.errors.length) { markBad(c.bad); return; }
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'SENDING…';
     /* the photos to upload (fixed once the answers are saved, so a retry only resends the missing ones) */
-    if (!sent) { queue = []; Object.keys(photos).forEach(function (k) { if (c.photos[k]) photos[k].forEach(function (p) { queue.push({ kind: k, blob: p.blob, name: 'photo ' + (queue.length + 1) }); }); }); }
+    if (!sent) { queue = []; Object.keys(photos).forEach(function (k) { if (c.photos[k]) photos[k].forEach(function (p) { queue.push({ kind: k, blob: p.blob, name: 'photo ' + (queue.length + 1) }); }); });
+      FIELDS.forEach(function (x) {
+        if (x.t === 'people' && x.kind) $$('[data-people=' + x.k + '] .person').forEach(function (cd) {
+          if (cd._pic) queue.push({ kind: x.kind, who: cd.querySelector('[data-pk=email]').value.trim().toLowerCase(), blob: cd._pic.blob, name: 'the photo of ' + (cd.querySelector('[data-pk=name]').value.trim() || 'a co-host') });
+        });
+      }); }
     var step = sent ? Promise.resolve({ status: 200, body: sent }) : (progress('Sending…', 0, queue.length + 1), post(body));
     step.then(function (r) {
       if (r.status === 0 && !demo) { demo = true; $('#prev').hidden = false; return post(body); }

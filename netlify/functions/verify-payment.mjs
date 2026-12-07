@@ -39,7 +39,7 @@ export default async function (req, context) {
   if (pay.status === 'authorized') return json(202, { ok: false, waiting: true, message: 'Your bank approved the payment; Razorpay is still collecting it.' });
   if (pay.status !== 'captured') return json(402, { ok: false, message: 'This payment didn’t go through (' + pay.status + '). You haven’t been charged for a ticket.' });
 
-  var r = await finalize(orderId, paymentId, 'browser', { amount: pay.amount, currency: pay.currency });
+  var r = await finalize(orderId, paymentId, 'browser', { amount: pay.amount, currency: pay.currency, fee: pay.fee });
   if (!r.ok) return json(404, { ok: false, message: r.message });
   /* Razorpay's webhook is confirming the same payment right now: ask the browser to check again in a moment */
   if (r.busy) return json(202, { ok: false, waiting: true, busy: true, message: 'Your payment is being confirmed.' });

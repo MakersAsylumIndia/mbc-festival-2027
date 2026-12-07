@@ -32,7 +32,7 @@ import { configured, pushForm, FORM_TABLES, withdrawSpace } from '../lib/airtabl
 import { sendFormEmail, mailReady, sendAlert } from '../lib/notify.mjs';
 import { limited } from '../lib/limit.mjs';
 import { uploadSig, todayIST } from '../lib/forms.mjs';
-import { addSub, ownSub, lockedWhy } from '../lib/submissions.mjs';
+import { addSub, addCoHosts, ownSub, lockedWhy } from '../lib/submissions.mjs';
 
 export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
@@ -60,6 +60,7 @@ export default async function (req, context) {
   var email = c.data.email;
   await setJSON('apply/' + ref, { id: ref, form: key, at: at, email: email, data: c.data, recordId: recordId, records: records, expect: c.photos, got: got });
   if (email) { try { await addSub(email, ref, key); } catch (e) { console.error('Submission list failed for ' + ref); } }
+  await addCoHosts({ id: ref, form: key, email: email, data: c.data });
   var name = String(c.data[f.greet] || '').split(' ')[0];
   if (email && (mailReady() || globalThis.__MBC_MAIL)) {
     try { await sendFormEmail(email, name, f.email, c.data, ref, f.closes); } catch (e) { console.error('Form email failed for ' + ref); }
@@ -112,7 +113,7 @@ async function edit(req, key, f, ref, b) {
   try { why = await lockedWhy(a); }
   catch (e) { console.error('Listed check failed for ' + ref + ': ' + e.message); return json(503, { ok: false, message: 'We couldn\'t save your changes just now. Wait a minute and press Save again.' }); }
   if (why) return json(409, { ok: false, locked: why, message: 'This can\'t be changed any more: ' + why + '. To change something, write to us.' });
-  /* the email stays; photos already sent can't be taken back */
+  /* the email stays (a co-host changes the proposal, not who sent it); photos already sent can't be taken back */
   b.email = a.email;
   var ph = b.photos && typeof b.photos === 'object' ? b.photos : {}, had = a.expect || {};
   b.photos = {}; Object.keys(Object.assign({}, had, ph)).forEach(function (k) { b.photos[k] = Math.max(+ph[k] || 0, had[k] || 0); });
@@ -126,6 +127,9 @@ async function edit(req, key, f, ref, b) {
     return json(503, { ok: false, message: 'We couldn\'t save your changes just now. Wait a minute and press Save again.' });
   }
   var got = Object.assign({}, a.got || {}); Object.keys(c.photos).forEach(function (k) { if (got[k] == null) got[k] = 0; });
+  /* a co-host's photo stays marked as sent */
+  (c.data.coHosts || []).forEach(function (p) { if (((a.data || {}).coHosts || []).some(function (o) { return o.email === p.email && o.photo; })) p.photo = true; });
   await setJSON('apply/' + ref, Object.assign({}, a, { data: c.data, edited: at, records: records, expect: c.photos, got: got, spaceWithdrawn: !!a.spaceWithdrawn }));
+  await addCoHosts({ id: ref, form: key, email: a.email, data: c.data });
   return json(200, { ok: true, id: ref, edited: at, upload: added ? sig(ref) : null });
 }

@@ -99,7 +99,7 @@ document.getElementById('days').innerHTML = days.map(function (d, i) {
       '<h2 class="u" id="' + id + 'T">' + esc(d.title) + '</h2>' + P.tag(d) +
       (d.tag === 'fest' ? '<a class="btn y sm" href="tickets.html">GET A DAY PASS ' + ic('arrow') + '</a>' : i === 0 ? '<a class="btn sm" href="experiments.html">SEE THE STUDIO EXPERIMENTS ' + ic('arrow') + '</a>' : '') + '</div>' +
     '<div class="pg-db">' + P.dayHTML(d, { publicNote: true }) +
-      (d.tag === 'res' ? '<p class="pg-plus">' + ic('food') + 'Plus community breakfast at 8:30 AM and lunch at 1 PM.</p>' : '') + '</div></section>';
+      (d.tag === 'res' ? '<p class="pg-plus">' + ic('food') + 'Plus community breakfast from 7:30 AM and lunch at 1 PM.</p>' : '') + '</div></section>';
 }).join('');
 
 /* the strip follows the reading: the day on screen is highlighted */

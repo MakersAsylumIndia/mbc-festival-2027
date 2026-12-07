@@ -1,0 +1,81 @@
+/* Studio Experiment hosts on My pass: once their residency is Live, each host (and co-host)
+   logs in with their email and sees
+     - who has signed up for their Studio Experiment (name, email, phone, under 18 or not), and
+     - the proposal the residency came from (read only).
+
+   Who counts as a host: anyone whose role pass (rolepasses.mjs) has the role "Studio Experiment
+   host" and the residency in its Studio Experiments. The proposal's sender gets that row by
+   itself when the residency goes Live; the team adds a row by hand for each co-host (Role
+   "Studio Experiment host", the residency linked in Studio Experiments).
+
+   The sign-up lists come from a copy (config/hosting) that reconcile.mjs rebuilds every 10
+   minutes from the passes, so a new sign-up shows within about 10 minutes. The copy also
+   maps each proposal's Airtable row to its reference, so the page can link to it. */
+import { TICKETS, expName } from './core.mjs';
+import { getJSON, setJSON, listKeys, loadResidencies } from './store.mjs';
+import { ROLES } from './airtable.mjs';
+
+var KEY = 'config/hosting', FRESH = 10 * 60e3;
+
+/* rebuild the copy. Returns false if it ran out of time (the old copy stays). */
+export async function buildHosting(until) {
+  until = until || function () { return true; };
+  var rosters = {}, apps = {}, keys = await listKeys('pass/');
+  for (var i = 0; i < keys.length; i++) {
+    if (!until()) return false;
+    var p = await getJSON(keys[i]);
+    if (!p || p.void || p.kind !== 'resident') continue;
+    [p.expN, p.expN2].forEach(function (n) {
+      if (n) (rosters[n] = rosters[n] || []).push({ name: p.name || '', email: p.email || '', phone: p.phone || '', adult: p.adult !== false });
+    });
+  }
+  var subs = await listKeys('apply/');
+  for (var j = 0; j < subs.length; j++) {
+    if (!until()) return false;
+    var a = await getJSON(subs[j]);
+    if (a && a.form === 'apply' && a.recordId) apps[a.recordId] = a.id;
+  }
+  Object.keys(rosters).forEach(function (n) { rosters[n].sort(function (x, y) { return x.name.localeCompare(y.name); }); });
+  await setJSON(KEY, { at: new Date().toISOString(), rosters: rosters, apps: apps });
+  return true;
+}
+/* rebuild if older than 10 minutes (reconcile.mjs) */
+export async function refreshHosting(until) {
+  var c = await getJSON(KEY);
+  if (c && Date.now() - Date.parse(c.at) < FRESH) return false;
+  return buildHosting(until);
+}
+
+/* the residency numbers this email hosts (none if they have no active host role) */
+export async function hostedBy(email) {
+  var l = await getJSON('rolepass/' + String(email || '').trim().toLowerCase()), p = l && await getJSON('pass/' + l.id);
+  if (!p || p.void || (p.roles || []).indexOf(ROLES.host) < 0) return [];
+  return (p.exps || []).filter(function (n) { return n >= 1; });
+}
+
+/* What My pass shows a host, or null if they host nothing */
+export async function hostView(email) {
+  var nums = await hostedBy(email);
+  if (!nums.length) return null;
+  await loadResidencies(Math.max.apply(null, nums));
+  var c = await getJSON(KEY);
+  if (!c) { await buildHosting(); c = (await getJSON(KEY)) || { rosters: {}, apps: {} }; }
+  var list = nums.map(function (n) {
+    var e = TICKETS.experiments[n - 1]; if (!e) return null;
+    var people = (c.rosters[n] || []).slice();
+    return { n: n, name: expName(e), slot: e.slot || '', cap: +e.cap || 0, live: e.live !== false, teens: !!e.teens, residents: people,
+      proposals: (e.apps || []).map(function (r) { return c.apps[r]; }).filter(Boolean) };
+  }).filter(Boolean);
+  return list.length ? { at: c.at || null, list: list } : null;
+}
+
+/* a proposal this email may read because they host the residency made from it (co-hosts), else null */
+export async function hostedSub(email, ref) {
+  if (!/^APP-[0-9A-F]{8}$/.test(String(ref || ''))) return null;
+  var a = await getJSON('apply/' + ref);
+  if (!a || a.form !== 'apply' || !a.recordId) return null;
+  var nums = await hostedBy(email);
+  if (!nums.length) return null;
+  await loadResidencies(Math.max.apply(null, nums));
+  return nums.some(function (n) { var e = TICKETS.experiments[n - 1]; return e && (e.apps || []).indexOf(a.recordId) >= 0; }) ? a : null;
+}

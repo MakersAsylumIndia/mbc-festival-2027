@@ -89,7 +89,7 @@ var DEMO = [
     image: '', gallery: [demoPic(1, '#FFD21F'), demoPic(2, '#FF8A3D'), demoPic(3, '#FF4D5E'), demoPic(4, '#B48CFF'), demoPic(5, '#9BE7C4')], studio: { name: 'Sample Studio', desc: 'A ground-floor workshop with big tables, good light and a garden.', facilities: ['Wi-Fi', 'Power backup', 'Drinking water', 'Toilets'], photos: [] } },
   { n: 2, name: 'Soft circuits', theme: 'Textiles + sensing', host: '', km: '~2 km', icon: 'needle', cap: 12, taken: 12, slot: 'pm', pair: { n: 1, name: 'Light that listens', slot: 'am' },
     desc: 'Sample text. Stitching, weaving and conductive thread: make fabric that senses and responds.', outcome: '',
-    leads: [{ name: 'Lead name', role: 'Textiles' }, { name: 'Co-lead name', role: 'Electronics' }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'], gallery: [demoPic(1, '#B48CFF'), demoPic(2, '#FFD21F'), demoPic(3, '#FF8A3D')] },
+    leads: [{ name: 'Lead name', role: 'Textiles' }, { name: 'Co-lead name', role: 'Co-host', bio: 'Sample bio. An electronics maker who builds sensors into clothes.', links: ['https://example.org'] }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'], gallery: [demoPic(1, '#B48CFF'), demoPic(2, '#FFD21F'), demoPic(3, '#FF8A3D')] },
   { n: 3, name: 'Clay + fire', theme: 'Ceramics', host: '', km: '~1.5 km', icon: 'pot', cap: 8, taken: 2, slot: 'am',
     desc: 'Sample text. Local clay, hand building and a wood-fired kiln at the end of the week.', leads: [{ name: 'Lead name', role: 'Ceramics' }], prereq: 'None.', bring: ['Clothes that can get muddy'], gallery: [demoPic(1, '#FF4D5E'), demoPic(2, '#9BE7C4'), demoPic(3, '#FFD21F'), demoPic(4, '#B48CFF')] }
 ];
@@ -97,11 +97,11 @@ var DEMO = [
 /* the big photo at the top: one at a time, with arrows, a counter and thumbnails to jump */
 function heroPic(photos, k, alt) { return K.pic(photos[k], 1400, alt || ''); }
 /* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
-function slotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–5:30 PM' : r.slot === 'am' ? 'MORNINGS · 10 AM–1 PM' : ''; }
+function slotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
 /* the other Studio Experiment in the same studio (every studio hosts one in the mornings, one in the afternoons) */
 function pairNote(r) {
   var p = r.pair; if (!p || !p.n) return '';
-  return '<p class="dt-pair">' + ic('home') + '<span>This studio also hosts <a href="#' + p.n + '">' + esc(p.name) + '</a> in the ' + (p.slot === 'pm' ? 'afternoons (2:30–5:30 PM)' : 'mornings (10 AM–1 PM)') + '. Residents can take it as their ' + (p.slot === 'pm' ? 'afternoon' : 'morning') + ' Studio Experiment.</span></p>';
+  return '<p class="dt-pair">' + ic('home') + '<span>This studio also hosts <a href="#' + p.n + '">' + esc(p.name) + '</a> in the ' + (p.slot === 'pm' ? 'afternoons (2:30–6:30 PM)' : 'mornings (9 AM–1 PM)') + '. Residents can take it as their ' + (p.slot === 'pm' ? 'afternoon' : 'morning') + ' Studio Experiment.</span></p>';
 }
 function render(r, i) {
   var full = r.taken >= r.cap, left = Math.max(0, r.cap - r.taken), num = r.n < 10 ? '0' + r.n : String(r.n);
@@ -120,7 +120,7 @@ function render(r, i) {
       '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + (slotText(r) ? '<span class="chip">' + ic('clock') + esc(slotText(r)) + '</span>' : '') + '</span>' +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2>' +
         (where ? '<span class="kick">' + ic('pin') + esc(where.toUpperCase()) + '</span>' : '') + '</div>' +
-      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '3 HOURS A DAY · 15 IN ALL</li>' : '') + '<li>' + ic('users') + r.cap + ' SEATS</li></ul>' +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li>' : '') + '<li>' + ic('users') + r.cap + ' SEATS · ' + (r.teens ? 'AGES 13+ (UNDER 18 BOOKED BY AN ADULT)' : 'AGES 18+') + '</li></ul>' +
         '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' + (full ? 'FULL · ' + r.cap + ' / ' + r.cap : left + ' OF ' + r.cap + ' SEATS LEFT') + '</span></div>' +
         (full ? '<a class="btn" href="index.html#involve">JOIN THE WAITLIST</a>' : '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '">CHOOSE THIS ONE ' + ic('arrow') + '</a>') + '</div>' +
       pairNote(r) +
@@ -128,11 +128,13 @@ function render(r, i) {
       (r.outcome ? '<section class="dt-sec"><h3>WHAT YOU\'LL MAKE</h3><div class="out">' + K.paras(r.outcome) + '</div></section>' : '') +
       '<div class="dt-two">' +
         (leads.length || r.bio ? '<section class="dt-sec"><h3>YOUR HOST' + (leads.length > 1 ? 'S' : '') + '</h3>' +
-          (leads.length ? '<ul class="ppl">' + leads.map(function (l) {
-            return '<li><span class="av">' + (l.photo ? K.pic(l.photo, 160, '') : esc(K.initials(l.name))) + '</span><span><b>' + esc(l.name) + '</b>' + (l.role ? '<small>' + esc(l.role) + '</small>' : '') + '</span></li>';
-          }).join('') + '</ul>' : '') +
-          (r.bio ? '<div style="margin-top:14px">' + K.paras(r.bio) + '</div>' : '') +
-          (links.length ? '<ul class="lk">' + links.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + ic('link') + esc(K.linkText(u)) + '</a></li>'; }).join('') + '</ul>' : '') +
+          /* each host: photo, name, role, then their own lines and links (the first host's are the residency's) */
+          (leads.length ? leads : [{ name: '' }]).map(function (l, k) {
+            var bio = k ? l.bio || '' : r.bio || '', lk = k ? (l.links || []).filter(K.safeLink) : links;
+            return '<div' + (k ? ' style="margin-top:22px"' : '') + '>' + (l.name ? '<ul class="ppl"><li><span class="av">' + (l.photo ? K.pic(l.photo, 160, '') : esc(K.initials(l.name))) + '</span><span><b>' + esc(l.name) + '</b>' + (l.role ? '<small>' + esc(l.role) + '</small>' : '') + '</span></li></ul>' : '') +
+              (bio ? '<div style="margin-top:12px">' + K.paras(bio) + '</div>' : '') +
+              (lk.length ? '<ul class="lk">' + lk.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + ic('link') + esc(K.linkText(u)) + '</a></li>'; }).join('') + '</ul>' : '') + '</div>';
+          }).join('') +
         '</section>' : '') +
         '<section class="dt-sec"><h3>BEFORE YOU COME</h3><p><b>Pre-requisites:</b> ' + esc(r.prereq || 'None.') + '</p>' +
           ((r.bring || []).length ? '<p style="margin-bottom:10px"><b>Bring:</b></p><ul class="bring">' + r.bring.map(function (b) { return '<li>' + ic('check') + esc(b) + '</li>'; }).join('') + '</ul>' : '') + '</section>' +

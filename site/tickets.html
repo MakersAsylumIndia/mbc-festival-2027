@@ -337,7 +337,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
       <button class="btn y pay" type="submit" id="payBtn" disabled>PAY ₹0</button>
       <p class="er form-msg" id="formMsg" role="alert"></p>
       <p class="safe"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>SECURE PAYMENT BY RAZORPAY</p>
-      <p class="note" id="sumNote">No refunds for cancellations after 21 Dec 2026. The amount is checked again on our server before you pay.</p>
+      <p class="note" id="sumNote">No refunds for cancellations after 21 Dec 2026. The amount is checked again on our server before you pay.<span id="feeNote" hidden> Prices include GST. Razorpay adds a small payment fee at checkout, shown before you pay.</span></p>
     </div>
   </aside>
 </form>
@@ -375,6 +375,8 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 <script>
 /* Prices and passes come from tickets-config.js (the payment server charges from the same file). */
 var TICKETS = window.MBC_TICKETS;
+/* Razorpay adds its payment fee at checkout once the Convenience Fee model is on (tickets-config.js) */
+if (TICKETS.convenienceFee) document.getElementById('feeNote').hidden = false;
 
 /* =====================================================================
    PAYMENTS through Razorpay. The keys live only in Netlify's environment
@@ -504,6 +506,8 @@ function ageOf(dob) {
   return a;
 }
 function isAdult(p) { var a = ageOf(p && p.dob); return a !== null && a >= AGES.adultAge; }
+/* 13–17 on 18 Jan: needs an adult resident in the order, and only Studio Experiments open to 13–17 */
+function isTeen(p) { var a = ageOf(p && p.dob); return a !== null && a >= AGES.minResident && a < AGES.adultAge; }
 
 /* ---------- add-ons: meal passes and founder beds, ticked per person ---------- */
 function everyone() { return people.concat(Q.res ? children : []); }
@@ -512,20 +516,28 @@ function countAddons() {
   Q.stay = everyone().filter(function (x) { return x.stay; }).length;
 }
 function bedsFree() { return TICKETS.addons[1].bedsLeft - Q.stay; }
+/* anyone under 18 in the order (a child, or a resident aged 13–17): no founder beds, they arrange their own stay */
+function withMinors() { return (Q.res > 0 && children.length > 0) || people.slice(0, Q.res).some(isTeen); }
 function addonBoxes(x) {
-  var M = TICKETS.addons[0], S = TICKETS.addons[1], noBed = !x.stay && bedsFree() <= 0;
+  var M = TICKETS.addons[0], S = TICKETS.addons[1], minors = withMinors(), noBed = minors || (!x.stay && bedsFree() <= 0);
   return '<div class="full adds"><span class="kick">ADD-ONS</span>' +
     '<label class="chk"><input type="checkbox" data-f="meal"' + (x.meal ? ' checked' : '') + '><span><b>' + M.label + ' · ' + inr(M.price) + '</b><small>' + M.per + '</small></span></label>' +
-    '<label class="chk' + (noBed ? ' off' : '') + '"><input type="checkbox" data-f="stay"' + (x.stay ? ' checked' : '') + (noBed ? ' disabled' : '') + '><span><b>' + S.label + ' · ' + inr(S.price) + '</b><small>' + S.per + ' · <span data-beds>' + (noBed ? 'NO BEDS LEFT' : bedsFree() + ' LEFT') + '</span></small></span></label></div>';
+    '<label class="chk' + (noBed ? ' off' : '') + '"><input type="checkbox" data-f="stay"' + (x.stay ? ' checked' : '') + (noBed ? ' disabled' : '') + '><span><b>' + S.label + ' · ' + inr(S.price) + '</b><small>' + S.per + ' · <span data-beds>' + (minors ? 'NOT WITH UNDER-18S' : noBed ? 'NO BEDS LEFT' : bedsFree() + ' LEFT') + '</span></small></span></label></div>';
 }
 /* keep the bed boxes in step with how many beds are left */
 function syncBeds() {
+  /* someone under 18 joined the order: untick every founder bed */
+  var minors = withMinors(), dropped = false;
+  if (minors) everyone().forEach(function (x) { if (x.stay) { x.stay = false; dropped = true; } });
+  if (dropped) countAddons();
   var free = bedsFree();
   $$('[data-f=stay]').forEach(function (cb) {
-    var off = !cb.checked && free <= 0; cb.disabled = off;
+    if (minors) cb.checked = false;
+    var off = minors || (!cb.checked && free <= 0); cb.disabled = off;
     cb.closest('.chk').classList.toggle('off', off);
-    $('[data-beds]', cb.closest('.chk')).textContent = off ? 'NO BEDS LEFT' : free + ' LEFT';
+    $('[data-beds]', cb.closest('.chk')).textContent = minors ? 'NOT WITH UNDER-18S' : off ? 'NO BEDS LEFT' : free + ' LEFT';
   });
+  if (dropped) renderSummary();
   if ($('#addons')) renderAddons();
 }
 
@@ -536,18 +548,18 @@ function fmtDay(d) { var p = d.split('-'); return +p[2] + ' ' + ['Jan', 'Feb', '
    early birds get "Decide later" first and already chosen. */
 var realExps = false;
 function laterFirst() { return early && !realExps; }
-/* Every resident has two Studio Experiments: one every morning (slot 'am', 10 AM to 1 PM) and one
-   every afternoon ('pm', 2:30 to 5:30 PM), Mon to Fri. Each residency runs in one slot (its "Slot"
+/* Every resident has two Studio Experiments: one every morning (slot 'am', 9 AM to 1 PM) and one
+   every afternoon ('pm', 2:30 to 6:30 PM), Mon to Fri. Each residency runs in one slot (its "Slot"
    in Airtable), so each picker only lists that slot's residencies. */
-var SLOTS = { am: { f: 'exp', label: 'Mornings', time: '10 AM to 1 PM' }, pm: { f: 'exp2', label: 'Afternoons', time: '2:30 to 5:30 PM' } };
-function expOptions(sel, slot) {
+var SLOTS = { am: { f: 'exp', label: 'Mornings', time: '9 AM to 1 PM' }, pm: { f: 'exp2', label: 'Afternoons', time: '2:30 to 6:30 PM' } };
+function expOptions(sel, slot, teen) {
   /* early bird: book now, pick the residencies on My pass by 21 Dec */
   var later = early ? '<option value="later"' + (sel === 'later' ? ' selected' : '') + '>Decide later: pick on My pass by ' + esc(fmtDay(TICKETS.residency.softBy)) + '</option>' : '';
   return (laterFirst() ? later : '<option value="">Choose a Studio Experiment</option>' + later) + TICKETS.experiments.map(function (e, i) {
     if (e.live === false || e.slot !== slot) return '';   /* hidden in Airtable, or the other slot: not here */
-    var full = e.taken >= e.cap, left = e.cap - e.taken;
-    return '<option value="' + (i + 1) + '"' + (full ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
-      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
+    var full = e.taken >= e.cap, left = e.cap - e.taken, adultOnly = teen && !e.teens;
+    return '<option value="' + (i + 1) + '"' + (full || adultOnly ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
+      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (adultOnly ? ' · 18+ ONLY' : full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
   }).join('');
 }
 /* the live list from Airtable (residencies.js): redraw the pickers, keeping what's chosen */
@@ -567,24 +579,29 @@ MBC_RESIDENCIES(function (d) {
   people.forEach(fixPicks);
   ['am', 'pm'].forEach(function (slot) {
     var f = SLOTS[slot].f;
-    $$('select[data-f=' + f + ']').forEach(function (s) { var i = +s.closest('[data-p]').getAttribute('data-p'); s.innerHTML = expOptions(people[i] ? people[i][f] : s.value, slot); });
+    $$('select[data-f=' + f + ']').forEach(function (s) { var i = +s.closest('[data-p]').getAttribute('data-p'); s.innerHTML = expOptions(people[i] ? people[i][f] : s.value, slot, isTeen(people[i])); });
   });
 });
 /* A pick kept from before (a link, or the list changed since) that isn't a bookable residency of
    this slot any more is cleared, so the form never holds a choice its picker doesn't show. */
-function slotOk(v, slot) {
+function slotOk(v, slot, teen) {
   if (v === '' || v == null) return true;
   if (v === 'later') return early;
   var e = TICKETS.experiments[+v - 1];
-  return !!e && e.live !== false && e.slot === slot;
+  return !!e && e.live !== false && e.slot === slot && !(teen && !e.teens);
 }
-function fixPicks(p) { ['am', 'pm'].forEach(function (slot) { var f = SLOTS[slot].f; if (!slotOk(p[f], slot)) p[f] = laterFirst() ? 'later' : ''; }); }   /* back to what the picker shows first */
+function fixPicks(p) { ['am', 'pm'].forEach(function (slot) { var f = SLOTS[slot].f; if (!slotOk(p[f], slot, isTeen(p))) p[f] = laterFirst() ? 'later' : ''; }); }
+/* a resident's date of birth changed: redraw their two pickers (under-18s see the 18+ ones greyed out) */
+function redoPicks(card, p) {
+  fixPicks(p);
+  ['am', 'pm'].forEach(function (slot) { var s = $('select[data-f=' + SLOTS[slot].f + ']', card); if (s) s.innerHTML = expOptions(p[SLOTS[slot].f], slot, isTeen(p)); });
+}   /* back to what the picker shows first */
 /* the two pickers on a resident's card */
 function expPickers(p) {
   fixPicks(p);
   return ['am', 'pm'].map(function (slot) {
     var S = SLOTS[slot];
-    return '<label class="f">Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small><select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(p[S.f], slot) + '</select></label>';
+    return '<label class="f">Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small><select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(p[S.f], slot, isTeen(p)) + '</select></label>';
   }).join('');
 }
 function renderPeople() {
@@ -604,7 +621,7 @@ function renderPeople() {
       (i === 0 ? '<label class="me"><input type="checkbox" data-f="me"' + (p.me ? ' checked' : '') + '> THIS IS ME</label>' : '') + '</h3>' +
       '<div class="grid">' +
       '<label class="f">Full name<input class="in" data-f="name" data-v="name" value="' + esc(p.name) + '" required></label>' +
-      dobField(p.dob, 'dob', '13 or older on 18 Jan', 1920, 2014) +
+      dobField(p.dob, 'dob', '18+ on 18 Jan, or 13–17 booked with an adult', 1920, 2014) +
       '<label class="f">Email<input class="in" type="email" data-f="email" data-v="email" value="' + esc(p.email) + '" required></label>' +
       '<div class="f"><label for="rPhone' + i + '">Phone</label><div class="tel"><select class="in cc" data-f="cc" aria-label="Country code">' + ccOptions(p.cc) + '</select>' +
       '<input class="in" id="rPhone' + i + '" type="tel" inputmode="tel" data-f="phone" data-v="tel" value="' + esc(p.phone) + '" required></div></div>' +
@@ -636,7 +653,8 @@ function renderKids() {
   var box = $('#kids');
   if (!Q.res) { box.innerHTML = ''; return; }
   box.innerHTML = '<div class="kidbox"><h3>Bringing a child under 13? Let us know.</h3>' +
-    '<p>Children under 13 on 18 Jan come free. They can\'t join the Studio Experiments, but they can share your meals and stay. Children need at least one adult resident (18+) in this order. Anyone 13 or older needs a Resident pass.</p>' +
+    '<p>Children under 13 on 18 Jan come free, with an adult resident (18+) in this order. There are no Studio Experiments for them, but they can join you at The Festival and add a meal pass. Anyone 13 or older needs a Resident pass (13–17 only booked with an adult resident, and only in Studio Experiments open to 13–17).</p>' +
+    '<p><b>Founder beds aren\'t available for orders with anyone under 18</b> (a child, or a resident aged 13–17). Please arrange your own stay.</p>' +
     children.map(function (k, i) {
       return '<div class="card kid" data-k="' + i + '"><h3>Child ' + (i + 1) + '<button type="button" class="lnk" data-rmkid>REMOVE</button></h3><div class="grid">' +
         '<label class="f">Full name<input class="in" data-f="name" data-v="name" value="' + esc(k.name) + '" required></label>' +
@@ -648,6 +666,7 @@ function renderKids() {
     (children.length < TICKETS.children.max ? '<button type="button" class="btn sm" data-addkid>+ ADD A CHILD</button>' : '<p class="lock">UP TO ' + TICKETS.children.max + ' CHILDREN PER ORDER.</p>') +
     '</div>';
   checkKidAdult();
+  syncBeds();
 }
 
 /* ---------- a resident doesn't need a day pass: the Resident pass covers The Festival ---------- */
@@ -909,6 +928,7 @@ var RULES = {
     if (!v) return 'Enter a date of birth.';
     if (a === null || a < 0 || a > 106) return 'Enter a real date of birth.';
     if (a < AGES.minResident) return 'Residents must be 13 or older on 18 Jan 2027. Add younger children under "Bringing a child under 13?" below. They come free.';
+    if (a < AGES.adultAge && !people.some(isAdult)) return 'Under 18 on 18 Jan 2027: add an adult resident (18 or older) to this order. Under-18s can only join Studio Experiments open to ages 13–17.';
     return '';
   },
   kiddob: function (v) {
@@ -968,7 +988,7 @@ $('#people').addEventListener('input', function (e) {
   if (f === 'exp') p.autoLater = false;   /* their own choice now */
   if (f === 'exp2') p.autoLater2 = false;
   if (f === 'name') renderSummary();
-  if (f === 'dob') checkKidAdult();
+  if (f === 'dob') { checkKidAdult(); redoPicks(card, p); syncBeds(); }
   if (+card.dataset.p === 0 && p.me && BUY[f]) { p.me = false; $('[data-f=me]', card).checked = false; }
 });
 $('#people').addEventListener('change', function (e) { var f = e.target.dataset.f, c = e.target.closest('[data-p]'); if (f && f !== 'me' && f !== 'meal' && f !== 'stay' && f !== 'abroad' && c) people[+c.dataset.p][f] = e.target.value; });

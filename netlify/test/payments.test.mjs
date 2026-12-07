@@ -41,7 +41,7 @@ globalThis.fetch = async function (url, opt) {
     var pid = decodeURIComponent(url.split('/').pop()), py = pays[pid];
     if (!py) return new Response('{"error":{"description":"not found"}}', { status: 400 });
     if (py.after) { py.looks = (py.looks || 0) + 1; if (py.looks > py.after) py.status = 'captured'; }
-    return new Response(JSON.stringify({ id: pid, order_id: py.order_id, status: py.status }), { status: 200 });
+    return new Response(JSON.stringify({ id: pid, order_id: py.order_id, status: py.status, amount: py.amount, fee: py.fee, currency: py.currency }), { status: 200 });
   }
   assert.equal(url, 'https://api.razorpay.com/v1/orders');
   var b = JSON.parse(opt.body); made.push(b);
@@ -72,9 +72,9 @@ var order = {
   buyer: buyer,
   residents: [
     { name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 1, experiment2: 2, meal: true, stay: false },
-    { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 3, experiment2: 4, meal: true, stay: true }
+    { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 3, experiment2: 4, meal: true, stay: false }
   ],
-  children: [{ name: 'Kabir Rao', dob: '2017-05-20', meal: true, stay: true }],
+  children: [{ name: 'Kabir Rao', dob: '2017-05-20', meal: true, stay: false }],
   dayPasses: [{ day: 'sat', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 9820099887' }],
   coupon: '', updates: true,
   /* the browser's own totals are ignored */
@@ -87,7 +87,9 @@ var R = early ? 25000 : 35000;
 await t('prices the order on the server, ignoring browser totals', async function () {
   var r = await call(createOrder, order);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  var want = 2 * R + 3 * 4200 + 2 * 35000 + 300;
+  var want = 2 * R + 3 * 4200 + 300;   /* no founder beds: the order has a child */
+  var bed = await call(createOrder, Object.assign({}, order, { residents: [order.residents[0], Object.assign({}, order.residents[1], { stay: true })] }));
+  assert.equal(bed.status, 422); assert.match(bed.body.message, /Founder beds aren't available for orders with anyone under 18/);
   assert.equal(r.body.total, want);
   assert.equal(made[0].amount, want * 100);
   assert.match(r.body.ref, /^MBC-[A-Z2-9]{5}$/);
@@ -109,7 +111,7 @@ await t('a real signature marks it paid and returns the summary', async function
   assert.equal(r.body.summary.test, true);
   assert.equal('dob' in r.body.summary.residents[0], false);
   var sold = await soldNow();
-  assert.equal(sold.beds, 2); assert.equal(sold.exp[3], 1); assert.equal(sold.exp[0], 1); assert.equal(sold.exp[1], 1); assert.equal(sold.exp[2], 1); assert.equal(sold.residents, 2);
+  assert.equal(sold.beds, 0); assert.equal(sold.exp[3], 1); assert.equal(sold.exp[0], 1); assert.equal(sold.exp[1], 1); assert.equal(sold.exp[2], 1); assert.equal(sold.residents, 2);
 });
 
 await t('the paid order lands in Airtable: order, residents, child, day pass', async function () {
@@ -117,7 +119,7 @@ await t('the paid order lands in Airtable: order, residents, child, day pass', a
   assert.equal(o.length, 1); assert.equal(rs.length, 2); assert.equal(ch.length, 1); assert.equal(dp.length, 1);
   var f = o[0].fields;
   assert.equal(f.fldzJRCJLBX2WI4N0, 'Meera Iyer'); assert.equal(f.fldGshaBrhYxgJpZ2, 'Paid'); assert.equal(f.flddt6JAhLG0nw22d, 'Goa');
-  assert.equal(f.fldsU5LtPXEYZlezk, 2 * R + 3 * 4200 + 2 * 35000 + 300); assert.equal(f.fldRK4148mnkQ76yW, true);
+  assert.equal(f.fldsU5LtPXEYZlezk, 2 * R + 3 * 4200 + 300); assert.equal(f.fldRK4148mnkQ76yW, true);
   assert.equal(f.fldu244hIKH73l82c, 'pay_1'); assert.match(f.fldyhVLCtuZ8pwmJA, /Asha Rao, Dev Rao/);
   assert.deepEqual(rs[1].fields.fld0TYNCi3z9plL9L, ['recLIVE3']);   /* Morning residency: linked to Live residencies row No. 3 */
   assert.deepEqual(rs[1].fields.fldpCOrL2nbA5aUAa, ['recLIVE4']);   /* Afternoon residency: No. 4 */
@@ -131,7 +133,7 @@ await t('the webhook for the same payment changes nothing', async function () {
   var n = atCalls;
   var body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity: { id: 'pay_1', order_id: 'order_T1' } } } });
   var r = await call(hook, body, { 'x-razorpay-signature': sign('hook_secret', body) });
-  assert.equal(r.status, 200); assert.equal((await soldNow()).beds, 2);
+  assert.equal(r.status, 200); assert.equal((await soldNow()).beds, 0);
   assert.equal(atCalls, n);   /* already in Airtable, not written again */
 });
 
@@ -174,6 +176,24 @@ await t('rules: under-13 resident, child without an adult, shared email', async 
   assert.ok(r.body.errors.some(function (e) { return /adult resident/.test(e); }));
   var s = await call(createOrder, { buyer: buyer, residents: [], dayPasses: [{ day: 'sat', name: 'A One', email: 'same@example.com', phone: '+91 9844444441' }, { day: 'sun', name: 'B Two', email: 'same@example.com', phone: '+91 9844444442' }] });
   assert.equal(s.status, 422); assert.match(s.body.message, /more than one pass/);
+});
+
+await t('rules: 13–17 only with an adult, and only in Studio Experiments open to 13–17', async function () {
+  var { TICKETS } = await import('../lib/core.mjs');
+  await price({ buyer: buyer, residents: [] });   /* loads the residencies */
+  var teen = { name: 'Tara Rao', dob: '2010-06-01', email: 'tara@example.com', phone: '+91 9866666661', experiment: 1, experiment2: 2 };
+  var adult = { name: 'Asha Rao', dob: '1991-08-14', email: 'asha2@example.com', phone: '+91 9866666662', experiment: 1, experiment2: 2 };
+  var p = price({ buyer: buyer, residents: [teen] });
+  assert.ok(p.errors.some(function (e) { return /13–17 need an adult resident/.test(e); }), 'a 16-year-old alone is refused');
+  assert.ok(p.errors.some(function (e) { return /under 18.*morning Studio Experiment is for ages 18 and up/.test(e); }), 'not in an 18+ residency');
+  TICKETS.experiments[0].teens = true; TICKETS.experiments[1].teens = true;
+  try {
+    p = price({ buyer: buyer, residents: [teen, adult] });
+    assert.equal(p.errors, undefined, 'with an adult, in residencies open to 13–17: fine ' + p.errors);
+    assert.equal(p.residents[0].adult, false); assert.equal(p.residents[1].adult, true);
+  } finally { TICKETS.experiments[0].teens = false; TICKETS.experiments[1].teens = false; }
+  p = price({ buyer: buyer, residents: [adult] });
+  assert.equal(p.errors, undefined, 'an adult can join any residency');
 });
 
 await t('full Studio Experiments and beds are not oversold', async function () {
@@ -276,6 +296,31 @@ await t('tickets wait until Razorpay has actually collected the money', async fu
   pays.pay_W = { order_id: 'order_OTHER', status: 'captured' };
   assert.equal((await call(verify, sig(c.body.orderId, 'pay_W'))).status, 400);
   assert.equal(mem.has('paid/' + c.body.orderId), false);
+});
+await t('Razorpay convenience fee: the buyer may pay the fee on top of the total', async function () {
+  var { paysFor, feeOnTop } = await import('../lib/core.mjs');
+  assert.equal(paysFor({ amount: 250000, currency: 'INR' }, 2500), true);
+  assert.equal(paysFor({ amount: 255900, fee: 5900, currency: 'INR' }, 2500), true);
+  assert.equal(paysFor({ amount: 255900, fee: 5000, currency: 'INR' }, 2500), false);
+  assert.equal(paysFor({ amount: 255900, currency: 'INR' }, 2500), false);
+  assert.equal(paysFor({ amount: 250000, currency: 'USD' }, 2500), false);
+  assert.equal(feeOnTop({ amount: 255900 }, 2500), 59);
+  var sig = function (o, p) { return { razorpay_order_id: o, razorpay_payment_id: p, razorpay_signature: sign('test_secret', o + '|' + p) }; };
+  /* paid the total plus Razorpay's fee: tickets issued, the fee noted */
+  var a = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sat', name: 'Fee Pay', email: 'feepay@example.com', phone: '+91 9811122200' }] });
+  var want = Math.round(a.body.total * 100);
+  pays.pay_FEE = { order_id: a.body.orderId, status: 'captured', amount: want + 2360, fee: 2360, currency: 'INR' };
+  var v = await call(verify, sig(a.body.orderId, 'pay_FEE'));
+  assert.equal(v.status, 200, JSON.stringify(v.body));
+  var rec = JSON.parse(mem.get('paid/' + a.body.orderId));
+  assert.equal(rec.convenienceFee, 23.6);
+  assert.equal((rec.flags || []).some(function (f) { return /amount/i.test(f); }), false);
+  /* paid something that isn't the total, nor the total plus the fee: flagged for a check */
+  var b = await call(createOrder, { buyer: buyer, residents: [], children: [], dayPasses: [{ day: 'sat', name: 'Odd Pay', email: 'oddpay@example.com', phone: '+91 9811122211' }] });
+  pays.pay_ODD = { order_id: b.body.orderId, status: 'captured', amount: Math.round(b.body.total * 100) + 9999, fee: 2360, currency: 'INR' };
+  await call(verify, sig(b.body.orderId, 'pay_ODD'));
+  var rb = mem.get('paid/' + b.body.orderId);
+  assert.ok(!rb || (JSON.parse(rb).flags || []).length > 0, 'a wrong amount must not pass unflagged');
 });
 
 await t('if Razorpay is unreachable, the browser is told to try again', async function () {

@@ -1,6 +1,7 @@
 /* Runs by itself every 10 minutes (a Netlify scheduled function; it has no web address).
-   Gives free passes, with meals, to the hosts, speakers, volunteers and award nominees the
-   team has selected in Airtable, and stops them when they're unselected. How: rolepasses.mjs.
+   Gives free passes to the hosts and co-hosts, speakers, volunteers and award nominees the
+   team has selected in Airtable, and to the guests an admin added on the team page (Free
+   passes), and stops them when they're unselected. How: rolepasses.mjs.
    Netlify stops a scheduled function after 30 seconds; whatever's left is done 10 minutes later. */
 import { configured } from '../lib/airtable.mjs';
 import { secret } from '../lib/passes.mjs';

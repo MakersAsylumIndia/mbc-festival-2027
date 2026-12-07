@@ -23,13 +23,27 @@
     /* The forms (Studio Experiment proposals, studio offers, nominations, speakers, volunteers,
        partners) and their closing dates are in forms-config.js. */
     resident: { label: 'Resident pass', early: 25000, full: 35000, max: 10,
-      /* ages are worked out on the first day. Residents must be 13+; under-13s come free as children */
+      /* ages are worked out on the first day. Residents are 18+. Residents aged 13–17 need an adult
+         resident (18+) in the same order, and can only join Studio Experiments ticked "Open to 13–17"
+         in Airtable (Live residencies). Under-13s come free as children. */
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },
       text: 'All 7 days, 18–24 Jan. Five days in two Studio Experiments (one every morning, one every afternoon), then The Festival. Add a meal pass or a founder bed for each person in step 2.' },
     children: { max: 6 },
     /* a Maker Market stall at The Festival (23-24 Jan), per day. Paid only once the team approves
        the stall (the form is market.html; the pay page is stall.html). */
     stall: { perDay: 1500 },
+    /* Razorpay's payment fee. false: it comes out of what we receive (prices are all the buyer pays).
+       true: Razorpay's "Convenience Fee" model is switched on for our account (only Razorpay Support
+       can do that), so Razorpay adds its fee at checkout, on top of the price. Set this to true once
+       they have: it only changes the wording on the tickets, stall and terms pages. The payment
+       checks accept either way. Prices still include GST. */
+    convenienceFee: false,
+    /* How a Resident pass is shared, in %: each of the resident's two Studio Experiment hosts
+       (morning and afternoon) gets eachHost, then community events and Maker's Asylum (managing
+       and marketing the festival). Must add up to 100. Shown to hosts on the apply form. Worked
+       out on the pass price after any discount, less the GST inside it (gst, in %); add-ons
+       aren't shared. A host's share covers their venue fee and materials. */
+    revenueShare: { eachHost: 30, community: 20, makersAsylum: 20, gst: 18 },
     /* the last day for a refund (less Razorpay's fee), as in refunds.html; after it, no refunds */
     refundsUntil: '2026-12-21',
     festival: [
@@ -42,13 +56,13 @@
     festivalText: 'Maker Market, showcases, workshops, music and the Maker Awards, plus a free LED badge kit. Also sold at the gate.',
     addons: [
       { id: 'meal', label: 'Meal pass', price: 4200, per: 'Breakfast + lunch, all 7 days' },
-      { id: 'stay', label: 'Founder bed', price: 35000, per: 'Stay with the founders, 7 nights', bedsLeft: 20 }   /* 20 beds in total */
+      { id: 'stay', label: 'Founder bed', price: 35000, per: 'Stay with the founders, 7 nights', bedsLeft: 20 }   /* 20 beds in total. Not for orders with anyone under 18 (a child, or a resident aged 13–17): they arrange their own stay */
     ],
     /* Studio Experiments: only the STARTING list. The real one comes from the Airtable table
        "Live residencies" (netlify/lib/catalog.mjs) and replaces this a few minutes after the
        site goes live: change residencies in Airtable, not here. Position = the row's No.
-       slot: 'am' (Morning, 10 AM to 1 PM) or 'pm' (Afternoon, 2:30 to 5:30 PM), every day
-       Mon 18 to Fri 22 Jan. Each resident picks one of each: two residencies of 15 hours each.
+       slot: 'am' (Morning, 9 AM to 1 PM) or 'pm' (Afternoon, 2:30 to 6:30 PM), every day
+       Mon 18 to Fri 22 Jan. Each resident picks one of each: two residencies of 20 hours each (4 hours a day).
        Every studio hosts one morning and one afternoon Studio Experiment with the same seats,
        so the morning seats and the afternoon seats are equal (here 32 + 32): Resident passes stop
        selling when the smaller slot is full, and the admins get an email when they differ. */
@@ -74,12 +88,12 @@
     checkpoints: [
       { id: 'bedin',     label: 'Founder bed check-in',  short: 'BED|IN',      bed: true, once: true, at: ['00:00', '24:00'], autoDays: ['2027-01-17'],
         days: ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25'] },
-      { id: 'breakfast', label: 'Breakfast',             short: 'BREAK-|FAST', meal: true, walkIn: 250, at: ['08:00', '09:30'] },
-      { id: 'am',        label: 'Morning activity',      short: 'MORN-|ING',   at: ['06:00', '08:00'] },
-      { id: 'studio',    label: 'Studio attendance',     short: 'STU-|DIO',    studio: true, at: ['09:30', '17:30'],
+      { id: 'breakfast', label: 'Breakfast',             short: 'BREAK-|FAST', meal: true, walkIn: 250, at: ['07:15', '08:45'] },
+      { id: 'am',        label: 'Morning activity',      short: 'MORN-|ING',   at: ['06:00', '07:15'] },
+      { id: 'studio',    label: 'Studio attendance',     short: 'STU-|DIO',    studio: true, at: ['08:45', '18:30'],
         days: ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22'] },
       { id: 'lunch',     label: 'Lunch',                 short: 'LUNCH',        meal: true, walkIn: 350, at: ['13:00', '14:30'] },
-      { id: 'pm',        label: 'Evening activity',      short: 'EVEN-|ING',   at: ['17:30', '24:00'] },
+      { id: 'pm',        label: 'Evening activity',      short: 'EVEN-|ING',   at: ['18:30', '24:00'] },
       { id: 'entry',     label: 'Festival entry',        short: 'FESTI-|VAL',  at: ['09:30', '18:00'],
         days: ['2027-01-23', '2027-01-24'] },
       { id: 'bedout',    label: 'Founder bed check-out', short: 'BED|OUT',     bed: true, once: true, at: ['00:00', '24:00'], autoDays: ['2027-01-25'],

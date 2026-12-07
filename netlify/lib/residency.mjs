@@ -12,7 +12,7 @@
 
    Store keys:
      nopick/<pass id>    a resident with a residency still to pick (for reminders) */
-import { TICKETS, overCaps, expName, expLive, expSlot, SLOT, SLOTS } from './core.mjs';
+import { TICKETS, overCaps, expName, expLive, expSlot, expTeens, SLOT, SLOTS } from './core.mjs';
 import { getJSON, setJSON, remove, listKeys, takeLock, dropLock, sold, queueAlert, recount, loadResidencies } from './store.mjs';
 import { configured, pushResidency } from './airtable.mjs';
 import { sendResidencyEmail } from './notify.mjs';
@@ -38,8 +38,8 @@ export function needsPick(p) { return !!p && p.kind === 'resident' && SLOTS.some
 /* seats left in each live Studio Experiment, for the pickers on My pass */
 export async function studios() {
   var s = await sold();
-  return TICKETS.experiments.map(function (e, i) { return { n: i + 1, label: expLabel(i + 1), slot: expSlot(i + 1), live: expLive(i + 1), left: Math.max(0, e.cap - ((s.exp || [])[i] || 0)) }; })
-    .filter(function (x) { return x.live; }).map(function (x) { return { n: x.n, label: x.label, slot: x.slot, left: x.left }; });
+  return TICKETS.experiments.map(function (e, i) { return { n: i + 1, label: expLabel(i + 1), slot: expSlot(i + 1), live: expLive(i + 1), teens: expTeens(i + 1), left: Math.max(0, e.cap - ((s.exp || [])[i] || 0)) }; })
+    .filter(function (x) { return x.live; }).map(function (x) { return { n: x.n, label: x.label, slot: x.slot, teens: x.teens, left: x.left }; });
 }
 
 /* Set one of a resident's residencies: residency n goes into its own slot. by: 'resident' (a
@@ -56,6 +56,7 @@ export async function setResidency(passId, n, by, who) {
   var S = SLOT[slot], word = S.label.toLowerCase();
   if (by === 'resident') {
     if (!expLive(n)) return { ok: false, status: 409, message: label + ' isn\'t open any more. Pick another.' };
+    if (p.adult === false && !expTeens(n)) return { ok: false, status: 409, message: label + ' is for ages 18 and up. Pick one open to ages 13–17.' };
     if (p[S.r]) return { ok: false, status: 409, message: 'Your ' + word + ' residency is already locked in: ' + p[S.r] + '. To change it, write to the team.' };
     if (!pickOpen()) return { ok: false, status: 409, message: 'Picking closed on ' + TICKETS.residency.pickBy + '. The team will assign your residencies and email you.' };
   }

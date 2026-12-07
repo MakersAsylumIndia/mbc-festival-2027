@@ -1,4 +1,5 @@
 /* Talks to Razorpay's Orders API. The keys come only from Netlify's environment settings. */
+import { paysFor } from './core.mjs';
 export function keys() {
   var id = process.env.RAZORPAY_KEY_ID, secret = process.env.RAZORPAY_KEY_SECRET;
   return id && secret ? { id: id, secret: secret, test: id.indexOf('rzp_test_') === 0 } : null;
@@ -29,11 +30,11 @@ export async function getPayment(k, paymentId) {
 
 /* Collect ("capture") a payment the bank approved. The Razorpay account isn't set to collect
    by itself, so the website does it, but only for one of our own orders and only for exactly
-   the amount the order was created for (anything else is left alone: Razorpay refunds an
+   the amount the order was created for (plus Razorpay's convenience fee, if the buyer paid it) (anything else is left alone: Razorpay refunds an
    uncollected payment by itself after a few days). Returns the payment as it is afterwards. */
 export async function collect(k, pay, pending) {
   if (!pay || pay.status !== 'authorized') return pay;
-  if (!pending || pending.orderId !== pay.order_id || Math.round(pending.total * 100) !== pay.amount || pay.currency !== 'INR') return pay;
+  if (!pending || pending.orderId !== pay.order_id || !paysFor(pay, pending.total)) return pay;
   var r = await fetch('https://api.razorpay.com/v1/payments/' + encodeURIComponent(pay.id) + '/capture', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + Buffer.from(k.id + ':' + k.secret).toString('base64') },

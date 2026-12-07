@@ -9,6 +9,7 @@
    webhook both report the same payment, nothing is written twice. Residents, children and
    day passes are matched on their Pass ID, which is never reused, so two tickets for the
    same email (say, a test one and a real one) never land on one row. */
+import crypto from 'node:crypto';
 import { TICKETS } from './core.mjs';
 import { secret, claimLink } from './passes.mjs';
 
@@ -31,12 +32,14 @@ var T = {
      link to these rows. Slot: Morning / Afternoon. */
   live:      { id: 'tbl3tzBzNBXfmwvGW', slot: 'fldWQtcs4WZrRgXW4', name: 'fldChltTYF2rkIUAy', n: 'flddc2bKUqAHGfVod', status: 'fldgnXlT7tFrqQpNo', theme: 'fldrBJYcQOBdwXNFQ', seats: 'fldsTU75laCPJ2uZ2',
                desc: 'fldlIKUgarYGGhHUZ', leads: 'fldYkPobxgFHZLqAH', photos: 'fldQVu2RWcwZnmCGN', alt: 'fldgtSQOOZBi9FC3K', venue: 'fldMVJr2Su99SRewo', km: 'fldSiaj2BpCAQZIE8',
-               prereq: 'fldXKq9N5p4GPQ2XH', bring: 'flda7NwJW1nrRQXAx', icon: 'flda20VeAhyNKTj8E', x: 'fldbBrjBDZauzUMNN', y: 'fld1HZZ0XmfAYgOfR', hostPhoto: 'fldpF3TNIlgKtgrIo',
+               teens: 'fldAEnCXL3YoFWQjn', prereq: 'fldXKq9N5p4GPQ2XH', bring: 'flda7NwJW1nrRQXAx', icon: 'flda20VeAhyNKTj8E', x: 'fldbBrjBDZauzUMNN', y: 'fld1HZZ0XmfAYgOfR', hostPhoto: 'fldpF3TNIlgKtgrIo',
                appHost: 'fldPeqj2FMSq2mPId', appHostPhoto: 'fldUXJEpLPcxfiDHC', appPhotos: 'fldrh5KSUNOkEcN6u',
                outcome: 'fldn1MpdbgeATi6oK', bio: 'fldPJXwrzg8FipOD7', links: 'fldLPD5UdFS0F3nnk',
                appOutcome: 'fldTxHFOxhEn7Zlfl', appBio: 'fldX6w2rV04il3qla', appLinks: 'fldkS9GaJKoqjg9lI', appAbout: 'fldFWI2s8RuqStSxT',
                /* the studio (a linked Space offers row): only these four are read; never its address or contact */
-               studioName: 'fldyY06e33Xr8H5Sg', studioDesc: 'fldFiojP101w5Vlqn', studioFac: 'fld5XJKynmdrYurCU', studioPhotos: 'fld9G3i3cDUIQOC7X' },
+               studioName: 'fldyY06e33Xr8H5Sg', studioDesc: 'fldFiojP101w5Vlqn', studioFac: 'fld5XJKynmdrYurCU', studioPhotos: 'fld9G3i3cDUIQOC7X',
+               /* from the application: its Co-hosts text (read only for names, links and lines: never shown whole) and Co-host photos */
+               coHosts: 'fldmzT4aUgcytQPzQ', coHostPhotos: 'fldXidMsWDEbUkSwt' },
   /* the speakers on the website (speakers.html); fields ending in "app" come from the linked Speaker application */
   speakers:  { id: 'tblpbw7fcmfxcXZCU', name: 'fldp3Ww3FWF3y3Gcb', n: 'fld59yD9klMSUztJr', status: 'flddx2xVxWmjEJPuz', order: 'fldcPYC2T52iCtmZS', role: 'fldVp7bxJ3fyLBIK3', org: 'fld39vLBMnF6o3NnF',
                title: 'fld7UfOedRQnCSTro', talk: 'fldxDsSA6C7aouIxZ', bio: 'flddaXDstHdXGzVBu', photo: 'fldhFR5YMrVXin6BR', links: 'fldsZ5r9mxJvjVXcu', day: 'fldpZL6ZOESat4ULQ', time: 'fldjsWIoTG0jjQq31',
@@ -44,7 +47,7 @@ var T = {
   /* Studio Experiment proposals from apply.html, for the team to review */
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
-               fixed: 'fldeTbH0EBonF2PXY', perHead: 'fld9YvqdxPJowZIic', seats: 'fldKEm7JFvcl4gztO', outcome: 'fldgqTZrp7mEC5zuG', slotPref: 'fldiqzpzRlpcR3CIU', workPhotos: 'fldDdqTlbiwpbFITx',
+               fixed: 'fldeTbH0EBonF2PXY', perHead: 'fld9YvqdxPJowZIic', seats: 'fldKEm7JFvcl4gztO', outcome: 'fldgqTZrp7mEC5zuG', slotPref: 'fldiqzpzRlpcR3CIU', minAge: 'fldg10YFrFW3cmYjC', workPhotos: 'fldDdqTlbiwpbFITx',
                space: 'fldPcmZE5QL55ZKYx', spaceWhere: 'fldNMYjbu6GJRIlmI', spaceAbout: 'fldSI5mM8uoUFES2w', at: 'flduCFrAlRoTmanRs', appId: 'fldjNtkXZpr4ZLBST', photos: 'fld0v9ua1CVZUrYV2' },
   /* studios offered from host.html, or with a residency proposal (apply.html), for the team to review */
   spaces:    { id: 'tblG1ToKrkIqtA06a', name: 'fld47hqB7atsM52th', status: 'fldT89QSECRpdj6WR', offerId: 'fldigw5lruQ7IPKff', at: 'fldO1N4ueBeqJAHm5', address: 'fld2Nt0y1n1czgUoi',
@@ -178,12 +181,29 @@ export async function pushCheckin(pass, day, point, use) {
 var A = T.apps, S = T.spaces;
 export var FORM_TABLES = {
   apply: { id: A.id, ref: A.appId, status: A.status, at: A.at, expected: A.photos, edited: 'fldryPtD3xdfX2lvN',
-    photos: { host: A.hostPhoto, work: A.workPhotos },
+    photos: { host: A.hostPhoto, work: A.workPhotos, cohost: 'fldtfqKuGbK3EQaK8' },
     values: { ranBefore: { 'Yes': true, 'No, it’s new': false }, space: { 'No, I need one': 'No', 'Not sure yet': 'Not sure' },
-      slotPref: { 'Mornings (10 AM–1 PM)': 'Mornings', 'Afternoons (2:30–5:30 PM)': 'Afternoons', 'Either works': 'Either works' } },
+      slotPref: { 'Mornings (9 AM–1 PM)': 'Mornings', 'Afternoons (2:30–6:30 PM)': 'Afternoons', 'Either works': 'Either works' } },
     cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore, slotPref: A.slotPref,
       before: A.before, fixed: A.fixed, perHead: A.perHead, seats: A.seats, outcome: A.outcome, space: A.space, spaceNotes: A.spaceAbout },
-    also: { form: 'host', when: { k: 'space', in: ['Yes'] }, link: S.application, as: { contact: 'name' }, fixed: { role: 'Studio Experiment host' } } },
+    also: { form: 'host', when: { k: 'space', in: ['Yes'] }, link: S.application, as: { contact: 'name' }, fixed: { role: 'Studio Experiment host' } },
+    /* Co-hosts: one block each, a blank line between: "name · email · phone", then "Links: …" and
+       "About: …" when they gave them (coHostsOf reads it back). Co-host photos: file names
+       cohost-<picTag(email)>-<ref>. Skills needed: "skill — level", one per line.
+       Bring along: one item per line. Minimum age: 13+ if the host ticked "open to 13–17", else 18+.
+       (Co-hosts get a host pass each once the residency is Live: rolepasses.mjs.) */
+    derived: ['coHosts', 'skills', 'bring', 'minAge'],
+    derive: function (d, f) {
+      f.fldksj59IF0Hjlave = (d.coHosts || []).map(function (p) {
+        var l = [[p.name, p.email, p.phone].filter(Boolean).join(' · ')];
+        if ((p.links || []).length) l.push('Links: ' + p.links.join(' '));
+        if (p.bio) l.push('About: ' + String(p.bio).replace(/\s*\n+\s*/g, ' '));
+        return l.join('\n');
+      }).join('\n\n') || null;
+      f.fldK18FJ8PX1PztT6 = (d.skills || []).map(function (s) { return s.skill + ' — ' + s.level; }).join('\n') || null;
+      f.fldSBV8X6WDX3Epwc = (d.bring || []).join('\n') || null;
+      f[A.minAge] = (d.minAge || []).length ? '13+' : '18+';
+    } },
   host: { id: S.id, ref: S.offerId, status: S.status, at: S.at, expected: S.expected, edited: 'fldJBgjXkshuD3UEq',
     photos: { space: S.photos },
     cols: { spaceName: S.name, spaceDesc: S.desc, capacity: S.capacity, place: { lat: S.lat, lng: S.lng, link: S.mapLink, pin: S.pin }, address: S.address,
@@ -306,7 +326,7 @@ export async function uploadAppPhoto(recordId, kind, bytes, contentType, filenam
 function photos(v) {
   return (Array.isArray(v) ? v : []).filter(function (a) { return a && a.id && /^image\//.test(a.type || ''); }).map(function (a) {
     var th = a.thumbnails || {};
-    return { id: a.id, url: a.url, type: a.type, size: +a.size || 0, large: th.full ? th.full.url : th.large ? th.large.url : '' };
+    return { id: a.id, url: a.url, type: a.type, size: +a.size || 0, large: th.full ? th.full.url : th.large ? th.large.url : '', name: String(a.filename || '') };
   });
 }
 function text(v) { return v == null ? '' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? (v.name || '') : String(v); }
@@ -333,7 +353,7 @@ export async function liveResidencyRows() {
     var f = x.fields || {}, n = +f[L.n];
     if (!(n >= 1)) return;
     var slot = { Morning: 'am', Afternoon: 'pm' }[text(f[L.slot])] || '';
-    out.push({ rec: x.id, n: n, slot: slot, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0,
+    out.push({ rec: x.id, n: n, slot: slot, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0, teens: f[L.teens] === true,
       desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
       icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]),
       photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]),
@@ -341,7 +361,8 @@ export async function liveResidencyRows() {
       outcome: long(f[L.outcome]), bio: long(f[L.bio]), links: long(f[L.links]),
       appOutcome: long(f[L.appOutcome]), appBio: long(f[L.appBio]), appLinks: long(f[L.appLinks]).replace(/\n\n/g, '\n'), appAbout: long(f[L.appAbout]),
       studioName: list(f[L.studioName]).join(' + '), studioDesc: long(f[L.studioDesc]), studioFac: list(f[L.studioFac]).filter(function (v, i, a) { return a.indexOf(v) === i; }),
-      studioPhotos: photos(f[L.studioPhotos]), studios: links(f[LIVE_LINKS.studio]) });
+      studioPhotos: photos(f[L.studioPhotos]), studios: links(f[LIVE_LINKS.studio]), apps: links(f[LIVE_LINKS.app]),
+      coHosts: long(f[L.coHosts]), coHostPhotos: photos(f[L.coHostPhotos]) });
   });
   return out;
 }
@@ -384,7 +405,27 @@ export async function lineupRows() {
 var RP = { id: 'tblhmn2pxwDCpf51N', name: 'fldUXStnAYyc5eeSV', email: 'fldxDN814PVNymK1W', phone: 'fldUXNJUbhxgGscB0', role: 'fldFcDi4ktHJgSmba',
   status: 'fldyqbmrKw2R3gBsj', by: 'flduav8gERNtmwfHq', for: 'fldgzjgcF6nUcCL8p', talkDay: 'fldFG0awUVfa3QGsT', days: 'fldjRzxAMDVmvI4z9',
   pass: 'fldXENThgzHd9Vfsm', sent: 'fldvskgBKDFFtEn60', key: 'fldrReoFfaTQAisf7', exps: 'fldCtMDJyDvcRncp7' };
-export var ROLES = { host: 'Studio Experiment host', space: 'Space host', speaker: 'Speaker', volunteer: 'Volunteer', nominee: 'Award nominee' };
+export var ROLES = { host: 'Studio Experiment host', space: 'Space host', speaker: 'Speaker', volunteer: 'Volunteer', nominee: 'Award nominee', guest: 'Guest' };
+/* a short tag for an email (in co-host photo file names): the same email always gives the same tag */
+export function picTag(email) { return crypto.createHash('sha256').update(String(email || '').trim().toLowerCase()).digest('hex').slice(0, 8); }
+/* the proposal's Co-hosts text → [{ name, email, phone, links, bio }]. A line with an email starts a
+   co-host ("Name · email · phone"); "Links: …" and "About: …" lines belong to the one above.
+   Takes a lookup's list too. The team may edit the text by hand: one co-host per line also works. */
+var CO_HOSTS = 'fldksj59IF0Hjlave';
+export function coHostsOf(v) {
+  var out = [], cur = null, seen = {};
+  function isPhone(x) { return /^[+\d][\d\s()-]{6,}$/.test(x); }
+  (Array.isArray(v) ? v.map(String).join('\n\n') : String(v || '')).split(/\r?\n/).forEach(function (l) {
+    l = l.trim(); if (!l) return;
+    var m = /^links?\s*:\s*(.*)$/i.exec(l); if (m) { if (cur) cur.links = m[1].trim(); return; }
+    m = /^about\s*:\s*(.*)$/i.exec(l); if (m) { if (cur) cur.bio = m[1].trim(); return; }
+    var e = /[^\s@·,;<>|]+@[^\s@·,;<>|]+\.[^\s@·,;<>|]+/.exec(l); if (!e) { cur = null; return; }
+    var parts = l.split(/\s*[·|,;]\s*/).map(function (x) { return x.trim(); }).filter(Boolean), email = e[0].toLowerCase();
+    cur = { name: parts.filter(function (x) { return x.indexOf('@') < 0 && !isPhone(x); })[0] || '', email: email, phone: parts.filter(isPhone)[0] || '', links: '', bio: '' };
+    if (!seen[email]) { seen[email] = 1; out.push(cur); }
+  });
+  return out;
+}
 var LIVE_LINKS = { app: 'fld6ZMajA68vEyqtK', studio: 'fldx48ZCpdTEKuW9V' }, SPK_APP = 'fldUD4DsdGuks7JZW';
 var NOM_CONTACT = { own: 'fldcgN3NSIn3x5Dt3', name: 'fldAm54APMx5QNXIV', email: 'fldtgty16PSMRRiwU', phone: 'fldaKeBg5fg2qG6l4' };
 function byId(rows) { var o = {}; rows.forEach(function (x) { o[x.id] = x.fields || {}; }); return o; }
@@ -400,7 +441,10 @@ export async function rolePassData() {
     if (text(f[L.status]) !== 'Live') return;
     var what = text(f[L.name]).trim();
     links(f[LIVE_LINKS.app]).forEach(function (r) { var a = apps[r]; if (!a) return;
-      people.push({ key: 'host/' + x.id + '/' + r, role: ROLES.host, name: text(a[A.name]).trim(), email: text(a[A.email]).trim(), phone: text(a[A.phone]), for: what, exps: [x.id] }); });
+      people.push({ key: 'host/' + x.id + '/' + r, role: ROLES.host, name: text(a[A.name]).trim(), email: text(a[A.email]).trim(), phone: text(a[A.phone]), for: what, exps: [x.id] });
+      /* the co-hosts named on the proposal: a host pass each, like the person who sent it */
+      coHostsOf(a[CO_HOSTS]).forEach(function (c) {
+        people.push({ key: 'cohost/' + x.id + '/' + r + '/' + c.email, role: ROLES.host, name: c.name, email: c.email, phone: c.phone, for: what, exps: [x.id] }); }); });
     links(f[LIVE_LINKS.studio]).forEach(function (r) { var s = spaces[r]; if (!s || text(s[S.status]) === WITHDRAWN) return;
       people.push({ key: 'space/' + x.id + '/' + r, role: ROLES.space, name: text(s[S.contact]).trim(), email: text(s[S.email]).trim(), phone: text(s[S.phone]),
         for: (text(s[S.name]).trim() ? text(s[S.name]).trim() + ', for ' : '') + what, exps: [x.id] }); });

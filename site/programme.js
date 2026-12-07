@@ -12,26 +12,26 @@
      slots[].where  the venue. Venues are still being confirmed, so only the team sees them
                     (VENUES_FOR below). Add 'resident' there once they're final.
    Sun 17 Jan (arrival, opening ceremony + welcome dinner) is only for residents and the team, never on the public page.
-   Mon–Fri every resident does two Studio Experiments: one every morning, one every afternoon (3 hours each, 15 in all). */
+   Mon–Fri every resident does two Studio Experiments: one every morning (9 AM–1 PM), one every afternoon (2:30–6:30 PM): 4 hours a day, 20 hours each. */
 (function (root) {
   var VENUES_FOR = ['team'];
 
   var FLOW = [
     { t: '06:30', what: 'Move', note: 'Hike, yoga or meditation', kind: 'move' },
-    { t: '08:30', what: 'Community breakfast', note: 'Shared tables, no assigned seats', kind: 'meal' },
-    { t: '10:00', what: 'Morning Studio Experiment', note: 'Your first Studio Experiment, 3 hours', kind: 'studio' },
+    { t: '07:30', what: 'Community breakfast', note: 'Shared tables, no assigned seats', kind: 'meal' },
+    { t: '09:00', what: 'Morning Studio Experiment', note: 'Your first Studio Experiment, 4 hours', kind: 'studio' },
     { t: '13:00', what: 'Community lunch', note: 'Three-minute show-and-tell per studio', kind: 'meal' },
-    { t: '14:30', what: 'Afternoon Studio Experiment', note: 'Your second Studio Experiment, 3 hours', kind: 'studio' },
-    { t: '17:30', what: 'Free time', note: 'Wander, rest, or keep building', kind: 'move' },
-    { t: '18:00', what: 'Evening social', note: 'One shared plan, every studio invited', kind: 'social' },
+    { t: '14:30', what: 'Afternoon Studio Experiment', note: 'Your second Studio Experiment, 4 hours', kind: 'studio' },
+    { t: '18:30', what: 'Free time', note: 'Wander, rest, or keep building', kind: 'move' },
+    { t: '19:00', what: 'Evening social', note: 'One shared plan, every studio invited', kind: 'social' },
     { t: '20:00', what: 'Dinner', note: 'Community dinner or a free night', kind: 'meal' }
   ];
   var FLOW_END = '22:00';
 
   var ALL = ['public', 'resident', 'day', 'team'], RES = ['public', 'resident', 'team'];
   function studios(am, pm) {
-    return [{ t: '10:00', end: '13:00', what: 'Morning Studio Experiment', note: am, kind: 'studio' },
-            { t: '14:30', end: '17:30', what: 'Afternoon Studio Experiment', note: pm, kind: 'studio' }];
+    return [{ t: '09:00', end: '13:00', what: 'Morning Studio Experiment', note: am, kind: 'studio' },
+            { t: '14:30', end: '18:30', what: 'Afternoon Studio Experiment', note: pm, kind: 'studio' }];
   }
   var DAYS = [
     { date: '2027-01-17', title: 'Arrivals + opening ceremony', icon: 'home', tag: 'pre', for: ['resident', 'team'], slots: [
@@ -43,13 +43,13 @@
     { date: '2027-01-19', title: 'Studio Experiments · day 2', icon: 'wrench', tag: 'res', for: RES, slots: [
       { t: '06:30', what: 'Yoga', note: 'Gentle flow', where: 'Nirav\'s', kind: 'move' }].concat(
       studios('First builds', 'First builds'), [
-      { t: '17:30', what: 'Pickle social', note: 'Mixed-studio doubles', where: 'Solene', kind: 'social' }]) },
+      { t: '19:00', what: 'Pickle social', note: 'Mixed-studio doubles', where: 'Solene', kind: 'social' }]) },
     { date: '2027-01-20', title: 'Studio Experiments · day 3', icon: 'chip', tag: 'res', for: RES, slots: [
       { t: '06:30', what: 'Meditation', note: 'Midweek reset', where: 'Mabel House', kind: 'move' }].concat(
       studios('Build, test, break, repeat', 'Build, test, break, repeat'), [
       { t: '19:30', what: 'Community dinner', note: 'Dinner roulette seating', where: 'Mhambrey', kind: 'meal' }]) },
     { date: '2027-01-21', title: 'Studio Experiments · day 4', icon: 'gear', tag: 'res', for: RES, slots: [
-      { t: '07:00', what: 'Neighbourhood walk', note: 'Walk the neighbourhood', where: 'Teen Manus', kind: 'move' }].concat(
+      { t: '06:30', what: 'Neighbourhood walk', note: 'Walk the neighbourhood', where: 'Teen Manus', kind: 'move' }].concat(
       studios('Build toward demo day', 'Build toward demo day'), [
       { t: '19:00', what: 'Pub quiz', note: 'Teams of one resident per studio', where: 'Olaulim Backyard', kind: 'social' }]) },
     { date: '2027-01-22', title: 'Studio Experiments · day 5', icon: 'bulb', tag: 'res', for: RES, slots: [
@@ -69,7 +69,7 @@
   ];
   /* meals on the days residents have them (the daily rhythm): shown to residents and the team */
   var MEALS = [
-    { t: '08:30', what: 'Community breakfast', note: 'Shared tables, no assigned seats', kind: 'meal', meal: true },
+    { t: '07:30', what: 'Community breakfast', note: 'Shared tables, no assigned seats', kind: 'meal', meal: true },
     { t: '13:00', what: 'Community lunch', note: 'Three-minute show-and-tell per studio', kind: 'meal', meal: true }
   ];
   var MEAL_DAYS = ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24'];

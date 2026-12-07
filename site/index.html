@@ -737,7 +737,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ STUDIO EXPERIMENTS ============ -->
 <section class="sec" id="experiments">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 04 · STUDIO EXPERIMENTS</span><h2 class="u">Pick two Studio Experiments.<br>Build for five days.</h2></div><p>At least ten, run by makers in five studios around Moira. Each runs either in the mornings or in the afternoons, 3 hours a day, 15 hours in all. A resident pass gets you one of each.</p></div>
+    <div class="sh rv"><div><span class="kick">// 04 · STUDIO EXPERIMENTS</span><h2 class="u">Pick two Studio Experiments.<br>Build for five days.</h2></div><p>At least ten, run by makers in five studios around Moira. Each runs either in the mornings (9 AM–1 PM) or in the afternoons (2:30–6:30 PM), 4 hours a day, 20 hours in all. A resident pass gets you one of each.</p></div>
     <div class="res" id="res"></div>
     <div class="cta-row rv"><a class="btn y" href="experiments.html">SEE EVERY STUDIO EXPERIMENT <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="apply.html">PROPOSE ONE</a><a class="btn" href="host.html">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
 
@@ -867,7 +867,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <section class="sec alt" style="padding:64px 0">
   <div class="wrap">
     <span class="kick">// PARTNERS</span>
-    <div class="parts rv" style="margin-top:18px"><div class="pt">GOA INSTITUTE OF MANAGEMENT</div><div class="pt">[ COMMUNITY PARTNER ]</div><div class="pt">[ COMMUNITY PARTNER ]</div><div class="pt">[ F&amp;B ]</div><div class="pt">[ PRIZE PARTNER ]</div><div class="pt">[ VENUE ]</div></div>
+    <div class="parts rv" style="margin-top:18px"><div class="pt">[ SPONSOR ]</div><div class="pt">[ COMMUNITY PARTNER ]</div><div class="pt">[ COMMUNITY PARTNER ]</div><div class="pt">[ F&amp;B ]</div><div class="pt">[ PRIZE PARTNER ]</div><div class="pt">[ VENUE ]</div></div>
   </div>
 </section>
 </main>
@@ -943,7 +943,7 @@ var CONTENT = {
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None. Beginners welcome.', bring: ['Laptop (if you have one)', 'Closed shoes', 'A notebook'] },
     { name: 'Experiment 02', theme: 'Textiles + soft circuits', host: 'HOST · VENUE', km: '~1 km', icon: 'needle', image: '', imageAlt: '', taken: 0, cap: 12, x: 470, slot: 'pm', y: 95,
       desc: 'Placeholder. Stitching, weaving and conductive thread: make fabric that senses and responds.',
-      leads: [{ name: 'Lead name', role: 'Discipline · studio' }, { name: 'Co-lead name', role: 'Discipline' }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'] },
+      leads: [{ name: 'Lead name', role: 'Discipline · studio' }, { name: 'Co-lead name', role: 'Co-host' }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'] },
     { name: 'Experiment 03', theme: 'Clay + fire', host: 'HOST · VENUE', km: '~1.5 km', icon: 'pot', image: '', imageAlt: '', taken: 0, cap: 8, x: 120, slot: 'am', y: 260,
       desc: 'Placeholder. Local clay, hand building and a wood-fired kiln at the end of the week.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None.', bring: ['Clothes that can get muddy', 'Apron'] },
@@ -967,10 +967,10 @@ var CONTENT = {
   ],
   // Studio Experiment hosts: the leads of the live Studio Experiments replace these as soon as they load.
   hosts: [
-    { name: 'Host', role: 'TBA', bio: 'Being confirmed. Hosts are announced here as their Studio Experiments go live.' },
-    { name: 'Host', role: 'TBA', bio: 'Being confirmed. Hosts are announced here as their Studio Experiments go live.' },
-    { name: 'Host', role: 'TBA', bio: 'Being confirmed. Hosts are announced here as their Studio Experiments go live.' },
-    { name: 'Host', role: 'TBA', bio: 'Being confirmed. Hosts are announced here as their Studio Experiments go live.' }
+    { name: 'Studio Experiment Host', role: 'TBA', bio: 'Being confirmed. Studio Experiment Hosts are announced here as their Studio Experiments go live.' },
+    { name: 'Studio Experiment Host', role: 'TBA', bio: 'Being confirmed. Studio Experiment Hosts are announced here as their Studio Experiments go live.' },
+    { name: 'Studio Experiment Host', role: 'TBA', bio: 'Being confirmed. Studio Experiment Hosts are announced here as their Studio Experiments go live.' },
+    { name: 'Studio Experiment Host', role: 'TBA', bio: 'Being confirmed. Studio Experiment Hosts are announced here as their Studio Experiments go live.' }
   ],
   speakers: [
     { name: 'Speaker', role: 'TBA', bio: 'Being confirmed. Speakers are announced here as they’re confirmed.' },
@@ -1072,7 +1072,7 @@ function resPic(src, w, alt, extra) {
 /* a card or a pin opens that Studio Experiment on its own page, where every one is a tap away */
 function openRes(i) { var r = CONTENT.residencies[i]; location.href = 'experiments.html#' + (r.n || i + 1); }
 /* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
-function resSlotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–5:30 PM' : r.slot === 'am' ? 'MORNINGS · 10 AM–1 PM' : ''; }
+function resSlotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
 function resSlot(r) { var t = resSlotText(r); return t ? '<span class="chip">' + ic('clock') + resEsc(t) + '</span>' : ''; }
 function drawResidencies() {
   var R = CONTENT.residencies;
@@ -1316,7 +1316,7 @@ MBC_RESIDENCIES(function (d) {
   d.list.forEach(function (r) {
     (r.leads || []).forEach(function (l, k) {
       if (!l.name || /^(co-)?lead name$|^sample /i.test(l.name)) return;
-      hosts.push({ n: r.n, name: l.name, role: l.role || '', photo: l.photo || '', slot: r.slot, what: [r.name, r.theme].filter(Boolean).join(' · '), bio: k === 0 ? r.bio || '' : '' });
+      hosts.push({ n: r.n, name: l.name, role: l.role || '', photo: l.photo || '', slot: r.slot, what: [r.name, r.theme].filter(Boolean).join(' · '), bio: k === 0 ? r.bio || '' : l.bio || '' });
     });
   });
   if (hosts.length) drawHosts(hosts);

@@ -1,29 +1,34 @@
-/* Role passes: free passes, with meals, for the people the team selects.
+/* Role passes: free passes for the people the team selects. Only volunteers get a meal pass
+   with theirs; everyone else pays for meals at the counter, like a day-pass holder.
    Who (read from the tables the team already uses; airtable.mjs rolePassData):
-   - Studio Experiment host: the proposal linked to a Live residency (Application);
+   - Studio Experiment host: the proposal linked to a Live residency (Application), and each
+     co-host named on that proposal (its Co-hosts column);
    - Space host: the studio's contact (Space offers row linked as its Studio);
    - Speaker: the application linked to a Live row in Live speakers;
    - Award nominee: a nomination ticked "Show on website" (the nominator if it's their own
      project, otherwise the maker they named);
-   - Volunteer: Status "Confirmed".
+   - Volunteer: Status "Confirmed";
+   - Guest: a free pass an admin gave on the team page (freepass.mjs), with the days, meals and
+     founder bed the admin picked.
    Each one becomes a row in "Role passes" (Added by: Website, Key says where it came from).
-   The team adds rows by hand for anyone else (a co-host, an extra maker); those have no Key.
+   The team can also add rows by hand for anyone else (an extra maker); those have no Key.
    When the source stops being selected, the website sets the row to "Not selected"; when it's
    selected again, back to "Active". "Cancelled" is the team's, and the website never changes it.
    The website only writes name, email and phone when it adds a row, so the team can correct them.
 
-   Passes: one per email, with every Active role on it (one QR code). Days, meals included:
+   Passes: one per email, with every Active role on it (one QR code). Days:
    hosts, space hosts and volunteers the whole week; speakers their talk day and both Festival
-   days; award nominees both Festival days. The pass is emailed when it's made, and again when
+   days; award nominees both Festival days; guests the days the admin picked. The pass is emailed when it's made, and again when
    a role is added. A person with no Active row left: the pass stops working (void); it comes
    back if they're selected again. */
 import { TICKETS } from './core.mjs';
 import { getJSON, setJSON, listKeys } from './store.mjs';
 import { newPassId, addToPerson } from './passes.mjs';
 import { rolePassData, writeRolePassRows, ROLES } from './airtable.mjs';
+import { activeGrants } from './freepass.mjs';
 import { sendRolePassEmail, niceDays, mailReady } from './notify.mjs';
 
-var ORDER = [ROLES.host, ROLES.space, ROLES.speaker, ROLES.nominee, ROLES.volunteer];
+var ORDER = [ROLES.host, ROLES.space, ROLES.speaker, ROLES.nominee, ROLES.volunteer, ROLES.guest];
 var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* 'Wed 20 Jan' → '2027-01-20' (a festival day), or '' */
@@ -35,6 +40,7 @@ export function daysOf(row) {
   var both = TICKETS.festivalDays.both;
   if (row.role === ROLES.speaker) { var t = talkDate(row.talkDay); return uniq((t ? [t] : []).concat(both)).sort(); }
   if (row.role === ROLES.nominee) return both.slice();
+  if (row.role === ROLES.guest) return ((row.grant && row.grant.days) || []).slice().sort();   /* the days the admin picked (none: the free pass was stopped) */
   if (ORDER.indexOf(row.role) >= 0) return TICKETS.days.slice();
   return [];   /* no role picked yet */
 }
@@ -44,6 +50,13 @@ function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 export async function syncRolePasses(until) {
   until = until || function () { return true; };
   var d = await rolePassData(), now = new Date().toISOString(), done = { added: 0, changed: 0, passes: 0, emailed: 0, stopped: 0 };
+  /* free passes from the team page (admins): a Guest row each, with the grant's days, meals and bed */
+  var grantOf = {};
+  (await activeGrants()).forEach(function (g) {
+    var k = 'guest/' + g.email; grantOf[k] = g;
+    d.people.push({ key: k, role: ROLES.guest, name: g.name, email: g.email, phone: g.phone, for: g.note || 'Free pass' });
+  });
+  d.rows.forEach(function (r) { if (grantOf[r.key]) r.grant = grantOf[r.key]; });
   var rows = d.rows, byKey = {}, wanted = {}, creates = [], edits = {};
   function edit(r, k, v) { if (r[k] === v || (Array.isArray(v) && same(r[k], v))) return; r[k] = v; (edits[r.rec] = edits[r.rec] || { rec: r.rec })[k] = v; }
   rows.forEach(function (r) { if (r.key) byKey[r.key] = r; });
@@ -54,6 +67,7 @@ export async function syncRolePasses(until) {
     var r = byKey[p.key];
     if (!r) {
       var n = { key: p.key, role: p.role, status: 'Active', by: 'Website', name: p.name, email: p.email, phone: p.phone, for: p.for || '', talkDay: p.talkDay || '', exps: p.exps || [], pass: '', sent: '' };
+      if (grantOf[p.key]) n.grant = grantOf[p.key];
       n.days = niceDays(daysOf(n)); creates.push(n); return;
     }
     if (r.status === 'Not selected') edit(r, 'status', 'Active');
@@ -86,7 +100,8 @@ export async function syncRolePasses(until) {
     }
     var named = g.filter(function (r) { return r.name; })[0] || g[0], phoned = g.filter(function (r) { return r.phone; })[0];
     var next = Object.assign({}, p, {
-      email: email, name: named.name || email, phone: phoned ? phoned.phone : '', meal: true, stay: false,
+      email: email, name: named.name || email, phone: phoned ? phoned.phone : '', meal: g.some(function (r) { return r.role === ROLES.volunteer || (r.grant && r.grant.meal); }),
+      stay: g.some(function (r) { return !!(r.grant && r.grant.stay); }),
       roles: ORDER.filter(function (x) { return g.some(function (r) { return r.role === x; }); }),
       days: uniq([].concat.apply([], g.map(daysOf))).sort(),
       exps: uniq([].concat.apply([], g.map(function (r) { return (r.exps || []).map(function (x) { return d.nOf[x]; }).filter(Boolean); }))).sort(function (a, b) { return a - b; })

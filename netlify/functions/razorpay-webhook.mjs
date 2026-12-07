@@ -44,7 +44,7 @@ async function handle(req, info) {
     var st = await finishStall(orderId, pay ? pay.id : '', 'webhook');
     return json(st.ok || st.failed ? 200 : 503, { ok: st.ok });
   }
-  var r = await finalize(orderId, pay ? pay.id : '', 'webhook', pay ? { amount: pay.amount, currency: pay.currency } : null);
+  var r = await finalize(orderId, pay ? pay.id : '', 'webhook', pay ? { amount: pay.amount, currency: pay.currency, fee: pay.fee } : null);
   /* 200 even if we don't know the order, so Razorpay doesn't keep retrying payments made elsewhere.
      But if it's ours and isn't finished (the browser is confirming it this moment, or Airtable
      didn't take it), answer 503: Razorpay retries for about a day, and each retry finishes it. */

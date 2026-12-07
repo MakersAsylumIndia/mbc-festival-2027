@@ -37,8 +37,8 @@ var AP = FT.apply, SP = FT.host;
 var ok = 0;
 async function t(name, f) { await f(); ok++; console.log('ok  ' + name); }
 async function call(body) { var r = await submit(new Request('http://x/.netlify/functions/submit-form?form=apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })); return { status: r.status, body: await r.json() }; }
-async function send(up, id, kind, bytes, sig) {
-  var q = '?id=' + id + '&exp=' + up.exp + '&sig=' + (sig || up.sig) + '&kind=' + kind;
+async function send(up, id, kind, bytes, sig, who) {
+  var q = '?id=' + id + '&exp=' + up.exp + '&sig=' + (sig || up.sig) + '&kind=' + kind + (who ? '&who=' + encodeURIComponent(who) : '');
   var r = await photo(new Request('http://x/.netlify/functions/apply-photo' + q, { method: 'POST', headers: { 'Content-Type': 'image/webp' }, body: bytes }));
   return { status: r.status, body: await r.json() };
 }
@@ -47,7 +47,7 @@ function jpeg(n) { var b = Buffer.alloc(n || 5000, 9); b[0] = 0xFF; b[1] = 0xD8;
 function good(over) {
   return Object.assign({ name: 'Anita Kulkarni', email: 'Anita@Example.com', phone: '+91 98765 43210', links: ['https://instagram.com/anita.makes', 'anita.example.in'],
     bio: 'Textile engineer and teacher, Pune.', title: 'Soft circuits on handloom', about: 'Five days weaving conductive thread into handloom cloth, then building small wearable circuits with it.',
-    ranBefore: 'Yes', slotPref: 'Afternoons (2:30–5:30 PM)', before: 'Twice in Pune, 2025.', fixed: '40,000', perHead: '3500', seats: '8', outcome: 'A working wearable piece each, and a shared sample book.',
+    ranBefore: 'Yes', slotPref: 'Afternoons (2:30–6:30 PM)', minAge: ['Yes, it’s safe for ages 13–17 too'], before: 'Twice in Pune, 2025.', fixed: '40,000', perHead: '3500', seats: '8', outcome: 'A working wearable piece each, and a shared sample book.',
     space: 'No, I need one', spaceNotes: 'ignored unless not sure',
     photos: { host: 1, work: 5 }, consent: true, website: '' }, over || {});
 }
@@ -67,12 +67,58 @@ await t('a complete proposal is saved to Residency applications as New, a copy i
   assert.equal(x.table, 'tblxCtDMU7mrKcwAq'); assert.equal(f[AP.ref], r.body.id);
   assert.equal(f[AP.status], 'New'); assert.equal(f[c.title], 'Soft circuits on handloom'); assert.equal(f[c.email], 'anita@example.com');
   assert.equal(f[c.fixed], 40000); assert.equal(f[c.perHead], 3500); assert.equal(f[c.seats], 8);
-  assert.equal(f[c.space], 'No'); assert.equal(f[c.ranBefore], true); assert.equal(f[c.slotPref], 'Afternoons'); assert.equal(f[c.before], 'Twice in Pune, 2025.'); assert.equal(f[AP.expected], 6);
+  assert.equal(f[c.space], 'No'); assert.equal(f[c.ranBefore], true); assert.equal(f[c.slotPref], 'Afternoons'); assert.equal(f.fldg10YFrFW3cmYjC, '13+', 'ticked: open to 13–17'); assert.equal(f[c.before], 'Twice in Pune, 2025.'); assert.equal(f[AP.expected], 6);
   assert.equal(f[c.spaceNotes], null);   /* only asked when not sure */
   assert.equal(f[c.links], 'https://instagram.com/anita.makes\nhttps://anita.example.in');
   assert.ok(mem.has('apply/' + r.body.id));
   assert.match(mails[mails.length - 1].subject, /proposal/); assert.equal(mails[mails.length - 1].to, 'anita@example.com');
   assert.match(mails[mails.length - 1].text, /Soft circuits on handloom/);
+});
+
+await t('co-hosts and pre-requisites: saved one per line; a skill needs a level; commas split the things to bring', async function () {
+  var r = await call(good({ email: 'co@example.com',
+    coHosts: [{ name: 'Ravi Menon', email: 'Ravi@Example.com', phone: '+91 98200 11111' }, { name: '', email: '', phone: '' }],
+    skills: [{ skill: 'Hand sewing', level: 'Beginner' }, { skill: 'Soldering', level: 'Intermediate' }, { skill: '', level: '' }],
+    bring: ['Laptop', 'safety glasses, scissors', 'Laptop'] }));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  var f = rowIn(AP.id).fields;
+  assert.equal(f.fldksj59IF0Hjlave, 'Ravi Menon · ravi@example.com · +91 98200 11111');
+  assert.equal(f.fldK18FJ8PX1PztT6, 'Hand sewing — Beginner\nSoldering — Intermediate');
+  assert.equal(f.fldSBV8X6WDX3Epwc, 'Laptop\nsafety glasses\nscissors');
+  /* none of them is required */
+  var n = await call(good({ email: 'solo@example.com' }));
+  assert.equal(n.status, 200); f = rowIn(AP.id).fields;
+  assert.equal(f.fldksj59IF0Hjlave, null); assert.equal(f.fldK18FJ8PX1PztT6, null); assert.equal(f.fldSBV8X6WDX3Epwc, null);
+  /* a skill without a level, or a co-host without an email, is sent back */
+  var bad = await call(good({ email: 'bad@example.com', skills: [{ skill: 'Welding', level: '' }], coHosts: [{ name: 'No Mail', email: '', phone: '+91 98200 22222' }] }));
+  assert.equal(bad.status, 422);
+  var all = JSON.stringify(bad.body);
+  assert.match(all, /choose a level for “Welding”/); assert.match(all, /Co-host 1: add a valid email/);
+});
+
+await t('co-hosts: only name, email and phone needed; links, lines and a photo when given; the photo tagged with their email', async function () {
+  var AT = await import('../lib/airtable.mjs'), S = await import('../lib/submissions.mjs');
+  var r = await call(good({ email: 'lead2@example.com', photos: { host: 1, work: 4, cohost: 1 },
+    coHosts: [{ name: 'Ravi Menon', email: 'ravi@example.com', phone: '+91 98200 11111', links: ['ravi.example.in'], bio: 'Electronics maker.\nGoa.' },
+      { name: 'Sara Dias', email: 'sara@example.com', phone: '+91 98200 33333' }] }));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  var f = rowIn(AP.id).fields, id = r.body.id;
+  assert.equal(f.fldksj59IF0Hjlave, 'Ravi Menon · ravi@example.com · +91 98200 11111\nLinks: https://ravi.example.in\nAbout: Electronics maker. Goa.\n\nSara Dias · sara@example.com · +91 98200 33333');
+  assert.deepEqual(AT.coHostsOf(f.fldksj59IF0Hjlave).map(function (c) { return [c.name, c.email, c.phone, c.links, c.bio]; }),
+    [['Ravi Menon', 'ravi@example.com', '+91 98200 11111', 'https://ravi.example.in', 'Electronics maker. Goa.'], ['Sara Dias', 'sara@example.com', '+91 98200 33333', '', '']]);
+  assert.deepEqual(AT.coHostsOf('A One · a@x.in · 9820011111\nB Two, b@x.in').map(function (c) { return c.name; }), ['A One', 'B Two'], 'the old one-per-line text');
+  /* the photo: only for a co-host on the proposal, filed under a tag of their email */
+  uploads.length = 0;
+  assert.equal((await send(r.body.upload, id, 'cohost', webp(), null, 'stranger@example.com')).status, 400);
+  assert.equal((await send(r.body.upload, id, 'cohost', webp(), null, 'ravi@example.com')).status, 200);
+  assert.equal((await send(r.body.upload, id, 'cohost', webp(), null, 'sara@example.com')).status, 409, 'one co-host photo was announced');
+  assert.equal(uploads[0].field, 'fldtfqKuGbK3EQaK8'); assert.equal(uploads[0].name, 'cohost-' + AT.picTag('ravi@example.com') + '-' + id.toLowerCase() + '.webp');
+  var a = JSON.parse(mem.get('apply/' + id));
+  assert.equal(a.data.coHosts[0].photo, true); assert.equal(a.data.coHosts[1].photo, false);
+  /* each co-host can log in and open it */
+  assert.equal(await S.hasSubs('ravi@example.com'), true); assert.equal(await S.hasSubs('sara@example.com'), true);
+  assert.equal((await S.ownSub('sara@example.com', id)).id, id); assert.equal(await S.ownSub('stranger@example.com', id), null);
+  var l = await S.listSubs('sara@example.com'); assert.equal(l[0].ref, id); assert.equal(l[0].cohost, true);
 });
 
 await t('a host with a space: the space also lands in Space offers, same reference, linked to the proposal', async function () {
@@ -103,7 +149,7 @@ await t('photos go into the right rows: host and workshop photos to the proposal
   assert.ok(uploads.slice(5).every(function (x) { return x.record === sp && x.field === SP.photos.space; }));
   assert.equal(uploads[0].field, AP.photos.host); assert.equal(uploads[1].field, AP.photos.work);
   assert.equal(uploads[0].type, 'image/webp'); assert.equal(uploads[2].type, 'image/jpeg');
-  assert.deepEqual(JSON.parse(mem.get('apply/' + id)).got, { host: 1, work: 4, space: 3 });
+  assert.deepEqual(JSON.parse(mem.get('apply/' + id)).got, { host: 1, cohost: 0, work: 4, space: 3 });
 });
 
 await t('photo uploads need this answer\'s signature, in time, and real image bytes under 4 MB', async function () {
@@ -145,7 +191,7 @@ await t('no workshop photos is fine; without a space the space answers and photo
   var x = rows[rows.length - 1], f = x.fields, c = AP.cols;
   assert.equal(x.table, AP.id);
   assert.equal(f[c.space], 'No'); assert.equal(f[c.ranBefore], false); assert.equal(f[c.before], null); assert.equal(f[AP.expected], 1);
-  assert.deepEqual(JSON.parse(mem.get('apply/' + r.body.id)).expect, { host: 1, work: 0, space: 0 });
+  assert.deepEqual(JSON.parse(mem.get('apply/' + r.body.id)).expect, { host: 1, cohost: 0, work: 0, space: 0 });
   var n = await call(good({ space: 'Not sure yet', spaceNotes: 'Maybe the old school hall in Moira.' }));
   assert.equal(n.status, 200);
   f = rows[rows.length - 1].fields;

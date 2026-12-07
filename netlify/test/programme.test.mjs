@@ -41,12 +41,12 @@ t('the team: every day from arrival to check-out, with venues; slots in time ord
   assert.equal(P.view('nobody').length, 0);
 });
 
-t('Mon–Fri all run the same rhythm: a morning and an afternoon Studio Experiment, 3 hours each (15 hours each over the week)', function () {
+t('Mon–Fri all run the same rhythm: a morning and an afternoon Studio Experiment, 4 hours each (20 hours each over the week)', function () {
   var week = P.view('public').filter(function (d) { return d.tag === 'res'; });
   assert.equal(week.length, 5);
   week.forEach(function (d) {
     var st = d.slots.filter(function (s) { return s.kind === 'studio'; });
-    assert.deepEqual(st.map(function (s) { return P.span(s) + ' ' + s.what; }), ['10 AM–1 PM Morning Studio Experiment', '2:30–5:30 PM Afternoon Studio Experiment'], d.date);
+    assert.deepEqual(st.map(function (s) { return P.span(s) + ' ' + s.what; }), ['9 AM–1 PM Morning Studio Experiment', '2:30–6:30 PM Afternoon Studio Experiment'], d.date);
   });
   assert.ok(!JSON.stringify(P.days).match(/swap|Kickoff/i));
 });

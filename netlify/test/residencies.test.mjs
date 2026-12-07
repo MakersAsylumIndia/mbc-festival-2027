@@ -118,6 +118,32 @@ await t('the Studio Experiments page gets everything from the host form: outcome
   assert.equal((await getList()).list[4].outcome, 'Edited by the team.');
 });
 
+await t('co-hosts from the proposal: a card each with their own photo, lines and links; never their email or phone', async function () {
+  var AT = await import('../lib/airtable.mjs'), tag = AT.picTag('ravi@example.com');
+  function coPic(id, name) { var a = att(id); a.filename = name; return a; }
+  Object.assign(rows[2].fields, {
+    fldPeqj2FMSq2mPId: ['Neha Lead'], fldUXJEpLPcxfiDHC: [att('attLEADHOST00001A')],
+    fldmzT4aUgcytQPzQ: ['Ravi Menon · ravi@example.com · +91 98200 11111\nLinks: ravi.example.in\nAbout: Builds sensors into clothes.\n\nSara Dias · sara@example.com · +91 98200 33333'],
+    fldXidMsWDEbUkSwt: [coPic('attCOHOSTRAVI0001', 'cohost-' + tag + '-app-0000000a.webp')]
+  });
+  await CAT.refreshResidencies();
+  var three = (await getList()).list.filter(function (e) { return e.n === 3; })[0];
+  assert.deepEqual(three.leads, [
+    { name: 'Neha Lead', role: 'Studio Experiment Host', photo: '/residency-photo/attLEADHOST00001A' },
+    { name: 'Ravi Menon', role: 'Co-host', photo: '/residency-photo/attCOHOSTRAVI0001', bio: 'Builds sensors into clothes.', links: ['https://ravi.example.in/'] },
+    { name: 'Sara Dias', role: 'Co-host' }]);
+  assert.ok(!/@|98200/.test(JSON.stringify(await getList())), 'no co-host email or phone on the website');
+  assert.equal((await getPhoto('attCOHOSTRAVI0001')).status, 200);
+  /* the team wrote the Leads: only those show, and a co-host among them gets their photo and lines */
+  rows[2].fields.fldYkPobxgFHZLqAH = 'Neha Lead — Textiles\nRavi Menon — Electronics';
+  await CAT.refreshResidencies();
+  three = (await getList()).list.filter(function (e) { return e.n === 3; })[0];
+  assert.deepEqual(three.leads.map(function (l) { return [l.name, l.role, l.photo || '', l.bio || '']; }),
+    [['Neha Lead', 'Textiles', '/residency-photo/attLEADHOST00001A', ''], ['Ravi Menon', 'Electronics', '/residency-photo/attCOHOSTRAVI0001', 'Builds sensors into clothes.']]);
+  ['fldPeqj2FMSq2mPId', 'fldUXJEpLPcxfiDHC', 'fldmzT4aUgcytQPzQ', 'fldXidMsWDEbUkSwt', 'fldYkPobxgFHZLqAH'].forEach(function (k) { delete rows[2].fields[k]; });
+  await CAT.refreshResidencies();
+});
+
 await t('two Studio Experiments per resident: one morning, one afternoon; a row with no Slot stays off the website', async function () {
   await CAT.refreshResidencies();
   var sold = await STORE.sold();

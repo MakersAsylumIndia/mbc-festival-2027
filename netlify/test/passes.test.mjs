@@ -62,7 +62,7 @@ var ok = 0, t = function (name, f) { return f().then(function () { ok++; console
 /* a paid order: buyer Meera, residents Asha (meal) + Dev, child Kabir, day pass Ravi (Saturday) */
 var c = await call(createOrder, { buyer: { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 9820011223', state: 'Goa' },
   residents: [{ name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 1, experiment2: 2, meal: true },
-              { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 3, experiment2: 4, stay: true }],
+              { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 3, experiment2: 4 }],
   children: [{ name: 'Kabir Rao', dob: '2017-05-20', meal: true }],
   dayPasses: [{ day: 'sat', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 9820099887' }], updates: true });
 await call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_1', razorpay_signature: crypto.createHmac('sha256', 'test_secret').update(c.body.orderId + '|pay_1').digest('hex') });
@@ -197,7 +197,12 @@ await t('a Saturday day pass doesn\'t work on Sunday or in the week', async func
 });
 
 await t('founder beds: check-in and check-out once each, 17–25 Jan, only for passes with a bed', async function () {
-  var crew = await login('crew@makersasylum.com'), dev = rec.residents[1].pass;
+  /* an adults-only order with a founder bed (an order with anyone under 18 can't have one) */
+  var b = await call(createOrder, { buyer: { name: 'Bina Shah', email: 'bina@example.com', phone: '+91 9820055501', state: 'Goa' },
+    residents: [{ name: 'Bina Shah', dob: '1985-03-03', email: 'bina@example.com', phone: '+91 9820055501', experiment: 3, experiment2: 4, stay: true }] });
+  assert.equal(b.status, 200, JSON.stringify(b.body));
+  await call(verify, { razorpay_order_id: b.body.orderId, razorpay_payment_id: 'pay_bed', razorpay_signature: crypto.createHmac('sha256', 'test_secret').update(b.body.orderId + '|pay_bed').digest('hex') });
+  var crew = await login('crew@makersasylum.com'), dev = JSON.parse(mem.get('paid/' + b.body.orderId)).residents[0].pass;
   assert.equal((await call(scan, { id: dev, code: dev, point: 'bedin', day: '2027-01-16' }, crew)).status, 422);   /* before the 17th */
   var s = await call(scan, { code: dev, point: 'bedin', day: '2027-01-17' }, crew);
   assert.equal(s.body.valid, true);
@@ -239,12 +244,12 @@ await t('The Festival only on 23–24 Jan; the scanner picks the checkpoint from
   assert.deepEqual(RULES.pointsOn('2027-01-17').map(function (c) { return c.id; }), ['bedin', 'bedout']);
   assert.equal(RULES.pointsOn('2027-01-23').some(function (c) { return c.id === 'studio'; }), false);
   var at = function (d, t) { var c = RULES.autoPoint(d, t); return c && c.id; };
-  assert.equal(at('2027-01-19', '06:40'), 'am'); assert.equal(at('2027-01-19', '08:15'), 'breakfast');
+  assert.equal(at('2027-01-19', '06:40'), 'am'); assert.equal(at('2027-01-19', '08:15'), 'breakfast'); assert.equal(at('2027-01-19', '08:50'), 'studio');
   assert.equal(at('2027-01-19', '11:00'), 'studio'); assert.equal(at('2027-01-19', '13:30'), 'lunch');
   assert.equal(at('2027-01-19', '16:00'), 'studio'); assert.equal(at('2027-01-19', '19:30'), 'pm');
   assert.equal(at('2027-01-23', '13:30'), 'entry');   /* on Festival days the gate wins */
   assert.equal(at('2027-01-23', '08:00'), 'breakfast'); assert.equal(at('2027-01-19', '03:00'), null);
-  assert.equal(at('2027-01-19', '17:45'), 'pm'); assert.equal(at('2027-01-23', '19:00'), 'pm');
+  assert.equal(at('2027-01-19', '17:45'), 'studio'); assert.equal(at('2027-01-19', '18:40'), 'pm'); assert.equal(at('2027-01-23', '19:00'), 'pm');
   assert.equal(at('2027-01-17', '15:00'), 'bedin'); assert.equal(at('2027-01-25', '10:00'), 'bedout'); assert.equal(at('2027-01-20', '02:00'), null);
   assert.deepEqual(RULES.allDays(), ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25']);
 });
@@ -275,9 +280,9 @@ await t('test mode: practice marks until 17 Jan or until an admin switches it of
   s = await call(scan, { code: asha, point: 'breakfast', day: '2027-01-20' }, crew); assert.equal(s.status, 422); assert.match(s.body.message, /today/);
   var b = await call(scan, { code: dev, point: 'bedin', day: '2027-01-19' }, crew);   /* a late arrival: beds any time */
   assert.equal(b.status, 200); assert.equal(b.body.used, null);
-  globalThis.__MBC_NOW = Date.parse('2027-01-19T09:40:00+05:30');   /* a few minutes after breakfast ends: still OK */
+  globalThis.__MBC_NOW = Date.parse('2027-01-19T08:55:00+05:30');   /* a few minutes after breakfast ends: still OK */
   assert.equal((await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
-  globalThis.__MBC_NOW = Date.parse('2027-01-19T09:50:00+05:30');
+  globalThis.__MBC_NOW = Date.parse('2027-01-19T09:05:00+05:30');
   assert.equal((await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 422);
   delete globalThis.__MBC_NOW;
 });

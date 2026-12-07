@@ -9,7 +9,7 @@
       this background job), the row turns Paid, the stall goes on The Festival page (a Live row
       in Festival line-up) and they get a receipt.
    An order waiting for payment is kept in Netlify Blobs as stallorder/<Razorpay order id>. */
-import { TICKETS, hmac, sameSig } from './core.mjs';
+import { TICKETS, hmac, sameSig, paysFor } from './core.mjs';
 import { getJSON, setJSON, listKeys, takeLock, dropLock, queueAlert } from './store.mjs';
 import { keys, getPayment, collect, orderPayments } from './razorpay.mjs';
 import { secret, siteUrl } from './passes.mjs';
@@ -47,7 +47,7 @@ export async function finishStall(orderId, paymentId, via) {
     if (pay.order_id !== orderId) return { ok: false, failed: 'not this order' };
     if (pay.status === 'authorized') pay = await collect(k, pay, { orderId: orderId, total: o.total });
     if (pay.status === 'authorized') return { ok: false, waiting: true };
-    if (pay.status !== 'captured' || pay.amount !== Math.round(o.total * 100) || pay.currency !== 'INR') return { ok: false, failed: pay.status };
+    if (pay.status !== 'captured' || !paysFor(pay, o.total)) return { ok: false, failed: pay.status };
 
     var s = await stallByRef(o.ref), at = new Date().toISOString();
     if (!s) {
