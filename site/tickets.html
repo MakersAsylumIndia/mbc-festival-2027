@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="Make Break Create 2027">
 <meta property="og:title" content="Get your pass · Make Break Create 2027">
 <meta property="og:description" content="Buy Resident passes and Festival day passes for Make Break Create 2027, 18–24 Jan, Moira, Goa.">
-<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
@@ -49,6 +49,10 @@ button,input,select{font:inherit;color:inherit}
 .w{position:relative;isolation:isolate;display:inline-block;color:var(--bar-ink);padding:.08em .22em}
 .w::before{content:"";position:absolute;inset:0;background:var(--bar);transform:skewX(-14deg);box-shadow:.09em .09em 0 var(--c);z-index:-1}
 .w.m{--c:var(--mk)}.w.b{--c:var(--br)}.w.c{--c:var(--cr)}
+/* the 5th edition: CREATE to the power 5 */
+.w .pow{position:absolute;left:100%;top:-.5em;margin-left:.3em;font-size:.55em;line-height:1;padding:.1em .3em;color:var(--bar);isolation:isolate}
+.w .pow::before{content:"";position:absolute;inset:0;background:var(--bar-ink);transform:skewX(-14deg);box-shadow:inset 0 0 0 .12em var(--bar),.14em .14em 0 var(--cr);z-index:-1}
+.w:has(> .pow){margin-right:1em}
 
 /* buttons, chips */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--sh);transition:transform .15s,box-shadow .15s;cursor:pointer;white-space:nowrap}
@@ -251,7 +255,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 <header class="top">
   <div class="wrap nav">
     <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
-    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
     <a class="back" href="index.html#tickets"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>BACK TO THE FESTIVAL</span></a>
     <button class="lg" type="button" data-login aria-label="Log in"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>LOG IN</span></button>
     <button class="ib" id="theme" aria-label="Switch between light and dark">
@@ -266,7 +270,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   <div class="wrap">
     <span class="kick">// TICKETS · 18–24 JAN 2027 · MOIRA, GOA</span>
     <h1 class="u">Get your pass</h1>
-    <p>Buy for yourself or a group, and bring your kids along. Pay once for everyone; each resident gets their own Studio Experiment.</p>
+    <p>Buy for yourself or a group, and bring your kids along. Pay once for everyone; each resident picks two Studio Experiments: one for the mornings, one for the afternoons.</p>
     <ol class="steps" aria-label="Steps"><li><b>01</b>PASSES</li><li><b>02</b>WHO'S COMING</li><li><b>03</b>PAY</li></ol>
   </div>
 </section>
@@ -300,7 +304,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
       </div>
       <div class="pane2">
         <h2 id="h2" class="u"><span class="n">2</span>Who's coming</h2>
-        <p class="sub">We send the whole order to the buyer. Every pass is in one person's name and can't be transferred. Residents also get their own email about their Studio Experiment.</p>      </div>
+        <p class="sub">We send the whole order to the buyer. Every pass is in one person's name and can't be transferred. Residents also get their own email about their Studio Experiments.</p>      </div>
       <div id="gNote" role="status"></div>
 
       <div id="tp2Res"><div id="people"></div><div id="kids"></div></div>
@@ -357,7 +361,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 <footer data-theme="dark">
   <div class="wrap">
     <div class="ft">
-      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
       <nav aria-label="Footer"><a href="index.html">FESTIVAL HOME</a><a href="terms.html">TERMS</a><a href="refunds.html">REFUNDS</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a></nav>
     </div>
     <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
@@ -402,11 +406,21 @@ var coupon = null;        /* {code, pct, label} once the server accepts a code *
 /* ---------- read ?pass=resident|day and ?exp=<residency number> from the link ---------- */
 var qs = new URLSearchParams(location.search);
 var preExp = parseInt(qs.get('exp'), 10);
+/* which picker the residency in the link goes in: its slot (Morning or Afternoon) */
+function preSlot() { var e = TICKETS.experiments[preExp - 1]; return (e && e.slot) || ''; }
 if (qs.get('pass') === 'resident' || preExp) Q.res = 1;
 if (qs.get('pass') === 'day') Q.both = 1;
 
 
 /* ---------- step 1: pass cards ---------- */
+/* Resident passes left: the seats of the smaller slot minus residents sold (from residencies.js; null until it loads) */
+var resLeft = null;
+function resMax() { return resLeft == null ? TICKETS.resident.max : Math.min(TICKETS.resident.max, resLeft); }
+function showResLeft() {
+  var el = $('#resLeft'); if (!el || resLeft == null) return;
+  el.hidden = resLeft > 10;
+  el.textContent = resLeft === 0 ? 'RESIDENT PASSES ARE SOLD OUT.' : 'ONLY ' + resLeft + ' RESIDENT PASS' + (resLeft === 1 ? '' : 'ES') + ' LEFT.';
+}
 function stepper(key, max, label) {
   return '<div class="qty" role="group" aria-label="' + esc(label) + '">' +
     '<button type="button" data-k="' + key + '" data-d="-1" aria-label="One less">−</button>' +
@@ -422,8 +436,8 @@ function renderPasses() {
     '<div class="opt" id="optRes" style="--c:var(--y)"><div class="opt-h"><div><span class="chip">RESIDENT PASS · ALL 7 DAYS</span><h3>' + R.label + '</h3></div>' +
     '<div class="pr">' + inr(resPrice) + (early ? '<s>' + inr(R.full) + '</s><small>EARLY BIRD · EACH</small>' : '<small>EACH</small>') + '</div></div>' +
     '<p class="ds">' + R.text + '</p>' +
-    '<div class="row"><div class="lb"><b>Residents</b><span>Pick a Studio Experiment for each in step 2' + (early ? ', or decide later (by ' + esc(fmtDay(TICKETS.residency.softBy)) + ')' : '') + '</span></div>' + stepper('res', R.max, 'Residents') + '</div>' +
-    '<div id="addons"></div></div></div>';
+    '<div class="row"><div class="lb"><b>Residents</b><span>Pick two Studio Experiments for each in step 2, one for the mornings and one for the afternoons' + (early ? ', or decide later (by ' + esc(fmtDay(TICKETS.residency.softBy)) + ')' : '') + '</span></div>' + stepper('res', R.max, 'Residents') + '</div>' +
+    '<p class="lock" id="resLeft" hidden></p><div id="addons"></div></div></div>';
 
   h += '<div role="tabpanel" id="tpDay" aria-labelledby="tabDay" hidden><div class="opt" id="optFest" style="--c:var(--pu)"><div class="opt-h"><div><span class="chip" style="--c:var(--pu)">FESTIVAL DAY PASS · SAT / SUN</span><h3>The Festival</h3></div>' +
     '<div class="pr">' + inr(TICKETS.festival[0].price) + '<small>PER DAY</small></div></div>' +
@@ -522,11 +536,15 @@ function fmtDay(d) { var p = d.split('-'); return +p[2] + ' ' + ['Jan', 'Feb', '
    early birds get "Decide later" first and already chosen. */
 var realExps = false;
 function laterFirst() { return early && !realExps; }
-function expOptions(sel) {
-  /* early bird: book now, pick the residency on My pass by 21 Dec */
+/* Every resident has two Studio Experiments: one every morning (slot 'am', 10 AM to 1 PM) and one
+   every afternoon ('pm', 2:30 to 5:30 PM), Mon to Fri. Each residency runs in one slot (its "Slot"
+   in Airtable), so each picker only lists that slot's residencies. */
+var SLOTS = { am: { f: 'exp', label: 'Mornings', time: '10 AM to 1 PM' }, pm: { f: 'exp2', label: 'Afternoons', time: '2:30 to 5:30 PM' } };
+function expOptions(sel, slot) {
+  /* early bird: book now, pick the residencies on My pass by 21 Dec */
   var later = early ? '<option value="later"' + (sel === 'later' ? ' selected' : '') + '>Decide later: pick on My pass by ' + esc(fmtDay(TICKETS.residency.softBy)) + '</option>' : '';
   return (laterFirst() ? later : '<option value="">Choose a Studio Experiment</option>' + later) + TICKETS.experiments.map(function (e, i) {
-    if (e.live === false) return '';   /* hidden in Airtable: not bookable */
+    if (e.live === false || e.slot !== slot) return '';   /* hidden in Airtable, or the other slot: not here */
     var full = e.taken >= e.cap, left = e.cap - e.taken;
     return '<option value="' + (i + 1) + '"' + (full ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
       esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
@@ -535,13 +553,43 @@ function expOptions(sel) {
 /* the live list from Airtable (residencies.js): redraw the pickers, keeping what's chosen */
 MBC_RESIDENCIES(function (d) {
   if (!d) return;
+  if (d.seats) {
+    resLeft = d.seats.left; showResLeft();
+    if (Q.res > resMax()) { Q.res = resMax(); refresh(true); } else syncSteppers();
+  }
   realExps = d.list.some(function (e) { return !/^\s*placeholder/i.test(e.desc || ''); });
   /* the real list arrived: anyone still on the automatic "Decide later" goes back to "Choose a Studio Experiment" */
-  if (realExps) people.forEach(function (p) { if (p.autoLater && p.exp === 'later') p.exp = ''; p.autoLater = false; });
-  $$('select[data-f=exp]').forEach(function (s, i) { s.innerHTML = expOptions(people[i] ? people[i].exp : s.value); });
+  if (realExps) people.forEach(function (p) {
+    if (p.autoLater && p.exp === 'later') p.exp = '';
+    if (p.autoLater2 && p.exp2 === 'later') p.exp2 = '';
+    p.autoLater = p.autoLater2 = false;
+  });
+  people.forEach(fixPicks);
+  ['am', 'pm'].forEach(function (slot) {
+    var f = SLOTS[slot].f;
+    $$('select[data-f=' + f + ']').forEach(function (s) { var i = +s.closest('[data-p]').getAttribute('data-p'); s.innerHTML = expOptions(people[i] ? people[i][f] : s.value, slot); });
+  });
 });
+/* A pick kept from before (a link, or the list changed since) that isn't a bookable residency of
+   this slot any more is cleared, so the form never holds a choice its picker doesn't show. */
+function slotOk(v, slot) {
+  if (v === '' || v == null) return true;
+  if (v === 'later') return early;
+  var e = TICKETS.experiments[+v - 1];
+  return !!e && e.live !== false && e.slot === slot;
+}
+function fixPicks(p) { ['am', 'pm'].forEach(function (slot) { var f = SLOTS[slot].f; if (!slotOk(p[f], slot)) p[f] = laterFirst() ? 'later' : ''; }); }   /* back to what the picker shows first */
+/* the two pickers on a resident's card */
+function expPickers(p) {
+  fixPicks(p);
+  return ['am', 'pm'].map(function (slot) {
+    var S = SLOTS[slot];
+    return '<label class="f">Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small><select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(p[S.f], slot) + '</select></label>';
+  }).join('');
+}
 function renderPeople() {
-  while (people.length < Q.res) people.push({ name: '', dob: '', email: '', cc: '+91 IN', phone: '', pin: '', city: '', district: '', state: '', place: '', country: '', abroad: false, exp: people.length === 0 && preExp ? preExp : laterFirst() ? 'later' : '', autoLater: !(people.length === 0 && preExp) && laterFirst(), meal: false, stay: false, me: false });
+  while (people.length < Q.res) people.push({ name: '', dob: '', email: '', cc: '+91 IN', phone: '', pin: '', city: '', district: '', state: '', place: '', country: '', abroad: false, exp: people.length === 0 && preExp && preSlot() === 'am' ? preExp : laterFirst() ? 'later' : '', autoLater: !(people.length === 0 && preExp && preSlot() === 'am') && laterFirst(),
+    exp2: people.length === 0 && preExp && preSlot() === 'pm' ? preExp : laterFirst() ? 'later' : '', autoLater2: !(people.length === 0 && preExp && preSlot() === 'pm') && laterFirst(), meal: false, stay: false, me: false });
   people.length = Q.res;
   if (!Q.res) children = [];
   countAddons();
@@ -565,7 +613,7 @@ function renderPeople() {
       '<label class="f">City<input class="in" data-f="city" data-v="city" data-city value="' + esc(p.city) + '" required></label>' +
       '<input type="hidden" data-f="district" data-district value="' + esc(p.district) + '"><input type="hidden" data-f="state" data-state value="' + esc(p.state) + '"><input type="hidden" data-f="place" data-place value="' + esc(p.place) + '">' +
       '<label class="me full"><input type="checkbox" data-f="abroad" data-abroad' + (p.abroad ? ' checked' : '') + '> LIVES OUTSIDE INDIA</label>' +
-      '<label class="f full">Studio Experiment<select class="in" data-f="exp" data-v="exp" required>' + expOptions(p.exp) + '</select></label>' +
+      expPickers(p) +
       addonBoxes(p) +
       '</div></div>';
   }).join('');
@@ -726,7 +774,7 @@ function syncSteppers() {
   $$('[data-o]').forEach(function (o) { o.textContent = Q[o.dataset.o]; });
   $$('.qty button').forEach(function (b) {
     var k = b.dataset.k, d = +b.dataset.d;
-    b.disabled = d < 0 ? Q[k] <= 0 : Q[k] >= +b.dataset.max;
+    b.disabled = d < 0 ? Q[k] <= 0 : Q[k] >= (k === 'res' ? resMax() : +b.dataset.max);
   });
 }
 function refresh(resChanged) {
@@ -918,6 +966,7 @@ $('#people').addEventListener('input', function (e) {
   if (f === 'meal' || f === 'stay') { p[f] = e.target.checked; renderSummary(); syncBeds(); return; }
   p[f] = e.target.value;
   if (f === 'exp') p.autoLater = false;   /* their own choice now */
+  if (f === 'exp2') p.autoLater2 = false;
   if (f === 'name') renderSummary();
   if (f === 'dob') checkKidAdult();
   if (+card.dataset.p === 0 && p.me && BUY[f]) { p.me = false; $('[data-f=me]', card).checked = false; }
@@ -992,7 +1041,7 @@ function orderData() {
   return {
     items: { resident: Q.res, children: Q.res ? children.length : 0, sat: Q.sat, sun: Q.sun, both: Q.both, meal: Q.meal, stay: Q.stay },
     buyer: { name: fd.get('buyer_name'), email: fd.get('buyer_email'), phone: fullPhone(fd.get('buyer_cc'), fd.get('buyer_phone')), pincode: fd.get('buyer_abroad') ? '' : fd.get('buyer_pin'), city: fd.get('buyer_city'), district: fd.get('buyer_abroad') ? '' : fd.get('buyer_district'), state: fd.get('buyer_abroad') ? '' : fd.get('buyer_state'), country: fd.get('buyer_abroad') ? fd.get('buyer_country') : 'India', org: fd.get('buyer_org') },
-    residents: people.map(function (p) { return { name: p.name, dob: p.dob, email: p.email, phone: fullPhone(p.cc, p.phone), pincode: p.abroad ? '' : p.pin, city: p.city, district: p.abroad ? '' : p.district, state: p.abroad ? '' : p.state, country: p.abroad ? p.country : 'India', experiment: p.exp === 'later' ? 'later' : +p.exp, meal: p.meal, stay: p.stay }; }),
+    residents: people.map(function (p) { return { name: p.name, dob: p.dob, email: p.email, phone: fullPhone(p.cc, p.phone), pincode: p.abroad ? '' : p.pin, city: p.city, district: p.abroad ? '' : p.district, state: p.abroad ? '' : p.state, country: p.abroad ? p.country : 'India', experiment: p.exp === 'later' ? 'later' : +p.exp, experiment2: p.exp2 === 'later' ? 'later' : +p.exp2, meal: p.meal, stay: p.stay }; }),
     children: (Q.res ? children : []).map(function (k) { return { name: k.name, dob: k.dob, meal: k.meal, stay: k.stay }; }),
     dayPasses: TICKETS.festival.reduce(function (a, f) { return a.concat(guests[f.id].map(function (g) { return { day: f.id, name: g.name, email: g.email, phone: fullPhone(g.cc, g.phone) }; })); }, []),
     coupon: coupon ? coupon.code : ($('#coupon').value.trim().toUpperCase() || null),

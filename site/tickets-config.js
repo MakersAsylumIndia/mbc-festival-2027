@@ -10,7 +10,7 @@
 (function (root) {
   var TICKETS = {
     earlyBirdEnds: '2026-12-15T23:59:59+05:30',
-    /* Early-bird residents may book now and pick their Studio Experiment (residency) later, on
+    /* Early-bird residents may book now and pick their two Studio Experiments (residencies) later, on
        My pass. The deadline is softBy; anyone who misses it gets a grace period until pickBy.
        Once picked it's locked; only the team can change it (in Airtable). After pickBy the
        team assigns one to anyone who still hasn't picked.
@@ -25,7 +25,7 @@
     resident: { label: 'Resident pass', early: 25000, full: 35000, max: 10,
       /* ages are worked out on the first day. Residents must be 13+; under-13s come free as children */
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },
-      text: 'All 7 days, 18–24 Jan. Five days in a Studio Experiment, then The Festival. Add a meal pass or a founder bed for each person in step 2.' },
+      text: 'All 7 days, 18–24 Jan. Five days in two Studio Experiments (one every morning, one every afternoon), then The Festival. Add a meal pass or a founder bed for each person in step 2.' },
     children: { max: 6 },
     /* a Maker Market stall at The Festival (23-24 Jan), per day. Paid only once the team approves
        the stall (the form is market.html; the pay page is stall.html). */
@@ -46,13 +46,20 @@
     ],
     /* Studio Experiments: only the STARTING list. The real one comes from the Airtable table
        "Live residencies" (netlify/lib/catalog.mjs) and replaces this a few minutes after the
-       site goes live: change residencies in Airtable, not here. Position = the row's No. */
+       site goes live: change residencies in Airtable, not here. Position = the row's No.
+       slot: 'am' (Morning, 10 AM to 1 PM) or 'pm' (Afternoon, 2:30 to 5:30 PM), every day
+       Mon 18 to Fri 22 Jan. Each resident picks one of each: two residencies of 15 hours each.
+       Every studio hosts one morning and one afternoon Studio Experiment with the same seats,
+       so the morning seats and the afternoon seats are equal (here 32 + 32): Resident passes stop
+       selling when the smaller slot is full, and the admins get an email when they differ. */
     experiments: [
-      { name: 'Experiment 01', theme: 'Electronics + light',      taken: 0, cap: 12 },
-      { name: 'Experiment 02', theme: 'Textiles + soft circuits', taken: 0, cap: 10 },
-      { name: 'Experiment 03', theme: 'Clay + fire',              taken: 0, cap: 8 },
-      { name: 'Experiment 04', theme: 'Kinetic machines',         taken: 0, cap: 15 },
-      { name: 'Experiment 05', theme: 'Repair + rebuild',         taken: 0, cap: 12 }
+      /* three studios, each with a morning and an afternoon Studio Experiment of the same size */
+      { name: 'Experiment 01', theme: 'Electronics + light',      taken: 0, cap: 12, slot: 'am' },
+      { name: 'Experiment 02', theme: 'Textiles + soft circuits', taken: 0, cap: 12, slot: 'pm' },
+      { name: 'Experiment 03', theme: 'Clay + fire',              taken: 0, cap: 8,  slot: 'am' },
+      { name: 'Experiment 04', theme: 'Kinetic machines',         taken: 0, cap: 8,  slot: 'pm' },
+      { name: 'Experiment 05', theme: 'Repair + rebuild',         taken: 0, cap: 12, slot: 'am' },
+      { name: 'Experiment 06', theme: 'Sound + signal',           taken: 0, cap: 12, slot: 'pm' }
     ],
     /* What the team app scans at the venue (rules in site/checkin-rules.js).
        days     the days a checkpoint is open (default: the festival week, 18–24 Jan)

@@ -80,9 +80,9 @@ export function assignPasses(rec, orderId) {
 }
 export async function savePasses(orderId, rec) {
   var exps = TICKETS.experiments, test = !!rec.test, all = [];
-  rec.residents.forEach(function (r) { var e = exps[r.experiment - 1];
+  rec.residents.forEach(function (r) { var e = exps[r.experiment - 1], e2 = exps[r.experiment2 - 1];
     all.push({ id: r.pass, kind: 'resident', name: r.name, email: r.email, phone: r.phone, adult: !!r.adult,
-      experiment: expName(e), expN: e ? r.experiment : 0, meal: !!r.meal, stay: !!r.stay }); });
+      experiment: expName(e), expN: e ? r.experiment : 0, experiment2: expName(e2), expN2: e2 ? r.experiment2 : 0, meal: !!r.meal, stay: !!r.stay }); });
   rec.children.forEach(function (k) { all.push({ id: k.pass, kind: 'child', name: k.name, meal: !!k.meal, stay: !!k.stay }); });
   rec.dayPasses.forEach(function (d) { all.push({ id: d.pass, kind: 'day', name: d.name, email: d.email, phone: d.phone, day: d.day, meal: false }); });
   var flags = [];
@@ -92,7 +92,7 @@ export async function savePasses(orderId, rec) {
     if (!had) await setJSON('pass/' + p.id, p);
     else if (had.orderId !== orderId) { flags.push('Pass ID ' + p.id + ' (' + p.name + ') is already used by ' + had.ref + '.'); continue; }
     if (p.email) await addToPerson(p.email, { pass: p.id, phone: p.phone });
-    if (p.kind === 'resident' && !p.experiment) await setJSON('nopick/' + p.id, { orderId: orderId });   /* residency to pick later */
+    if (p.kind === 'resident' && (!p.experiment || !p.experiment2)) await setJSON('nopick/' + p.id, { orderId: orderId });   /* residencies to pick later */
     if (p.email && !(had && had.claimedAt)) await setJSON('unclaimed/' + p.id, { orderId: orderId });   /* for claim reminders */
   }
   await addToPerson(rec.buyer.email, { buyer: orderId, whatsapp: !!rec.updates });

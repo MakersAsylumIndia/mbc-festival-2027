@@ -26,7 +26,8 @@ globalThis.__MBC_BACKUPS = {
 
 /* pretend Airtable; Live residencies starts with the five rows in tickets-config.js */
 import TICKETS_CFG from '../../site/tickets-config.js';
-var at = { tbl3tzBzNBXfmwvGW: [1, 2, 3, 4, 5].map(function (n) { var e = TICKETS_CFG.experiments[n - 1]; return { id: 'recLIVE' + n, fields: { fldChltTYF2rkIUAy: e.name, flddc2bKUqAHGfVod: n, fldgnXlT7tFrqQpNo: 'Live', fldrBJYcQOBdwXNFQ: e.theme, fldsTU75laCPJ2uZ2: e.cap } }; }) };
+/* seats x4: every resident takes a morning and an afternoon seat, and these tests sell more residents than the placeholder studios hold */
+var at = { tbl3tzBzNBXfmwvGW: TICKETS_CFG.experiments.map(function (e, i) { var n = i + 1; return { id: 'recLIVE' + n, fields: { fldChltTYF2rkIUAy: e.name, flddc2bKUqAHGfVod: n, fldgnXlT7tFrqQpNo: 'Live', fldrBJYcQOBdwXNFQ: e.theme, fldsTU75laCPJ2uZ2: e.cap * 4, fldWQtcs4WZrRgXW4: e.slot === 'pm' ? 'Afternoon' : 'Morning' } }; }) };
 function airtable(url, opt) {
   if (!opt.method || opt.method === 'GET') {   /* reading rows (the residency sync) */
     var tb = url.split('/').pop().split('?')[0];
@@ -40,7 +41,7 @@ function airtable(url, opt) {
   }) }), { status: 200 });
 }
 /* the website's copy of Live residencies, as reconcile.mjs would have made it */
-mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap, live: true, status: 'Live', show: {} }; }), photos: {} }));
+mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap * 4, live: true, status: 'Live', slot: e.slot, show: {} }; }), photos: {} }));
 /* pretend Razorpay: orders, payments (captured unless set otherwise), refunds */
 var orders = {}, pays = {}, refunds = [], captures = [], n = 0;
 globalThis.fetch = async function (url, opt) {
@@ -101,7 +102,7 @@ function hookCall(event, payload) { var body = JSON.stringify({ event: event, pa
 function captured(orderId, pid, extra) { pays[pid] = Object.assign({ id: pid, order_id: orderId, status: 'captured', amount: orders[orderId], currency: 'INR', fee: Math.round(orders[orderId] * 0.0236), amount_refunded: 0 }, extra || {}); return pays[pid]; }
 var buyer = { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 9820011223', state: 'Goa' };
 var u = 0;
-function person(stay) { u++; return { name: 'Person ' + u, dob: '1990-01-01', email: 'p' + u + '@example.com', phone: '+91 98' + String(10000000 + u), experiment: 1 + (u % 5), stay: !!stay }; }
+function person(stay) { u++; return { name: 'Person ' + u, dob: '1990-01-01', email: 'p' + u + '@example.com', phone: '+91 98' + String(10000000 + u), experiment: [1, 5][u % 2], experiment2: [2, 4][u % 2], stay: !!stay }; }
 async function newOrder(o) { var r = await call(createOrder, Object.assign({ buyer: buyer, residents: [], children: [], dayPasses: [] }, o)); assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body; }
 async function paidOrder(o) { var c = await newOrder(o); captured(c.orderId, 'pay_' + c.orderId); var v = await call(verify, payBody(c.orderId, 'pay_' + c.orderId)); assert.equal(v.status, 200, JSON.stringify(v.body)); return { c: c, rec: JSON.parse(mem.get('paid/' + c.orderId)) }; }
 function passKeys(orderId) { return [...mem.keys()].filter(function (k) { return k.indexOf('pass/') === 0 && JSON.parse(mem.get(k)).orderId === orderId; }); }
@@ -502,31 +503,43 @@ await t('the background job collects a payment left held (browser closed), then 
 
 /* ---------- residencies picked after booking, and reminders ---------- */
 var IST = function (d) { return Date.parse(d + 'T12:00:00+05:30'); };
-var later = function () { return Object.assign(person(), { experiment: 'later' }); };
+var later = function () { return Object.assign(person(), { experiment: 'later', experiment2: 'later' }); };
 var NOT = CORE.TICKETS.residency.notChosen;
 function rowOf(passId) { for (var tb in at) { var x = at[tb].find(function (row) { return Object.values(row.fields).indexOf(passId) >= 0; }); if (x) return x; } return null; }
 function mailsTo(to, re) { return mails.filter(function (m) { return m.to === to && re.test(m.subject); }); }
 var early1, early2;
 
-await t('early bird: book without a residency, then pick one and lock it in (only once)', async function () {
+await t('early bird: book without residencies, then pick the afternoon one and the morning one, each locked in (only once)', async function () {
   globalThis.__MBC_NOW = IST('2026-12-10');
   early1 = await paidOrder({ residents: [later()] });
   var res = early1.rec.residents[0], pass = JSON.parse(mem.get('pass/' + res.pass));
-  assert.equal(res.experiment, 0); assert.equal(pass.experiment, '');
+  assert.equal(res.experiment, 0); assert.equal(res.experiment2, 0); assert.equal(pass.experiment, ''); assert.equal(pass.experiment2, '');
   assert.ok(mem.has('nopick/' + res.pass)); assert.ok(mem.has('unclaimed/' + res.pass));
-  assert.deepEqual(rowOf(res.pass).fields.fld0TYNCi3z9plL9L, [], 'Airtable: Residency empty (not chosen yet)');
+  assert.deepEqual(rowOf(res.pass).fields.fld0TYNCi3z9plL9L, [], 'Airtable: Morning residency empty (not chosen yet)');
+  assert.deepEqual(rowOf(res.pass).fields.fldpCOrL2nbA5aUAa, [], 'Airtable: Afternoon residency empty');
   var ck = await login(res.email), m = await call(me, {}, ck);
   assert.equal(m.body.me.pick.open, true); assert.equal(m.body.me.pick.grace, false); assert.equal(m.body.me.pick.soft, '2026-12-21');
+  assert.deepEqual(m.body.me.pick.studios.map(function (s) { return s.slot; }), ['am', 'pm', 'am', 'pm', 'am', 'pm'], 'the pickers know each studio\'s slot');
   var before = (await STORE.sold()).exp[1] || 0;
-  var p = await call(pickRes, { pass: res.pass, exp: 2 }, ck);
-  assert.equal(p.status, 200, JSON.stringify(p.body));
-  assert.equal(JSON.parse(mem.get('pass/' + res.pass)).experiment, p.body.experiment);
+  var p = await call(pickRes, { pass: res.pass, exp: 2 }, ck);   /* No. 2 runs in the afternoons */
+  assert.equal(p.status, 200, JSON.stringify(p.body)); assert.equal(p.body.slot, 'pm');
+  var saved = JSON.parse(mem.get('pass/' + res.pass));
+  assert.equal(saved.experiment2, p.body.experiment2); assert.equal(saved.expN2, 2); assert.equal(saved.experiment, '', 'the morning one is still open');
   assert.equal((await STORE.sold()).exp[1], before + 1);
-  assert.equal(mem.has('nopick/' + res.pass), false);
+  assert.ok(mem.has('nopick/' + res.pass), 'still has the morning one to pick');
   assert.equal(mailsTo(res.email, /locked in/).length, 1);
-  assert.deepEqual(rowOf(res.pass).fields.fld0TYNCi3z9plL9L, ['recLIVE2'], 'Airtable has the pick');
-  var again = await call(pickRes, { pass: res.pass, exp: 3 }, ck);
-  assert.equal(again.status, 409); assert.equal(JSON.parse(mem.get('pass/' + res.pass)).experiment, p.body.experiment);
+  assert.match(mailsTo(res.email, /locked in/)[0].text, /Afternoon: Experiment 02/);
+  assert.match(mailsTo(res.email, /locked in/)[0].text, /morning one is still to pick/);
+  assert.deepEqual(rowOf(res.pass).fields.fldpCOrL2nbA5aUAa, ['recLIVE2'], 'Airtable has the afternoon pick');
+  var again = await call(pickRes, { pass: res.pass, exp: 4 }, ck);   /* another afternoon one */
+  assert.equal(again.status, 409); assert.match(again.body.message, /afternoon residency is already locked in/);
+  assert.equal(JSON.parse(mem.get('pass/' + res.pass)).experiment2, p.body.experiment2);
+  var am = await call(pickRes, { pass: res.pass, exp: 1 }, ck);   /* No. 1 runs in the mornings */
+  assert.equal(am.status, 200, JSON.stringify(am.body)); assert.equal(am.body.slot, 'am');
+  assert.equal(mem.has('nopick/' + res.pass), false, 'both picked');
+  assert.deepEqual(rowOf(res.pass).fields.fld0TYNCi3z9plL9L, ['recLIVE1']);
+  assert.deepEqual(rowOf(res.pass).fields.fldpCOrL2nbA5aUAa, ['recLIVE2'], 'the afternoon pick is kept');
+  assert.equal((await call(pickRes, { pass: res.pass, exp: 3 }, ck)).status, 409);
   assert.ok(m.body.me.passes.some(function (x) { return x.id === res.pass; }));
   /* someone else can't pick for this pass */
   var other = await login('p1@example.com');
@@ -556,34 +569,50 @@ await t('reminders: residents who haven\'t picked (14, 20 and 22 Dec), then the 
   var b = early2.rec.residents[1];
   mails.length = 0;
   globalThis.__MBC_NOW = IST('2026-12-14'); await reconcile(); await reconcile();
-  assert.equal(mailsTo(b.email, /Pick your residency by 21 Dec/).length, 1, 'once, even if the job runs twice');
-  assert.equal(mailsTo(early1.rec.residents[0].email, /residency/).length, 0, 'not to someone who already picked');
+  assert.equal(mailsTo(b.email, /Pick your residencies by 21 Dec/).length, 1, 'once, even if the job runs twice');
+  assert.equal(mailsTo(early1.rec.residents[0].email, /residenc/).length, 0, 'not to someone who already picked both');
+  assert.equal(mailsTo(early2.rec.residents[0].email, /Pick your residencies/).length, 1, 'to someone with only the morning one picked');
   globalThis.__MBC_NOW = IST('2026-12-17'); await reconcile();
-  assert.equal(mailsTo(b.email, /residency/).length, 1, 'nothing on other days');
+  assert.equal(mailsTo(b.email, /residenc/).length, 1, 'nothing on other days');
   globalThis.__MBC_NOW = IST('2026-12-20'); await reconcile();
   globalThis.__MBC_NOW = IST('2026-12-22'); await reconcile();
-  assert.equal(mailsTo(b.email, /Pick your residency by 21 Dec/).length, 2);
-  assert.equal(mailsTo(b.email, /Last chance: pick your residency by 23 Dec/).length, 1);
+  assert.equal(mailsTo(b.email, /Pick your residencies by 21 Dec/).length, 2);
+  assert.equal(mailsTo(b.email, /Last chance: pick your residencies by 23 Dec/).length, 1);
   globalThis.__MBC_NOW = IST('2026-12-24'); await reconcile(); await reconcile();
   var al = mailsTo('boss@makersasylum.com', /need a residency/);
   assert.equal(al.length, 1); assert.ok(al[0].text.indexOf(b.pass) >= 0);
 });
 
 await t('the team assigns or changes a residency in Airtable: the pass follows, the seat moves, the resident is emailed', async function () {
-  var b = early2.rec.residents[1], a = early1.rec.residents[0], E4 = CORE.TICKETS.experiments[3], label = E4.name + ' · ' + E4.theme;
+  var b = early2.rec.residents[1], a = early1.rec.residents[0], E3 = CORE.TICKETS.experiments[2], label = E3.name + ' · ' + E3.theme;
+  var E4 = CORE.TICKETS.experiments[3], label4 = E4.name + ' · ' + E4.theme;
   var before = await STORE.sold();
-  [b, a].forEach(function (x) { rowOf(x.pass).fields.fld0TYNCi3z9plL9L = ['recLIVE4']; });   /* the team picks No. 4 in Residents → Residency */
+  [b, a].forEach(function (x) { rowOf(x.pass).fields.fld0TYNCi3z9plL9L = ['recLIVE3']; });   /* the team puts both in No. 3 (a morning one) */
   mails.length = 0;
   await reconcile();
   assert.equal(JSON.parse(mem.get('pass/' + b.pass)).experiment, label);
   assert.equal(JSON.parse(mem.get('pass/' + a.pass)).experiment, label, 'a locked-in pick can be changed by the team');
+  assert.equal(JSON.parse(mem.get('pass/' + a.pass)).expN2, 2, 'the afternoon one is left alone');
   assert.equal(mailsTo(b.email, /residency was updated/).length, 1);
   assert.equal(mailsTo(a.email, /residency was updated/).length, 1);
   var after = await STORE.sold();
-  assert.equal(after.exp[3] - (before.exp[3] || 0), 2); assert.equal((before.exp[1] || 0) - after.exp[1], 1);
-  assert.equal(mem.has('nopick/' + b.pass), false);
+  assert.equal(after.exp[2] - (before.exp[2] || 0), 2); assert.equal((before.exp[0] || 0) - after.exp[0], 1);
+  assert.ok(mem.has('nopick/' + b.pass), 'b still has no afternoon one');
   await reconcile();
   assert.equal(mailsTo(b.email, /residency was updated/).length, 1, 'no second email');
+  /* the afternoon column too */
+  rowOf(b.pass).fields.fldpCOrL2nbA5aUAa = ['recLIVE4'];
+  await reconcile();
+  assert.equal(JSON.parse(mem.get('pass/' + b.pass)).experiment2, label4);
+  assert.equal(JSON.parse(mem.get('pass/' + b.pass)).experiment, label, 'the morning one stays');
+  assert.equal(mem.has('nopick/' + b.pass), false);
+  assert.equal(mailsTo(b.email, /residency was updated/).length, 2);
+  /* an afternoon residency put in the morning column: nothing changes, the admins are told once */
+  rowOf(a.pass).fields.fld0TYNCi3z9plL9L = ['recLIVE4'];
+  await reconcile(); await reconcile();
+  assert.equal(JSON.parse(mem.get('pass/' + a.pass)).experiment, label);
+  assert.equal(mailsTo('boss@makersasylum.com', /wrong column/).length, 1);
+  rowOf(a.pass).fields.fld0TYNCi3z9plL9L = ['recLIVE3'];
 });
 
 await t('unclaimed passes: reminders 21, 14, 7 and 3 days before, then the admins; claimed passes are left alone', async function () {
@@ -667,6 +696,22 @@ await t('a login lasts 7 days on that device, team or not', async function () {
   assert.ok(await P.readSession(new Request('http://x/', { headers: { Cookie: sc } })));
   Date.now = function () { return real() + 7 * 864e5 + 1000; };
   try { assert.equal(await P.readSession(new Request('http://x/', { headers: { Cookie: sc } })), null); } finally { Date.now = real; }
+});
+
+await t('studios that don\'t pair up (one morning + one afternoon Studio Experiment, same seats): the admins are told once per change', async function () {
+  var live = at.tbl3tzBzNBXfmwvGW;
+  function studio(n, rec) { live[n - 1].fields.fldx48ZCpdTEKuW9V = rec ? [rec] : undefined; live[n - 1].fields.fldyY06e33Xr8H5Sg = rec ? ['Studio ' + rec.slice(-1)] : undefined; }
+  studio(1, 'recSA'); studio(2, 'recSA'); studio(3, 'recSB'); studio(4, 'recSB'); studio(5, 'recSC'); studio(6, null);
+  mails.length = 0;
+  await reconcile(); await reconcile();
+  var got = mailsTo('boss@makersasylum.com', /don't pair up/);
+  assert.equal(got.length, 1);
+  assert.match(got[0].text, /No\. 6 Experiment 06 has no studio linked/);
+  assert.match(got[0].text, /Studio C has no afternoon Studio Experiment/);
+  studio(6, 'recSC');
+  await reconcile(); await reconcile();
+  assert.equal(mailsTo('boss@makersasylum.com', /don't pair up/).length, 1, 'all paired now: nothing more');
+  assert.equal(mailsTo('boss@makersasylum.com', /seats don't match/).length, 0, 'the placeholders have 32 + 32 seats');
 });
 
 console.log('\n' + ok + ' checks passed');

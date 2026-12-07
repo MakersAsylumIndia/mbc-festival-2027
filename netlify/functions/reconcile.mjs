@@ -15,13 +15,14 @@
       then a list for the admins (the team follows up).
    Netlify stops a scheduled function after 30 seconds, so each part has a time budget;
    whatever's left is picked up 10 minutes later. */
+import crypto from 'node:crypto';
 import { configured, residentExps } from '../lib/airtable.mjs';
 import { syncFromAirtable, todayIST } from '../lib/residency.mjs';
-import { refreshResidencies } from '../lib/catalog.mjs';
+import { refreshResidencies, studioProblems } from '../lib/catalog.mjs';
 import { refreshSpeakers } from '../lib/speakers.mjs';
 import { refreshNominees, refreshLineup } from '../lib/showcase.mjs';
-import { TICKETS } from '../lib/core.mjs';
-import { listKeys, getJSON, setJSON, remove, finalize, queueAlert } from '../lib/store.mjs';
+import { TICKETS, residentSeats } from '../lib/core.mjs';
+import { listKeys, getJSON, setJSON, remove, finalize, queueAlert, loadResidencies, forgetResidencies } from '../lib/store.mjs';
 import { keys, orderPayments, collect } from '../lib/razorpay.mjs';
 import { mailReady, sendAlert, sendPickReminder, sendClaimReminder } from '../lib/notify.mjs';
 import { claimLink, daysFor, linkPhone } from '../lib/passes.mjs';
@@ -38,6 +39,24 @@ export default async function () {
   /* 0. the Studio Experiments, from Airtable */
   if (configured()) {
     try { await refreshResidencies(); } catch (e) { console.error('Live residencies refresh failed: ' + e.message); }
+    /* morning and afternoon seats should match: every resident takes one of each */
+    try {
+      forgetResidencies(); await loadResidencies();
+      var seats = residentSeats(), gap = 'seatgap/' + seats.am + '-' + seats.pm;
+      if (seats.am !== seats.pm && !(await getJSON(gap))) {
+        await setJSON(gap, 1);
+        await queueAlert('MBC morning and afternoon seats don\'t match', 'Live residencies have ' + seats.am + ' morning seats and ' + seats.pm + ' afternoon seats. Every resident takes one of each, so only ' + seats.total +
+          ' Resident passes can be sold. Change the Seats (or the Slot) in Airtable, Live residencies, so the two totals match.');
+      }
+      /* every studio: one morning and one afternoon Studio Experiment, same seats */
+      var cat = await getJSON('config/residencies'), probs = studioProblems(cat && cat.list);
+      var said = 'studiopair/' + crypto.createHash('sha256').update(probs.join('\n')).digest('hex').slice(0, 16);
+      if (probs.length && !(await getJSON(said))) {
+        await setJSON(said, 1);
+        await queueAlert('MBC studios: morning and afternoon Studio Experiments don\'t pair up', 'Every studio should host one morning and one afternoon Studio Experiment, with the same seats. In Airtable (Live residencies):\n\n- ' +
+          probs.join('\n- ') + '\n\nFix the Slot, Seats or studio link. You get this email again only if the list changes.');
+      }
+    } catch (e) { console.error('Seat check failed: ' + e.message); }
     try { await refreshSpeakers(); } catch (e) { console.error('Live speakers refresh failed: ' + e.message); }
     try { await refreshNominees(); } catch (e) { console.error('Nominees refresh failed: ' + e.message); }
     try { await refreshLineup(); } catch (e) { console.error('Line-up refresh failed: ' + e.message); }
@@ -134,7 +153,7 @@ async function residencyNotes(until) {
       var id = waiting[i].slice(7), key = 'reminded/' + today + '/' + id;
       if (await getJSON(key)) continue;
       var p = await getJSON('pass/' + id);
-      if (!p || p.void || p.experiment) { await remove(waiting[i]); continue; }
+      if (!p || p.void || (p.experiment && p.experiment2)) { await remove(waiting[i]); continue; }
       try { if (p.email) await sendPickReminder(p.email, p.name, niceDay(grace ? by : soft), grace); await setJSON(key, 1); sent++; }
       catch (e) { console.error('Reminder failed: ' + (e && (e.code || e.name))); break; }
     }
@@ -142,11 +161,11 @@ async function residencyNotes(until) {
     var names = [];
     for (var j = 0; j < waiting.length && j < 200; j++) {
       var q = await getJSON('pass/' + waiting[j].slice(7));
-      if (q && !q.void && !q.experiment) names.push(q.name + ' (' + q.ref + ', ' + q.id + ')');
+      if (q && !q.void && (!q.experiment || !q.experiment2)) names.push(q.name + ' (' + q.ref + ', ' + q.id + ')' + (!q.experiment && !q.experiment2 ? '' : !q.experiment ? ': morning missing' : ': afternoon missing'));
     }
     if (names.length) await queueAlert('MBC: ' + names.length + ' resident' + (names.length === 1 ? '' : 's') + ' need a residency',
-      'Picking closed on ' + niceDay(by) + ' (deadline ' + niceDay(soft) + ', plus the grace period). These residents haven\'t picked a Studio Experiment:\n- ' + names.join('\n- ') +
-      '\n\nAssign one in Airtable (Residents → Studio Experiment). The website picks it up within 10 minutes and emails each resident.');
+      'Picking closed on ' + niceDay(by) + ' (deadline ' + niceDay(soft) + ', plus the grace period). These residents haven\'t picked both Studio Experiments:\n- ' + names.join('\n- ') +
+      '\n\nAssign them in Airtable (Residents → Morning residency / Afternoon residency). The website picks it up within 10 minutes and emails each resident.');
     await setJSON('reminded/admins/' + by, 1);
   }
   return sent;

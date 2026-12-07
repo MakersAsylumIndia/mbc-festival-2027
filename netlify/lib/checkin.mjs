@@ -53,7 +53,7 @@ export async function check(id, pointId, day, exp) {
   var pre = live ? 'use/' : 'try/';   /* practice marks never count for real */
   var p = id && await getJSON('pass/' + id);
   if (!p) return { error: 'No pass found. Check the code, or scan again.', notFound: true };
-  await loadResidencies(Math.max(+exp || 0, p.expN || 0));
+  await loadResidencies(Math.max(+exp || 0, p.expN || 0, p.expN2 || 0));
   var j = RULES.judge(p, pointId, day, exp);
   if (j.error) return { error: j.error };
   var key = pre + p.id + '/' + j.key;

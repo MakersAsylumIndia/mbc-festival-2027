@@ -47,7 +47,7 @@ function jpeg(n) { var b = Buffer.alloc(n || 5000, 9); b[0] = 0xFF; b[1] = 0xD8;
 function good(over) {
   return Object.assign({ name: 'Anita Kulkarni', email: 'Anita@Example.com', phone: '+91 98765 43210', links: ['https://instagram.com/anita.makes', 'anita.example.in'],
     bio: 'Textile engineer and teacher, Pune.', title: 'Soft circuits on handloom', about: 'Five days weaving conductive thread into handloom cloth, then building small wearable circuits with it.',
-    ranBefore: 'Yes', before: 'Twice in Pune, 2025.', fixed: '40,000', perHead: '3500', seats: '8', outcome: 'A working wearable piece each, and a shared sample book.',
+    ranBefore: 'Yes', slotPref: 'Afternoons (2:30–5:30 PM)', before: 'Twice in Pune, 2025.', fixed: '40,000', perHead: '3500', seats: '8', outcome: 'A working wearable piece each, and a shared sample book.',
     space: 'No, I need one', spaceNotes: 'ignored unless not sure',
     photos: { host: 1, work: 5 }, consent: true, website: '' }, over || {});
 }
@@ -67,7 +67,7 @@ await t('a complete proposal is saved to Residency applications as New, a copy i
   assert.equal(x.table, 'tblxCtDMU7mrKcwAq'); assert.equal(f[AP.ref], r.body.id);
   assert.equal(f[AP.status], 'New'); assert.equal(f[c.title], 'Soft circuits on handloom'); assert.equal(f[c.email], 'anita@example.com');
   assert.equal(f[c.fixed], 40000); assert.equal(f[c.perHead], 3500); assert.equal(f[c.seats], 8);
-  assert.equal(f[c.space], 'No'); assert.equal(f[c.ranBefore], true); assert.equal(f[c.before], 'Twice in Pune, 2025.'); assert.equal(f[AP.expected], 6);
+  assert.equal(f[c.space], 'No'); assert.equal(f[c.ranBefore], true); assert.equal(f[c.slotPref], 'Afternoons'); assert.equal(f[c.before], 'Twice in Pune, 2025.'); assert.equal(f[AP.expected], 6);
   assert.equal(f[c.spaceNotes], null);   /* only asked when not sure */
   assert.equal(f[c.links], 'https://instagram.com/anita.makes\nhttps://anita.example.in');
   assert.ok(mem.has('apply/' + r.body.id));
@@ -128,6 +128,8 @@ await t('missing or wrong answers are refused with a reason each; nothing is sav
   });
   assert.equal((await call(good({ photos: { host: 1, work: 11 } }))).status, 422);
   assert.equal((await call(good({ ranBefore: '' }))).status, 422);
+  assert.equal((await call(good({ slotPref: '' }))).status, 422, 'the slot preference is required');
+  assert.equal((await call(good({ slotPref: 'Evenings' }))).status, 422, 'only the listed slot preferences');
   /* with a space, the space questions must be answered too */
   var s = await call(withSpace({ spaceName: '', place: { lat: null, lng: null, link: '' }, photos: { host: 1, work: 0, space: 1 } }));
   assert.equal(s.status, 422);

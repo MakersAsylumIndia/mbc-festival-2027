@@ -20,15 +20,16 @@ var T = {
                rzpOrder: 'fldeDldr5L6sFpded', rzpPay: 'fldu244hIKH73l82c', via: 'fld7m1JC7Pjtr2xMw', test: 'fldRK4148mnkQ76yW', updates: 'fldXkIjqfVtwKNCjS' },
   residents: { id: 'tblWU1a68c8wWp82Q', name: 'fldl8LY8BRK7l7AWt', order: 'flddo1y0veAXumLG9', dob: 'fldeskWHt5kRcRh3J', email: 'fldDrL2qLS1hIEy9V', phone: 'fld5kdqU9i2VrJ4kl',
                pincode: 'fldaGznbuV3BS7iti', city: 'fldfzLkTZMThV6ZGV', district: 'fldxfAQaNnFnKzwlw', state: 'fldxMb831HVFfRLDT', country: 'fldDPpXjJl2TlYuuc',
-               res: 'fld0TYNCi3z9plL9L', cancelled: 'fldqM6ykTjm6zGWTx', meal: 'fld3f0byWZJ123sG7', stay: 'fldpXggub2FDdDV1S', test: 'fldLQl02AaNzJotQu',
+               res: 'fld0TYNCi3z9plL9L', res2: 'fldpCOrL2nbA5aUAa', cancelled: 'fldqM6ykTjm6zGWTx', meal: 'fld3f0byWZJ123sG7', stay: 'fldpXggub2FDdDV1S', test: 'fldLQl02AaNzJotQu',
                pass: 'fldhtxmsEWqG9SorB', claim: 'fldGurrhDvjI5RNHk', claimedAt: 'fldYqmUPm0ILxx2pS' },
   children:  { id: 'tblytutbQKIa8qDcb', name: 'fldYqkjGkoG6BsEe0', order: 'fldtxt4nzq2t3yJDj', dob: 'fldvBhM7pLGmwVRBv', meal: 'fld1rJ9ZYnaIcu3l4', stay: 'fldOUcvUrS8XUgw0O', cancelled: 'fldWyKySChkZZbzp7', test: 'fldidhbWBK0C95cfn', pass: 'fldfswJoEjFSDf46a' },
   dayPasses: { id: 'tblHQ4dRMJ5HI8J2Q', name: 'fldmvnqmI1NLLEFLT', order: 'fldt9zXzfr9PaaoUP', day: 'fldfVVq174T4Fze0J', cancelled: 'fldhwSLQpc8VNEPFn', email: 'fldA9PAxRz7u5a4Lj', phone: 'fldZDkkmmLuC0JUnh', test: 'fldRqsr2QTxLMzgaS',
                pass: 'fldOQUW3DUbFNSgle', claim: 'fldxdffIs1G1TxDQB', claimedAt: 'fld8CLfmIXQf1zi58' },
   checkins:  { id: 'tblUoPppFfiQMsWe5', key: 'fldutecTeW7KRFB7e', pass: 'fldUkRjSDfgZG56vz', name: 'fldXkmaCWZyRL3so7', kind: 'fldZlf5iArZkNswnL', ref: 'fldXobuXqnNQLKIqm',
                point: 'fldxLDqxaXS2mWEP9', day: 'fld8S5kdzrlWoFXk4', at: 'fldCcdu9mmEd72ip9', by: 'flddTbyWsqSWoi1pB', cover: 'fldf6FL7363r3Kn85', paid: 'fldEocU9bpZ9k5wDs', method: 'fldQ7DtuHZaXpzNjF', test: 'fld6MDFT7CjCsM5Fm' },
-  /* the Studio Experiments on the website; Residents → Residency links to these rows */
-  live:      { id: 'tbl3tzBzNBXfmwvGW', name: 'fldChltTYF2rkIUAy', n: 'flddc2bKUqAHGfVod', status: 'fldgnXlT7tFrqQpNo', theme: 'fldrBJYcQOBdwXNFQ', seats: 'fldsTU75laCPJ2uZ2',
+  /* the Studio Experiments on the website; Residents → Morning residency (res) and Afternoon residency (res2)
+     link to these rows. Slot: Morning / Afternoon. */
+  live:      { id: 'tbl3tzBzNBXfmwvGW', slot: 'fldWQtcs4WZrRgXW4', name: 'fldChltTYF2rkIUAy', n: 'flddc2bKUqAHGfVod', status: 'fldgnXlT7tFrqQpNo', theme: 'fldrBJYcQOBdwXNFQ', seats: 'fldsTU75laCPJ2uZ2',
                desc: 'fldlIKUgarYGGhHUZ', leads: 'fldYkPobxgFHZLqAH', photos: 'fldQVu2RWcwZnmCGN', alt: 'fldgtSQOOZBi9FC3K', venue: 'fldMVJr2Su99SRewo', km: 'fldSiaj2BpCAQZIE8',
                prereq: 'fldXKq9N5p4GPQ2XH', bring: 'flda7NwJW1nrRQXAx', icon: 'flda20VeAhyNKTj8E', x: 'fldbBrjBDZauzUMNN', y: 'fld1HZZ0XmfAYgOfR', hostPhoto: 'fldpF3TNIlgKtgrIo',
                appHost: 'fldPeqj2FMSq2mPId', appHostPhoto: 'fldUXJEpLPcxfiDHC', appPhotos: 'fldrh5KSUNOkEcN6u',
@@ -43,7 +44,7 @@ var T = {
   /* Studio Experiment proposals from apply.html, for the team to review */
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
-               fixed: 'fldeTbH0EBonF2PXY', perHead: 'fld9YvqdxPJowZIic', seats: 'fldKEm7JFvcl4gztO', outcome: 'fldgqTZrp7mEC5zuG', workPhotos: 'fldDdqTlbiwpbFITx',
+               fixed: 'fldeTbH0EBonF2PXY', perHead: 'fld9YvqdxPJowZIic', seats: 'fldKEm7JFvcl4gztO', outcome: 'fldgqTZrp7mEC5zuG', slotPref: 'fldiqzpzRlpcR3CIU', workPhotos: 'fldDdqTlbiwpbFITx',
                space: 'fldPcmZE5QL55ZKYx', spaceWhere: 'fldNMYjbu6GJRIlmI', spaceAbout: 'fldSI5mM8uoUFES2w', at: 'flduCFrAlRoTmanRs', appId: 'fldjNtkXZpr4ZLBST', photos: 'fld0v9ua1CVZUrYV2' },
   /* studios offered from host.html, or with a residency proposal (apply.html), for the team to review */
   spaces:    { id: 'tblG1ToKrkIqtA06a', name: 'fld47hqB7atsM52th', status: 'fldT89QSECRpdj6WR', offerId: 'fldigw5lruQ7IPKff', at: 'fldO1N4ueBeqJAHm5', address: 'fld2Nt0y1n1czgUoi',
@@ -92,10 +93,10 @@ export async function pushOrder(rec) {
 
   var link = [orderId];
   if (rec.residents.length) await upsert(R.id, [R.pass], rec.residents.map(function (p) {
-    var f = {}, e = exps[p.experiment - 1];
+    var f = {}, e = exps[p.experiment - 1], e2 = exps[p.experiment2 - 1];
     f[R.name] = p.name; f[R.order] = link; f[R.dob] = p.dob; f[R.email] = p.email; f[R.phone] = p.phone;
     f[R.pincode] = p.pincode || ''; f[R.city] = p.city || ''; f[R.district] = p.district || ''; f[R.state] = p.state || ''; f[R.country] = p.country || '';
-    f[R.res] = e && e.rec ? [e.rec] : []; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test; f[R.cancelled] = off(p);
+    f[R.res] = e && e.rec ? [e.rec] : []; f[R.res2] = e2 && e2.rec ? [e2.rec] : []; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test; f[R.cancelled] = off(p);
     if (p.pass) { f[R.pass] = p.pass; if (secret()) f[R.claim] = claimLink(p.pass); }
     return f;
   }));
@@ -119,25 +120,29 @@ export async function pushClaim(pass) {
   f[X.pass] = pass.id; f[X.claimedAt] = pass.claimedAt;
   await upsert(X.id, [X.pass], [f]);
 }
-/* a residency picked on My pass (or changed by the team): the row is matched on Pass ID */
+/* the residencies picked on My pass (or changed by the team): the row is matched on Pass ID.
+   Both slots are sent; an empty one stays empty. */
 export async function pushResidency(pass) {
   if (!configured()) return;
-  var e = TICKETS.experiments[(pass.expN || 0) - 1];
-  var f = {}; f[T.residents.pass] = pass.id; f[T.residents.res] = pass.experiment && e && e.rec ? [e.rec] : [];
+  var e = TICKETS.experiments[(pass.expN || 0) - 1], e2 = TICKETS.experiments[(pass.expN2 || 0) - 1];
+  var f = {}; f[T.residents.pass] = pass.id;
+  f[T.residents.res] = pass.experiment && e && e.rec ? [e.rec] : [];
+  f[T.residents.res2] = pass.experiment2 && e2 && e2.rec ? [e2.rec] : [];
   await upsert(T.residents.id, [T.residents.pass], [f]);
 }
-/* every resident's pass ID and Residency (the linked Live residencies row) as Airtable has
-   them (the team changes residencies there). Returns [{ pass, rec }]; rec '' = none. */
+/* every resident's pass ID and residencies (the linked Live residencies rows) as Airtable has
+   them (the team changes residencies there). Returns [{ pass, rec, rec2 }]: rec the morning one,
+   rec2 the afternoon one; '' = none. */
 export async function residentExps() {
   var out = [], offset = '', R = T.residents;
   do {
-    var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + R.id + '?returnFieldsByFieldId=true&pageSize=100&fields%5B%5D=' + R.pass + '&fields%5B%5D=' + R.res + (offset ? '&offset=' + encodeURIComponent(offset) : '');
+    var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + R.id + '?returnFieldsByFieldId=true&pageSize=100&fields%5B%5D=' + R.pass + '&fields%5B%5D=' + R.res + '&fields%5B%5D=' + R.res2 + (offset ? '&offset=' + encodeURIComponent(offset) : '');
     var r = await fetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
     if (!r.ok) throw new Error('Airtable ' + r.status);
     var d = await r.json();
     (d.records || []).forEach(function (x) {
-      var v = x.fields[R.res];
-      if (x.fields[R.pass]) out.push({ pass: x.fields[R.pass], rec: (Array.isArray(v) && v[0]) || '' });
+      var v = x.fields[R.res], v2 = x.fields[R.res2];
+      if (x.fields[R.pass]) out.push({ pass: x.fields[R.pass], rec: (Array.isArray(v) && v[0]) || '', rec2: (Array.isArray(v2) && v2[0]) || '' });
     });
     offset = d.offset || '';
   } while (offset);
@@ -154,7 +159,7 @@ export async function pushContact(pass) {
 export async function pushCheckin(pass, day, point, use) {
   if (!configured()) return;
   var K = T.checkins, f = {};
-  f[K.key] = pass.id + ' · ' + (point.once ? 'event' : day) + ' · ' + point.id; f[K.pass] = pass.id; f[K.name] = pass.name;
+  f[K.key] = pass.id + ' · ' + (point.once ? 'event' : day) + ' · ' + point.id + (point.slot ? '-' + point.slot : ''); f[K.pass] = pass.id; f[K.name] = pass.name;
   f[K.kind] = { resident: 'Resident', child: 'Child', day: 'Day pass', role: 'Role pass' }[pass.kind]; f[K.ref] = pass.ref;
   f[K.point] = point.label; f[K.day] = day; f[K.at] = use.at; f[K.by] = use.by;
   f[K.cover] = use.paid ? 'Paid on the spot' : point.meal ? 'Meal pass' : 'Pass';
@@ -174,8 +179,9 @@ var A = T.apps, S = T.spaces;
 export var FORM_TABLES = {
   apply: { id: A.id, ref: A.appId, status: A.status, at: A.at, expected: A.photos, edited: 'fldryPtD3xdfX2lvN',
     photos: { host: A.hostPhoto, work: A.workPhotos },
-    values: { ranBefore: { 'Yes': true, 'No, it’s new': false }, space: { 'No, I need one': 'No', 'Not sure yet': 'Not sure' } },
-    cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore,
+    values: { ranBefore: { 'Yes': true, 'No, it’s new': false }, space: { 'No, I need one': 'No', 'Not sure yet': 'Not sure' },
+      slotPref: { 'Mornings (10 AM–1 PM)': 'Mornings', 'Afternoons (2:30–5:30 PM)': 'Afternoons', 'Either works': 'Either works' } },
+    cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore, slotPref: A.slotPref,
       before: A.before, fixed: A.fixed, perHead: A.perHead, seats: A.seats, outcome: A.outcome, space: A.space, spaceNotes: A.spaceAbout },
     also: { form: 'host', when: { k: 'space', in: ['Yes'] }, link: S.application, as: { contact: 'name' }, fixed: { role: 'Studio Experiment host' } } },
   host: { id: S.id, ref: S.offerId, status: S.status, at: S.at, expected: S.expected, edited: 'fldJBgjXkshuD3UEq',
@@ -326,7 +332,8 @@ export async function liveResidencyRows() {
   (await allRows(L.id)).forEach(function (x) {
     var f = x.fields || {}, n = +f[L.n];
     if (!(n >= 1)) return;
-    out.push({ rec: x.id, n: n, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0,
+    var slot = { Morning: 'am', Afternoon: 'pm' }[text(f[L.slot])] || '';
+    out.push({ rec: x.id, n: n, slot: slot, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0,
       desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
       icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]),
       photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]),
@@ -334,7 +341,7 @@ export async function liveResidencyRows() {
       outcome: long(f[L.outcome]), bio: long(f[L.bio]), links: long(f[L.links]),
       appOutcome: long(f[L.appOutcome]), appBio: long(f[L.appBio]), appLinks: long(f[L.appLinks]).replace(/\n\n/g, '\n'), appAbout: long(f[L.appAbout]),
       studioName: list(f[L.studioName]).join(' + '), studioDesc: long(f[L.studioDesc]), studioFac: list(f[L.studioFac]).filter(function (v, i, a) { return a.indexOf(v) === i; }),
-      studioPhotos: photos(f[L.studioPhotos]) });
+      studioPhotos: photos(f[L.studioPhotos]), studios: links(f[LIVE_LINKS.studio]) });
   });
   return out;
 }

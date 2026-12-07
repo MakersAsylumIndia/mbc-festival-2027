@@ -61,8 +61,8 @@ var ok = 0, t = function (name, f) { return f().then(function () { ok++; console
 
 /* a paid order: buyer Meera, residents Asha (meal) + Dev, child Kabir, day pass Ravi (Saturday) */
 var c = await call(createOrder, { buyer: { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 9820011223', state: 'Goa' },
-  residents: [{ name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 2, meal: true },
-              { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 4, stay: true }],
+  residents: [{ name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 1, experiment2: 2, meal: true },
+              { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 3, experiment2: 4, stay: true }],
   children: [{ name: 'Kabir Rao', dob: '2017-05-20', meal: true }],
   dayPasses: [{ day: 'sat', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 9820099887' }], updates: true });
 await call(verify, { razorpay_order_id: c.body.orderId, razorpay_payment_id: 'pay_1', razorpay_signature: crypto.createHmac('sha256', 'test_secret').update(c.body.orderId + '|pay_1').digest('hex') });
@@ -214,15 +214,17 @@ await t('founder beds: check-in and check-out once each, 17–25 Jan, only for p
   assert.equal(row[0].fields.fld8S5kdzrlWoFXk4, '2027-01-17');
 });
 
-await t('studio attendance: once a day, only in the studio the resident booked, 18–22 Jan', async function () {
+await t('studio attendance: once a morning and once an afternoon, only in the two studios the resident booked, 18–22 Jan', async function () {
   var crew = await login('crew@makersasylum.com');
   assert.equal((await call(scan, { code: asha, point: 'studio', day: '2027-01-19' }, crew)).status, 422);   /* no studio picked */
   var wrong = await call(scan, { code: asha, point: 'studio', day: '2027-01-19', exp: 4 }, crew);
-  assert.equal(wrong.body.valid, false); assert.match(wrong.body.reason, /Booked for Experiment 02/);
+  assert.equal(wrong.body.valid, false); assert.match(wrong.body.reason, /Booked for Experiment 01 · Electronics \+ light and Experiment 02/);
   var right = await call(scan, { code: asha, point: 'studio', day: '2027-01-19', exp: 2 }, crew);
   assert.equal(right.body.valid, true); assert.equal(right.body.point.label, 'Studio attendance · Experiment 02 · Textiles + soft circuits');
   assert.equal((await call(mark, { id: asha, point: 'studio', day: '2027-01-19', exp: 2 }, crew)).status, 200);
   assert.equal((await call(mark, { id: asha, point: 'studio', day: '2027-01-19', exp: 2 }, crew)).status, 409);
+  assert.equal((await call(mark, { id: asha, point: 'studio', day: '2027-01-19', exp: 1 }, crew)).status, 200, 'the morning studio the same day');
+  assert.equal((await call(mark, { id: asha, point: 'studio', day: '2027-01-19', exp: 1 }, crew)).status, 409);
   assert.equal((await call(mark, { id: asha, point: 'studio', day: '2027-01-20', exp: 2 }, crew)).status, 200);
   assert.equal((await call(scan, { code: asha, point: 'studio', day: '2027-01-23', exp: 2 }, crew)).status, 422);   /* Festival day */
   var kid = await call(scan, { code: kabir, point: 'studio', day: '2027-01-19', exp: 2 }, crew);

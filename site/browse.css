@@ -74,6 +74,10 @@ h2:focus{outline:none}
 .dt-h h2{margin:0;font-size:clamp(26px,3.6vw,40px)}
 .dt-h .kick{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .dt-h .kick .ic{width:14px;height:14px}
+.dt-chips{display:flex;flex-wrap:wrap;gap:6px}
+.dt-pair{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border:2px dashed var(--line);font-size:14px;line-height:1.5}
+.dt-pair .ic{width:18px;height:18px;flex:none;margin-top:1px}
+.dt-pair a{font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .dt-sum{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;padding:16px;background:var(--bg2);border:2px solid var(--line)}
 .facts{display:flex;gap:10px 22px;flex-wrap:wrap;margin:0;padding:0;list-style:none;font:700 12px/1.3 'JetBrains Mono',monospace;letter-spacing:.03em}
 .facts li{display:flex;align-items:center;gap:7px}

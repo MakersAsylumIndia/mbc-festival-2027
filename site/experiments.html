@@ -7,7 +7,7 @@
 <meta property="og:site_name" content="Make Break Create 2027">
 <meta property="og:title" content="Studio Experiments · Make Break Create 2027">
 <meta property="og:description" content="Five-day residencies in maker studios around Moira, Goa, 18–22 January 2027. See who leads each one, what you'll make and what to bring.">
-<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
@@ -36,7 +36,7 @@
 <header class="top">
   <div class="wrap nav" style="max-width:1240px">
     <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
-    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
     <nav class="sub" aria-label="Programme"><a href="programme.html">PROGRAMME</a><a href="experiments.html" aria-current="page">STUDIO EXPERIMENTS</a><a href="speakers.html">SPEAKERS</a><a href="festival.html">THE FESTIVAL</a><a href="awards.html">AWARDS</a></nav>
     <a class="back" href="index.html#experiments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>HOME</span></a>
     <button class="ib" id="theme" type="button" aria-label="Switch between light and dark">
@@ -54,14 +54,14 @@
 
   <div class="wrap br" id="br">
     <div class="br-side"><p class="br-count" id="count"></p><nav class="br-nav" id="list" aria-label="All Studio Experiments"></nav>
-      <p class="tip"><span class="keys">Tip: ← → keys switch. </span>A Resident pass includes one Studio Experiment.</p></div>
+      <p class="tip"><span class="keys">Tip: ← → keys switch. </span>A Resident pass includes two Studio Experiments: one in the mornings, one in the afternoons.</p></div>
     <article class="dt" id="detail" aria-live="polite"><p class="kick" style="padding:28px">LOADING…</p></article>
   </div>
 </main>
 <footer data-theme="dark">
   <div class="wrap">
     <div class="ft">
-      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
       <nav aria-label="Footer"><a href="programme.html">PROGRAMME</a><a href="speakers.html">SPEAKERS</a><a href="tickets.html">TICKETS</a><a href="apply.html">PROPOSE ONE</a><a href="contact.html">CONTACT</a></nav>
     </div>
     <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
@@ -81,21 +81,28 @@ function demoPic(n, bg) {
   return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><rect width="1200" height="675" fill="' + bg + '"/><text x="600" y="360" font-family="monospace" font-size="56" font-weight="700" fill="#0D0D12" text-anchor="middle">SAMPLE PHOTO ' + n + '</text></svg>');
 }
 var DEMO = [
-  { n: 1, name: 'Light that listens', theme: 'Electronics + light', host: '', km: '~1 km', icon: 'chip', cap: 12, taken: 5,
+  { n: 1, name: 'Light that listens', theme: 'Electronics + light', host: '', km: '~1 km', icon: 'chip', cap: 12, taken: 5, slot: 'am', pair: { n: 2, name: 'Soft circuits', slot: 'pm' },
     desc: 'Sample text. Five days building circuits that light up, blink and react to sound, from your first solder joint to a finished piece for The Festival.\n\nWe start with the basics and end with a room full of lights that respond to the people walking past.',
     outcome: 'Each resident leaves with a working sound-reactive light they built, and the group sets up a shared installation for The Festival.',
     leads: [{ name: 'Sample Host', role: 'Electronics · Sample Studio' }], bio: 'Sample bio. Builds interactive light pieces and runs workshops for schools across Goa.',
     links: ['https://example.org', 'https://instagram.com/example'], prereq: 'None. Beginners welcome.', bring: ['Laptop (if you have one)', 'Closed shoes', 'A notebook'],
     image: '', gallery: [demoPic(1, '#FFD21F'), demoPic(2, '#FF8A3D'), demoPic(3, '#FF4D5E'), demoPic(4, '#B48CFF'), demoPic(5, '#9BE7C4')], studio: { name: 'Sample Studio', desc: 'A ground-floor workshop with big tables, good light and a garden.', facilities: ['Wi-Fi', 'Power backup', 'Drinking water', 'Toilets'], photos: [] } },
-  { n: 2, name: 'Soft circuits', theme: 'Textiles + sensing', host: '', km: '~2 km', icon: 'needle', cap: 10, taken: 10,
+  { n: 2, name: 'Soft circuits', theme: 'Textiles + sensing', host: '', km: '~2 km', icon: 'needle', cap: 12, taken: 12, slot: 'pm', pair: { n: 1, name: 'Light that listens', slot: 'am' },
     desc: 'Sample text. Stitching, weaving and conductive thread: make fabric that senses and responds.', outcome: '',
     leads: [{ name: 'Lead name', role: 'Textiles' }, { name: 'Co-lead name', role: 'Electronics' }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'], gallery: [demoPic(1, '#B48CFF'), demoPic(2, '#FFD21F'), demoPic(3, '#FF8A3D')] },
-  { n: 3, name: 'Clay + fire', theme: 'Ceramics', host: '', km: '~1.5 km', icon: 'pot', cap: 8, taken: 2,
+  { n: 3, name: 'Clay + fire', theme: 'Ceramics', host: '', km: '~1.5 km', icon: 'pot', cap: 8, taken: 2, slot: 'am',
     desc: 'Sample text. Local clay, hand building and a wood-fired kiln at the end of the week.', leads: [{ name: 'Lead name', role: 'Ceramics' }], prereq: 'None.', bring: ['Clothes that can get muddy'], gallery: [demoPic(1, '#FF4D5E'), demoPic(2, '#9BE7C4'), demoPic(3, '#FFD21F'), demoPic(4, '#B48CFF')] }
 ];
 
 /* the big photo at the top: one at a time, with arrows, a counter and thumbnails to jump */
 function heroPic(photos, k, alt) { return K.pic(photos[k], 1400, alt || ''); }
+/* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
+function slotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–5:30 PM' : r.slot === 'am' ? 'MORNINGS · 10 AM–1 PM' : ''; }
+/* the other Studio Experiment in the same studio (every studio hosts one in the mornings, one in the afternoons) */
+function pairNote(r) {
+  var p = r.pair; if (!p || !p.n) return '';
+  return '<p class="dt-pair">' + ic('home') + '<span>This studio also hosts <a href="#' + p.n + '">' + esc(p.name) + '</a> in the ' + (p.slot === 'pm' ? 'afternoons (2:30–5:30 PM)' : 'mornings (10 AM–1 PM)') + '. Residents can take it as their ' + (p.slot === 'pm' ? 'afternoon' : 'morning') + ' Studio Experiment.</span></p>';
+}
 function render(r, i) {
   var full = r.taken >= r.cap, left = Math.max(0, r.cap - r.taken), num = r.n < 10 ? '0' + r.n : String(r.n);
   var photos = (r.gallery && r.gallery.length ? r.gallery : r.image ? [r.image] : []);
@@ -110,12 +117,13 @@ function render(r, i) {
       return '<button type="button" data-th="' + k + '"' + (k ? '' : ' aria-current="true"') + ' aria-label="Photo ' + (k + 1) + ' of ' + photos.length + '">' + K.pic(p, 200, '', ' loading="lazy"') + '</button>';
     }).join('') + '</div>' : '') +
     '<div class="dt-b">' +
-      '<div class="dt-h">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') +
+      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + (slotText(r) ? '<span class="chip">' + ic('clock') + esc(slotText(r)) + '</span>' : '') + '</span>' +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2>' +
         (where ? '<span class="kick">' + ic('pin') + esc(where.toUpperCase()) + '</span>' : '') + '</div>' +
-      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li><li>' + ic('users') + r.cap + ' SEATS</li></ul>' +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '3 HOURS A DAY · 15 IN ALL</li>' : '') + '<li>' + ic('users') + r.cap + ' SEATS</li></ul>' +
         '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' + (full ? 'FULL · ' + r.cap + ' / ' + r.cap : left + ' OF ' + r.cap + ' SEATS LEFT') + '</span></div>' +
         (full ? '<a class="btn" href="index.html#involve">JOIN THE WAITLIST</a>' : '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '">CHOOSE THIS ONE ' + ic('arrow') + '</a>') + '</div>' +
+      pairNote(r) +
       (r.desc ? '<section class="dt-sec"><h3>WHAT IT\'S ABOUT</h3>' + K.paras(r.desc) + '</section>' : '') +
       (r.outcome ? '<section class="dt-sec"><h3>WHAT YOU\'LL MAKE</h3><div class="out">' + K.paras(r.outcome) + '</div></section>' : '') +
       '<div class="dt-two">' +
@@ -153,7 +161,7 @@ function start(list, sample) {
     name: function (r) { return r.name; },
     navItem: function (r) {
       var full = r.taken >= r.cap;
-      return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc((r.theme || '').toUpperCase()) + (full ? ' · FULL' : ' · ' + Math.max(0, r.cap - r.taken) + ' LEFT') + '</small></span>';
+      return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'pm' ? 'AFTERNOONS' : r.slot === 'am' ? 'MORNINGS' : '', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + (full ? ' · FULL' : ' · ' + Math.max(0, r.cap - r.taken) + ' LEFT') + '</small></span>';
     },
     render: render,
     after: function (r) { current = r; at = 0; }

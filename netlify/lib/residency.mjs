@@ -1,15 +1,18 @@
 /* Studio Experiments (residencies) picked after booking.
 
-   Early-bird residents can book without a residency and pick one on My pass by
-   TICKETS.residency.softBy, with a grace period until TICKETS.residency.pickBy. A pick is locked in: the resident can't change it. The team
-   can, in Airtable (Residents → Residency, a link to Live residencies): reconcile.mjs notices the change
-   within 10 minutes, updates the pass (so the scanner knows the new studio), moves the
-   seat, and emails the resident. After pickBy the team assigns a residency to anyone
-   who hasn't picked, the same way.
+   Every resident has two: a Morning one and an Afternoon one (core.mjs SLOT). Each residency
+   runs in one slot (Live residencies → Slot), so the residency number says which slot a pick fills.
+
+   Early-bird residents can book without residencies and pick them on My pass by
+   TICKETS.residency.softBy, with a grace period until TICKETS.residency.pickBy. A pick is locked
+   in: the resident can't change it. The team can, in Airtable (Residents → Morning residency /
+   Afternoon residency, links to Live residencies): reconcile.mjs notices the change within 10
+   minutes, updates the pass (so the scanner knows the new studio), moves the seat, and emails
+   the resident. After pickBy the team assigns residencies to anyone who hasn't picked, the same way.
 
    Store keys:
-     nopick/<pass id>    a resident with no residency yet (for reminders) */
-import { TICKETS, overCaps, expName, expLive } from './core.mjs';
+     nopick/<pass id>    a resident with a residency still to pick (for reminders) */
+import { TICKETS, overCaps, expName, expLive, expSlot, SLOT, SLOTS } from './core.mjs';
 import { getJSON, setJSON, remove, listKeys, takeLock, dropLock, sold, queueAlert, recount, loadResidencies } from './store.mjs';
 import { configured, pushResidency } from './airtable.mjs';
 import { sendResidencyEmail } from './notify.mjs';
@@ -24,32 +27,39 @@ export function pickOpen() { return todayIST() <= TICKETS.residency.pickBy; }
 /* past the soft deadline but still in the grace period */
 export function pickGrace() { var t = todayIST(); return t > TICKETS.residency.softBy && t <= TICKETS.residency.pickBy; }
 
-/* the residency number a pass is in (older passes only have the name) */
-export function passExp(p) { return (p && (p.expN || expNumber(p.experiment))) || 0; }
+/* the residency number a pass has in a slot ('am' default; older passes only have the name) */
+export function passExp(p, slot) {
+  var S = SLOT[slot || 'am'];
+  return (p && (p[S.n] || expNumber(p[S.r]))) || 0;
+}
+/* a resident pass still missing a residency in either slot */
+export function needsPick(p) { return !!p && p.kind === 'resident' && SLOTS.some(function (s) { return !p[SLOT[s].r]; }); }
 
-/* seats left in each live Studio Experiment, for the picker on My pass */
+/* seats left in each live Studio Experiment, for the pickers on My pass */
 export async function studios() {
   var s = await sold();
-  return TICKETS.experiments.map(function (e, i) { return { n: i + 1, label: expLabel(i + 1), live: e.live !== false, left: Math.max(0, e.cap - ((s.exp || [])[i] || 0)) }; })
-    .filter(function (x) { return x.live; }).map(function (x) { return { n: x.n, label: x.label, left: x.left }; });
+  return TICKETS.experiments.map(function (e, i) { return { n: i + 1, label: expLabel(i + 1), slot: expSlot(i + 1), live: expLive(i + 1), left: Math.max(0, e.cap - ((s.exp || [])[i] || 0)) }; })
+    .filter(function (x) { return x.live; }).map(function (x) { return { n: x.n, label: x.label, slot: x.slot, left: x.left }; });
 }
 
-/* Set a resident's residency. by: 'resident' (a first pick, must have a seat) or 'team'
-   (an assignment or change from Airtable; goes ahead even when full, and tells the admins).
-   Returns { ok } or { ok: false, status, message }. */
+/* Set one of a resident's residencies: residency n goes into its own slot. by: 'resident' (a
+   first pick, must have a seat) or 'team' (an assignment or change from Airtable; goes ahead even
+   when full, and tells the admins). Returns { ok } or { ok: false, status, message }. */
 export async function setResidency(passId, n, by, who) {
   await loadResidencies(n);
   var p = await getJSON('pass/' + passId);
   if (!p || p.kind !== 'resident') return { ok: false, status: 404, message: 'No resident pass found.' };
   if (p.void) return { ok: false, status: 409, message: 'This pass was cancelled.' };
-  var label = expLabel(n);
+  var label = expLabel(n), slot = expSlot(n);
   if (!label) return { ok: false, status: 422, message: 'Pick a Studio Experiment.' };
+  if (!slot) return { ok: false, status: 409, message: label + ' has no Morning or Afternoon slot yet. Pick another.' };
+  var S = SLOT[slot], word = S.label.toLowerCase();
   if (by === 'resident') {
     if (!expLive(n)) return { ok: false, status: 409, message: label + ' isn\'t open any more. Pick another.' };
-    if (p.experiment) return { ok: false, status: 409, message: 'Your residency is already locked in: ' + p.experiment + '. To change it, write to the team.' };
-    if (!pickOpen()) return { ok: false, status: 409, message: 'Picking closed on ' + TICKETS.residency.pickBy + '. The team will assign your residency and email you.' };
+    if (p[S.r]) return { ok: false, status: 409, message: 'Your ' + word + ' residency is already locked in: ' + p[S.r] + '. To change it, write to the team.' };
+    if (!pickOpen()) return { ok: false, status: 409, message: 'Picking closed on ' + TICKETS.residency.pickBy + '. The team will assign your residencies and email you.' };
   }
-  if (passExp(p) === n) return { ok: true, same: true, pass: p };
+  if (passExp(p, slot) === n) return { ok: true, same: true, pass: p };
 
   var lock = await takeLock('lock/' + p.orderId, 30e3);
   if (!lock) return { ok: false, status: 409, message: 'Someone is updating this booking. Try again in a moment.' };
@@ -62,32 +72,32 @@ export async function setResidency(passId, n, by, who) {
       if (left <= 0) return { ok: false, status: 409, message: label + ' is full. Pick another one.' };
     }
     /* move the seat: the order's count key is rewritten from its residents */
-    r.experiment = n;
+    r[S.r] = n;
     await recount(p.orderId, rec);
     var over = rec.status === 'cancelled' ? [] : overCaps(await sold(), { exp: rec.use.exp.map(function (x, i) { return i === n - 1 ? 1 : 0; }) });
     await setJSON('paid/' + p.orderId, rec);
 
-    var before = p.experiment;
-    p.experiment = label; p.expN = n; p.expBy = by; p.expAt = new Date().toISOString(); p.expPending = true;
+    var before = p[S.r];
+    p[S.r] = label; p[S.n] = n; p.expBy = by; p.expAt = new Date().toISOString(); p.expPending = true;
     await setJSON('pass/' + passId, p);
-    await remove('nopick/' + passId);
-    try { await pushResidency(p); p.expPending = false; p.expAirtable = n; await setJSON('pass/' + passId, p); }
+    if (!needsPick(p)) await remove('nopick/' + passId);
+    try { await pushResidency(p); p.expPending = false; p.expAirtable = [passExp(p, 'am'), passExp(p, 'pm')]; await setJSON('pass/' + passId, p); }
     catch (e) { console.error('Airtable residency failed for ' + passId + ': ' + e.message); }   /* reconcile.mjs tries again */
-    if (over.length) await queueAlert('MBC residency over capacity', p.name + ' (' + p.ref + ') is now in ' + label + (by === 'team' ? ' (set by the team in Airtable)' : '') + ', which is over its limit:\n- ' + over.join('\n- '));
+    if (over.length) await queueAlert('MBC residency over capacity', p.name + ' (' + p.ref + ') is now in ' + label + ' (' + word + ')' + (by === 'team' ? ', set by the team in Airtable' : '') + ', which is over its limit:\n- ' + over.join('\n- '));
     if (p.email) {
-      try { await sendResidencyEmail(p.email, p.name, label, by === 'team'); }
+      try { await sendResidencyEmail(p.email, p.name, S.label + ': ' + label, by === 'team', p); }
       catch (e) { console.error('Residency email failed: ' + (e && (e.code || e.name))); }
     }
-    return { ok: true, pass: p, before: before, who: who };
+    return { ok: true, pass: p, before: before, who: who, slot: slot };
   } finally {
     await dropLock(lock);
   }
 }
 
-/* reconcile.mjs: bring the website and Airtable in line. Airtable wins when the team
-   changed it there; the website wins when its own update didn't reach Airtable, or when
-   Airtable's Residency is empty (the website never clears one).
-   rows: [{ pass, rec }] where rec is the linked Live residencies row ('' = none). */
+/* reconcile.mjs: bring the website and Airtable in line, slot by slot. Airtable wins when the
+   team changed it there; the website wins when its own update didn't reach Airtable, or when
+   Airtable's field is empty (the website never clears one).
+   rows: [{ pass, rec, rec2 }]: the linked Live residencies rows, morning and afternoon ('' = none). */
 export async function syncFromAirtable(rows, until) {
   var done = { changed: 0, pushed: 0 };
   if (!configured()) return done;
@@ -97,18 +107,38 @@ export async function syncFromAirtable(rows, until) {
   for (var i = 0; i < rows.length && until(); i++) {
     var row = rows[i], p = await getJSON('pass/' + row.pass);
     if (!p || p.kind !== 'resident' || p.void) continue;
-    var cur = passExp(p), at = row.rec ? byRec[row.rec] || -1 : 0;
-    if (at === -1) continue;   /* a row the website hasn't copied yet: next run */
-    if (at === cur) { if (p.expAirtable !== cur || p.expPending) { p.expAirtable = cur; p.expPending = false; await setJSON('pass/' + p.id, p); } continue; }
-    if (p.expPending || (cur && !at)) {   /* Airtable is behind: send ours again */
-      if (cur && !(TICKETS.experiments[cur - 1] || {}).rec) continue;   /* not in Live residencies yet */
-      if (!p.expN && cur) p.expN = cur;
+    var cur = [passExp(p, 'am'), passExp(p, 'pm')], seen = [row.rec, row.rec2 || ''];
+    var at = seen.map(function (rec) { return rec ? byRec[rec] || -1 : 0; });
+    if (at.indexOf(-1) >= 0) continue;   /* a row the website hasn't copied yet: next run */
+    var air = Array.isArray(p.expAirtable) ? p.expAirtable : [p.expAirtable || 0, 0];
+    if (at[0] === cur[0] && at[1] === cur[1]) {
+      if (air[0] !== cur[0] || air[1] !== cur[1] || p.expPending) { p.expAirtable = cur; p.expPending = false; await setJSON('pass/' + p.id, p); }
+      continue;
+    }
+    /* Airtable is behind (our update didn't reach it, or it's empty where we have one): send ours again */
+    var behind = p.expPending || [0, 1].some(function (k) { return cur[k] && !at[k]; });
+    if (behind) {
+      if (cur.some(function (n) { return n && !(TICKETS.experiments[n - 1] || {}).rec; })) continue;   /* not in Live residencies yet */
+      if (!p.expN && cur[0]) p.expN = cur[0];
+      if (!p.expN2 && cur[1]) p.expN2 = cur[1];
       try { await pushResidency(p); p.expPending = false; p.expAirtable = cur; await setJSON('pass/' + p.id, p); done.pushed++; } catch (e) { /* next run */ }
       continue;
     }
-    var n = at;
-    var r = await setResidency(p.id, n, 'team', 'Airtable');
-    if (r.ok) done.changed++;
+    /* the team changed one (or both) in Airtable */
+    for (var k = 0; k < 2; k++) {
+      if (!at[k] || at[k] === cur[k]) continue;
+      var want = at[k], slot = SLOTS[k];
+      if (expSlot(want) !== slot) {   /* e.g. an Afternoon residency put in the Morning column: tell the admins once */
+        var told = 'wrongcol/' + p.id + '/' + slot + '/' + want;
+        if (await getJSON(told)) continue;
+        await setJSON(told, 1);
+        await queueAlert('MBC residency in the wrong column', p.name + ' (' + p.ref + ', ' + p.id + '): ' + expLabel(want) + ' is ' + (expSlot(want) ? 'an ' + SLOT[expSlot(want)].label : 'a') +
+          ' residency but is in the ' + SLOT[slot].label + ' residency column in Airtable (Residents). Move it to the right column.');
+        continue;
+      }
+      var r = await setResidency(p.id, want, 'team', 'Airtable');
+      if (r.ok) done.changed++;
+    }
   }
   return done;
 }

@@ -35,6 +35,7 @@
   /* the space questions, used by both forms below */
   function SPACE() {
     return [
+      { k: 'hoursInfo', t: 'info', text: '<b>The space is needed from 10 AM to 5:30 PM, Mon 18 to Fri 22 January 2027,</b> with a lunch break in between. Every studio hosts two Studio Experiments a day: one in the morning (10 AM–1 PM) and one in the afternoon (2:30–5:30 PM).' },
       { k: 'spaceName', t: 'text', label: 'Name of the space', req: true, max: 100, full: true, ph: 'e.g. The Mango Shed', err: 'Give the space a name.' },
       { k: 'spaceDesc', t: 'textarea', label: 'Description', hint: 'What the space is, how big it is, what it’s normally used for, light, power, noise, and anything a group of makers should know.', req: true, min: 40, max: 3000, rows: 5, count: true, err: 'Describe the space (a few sentences at least).' },
       { k: 'capacity', t: 'number', label: 'How many people can it host?', hint: 'Working at the same time, comfortably.', req: true, min: 1, max: 1000, err: 'How many people it can host: a number from 1 to 1000.' },
@@ -64,6 +65,7 @@
       ref: 'APP', closes: '2026-12-24', noun: 'Studio Experiment proposal', named: 'title',
       page: { title: 'Propose a Studio Experiment', kick: '// APPLY · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'SEND MY PROPOSAL', back: 'index.html#experiments',
         intro: ['Run a five-day residency at Make Break Create, 18–22 January 2027, for people who bought a Resident pass to build with you.',
+          'It must fit in 15 hours: 3 hours a day for 5 days, either every morning or every afternoon. Plan it for people with beginner to intermediate skills, so someone new to the craft can keep up and someone with some experience still learns something.',
           'The team reads every proposal and talks it through with you before anything goes on the website.'] },
       sections: [
         { h: 'About you', sub: 'The person hosting the residency. If it’s accepted, your name, photo and these lines go on the website with it.', fields: [
@@ -74,11 +76,12 @@
           { k: 'bio', t: 'textarea', label: 'A few lines about you', hint: 'What you make, what you teach, where you work.', req: true, min: 20, max: 800, rows: 3, err: 'Write a few lines about yourself.' },
           { k: 'hostPhoto', t: 'photos', kind: 'host', label: 'Your photo', hint: 'A clear photo of you, for the website. Any photo format; we shrink it before sending.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' }
         ] },
-        { h: 'The residency', sub: 'What would people build with you over five days?', fields: [
+        { h: 'The residency', sub: 'What would people build with you over five days, three hours a day (15 hours in all)? Each Studio Experiment runs either every morning or every afternoon.', fields: [
           { k: 'title', t: 'text', label: 'Title', req: true, min: 3, max: 100, full: true, ph: 'e.g. Soft circuits on handloom', err: 'Give your residency a title.' },
           { k: 'about', t: 'textarea', label: 'What is it about?', hint: 'What you’ll do together each day, the skills and tools involved, and who it’s for.', req: true, min: 40, max: 4000, rows: 6, count: true, err: 'Tell us what the residency is about (a few sentences at least).' },
           { k: 'ranBefore', t: 'choice', label: 'Have you run this before?', req: true, opts: ['Yes', 'No, it’s new'], err: 'Tell us whether you’ve run it before.' },
           { k: 'before', t: 'textarea', label: 'Where and when?', hint: 'And how it went: how many came, what they made.', max: 1500, rows: 3, show: { k: 'ranBefore', in: ['Yes'] } },
+          { k: 'slotPref', t: 'choice', label: 'When would you rather run it?', hint: 'Just your preference. We slot Studio Experiments by availability, so it may not be the one you pick.', req: true, opts: ['Mornings (10 AM–1 PM)', 'Afternoons (2:30–5:30 PM)', 'Either works'], err: 'Tell us whether you’d rather run it in the mornings or the afternoons (or either).' },
           { k: 'costInfo', t: 'info', text: '<b>Your budget, for five days.</b> <b>Fixed cost</b> is what the residency costs irrespective of the number of seats: setup, tools, shared materials and so on. <b>Cost per participant</b> grows with each person: materials, kits, consumables.' },
           { k: 'fixed', t: 'money', label: 'Fixed cost', req: true, max: 10000000, err: 'Fixed cost: a whole number of rupees (0 if there is none).' },
           { k: 'perHead', t: 'money', label: 'Cost per participant', req: true, max: 1000000, err: 'Cost per participant: a whole number of rupees (0 if there is none).' },
@@ -100,7 +103,7 @@
     host: {
       ref: 'SPC', closes: '2026-12-24', noun: 'Studio offer', named: 'spaceName',
       page: { title: 'Host a studio', kick: '// HOST A STUDIO · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'OFFER THIS SPACE', back: 'index.html#experiments',
-        intro: ['Have a workshop, studio, barn, courtyard or hall in or near Moira? Lend it to a Studio Experiment: a group of makers building together for five days, 18–22 January 2027.',
+        intro: ['Have a workshop, studio, barn, courtyard or hall in or near Moira? Lend it to two Studio Experiments: groups of makers building together, one every morning and one every afternoon, 18–22 January 2027. The space is needed from 10 AM to 5:30 PM each day, with a lunch break in between.',
           'The team looks at every space, usually with a visit, and agrees everything with you before anything goes on the website.'] },
       sections: [
         { h: 'The space', sub: 'Tell us what it’s like to work there.', fields: SPACE() },

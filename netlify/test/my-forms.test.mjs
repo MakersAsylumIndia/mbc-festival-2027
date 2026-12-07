@@ -137,7 +137,7 @@ await t('after the form closes, it can be seen but not changed', async function 
 await t('a proposal that gains a space while being changed gets a new, linked Space offers row', async function () {
   var APP = { name: 'Rhea Kamat', email: 'rhea@example.com', phone: '9876500000', links: ['rhea.example.in'], bio: 'Textile artist working with handloom weavers.',
     title: 'Soft circuits on handloom', about: 'Five days weaving conductive thread into handloom cloth, ending with a small exhibition of wearable circuits.',
-    ranBefore: 'No, it’s new', fixed: '20000', perHead: '1500', seats: '10', outcome: 'A woven, working circuit of their own.', space: 'No, I need one',
+    ranBefore: 'No, it’s new', slotPref: 'Either works', fixed: '20000', perHead: '1500', seats: '10', outcome: 'A woven, working circuit of their own.', space: 'No, I need one',
     photos: { host: 1 }, consent: true, website: '' };
   var r = await call('apply', APP); assert.equal(r.status, 200, JSON.stringify(r.body));
   var id = appId = r.body.id; APPDATA = APP;

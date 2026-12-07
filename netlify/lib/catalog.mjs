@@ -43,7 +43,8 @@ function num(v, lo, hi) { v = +v; return isFinite(v) && v >= lo && v <= hi ? Mat
 
 /* one Airtable row → one entry. Anything left empty falls back to the linked application. */
 function entry(r, photos) {
-  var live = r.status === 'Live' && !!r.name && r.cap > 0;
+  /* bookable: Live, named, with seats and a Slot (Morning or Afternoon) */
+  var live = r.status === 'Live' && !!r.name && r.cap > 0 && !!r.slot;
   /* only live residencies' photos can be served: a draft's (or its applicant's) stay private */
   function keep(list) { if (live) list.forEach(function (p) { photos[p.id] = { url: p.url, large: p.large, type: p.type, size: p.size }; }); return list; }
   var pics = keep(r.photos.length ? r.photos : r.appPhotos).slice(0, 10);
@@ -60,14 +61,52 @@ function entry(r, photos) {
       photos: keep(r.studioPhotos || []).slice(0, 10).map(function (p) { return photoUrl(p.id); }) };
   }
   return {
-    n: r.n, rec: r.rec, name: name, theme: r.theme, cap: r.cap, status: r.status, live: live,
+    n: r.n, rec: r.rec, name: name, theme: r.theme, cap: r.cap, status: r.status, live: live, slot: r.slot || '',
+    studioRec: (r.studios || [])[0] || '', studioName: r.studioName || '',
     show: {
+      slot: r.slot || '',
       host: r.venue, km: r.km, icon: r.icon || 'wrench', desc: r.desc || r.appAbout || '', leads: leads, prereq: r.prereq, bring: lines(r.bring),
       outcome: r.outcome || r.appOutcome || '', bio: r.bio || r.appBio || '', links: links(r.links || r.appLinks), studio: studio,
       image: pics[0] ? photoUrl(pics[0].id) : '', imageAlt: r.alt || '', gallery: pics.map(function (p) { return photoUrl(p.id); }),
       x: num(r.x, 0, 600) != null ? num(r.x, 0, 600) : pin[0], y: num(r.y, 0, 400) != null ? num(r.y, 0, 400) : pin[1]
     }
   };
+}
+
+/* Every studio hosts two Studio Experiments: one in the mornings and one in the afternoons, with the
+   same seats. Live residencies grouped by their linked studio (Live residencies → studio offer). */
+function byStudio(list) {
+  var g = {};
+  list.forEach(function (e) { if (e.live && e.studioRec) (g[e.studioRec] = g[e.studioRec] || []).push(e); });
+  return g;
+}
+/* each live residency's partner in the same studio, for its page: { n, name, slot } */
+function pairUp(list) {
+  var g = byStudio(list);
+  list.forEach(function (e) { if (e.show) delete e.show.pair; });
+  Object.keys(g).forEach(function (k) {
+    var am = g[k].filter(function (e) { return e.slot === 'am'; }), pm = g[k].filter(function (e) { return e.slot === 'pm'; });
+    if (am.length !== 1 || pm.length !== 1) return;
+    am[0].show.pair = { n: pm[0].n, name: pm[0].name, slot: 'pm' };
+    pm[0].show.pair = { n: am[0].n, name: am[0].name, slot: 'am' };
+  });
+}
+/* what's off with the pairing, in words for the team (empty when every studio is a clean pair) */
+export function studioProblems(list) {
+  var out = [], g = byStudio(list || []);
+  function nm(e) { return 'No. ' + e.n + ' ' + e.name; }
+  (list || []).forEach(function (e) { if (e.live && !e.studioRec) out.push(nm(e) + ' has no studio linked.'); });
+  Object.keys(g).forEach(function (k) {
+    var rows = g[k], where = rows[0].studioName || 'One studio';
+    var am = rows.filter(function (e) { return e.slot === 'am'; }), pm = rows.filter(function (e) { return e.slot === 'pm'; });
+    if (am.length > 1) out.push(where + ' has ' + am.length + ' morning Studio Experiments (' + am.map(nm).join(', ') + '). It should have one.');
+    if (pm.length > 1) out.push(where + ' has ' + pm.length + ' afternoon Studio Experiments (' + pm.map(nm).join(', ') + '). It should have one.');
+    if (!am.length) out.push(where + ' has no morning Studio Experiment (only ' + pm.map(nm).join(', ') + ').');
+    if (!pm.length) out.push(where + ' has no afternoon Studio Experiment (only ' + am.map(nm).join(', ') + ').');
+    if (am.length === 1 && pm.length === 1 && am[0].cap !== pm[0].cap)
+      out.push(where + ': the morning one (' + nm(am[0]) + ') has ' + am[0].cap + ' seats and the afternoon one (' + nm(pm[0]) + ') has ' + pm[0].cap + '. They should match.');
+  });
+  return out;
 }
 
 /* read Airtable now and save the copy. Throws if Airtable can't be read (the old copy stays). */
@@ -83,6 +122,7 @@ export async function refreshResidencies() {
     else if (old.list[n - 1]) list.push(Object.assign({}, old.list[n - 1], { live: false, status: 'Removed' }));
     else list.push({ n: n, rec: null, name: 'Residency ' + n, theme: '', cap: 0, status: 'Removed', live: false, show: {} });
   }
+  pairUp(list);
   var c = { at: Date.now(), list: list, photos: photos };
   await setJSON(KEY, c);
   useResidencies(list);

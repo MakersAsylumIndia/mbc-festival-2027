@@ -34,11 +34,12 @@
     R.passDays = function (p) { return p.kind === 'day' ? (T.festivalDays[p.day] || []) : p.kind === 'role' ? (p.days || []).slice() : T.days.slice(); };
 
     /* Is this pass OK at this checkpoint on this day? Doesn't look at what's been marked.
-       p: { kind: resident|child|day|role, day (day passes: sat|sun|both), meal, stay, experiment, expN (residency number),
+       p: { kind: resident|child|day|role, day (day passes: sat|sun|both), meal, stay, experiment, expN (the morning residency's
+            number), experiment2, expN2 (the afternoon one),
             days and exps (role passes: the dates it covers, the Studio Experiments they host) }
        exp: for studio attendance, the number of the studio the team member is at.
        Returns { error } or { valid, reason, note, covered, price, point, key } where
-       key says what "already marked" means: per day, or once in the whole event. */
+       key says what "already marked" means: per day (studios: per morning or afternoon), or once in the whole event. */
     R.judge = function (p, pointId, day, exp) {
       var c = R.point(pointId);
       if (!c) return { error: 'Pick what you\'re scanning for.' };
@@ -49,11 +50,20 @@
       } else if (c.studio) {
         var want = R.expLabel(Number(exp));
         if (!want) return { error: 'Pick the studio you\'re at.' };
-        r.point = Object.assign({}, c, { label: c.label + ' · ' + want });
+        /* once per morning and once per afternoon: the key carries the studio's slot */
+        var slot = (T.experiments[Number(exp) - 1] || {}).slot === 'pm' ? 'pm' : 'am';
+        r.point = Object.assign({}, c, { label: c.label + ' · ' + want, slot: slot });
+        r.key = day + '/' + c.id + '-' + slot;
         if (p.kind === 'day') { r.valid = false; r.reason = 'Day passes are for The Festival only.'; }
         else if (p.kind === 'child') { r.valid = false; r.reason = 'Children come with their adult; they aren\'t booked into a studio.'; }
         else if (p.kind === 'role') { if ((p.exps || []).indexOf(Number(exp)) < 0) { r.valid = false; r.reason = (p.exps || []).length ? 'Hosts ' + p.exps.map(R.expLabel).join(', ') + ', not this one.' : 'Not a host of this studio.'; } }
-        else if (p.expN ? p.expN !== Number(exp) : p.experiment !== want) { r.valid = false; r.reason = 'Booked for ' + ((p.expN && R.expLabel(p.expN)) || p.experiment || 'no studio') + ', not this one.'; }
+        else {
+          var am = p.expN ? p.expN === Number(exp) : p.experiment === want, pm = p.expN2 ? p.expN2 === Number(exp) : !!p.experiment2 && p.experiment2 === want;
+          if (!am && !pm) {
+            var mine = [(p.expN && R.expLabel(p.expN)) || p.experiment, (p.expN2 && R.expLabel(p.expN2)) || p.experiment2].filter(Boolean);
+            r.valid = false; r.reason = 'Booked for ' + (mine.length ? mine.join(' and ') : 'no studio') + ', not this one.';
+          }
+        }
       } else {
         if (R.passDays(p).indexOf(day) < 0) { r.valid = false; r.reason = p.kind === 'day' ? 'This day pass isn\'t for this day.' : 'Not valid on this day.'; }
         else if (c.id === 'entry' && p.kind === 'role') r.note = (p.roles || []).join(' + ') + ': free pass.';

@@ -17,7 +17,7 @@ globalThis.__MBC_STORE = {
 function webp() { var b = Buffer.alloc(3000, 7); b.write('RIFF', 0); b.write('WEBP', 8); return b; }
 function att(id) { return { id: id, url: 'https://v5.airtableusercontent.com/x/' + id, filename: id + '.webp', type: 'image/webp', size: 3000, thumbnails: {} }; }
 function row(n, f) {
-  return { id: 'recLIVE' + n, fields: Object.assign({ fldChltTYF2rkIUAy: 'Experiment 0' + n, flddc2bKUqAHGfVod: n, fldgnXlT7tFrqQpNo: 'Live', fldrBJYcQOBdwXNFQ: 'Theme ' + n, fldsTU75laCPJ2uZ2: 10 }, f || {}) };
+  return { id: 'recLIVE' + n, fields: Object.assign({ fldChltTYF2rkIUAy: 'Experiment 0' + n, flddc2bKUqAHGfVod: n, fldgnXlT7tFrqQpNo: 'Live', fldrBJYcQOBdwXNFQ: 'Theme ' + n, fldsTU75laCPJ2uZ2: 10, fldWQtcs4WZrRgXW4: n % 2 ? 'Morning' : 'Afternoon' }, f || {}) };
 }
 var rows = [1, 2, 3, 4, 5].map(function (n) { return row(n); }), down = false, fetched = [];
 globalThis.fetch = async function (url) {
@@ -40,7 +40,7 @@ async function t(name, f) { await f(); ok++; console.log('ok  ' + name); }
 async function getList() { STORE.forgetResidencies(); var r = await list(new Request('http://x/.netlify/functions/residencies')); return r.json(); }
 async function getPhoto(id) { var r = await photo(new Request('http://x/residency-photo/' + id), { params: { id: id } }); return { status: r.status, type: r.headers.get('content-type'), size: (await r.arrayBuffer()).byteLength }; }
 var buyer = { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 9820011223', pincode: '403507', city: 'North Goa', district: 'North Goa', state: 'Goa', country: 'India' };
-function resident(exp) { return { buyer: buyer, residents: [{ name: 'Asha Rao', dob: '1990-01-01', email: 'asha@example.com', phone: '+91 9811111111', experiment: exp }] }; }
+function resident(exp) { return { buyer: buyer, residents: [{ name: 'Asha Rao', dob: '1990-01-01', email: 'asha@example.com', phone: '+91 9811111111', experiment: exp % 2 ? exp : 1, experiment2: exp % 2 ? 4 : exp }] }; }   /* odd rows run in the mornings, even ones in the afternoons */
 
 await t('the website copies Live residencies from Airtable; the residency numbers are the No. column', async function () {
   var b = await getList();
@@ -116,6 +116,60 @@ await t('the Studio Experiments page gets everything from the host form: outcome
   rows[5].fields.fldn1MpdbgeATi6oK = 'Edited by the team.';
   await CAT.refreshResidencies();
   assert.equal((await getList()).list[4].outcome, 'Edited by the team.');
+});
+
+await t('two Studio Experiments per resident: one morning, one afternoon; a row with no Slot stays off the website', async function () {
+  await CAT.refreshResidencies();
+  var sold = await STORE.sold();
+  function errs(am, pm) { return CORE.price({ buyer: buyer, residents: [{ name: 'Asha Rao', dob: '1990-01-01', email: 'asha@example.com', phone: '+91 9811111111', experiment: am, experiment2: pm }] }, sold).errors; }
+  assert.equal(errs(1, 4), undefined);
+  assert.match(errs(4, 1).join(' '), /morning Studio Experiment isn't open any more/, 'an afternoon studio in the morning slot is refused');
+  assert.match(errs(1, '').join(' '), /needs an afternoon Studio Experiment/);
+  assert.match(errs('', 4).join(' '), /needs a morning Studio Experiment/);
+  /* early bird: either slot (or both) can be left for later */
+  globalThis.__MBC_NOW = new Date('2026-12-10T12:00:00+05:30').getTime();
+  assert.equal(errs('later', 4), undefined); assert.equal(errs(1, 'later'), undefined); assert.equal(errs('later', 'later'), undefined);
+  globalThis.__MBC_NOW = new Date('2026-12-20T12:00:00+05:30').getTime();
+  assert.match(errs('later', 4).join(' '), /needs a morning Studio Experiment/, 'not after the early bird ends');
+  delete globalThis.__MBC_NOW;
+  /* a Live row nobody gave a Slot: not on the website, not bookable */
+  rows.push(row(8, { fldWQtcs4WZrRgXW4: null }));
+  await CAT.refreshResidencies();
+  assert.ok(!(await getList()).list.some(function (e) { return e.n === 8; }));
+  assert.match(errs(8, 4).join(' '), /isn't open any more/);
+  rows.pop(); await CAT.refreshResidencies();
+});
+
+await t('Resident passes stop at the seats of the smaller slot (every resident takes one of each)', async function () {
+  await CAT.refreshResidencies(); await STORE.sold();
+  var seats = CORE.residentSeats({ residents: 0 });
+  assert.deepEqual([seats.am, seats.pm, seats.total], [30, 18, 18], 'mornings: Nos. 1, 3, 5 (10 each); afternoons: No. 4 (10) + No. 6 (8)');
+  function two(n) { var o = resident(1); o.residents.push(Object.assign({}, o.residents[0], { name: 'Dev Rao', email: 'dev@example.com', phone: '+91 9822222222' })); o.residents.length = n; return o; }
+  assert.equal(CORE.price(two(2), { residents: 16 }).errors, undefined);
+  assert.match(CORE.price(two(2), { residents: 17 }).errors.join(' '), /Only 1 Resident pass left/);
+  assert.match(CORE.price(two(1), { residents: 18 }).errors.join(' '), /Resident passes are sold out/);
+  assert.deepEqual(CORE.overCaps({ residents: 19 }, { residents: 1 }), ['Resident passes oversold: 19 of 18 (the smaller of 30 morning and 18 afternoon seats).']);
+  var b = await getList();
+  assert.equal(b.seats.total, 18); assert.equal(b.seats.left, 18);
+});
+
+await t('every studio: one morning and one afternoon Studio Experiment, same seats; each page names its partner', async function () {
+  function link(n, studio, name) { var r = rows.find(function (x) { return x.id === 'recLIVE' + n; }); r.fields.fldx48ZCpdTEKuW9V = [studio]; r.fields.fldyY06e33Xr8H5Sg = [name]; }
+  link(1, 'recSTUDIOA', 'Studio A'); link(4, 'recSTUDIOA', 'Studio A');   /* No. 1 mornings + No. 4 afternoons, 10 seats each */
+  link(3, 'recSTUDIOB', 'Studio B'); link(6, 'recSTUDIOB', 'Studio B');   /* No. 3 mornings (10) + No. 6 afternoons (8) */
+  link(5, 'recSTUDIOC', 'Studio C');                                       /* No. 5 mornings, nothing in the afternoons */
+  await CAT.refreshResidencies();
+  var b = await getList(), one = b.list.find(function (e) { return e.n === 1; }), four = b.list.find(function (e) { return e.n === 4; });
+  assert.deepEqual(one.pair, { n: 4, name: 'Experiment 04', slot: 'pm' });
+  assert.deepEqual(four.pair, { n: 1, name: 'Experiment 01', slot: 'am' });
+  assert.ok(!('studioRec' in one), 'the studio record stays off the website');
+  var probs = CAT.studioProblems((await STORE.getJSON('config/residencies')).list);
+  assert.deepEqual(probs, [
+    'Studio B: the morning one (No. 3 Experiment 03) has 10 seats and the afternoon one (No. 6 Soft circuits on handloom) has 8. They should match.',
+    'Studio C has no afternoon Studio Experiment (only No. 5 Experiment 05).']);
+  rows.forEach(function (r) { delete r.fields.fldx48ZCpdTEKuW9V; delete r.fields.fldyY06e33Xr8H5Sg; });
+  await CAT.refreshResidencies();
+  assert.equal(CAT.studioProblems((await STORE.getJSON('config/residencies')).list).length, 5, 'every live one without a studio is named');
 });
 
 await t('Airtable down, an empty table or a deleted row: the website keeps working with what it had', async function () {

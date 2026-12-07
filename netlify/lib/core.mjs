@@ -11,7 +11,26 @@ export { TICKETS };
    only has the starting list. live: false = not shown or bookable (Draft or Hidden), but people
    already in it keep their seat. */
 export function expName(e) { return e ? (e.theme ? e.name + ' · ' + e.theme : e.name) : ''; }
-export function expLive(n) { var e = TICKETS.experiments[n - 1]; return !!e && e.live !== false; }
+/* Every resident takes one morning seat and one afternoon seat, so the number of Resident passes
+   that can be sold is the seats in the smaller slot (live residencies only). A "Decide later"
+   resident holds no studio seat yet, so this is what stops overselling. */
+export function residentSeats(sold) {
+  var cap = { am: 0, pm: 0 };
+  TICKETS.experiments.forEach(function (e, i) { if (expLive(i + 1)) cap[e.slot] += +e.cap || 0; });
+  var total = Math.min(cap.am, cap.pm);
+  return { am: cap.am, pm: cap.pm, total: total, left: Math.max(0, total - ((sold && sold.residents) || 0)) };
+}
+export function expLive(n) { var e = TICKETS.experiments[n - 1]; return !!e && e.live !== false && !!SLOT[e.slot]; }
+/* Two Studio Experiments per resident. Each residency runs in one slot, every day Mon 18 to
+   Fri 22 Jan (the "Slot" in Live residencies): 'am' 10 AM to 1 PM, or 'pm' 2:30 to 5:30 PM.
+   A resident has one of each: the morning one in experiment (and expN on the pass), the
+   afternoon one in experiment2 (expN2). A residency with no slot can't be booked. */
+export var SLOT = {
+  am: { label: 'Morning', time: '10 AM to 1 PM', r: 'experiment', n: 'expN' },
+  pm: { label: 'Afternoon', time: '2:30 to 5:30 PM', r: 'experiment2', n: 'expN2' }
+};
+export var SLOTS = ['am', 'pm'];
+export function expSlot(n) { var e = TICKETS.experiments[n - 1]; return (e && SLOT[e.slot] && e.slot) || ''; }
 /* how many residency numbers to count: never fewer than an order already uses */
 export function expSlots(arr) { return Math.max(TICKETS.experiments.length, (arr || []).length); }
 function slots(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
@@ -97,18 +116,20 @@ export function price(input, sold, now) {
   var res = residents.slice(0, R.max).map(function (p, i) {
     var r = { name: clean(p.name), dob: clean(p.dob, 10), email: clean(p.email).toLowerCase(), phone: clean(p.phone, 24),
       pincode: clean(p.pincode, 6), city: clean(p.city), district: clean(p.district), state: clean(p.state), country: clean(p.country) || 'India',
-      experiment: parseInt(p.experiment, 10), meal: yes(p.meal), stay: yes(p.stay) };
+      experiment: parseInt(p.experiment, 10), experiment2: parseInt(p.experiment2, 10), meal: yes(p.meal), stay: yes(p.stay) };
     var a = ageOf(r.dob), who = 'Resident ' + (i + 1);
     if (r.name.length < 2) errors.push(who + ' needs a name.');
     if (a === null) errors.push(who + ' needs a real date of birth.');
     else if (a < AGES.minResident) errors.push(who + ' is under 13. Add them as a child instead; children come free.');
     if (!EMAIL.test(r.email)) errors.push(who + ' needs a valid email.');
     if (!phoneKey(r.phone)) errors.push(who + ' needs a phone number.');
-    if (!expLive(r.experiment)) {
-      /* early bird: the residency can be picked later, on My pass */
-      if (early && (p.experiment === 'later' || p.experiment === 0)) r.experiment = 0;
-      else errors.push(who + (r.experiment >= 1 ? '\'s Studio Experiment isn\'t open any more. Choose another.' : ' needs a Studio Experiment.'));
-    }
+    SLOTS.forEach(function (slot) {
+      var k = SLOT[slot].r, n = r[k], word = SLOT[slot].label.toLowerCase();
+      if (expLive(n) && expSlot(n) === slot) return;
+      /* early bird: the residencies can be picked later, on My pass */
+      if (early && (p[k] === 'later' || p[k] === 0)) { r[k] = 0; return; }
+      errors.push(who + (n >= 1 ? '\'s ' + word + ' Studio Experiment isn\'t open any more. Choose another.' : ' needs ' + (slot === 'am' ? 'a ' : 'an ') + word + ' Studio Experiment.'));
+    });
     r.adult = a !== null && a >= AGES.adultAge;
     return r;
   });
@@ -153,11 +174,15 @@ export function price(input, sold, now) {
 
   /* seats and beds left */
   var expWant = exps.map(function () { return 0; });
-  res.forEach(function (r) { if (r.experiment >= 1) expWant[r.experiment - 1]++; });
+  res.forEach(function (r) { SLOTS.forEach(function (slot) { var n = r[SLOT[slot].r]; if (n >= 1 && n <= expWant.length) expWant[n - 1]++; }); });
   expWant.forEach(function (n, i) {
     var left = exps[i].cap - ((sold.exp || [])[i] || 0);
     if (n > left) errors.push(expName(exps[i]) + (left > 0 ? ' has only ' + left + ' seat' + (left === 1 ? '' : 's') + ' left.' : ' is full. Choose another Studio Experiment.'));
   });
+  if (res.length) {
+    var seats = residentSeats(sold);
+    if (res.length > seats.left) errors.push(seats.left > 0 ? 'Only ' + seats.left + ' Resident pass' + (seats.left === 1 ? '' : 'es') + ' left.' : 'Resident passes are sold out.');
+  }
   var wantDays = { sat: 0, sun: 0, both: 0 };
   dps.forEach(function (d) { if (d.day in wantDays) wantDays[d.day]++; });
   ['sat', 'sun'].forEach(function (id) {
@@ -237,6 +262,8 @@ export function personValues(rec) {
 export function overCaps(total, mine) {
   var out = [], bedCap = TICKETS.addons[1].bedsLeft;
   if (mine.beds && total.beds > bedCap) out.push('Founder beds oversold: ' + total.beds + ' of ' + bedCap + '.');
+  var rs = residentSeats();
+  if (mine.residents && total.residents > rs.total) out.push('Resident passes oversold: ' + total.residents + ' of ' + rs.total + ' (the smaller of ' + rs.am + ' morning and ' + rs.pm + ' afternoon seats).');
   TICKETS.experiments.forEach(function (e, i) {
     if ((mine.exp || [])[i] && (total.exp || [])[i] > e.cap) out.push(expName(e) + ' oversold: ' + total.exp[i] + ' of ' + e.cap + '.');
   });
@@ -255,7 +282,8 @@ export function summary(rec) {
     ref: rec.ref, paidAt: rec.paidAt, paymentId: rec.paymentId, test: !!rec.test,
     buyer: { name: rec.buyer.name, email: rec.buyer.email },
     lines: rec.lines, discount: rec.discount, coupon: rec.coupon ? rec.coupon.label : null, total: rec.total,
-    residents: rec.residents.map(function (r) { var e = exps[r.experiment - 1]; return { name: r.name, email: r.email, experiment: e ? expName(e) : TICKETS.residency.notChosen, meal: r.meal, stay: r.stay }; }),
+    residents: rec.residents.map(function (r) { var e = exps[r.experiment - 1], e2 = exps[r.experiment2 - 1];
+      return { name: r.name, email: r.email, experiment: e ? expName(e) : TICKETS.residency.notChosen, experiment2: e2 ? expName(e2) : TICKETS.residency.notChosen, meal: r.meal, stay: r.stay }; }),
     children: rec.children.map(function (k) { return { name: k.name, meal: k.meal, stay: k.stay }; }),
     dayPasses: rec.dayPasses.map(function (d) { return { day: d.day, dayLabel: days[d.day] || d.day, name: d.name, email: d.email }; })
   };

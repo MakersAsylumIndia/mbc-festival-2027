@@ -6,14 +6,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Make Break Create 2027">
 <meta property="og:title" content="Make Break Create 2027">
-<meta property="og:description" content="Make Break Create, a Maker's Asylum festival. 18–24 Jan 2027, Moira, Goa. Five days of Studio Experiments, then The Festival: two days of market, talks, music and awards.">
-<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png">
+<meta property="og:description" content="Make Break Create, a Maker's Asylum festival, 5th edition and the biggest yet. 18–24 Jan 2027, Moira, Goa. Five days of Studio Experiments, then The Festival: two days of market, talks, music and awards.">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png?v=5">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
 <meta name="twitter:card" content="summary_large_image">
 <title>Make Break Create 2027</title>
-<meta name="description" content="Make Break Create, a Maker's Asylum festival. 18–24 Jan 2027, Moira, Goa. Five days of Studio Experiments, then The Festival: two days of market, talks, music and awards.">
+<meta name="description" content="Make Break Create, a Maker's Asylum festival, 5th edition and the biggest yet. 18–24 Jan 2027, Moira, Goa. Five days of Studio Experiments, then The Festival: two days of market, talks, music and awards.">
 <link rel="canonical" href="https://makebreakcreate.xyz/">
 <meta property="og:url" content="https://makebreakcreate.xyz/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -53,6 +53,10 @@ button{font:inherit;color:inherit}
 .w{position:relative;isolation:isolate;display:inline-block;color:var(--bar-ink);padding:.08em .22em;transition:transform .25s}
 .w::before{content:"";position:absolute;inset:0;background:var(--bar);transform:skewX(-14deg);box-shadow:.09em .09em 0 var(--c);z-index:-1;transition:box-shadow .25s}
 .w.m{--c:var(--mk)}.w.b{--c:var(--br)}.w.c{--c:var(--cr)}
+/* the 5th edition: CREATE to the power 5 */
+.w .pow{position:absolute;left:100%;top:-.5em;margin-left:.3em;font-size:.55em;line-height:1;padding:.1em .3em;color:var(--bar);isolation:isolate}
+.w .pow::before{content:"";position:absolute;inset:0;background:var(--bar-ink);transform:skewX(-14deg);box-shadow:inset 0 0 0 .12em var(--bar),.14em .14em 0 var(--cr);z-index:-1}
+.w:has(> .pow){margin-right:1em}
 .wm:not(.h) .w.b{margin-left:-.18em}
 .w:hover{transform:translate(-.03em,-.03em)}
 .w:hover::before{box-shadow:.16em .16em 0 var(--c)}
@@ -67,6 +71,8 @@ button{font:inherit;color:inherit}
 .btn:hover .ic{transform:translateX(4px)}
 .chip{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:6px 9px;background:var(--bar);color:var(--bar-ink);box-shadow:2px 2px 0 var(--c,var(--mk))}
 .chip.y{background:var(--y);color:#0D0D12;box-shadow:none}
+.rc-chips{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+.rc-chips .ic{width:13px;height:13px}
 .kick{font:400 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink2)}
 
 /* ===== Header ===== */
@@ -177,7 +183,7 @@ html.js .rv.in{opacity:1;transform:none}
 .uf{background:var(--y);color:#0D0D12;border:2px solid var(--line);box-shadow:10px 10px 0 var(--sh);padding:clamp(28px,4vw,52px)}
 .uf-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,60px)}
 .uf-t{margin:0;font-size:clamp(40px,6.4vw,88px);line-height:.95;text-transform:uppercase;display:flex;flex-direction:column}
-.uf-t .ol{color:transparent;-webkit-text-stroke:2px #0D0D12;font-size:.62em}
+.uf-t .ol{color:#fff;font-size:.62em}
 .uf-k{margin:0;font:700 14px/1.4 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;text-align:right}
 .phs{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:36px}
 .ph{position:relative;padding-top:40px}
@@ -220,11 +226,11 @@ html.js .rv.in{opacity:1;transform:none}
    Pointy-top regular hexagons: height = width × 1.1547. Neighbouring rows sit half a hex across,
    and row pitch = (hex width + gap) × 0.866, so the gap is the same along every edge.
    Grid items resolve % margins against their own grid-area width (= hex width). */
-.days{--g:14px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--g);row-gap:0;padding:0 0 10px}
+.days{--g:14px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));column-gap:var(--g);row-gap:0;padding:0 0 10px}
 .day{grid-column:span 2;aspect-ratio:1/1.1547;position:relative;perspective:1200px;cursor:pointer;outline:none}
 .day:nth-child(n+5){grid-row:2;margin-top:calc(-28.87% + var(--g) * .866)}
 .day:nth-child(1){grid-column:1/3}.day:nth-child(2){grid-column:3/5}.day:nth-child(3){grid-column:5/7}.day:nth-child(4){grid-column:7/9}
-.day:nth-child(5){grid-column:2/4}.day:nth-child(6){grid-column:4/6}.day:nth-child(7){grid-column:6/8}
+.day:nth-child(5){grid-column:2/4}.day:nth-child(6){grid-column:4/6}.day:nth-child(7){grid-column:6/8}.day:nth-child(8){grid-column:8/10}
 .day::before,.face,.fi{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .day::before{content:"";position:absolute;inset:0;background:var(--sh);transform:translate(6px,6px);transition:background .2s,transform .2s}
 .day:focus-visible::before,.day.flip::before{background:var(--y);transform:translate(8px,8px)}
@@ -242,21 +248,29 @@ html.js .rv.in{opacity:1;transform:none}
 .back{transform:rotateY(180deg)}
 .back .fi{background:var(--bar);color:var(--bar-ink);gap:12px;padding:18% 14%}
 .back .r{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:clamp(14px,1.35vw,17px);font-weight:600;line-height:1.25}
+.back .r + .r::before{content:"·";display:block;color:var(--y);font-weight:700;line-height:.8;margin-bottom:4px}
 .back .r b{font:700 12px/1.3 'JetBrains Mono',monospace;color:var(--y);letter-spacing:.04em}
 [data-theme=dark] .back .r b{color:#6E5A00}
 .back .bh{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--bar-ink);opacity:.7}
 .day.open .front .fi{background:var(--y);color:#0D0D12}
+.day.opt::before{background:transparent}
+.day.opt .face{background:transparent}
+.day.opt .front .fi{inset:0;background:transparent}
+.day.opt .back .fi{inset:0}
+.day .dash{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.day .dash polygon{fill:none;stroke:var(--ink2);stroke-width:2;stroke-dasharray:7 6;vector-effect:non-scaling-stroke}
+.day.opt .back .dash polygon{stroke:var(--y)}
 .day.open .front .kick,.day.open .front .hint{color:#0D0D12!important}
 .day.open .front .ic{color:#0D0D12}
 .day.open .front .chip{background:#1A1A20;color:#F2F2EC}
 @media (max-width:1100px){.front .ic{width:32px;height:32px}}
-/* tablet: 2 · 3 · 2 */
+/* tablet: 3 · 2 · 3 */
 @media (max-width:900px) and (min-width:601px){
   .days{grid-template-columns:repeat(6,minmax(0,1fr))}
   .day:nth-child(n){grid-row:auto;margin-top:calc(-28.87% + var(--g) * .866)}
-  .day:nth-child(1){grid-column:2/4;grid-row:1;margin-top:0}.day:nth-child(2){grid-column:4/6;grid-row:1;margin-top:0}
-  .day:nth-child(3){grid-column:1/3;grid-row:2}.day:nth-child(4){grid-column:3/5;grid-row:2}.day:nth-child(5){grid-column:5/7;grid-row:2}
-  .day:nth-child(6){grid-column:2/4;grid-row:3}.day:nth-child(7){grid-column:4/6;grid-row:3}
+  .day:nth-child(1){grid-column:1/3;grid-row:1;margin-top:0}.day:nth-child(2){grid-column:3/5;grid-row:1;margin-top:0}.day:nth-child(3){grid-column:5/7;grid-row:1;margin-top:0}
+  .day:nth-child(4){grid-column:2/4;grid-row:2}.day:nth-child(5){grid-column:4/6;grid-row:2}
+  .day:nth-child(6){grid-column:1/3;grid-row:3}.day:nth-child(7){grid-column:3/5;grid-row:3}.day:nth-child(8){grid-column:5/7;grid-row:3}
   .back .r{font-size:15px}
 }
 /* phone: a zig-zag column of hexes */
@@ -313,6 +327,7 @@ html.js .rv.in{opacity:1;transform:none}
 .tip small{display:block;font:400 11px 'JetBrains Mono',monospace;opacity:.75}
 .legend{display:flex;flex-direction:column;gap:10px;margin-top:20px}
 .legend div{display:flex;gap:10px;align-items:center;font-size:14px}
+.legend .chip .ic{width:14px;height:14px}
 
 /* ===== Open days + Awards ===== */
 .duo{display:grid;grid-template-columns:1.15fr 1fr;gap:28px}
@@ -563,7 +578,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
  "@context": "https://schema.org",
  "@type": "Festival",
  "name": "Make Break Create 2027",
- "description": "Make Break Create, a Maker's Asylum festival. Five days of Studio Experiments in maker studios around Moira, Goa, then The Festival: two days of market, talks, music and awards.",
+ "description": "Make Break Create, a Maker's Asylum festival, 5th edition and the biggest yet. Five days of Studio Experiments in maker studios around Moira, Goa, then The Festival: two days of market, talks, music and awards.",
  "startDate": "2027-01-18",
  "endDate": "2027-01-24",
  "eventStatus": "https://schema.org/EventScheduled",
@@ -579,7 +594,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   }
  },
  "image": [
-  "https://makebreakcreate.xyz/og-image.png"
+  "https://makebreakcreate.xyz/og-image.png?v=5"
  ],
  "url": "https://makebreakcreate.xyz/",
  "organizer": {
@@ -602,7 +617,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <header class="top">
   <div class="wrap nav">
     <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
-    <a href="#" class="wm h logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></a>
+    <a href="#" class="wm h logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
     <nav class="links" id="links" aria-label="Main">
       <a href="programme.html">Programme</a><a href="#experiments">Studio Experiments</a><a href="#open">The Festival</a><a href="#awards">Maker Awards</a><a href="#speakers">Speakers</a><a href="#involve">Apply</a>
     </nav>
@@ -626,10 +641,10 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <svg class="board-live" id="boardLive" aria-hidden="true"></svg>
   <div class="wrap hb-g">
     <div class="hero-t">
-      <div class="hero-k"><span class="chip y">EDITION 01</span><span class="kick">A MAKER'S ASYLUM FESTIVAL · GOA</span></div>
-      <h1 class="wm big" aria-label="Make Break Create"><span class="w m" style="--d:.05s">MAKE</span><span class="w b" style="--d:.2s">BREAK</span><span class="w c" style="--d:.35s">CREATE</span></h1>
+      <div class="hero-k"><span class="chip y">5TH EDITION</span><span class="kick">A MAKER'S ASYLUM FESTIVAL · GOA</span></div>
+      <h1 class="wm big" aria-label="Make Break Create"><span class="w m" style="--d:.05s">MAKE</span><span class="w b" style="--d:.2s">BREAK</span><span class="w c" style="--d:.35s">CREATE<sup class="pow" aria-hidden="true">5</sup></span></h1>
       <p class="date mono">18–24 JAN 2027 <span>//</span> MOIRA, BARDEZ, GOA</p>
-      <p class="pitch">Seven days of making with people who build things. Five days of hands-on Studio Experiments, then The Festival: two days of market, talks, music and awards.</p>
+      <p class="pitch">The 5th edition, and the biggest yet. Seven days of making with people who build things: five days in two hands-on Studio Experiments, one every morning and one every afternoon, then The Festival: two days of market, talks, music and awards.</p>
       <div class="ctas">
         <a class="btn y" href="tickets.html?pass=resident">RESIDENT PASS · ₹25K <svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="btn" href="#open">THE FESTIVAL · ₹300</a>
@@ -666,7 +681,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
       <span class="kick">// HOW THE FESTIVAL WORKS</span>
       <h2 class="u ab-h">The <span class="hl">decentralised</span> festival</h2>
       <p class="u ab-sub">For makers, artists and technologists.</p>
-      <p class="ab-p">Seven days in Moira, North Goa. From Monday to Friday, Studio Experiments run in studios around the village: you pick one and build with its makers all week. On the weekend every studio converges on Maker's Asylum for The Festival, with the Maker Market, workshops, talks, live music and the Maker Awards.</p>
+      <p class="ab-p">Seven days in Moira, North Goa. From Monday to Friday, Studio Experiments run in studios around the village: you pick two, one for the mornings and one for the afternoons, and build with their makers all week. On the weekend every studio converges on Maker's Asylum for The Festival, with the Maker Market, workshops, talks, live music and the Maker Awards.</p>
     </div>
     <!-- The how-it-works video plays from YouTube: set the two links in HOW_VIDEO (in the script below). -->
     <div class="ab-art ab-vw rv" id="abVid" style="--i:2">
@@ -694,10 +709,18 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <div class="wrap stats" id="stats"></div>
 </section>
 
+<!-- ============ HOSTS ============ -->
+<section class="sec" id="hosts">
+  <div class="wrap">
+    <div class="sh rv"><div><span class="kick">// 01 · STUDIO EXPERIMENT HOSTS</span><h2 class="u">Who's hosting</h2></div><p>The makers leading the Studio Experiments, in studios around Moira.</p></div>
+    <div class="spk" id="hostRow"></div>
+  </div>
+</section>
+
 <!-- ============ SPEAKERS ============ -->
 <section class="sec" id="speakers">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 01 · BREAKFAST TALKS + SPEAKERS</span><h2 class="u">Who's talking</h2></div><p>Breakfast talks every morning for residents, plus talks at The Festival.</p></div>
+    <div class="sh rv"><div><span class="kick">// 02 · BREAKFAST TALKS + SPEAKERS</span><h2 class="u">Who's talking</h2></div><p>Breakfast talks every morning for residents: interesting, inspiring and of the moment. Ideas that makers need to hear right now.</p></div>
     <div class="spk" id="spk"></div>
   </div>
 </section>
@@ -705,7 +728,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ WEEK ============ -->
 <section class="sec alt" id="week">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 02 · THE WEEK</span><h2 class="u">Seven days on the floor</h2></div><p>Hover or tap a day to flip it and see the times.</p></div>
+    <div class="sh rv"><div><span class="kick">// 03 · THE WEEK</span><h2 class="u">Seven days on the floor</h2></div><p>Hover or tap a day to flip it and see what’s on.</p></div>
     <div class="days" id="days"></div>
     <div class="rv" style="margin-top:32px"><a class="btn" href="programme.html">VIEW THE FULL PROGRAMME <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
@@ -714,7 +737,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ STUDIO EXPERIMENTS ============ -->
 <section class="sec" id="experiments">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 03 · STUDIO EXPERIMENTS</span><h2 class="u">Pick a Studio Experiment.<br>Build for five days.</h2></div><p>Five or more, run by makers in studios around Moira. Pick one when you buy a resident pass.</p></div>
+    <div class="sh rv"><div><span class="kick">// 04 · STUDIO EXPERIMENTS</span><h2 class="u">Pick two Studio Experiments.<br>Build for five days.</h2></div><p>At least ten, run by makers in five studios around Moira. Each runs either in the mornings or in the afternoons, 3 hours a day, 15 hours in all. A resident pass gets you one of each.</p></div>
     <div class="res" id="res"></div>
     <div class="cta-row rv"><a class="btn y" href="experiments.html">SEE EVERY STUDIO EXPERIMENT <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="apply.html">PROPOSE ONE</a><a class="btn" href="host.html">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
 
@@ -722,7 +745,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
       <div class="rv">
         <span class="kick">// ALL IN MOIRA</span>
         <h3 class="u" style="font-size:28px;margin:8px 0 12px">A short ride from Maker's Asylum</h3>
-        <p style="margin:0;color:var(--ink2)">Every Studio Experiment is a few minutes away. Hover a pin to see who's hosting; click it for the full details.</p>
+        <p style="margin:0;color:var(--ink2)">The studios hosting Studio Experiments, all a few minutes away. Hover a pin to see what's on there; click it for the full details.</p>
         <div class="legend" id="legend"></div>
       </div>
       <div class="map rv" id="map">
@@ -757,7 +780,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <div class="wrap rows">
     <div class="panel rv wide" style="--c:var(--y)">
       <div class="w-txt">
-      <div><span class="kick">// 04 · SAT 23 + SUN 24 · DAY PASS</span><h3 class="u" style="margin-top:8px">The Festival</h3></div>
+      <div><span class="kick">// 05 · SAT 23 + SUN 24 · DAY PASS</span><h3 class="u" style="margin-top:8px">The Festival</h3></div>
       <div class="feats" id="feats"></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><a class="btn y" href="#tickets">₹300 / DAY · ₹500 BOTH</a><a class="btn" href="festival.html">HEADLINERS + STALLS</a><span class="kick">ALSO AT THE GATE</span></div>
       </div>
@@ -771,7 +794,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
     </div>
     <div class="panel rv wide aw" id="awards" style="--c:var(--sh);--i:1">
       <div class="w-txt">
-      <div><span class="kick">// 05 · WINNERS ON SUN 24 JAN</span><h3 class="u" style="margin-top:8px">Maker Awards</h3></div>
+      <div><span class="kick">// 06 · WINNERS ON SUN 24 JAN</span><h3 class="u" style="margin-top:8px">Maker Awards</h3></div>
       <p>For independent makers, in five categories. Nominate yourself or someone else, until 11 Jan. Shortlisted nominees are shown on the Maker Awards page and invited to the festival. A jury picks the winners.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn y" href="nominate.html">NOMINATE</a><a class="btn" href="awards.html">THE AWARDS + NOMINEES</a></div>
       </div>
@@ -800,12 +823,12 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ TICKETS ============ -->
 <section class="sec alt" id="tickets">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 06 · TICKETS</span><h2 class="u">Get your pass</h2></div><p>Buy for yourself or a group, and add your kids. Early-bird prices end 15 Dec.</p></div>
+    <div class="sh rv"><div><span class="kick">// 07 · TICKETS</span><h2 class="u">Get your pass</h2></div><p>Buy for yourself or a group, and add your kids. Early-bird prices end 15 Dec.</p></div>
     <div class="tks">
       <div class="tk tilt rv" style="--c:var(--y)">
         <span class="chip" style="align-self:flex-start">RESIDENT PASS · ALL 7 DAYS</span>
         <div class="price">₹25,000<s>₹35,000</s></div>
-        <small>Early bird till 15 Dec, then ₹35,000. Pick a Studio Experiment at checkout. Stay and meals not included.</small>
+        <small>Early bird till 15 Dec, then ₹35,000. Pick your two Studio Experiments at checkout, or decide later. Stay and meals not included.</small>
         <span class="notch l"></span><span class="notch r"></span><span class="perf"></span>
         <div class="foot">
           <span class="kick">EARLY BIRD ENDS IN</span>
@@ -835,7 +858,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ GET INVOLVED ============ -->
 <section class="sec" id="involve">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 07 · GET INVOLVED</span><h2 class="u">Bring something<br>to the floor</h2></div><p><b>All applications close 24 Dec.</b></p></div>
+    <div class="sh rv"><div><span class="kick">// 08 · GET INVOLVED</span><h2 class="u">Bring something<br>to the floor</h2></div><p><b>All applications close 24 Dec.</b></p></div>
     <div class="inv" id="inv"></div>
   </div>
 </section>
@@ -852,7 +875,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <footer data-theme="dark">
   <div class="wrap">
     <div class="ft">
-      <div class="wm h" aria-label="Make Break Create"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE</span></div>
+      <div class="wm h" aria-label="Make Break Create"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></div>
       <nav aria-label="Footer"><!-- add the WHATSAPP link here once the address exists --><a href="https://www.instagram.com/makersasylum/" target="_blank" rel="noopener">INSTAGRAM</a><a href="programme.html">PROGRAMME</a><a href="festival.html">THE FESTIVAL</a><a href="awards.html">AWARDS</a><a href="tickets.html">TICKETS</a><a href="terms.html">TERMS</a><a href="refunds.html">REFUNDS</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a></nav>
     </div>
     <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
@@ -875,26 +898,33 @@ var CONTENT = {
   bedsLeft: 20,
   stats: [
     { n: 7, label: 'Days', icon: 'sun', c: 'mk' },
-    { n: 5, label: 'Studio Experiments', icon: 'wrench', c: 'br' },
-    { n: 95, pre: '~', label: 'Makers in residence', icon: 'users', c: 'cr' },
+    { n: 10, label: 'Studio Experiments', icon: 'wrench', c: 'br' }, // at least 10: the live count replaces it once it's bigger
+    { n: 6, label: 'Studios across Moira', icon: 'home', c: 'cr' },
     { n: 20, label: 'Market stalls', icon: 'store', c: 'or' }
+  ],
+  // The studios on the map's legend until the live Studio Experiments have their studios linked in Airtable.
+  studios: [
+    { name: 'Studio name', km: 'Being confirmed' }, { name: 'Studio name', km: 'Being confirmed' }, { name: 'Studio name', km: 'Being confirmed' },
+    { name: 'Studio name', km: 'Being confirmed' }, { name: 'Studio name', km: 'Being confirmed' }, { name: 'Studio name', km: 'Being confirmed' }
   ],
   // "How it unfolds" timeline (copy from the festival flyer). `hl` is the word on the white bar.
   phases: [
     { date: '18–22 Jan', tag: 'Nodes', pre: 'Studio', hl: 'Experiments', text: 'Multidisciplinary experiments in studios across Moira and Aldona.' },
     { date: '23–24 Jan', tag: 'Day pass', pre: 'The', hl: 'Festival', text: 'Maker Market, open-hardware talks, music and the Maker Awards.' }
   ],
-  // From the Festival Agenda (Richa, 4 Dec 2026). Kept short so it reads on the back of a hexagon;
-  // venues are still to confirm, so they stay off the site for now. The full programme (and the
-  // daily rhythm) is in programme.js; change a time there and here.
+  // From the Festival Agenda (Richa, 4 Dec 2026). Kept short so it reads on the back of a hexagon:
+  // what happens each day, in order, without times (those are on the programme page, programme.js).
+  // Venues are still to confirm, so they stay off the site for now.
+  // optional: true → drawn with a dashed outline, outside the seven days (Sun 17, residents + team only).
   week: [
-    { day: 'MON 18', title: 'Opening day', icon: 'cut', rows: [['6:30 AM', 'Sunrise hike'], ['9:30 AM–5:30 PM', 'Kickoff + studio loop'], ['7:30 PM', 'Studio dinners']] },
-    { day: 'TUE 19', title: 'Studio Experiments', icon: 'wrench', rows: [['6:30 AM', 'Yoga'], ['9:30 AM–5:30 PM', 'Studio Experiments'], ['5:30 PM', 'Pickle social']] },
-    { day: 'WED 20', title: 'Studio swap', icon: 'chip', rows: [['6:30 AM', 'Meditation'], ['9:30 AM–5:30 PM', 'Studio swap'], ['7:30 PM', 'Community dinner']] },
-    { day: 'THU 21', title: 'Studio Experiments', icon: 'gear', rows: [['7 AM', 'Neighbourhood walk'], ['9:30 AM–5:30 PM', 'Studio Experiments'], ['7 PM', 'Pub quiz']] },
-    { day: 'FRI 22', title: 'Residencies wrap', icon: 'bulb', rows: [['6:30 AM', 'Yoga'], ['9:30 AM–5:30 PM', 'Residencies wrap'], ['7:30 PM', 'Alliance dinner + club']] },
-    { day: 'SAT 23', title: 'Festival day 1', icon: 'tent', open: true, rows: [['10 AM–6 PM', 'Market, workshops + round tables'], ['7 PM', 'Live gig + after-party']] },
-    { day: 'SUN 24', title: 'Festival day 2', icon: 'trophy', open: true, rows: [['10 AM–5 PM', 'Demo day, talks + panels'], ['6 PM', 'Maker Awards + farewell dinner']] }
+    { day: 'SUN 17', title: 'Opening night', icon: 'star', optional: true, rows: ['Opening ceremony', 'Welcome dinner'] },
+    { day: 'MON 18', title: 'Studio Experiments', icon: 'cut', rows: ['Sunrise hike', 'Morning + afternoon studios', 'Studio dinners'] },
+    { day: 'TUE 19', title: 'Studio Experiments', icon: 'wrench', rows: ['Yoga', 'Morning + afternoon studios', 'Pickle social'] },
+    { day: 'WED 20', title: 'Studio Experiments', icon: 'chip', rows: ['Meditation', 'Morning + afternoon studios', 'Community dinner'] },
+    { day: 'THU 21', title: 'Studio Experiments', icon: 'gear', rows: ['Neighbourhood walk', 'Morning + afternoon studios', 'Pub quiz'] },
+    { day: 'FRI 22', title: 'Studio Experiments', icon: 'bulb', rows: ['Yoga', 'Morning + afternoon studios', 'Alliance dinner + club'] },
+    { day: 'SAT 23', title: 'Festival day 1', icon: 'tent', open: true, rows: ['Maker Market, workshops + round tables', 'Live gig + after-party'] },
+    { day: 'SUN 24', title: 'Festival day 2', icon: 'trophy', open: true, rows: ['Demo day, talks + panels', 'Maker Awards + farewell dinner'] }
   ],
   /* Studio Experiments (called residencies in code). Placeholders until the live list loads. CMS (Airtable) fields:
      name, theme, host (venue), km (distance from Maker's Asylum), icon (fallback when there's no photo),
@@ -906,22 +936,26 @@ var CONTENT = {
      prereq  → pre-requisites, in a sentence ("None" is fine).
      bring   → materials participants should bring, one item per line.
      taken / cap → seats taken / total. x, y → pin position on the illustrated map (0–600, 0–400). */
+  /* placeholders: three studios, each with a morning and an afternoon Studio Experiment of the same size */
   residencies: [
-    { name: 'Experiment 01', theme: 'Electronics + light', host: 'HOST · VENUE', km: '~1 km', icon: 'chip', image: '', imageAlt: '', taken: 0, cap: 12, x: 150, y: 95,
+    { name: 'Experiment 01', theme: 'Electronics + light', host: 'HOST · VENUE', km: '~1 km', icon: 'chip', image: '', imageAlt: '', taken: 0, cap: 12, x: 150, slot: 'am', y: 95,
       desc: 'Placeholder. Five days building circuits that light up, blink and react, from first solder joint to a finished piece for The Festival.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None. Beginners welcome.', bring: ['Laptop (if you have one)', 'Closed shoes', 'A notebook'] },
-    { name: 'Experiment 02', theme: 'Textiles + soft circuits', host: 'HOST · VENUE', km: '~2 km', icon: 'needle', image: '', imageAlt: '', taken: 0, cap: 10, x: 470, y: 95,
+    { name: 'Experiment 02', theme: 'Textiles + soft circuits', host: 'HOST · VENUE', km: '~1 km', icon: 'needle', image: '', imageAlt: '', taken: 0, cap: 12, x: 470, slot: 'pm', y: 95,
       desc: 'Placeholder. Stitching, weaving and conductive thread: make fabric that senses and responds.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }, { name: 'Co-lead name', role: 'Discipline' }], prereq: 'Basic hand sewing helps.', bring: ['Old clothes or fabric scraps', 'Scissors'] },
-    { name: 'Experiment 03', theme: 'Clay + fire', host: 'HOST · VENUE', km: '~1.5 km', icon: 'pot', image: '', imageAlt: '', taken: 0, cap: 8, x: 120, y: 260,
+    { name: 'Experiment 03', theme: 'Clay + fire', host: 'HOST · VENUE', km: '~1.5 km', icon: 'pot', image: '', imageAlt: '', taken: 0, cap: 8, x: 120, slot: 'am', y: 260,
       desc: 'Placeholder. Local clay, hand building and a wood-fired kiln at the end of the week.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None.', bring: ['Clothes that can get muddy', 'Apron'] },
-    { name: 'Experiment 04', theme: 'Kinetic machines', host: 'HOST · VENUE', km: '~3 km', icon: 'gear', image: '', imageAlt: '', taken: 0, cap: 15, x: 505, y: 225,
+    { name: 'Experiment 04', theme: 'Kinetic machines', host: 'HOST · VENUE', km: '~1.5 km', icon: 'gear', image: '', imageAlt: '', taken: 0, cap: 8, x: 505, slot: 'pm', y: 225,
       desc: 'Placeholder. Gears, cams and linkages: design and build a machine that moves.',
       leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'Comfort with hand tools.', bring: ['Laptop with any CAD tool', 'Safety glasses'] },
-    { name: 'Experiment 05', theme: 'Repair + rebuild', host: 'HOST · VENUE', km: '~2.5 km', icon: 'wrench', image: '', imageAlt: '', taken: 0, cap: 12, x: 360, y: 325,
+    { name: 'Experiment 05', theme: 'Repair + rebuild', host: 'HOST · VENUE', km: '~2.5 km', icon: 'wrench', image: '', imageAlt: '', taken: 0, cap: 12, x: 360, slot: 'am', y: 325,
       desc: 'Placeholder. Take broken things apart, fix them, and turn the leftovers into something new.',
-      leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None.', bring: ['Something broken to fix', 'Screwdriver set (if you have one)'] }
+      leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None.', bring: ['Something broken to fix', 'Screwdriver set (if you have one)'] },
+    { name: 'Experiment 06', theme: 'Sound + signal', host: 'HOST · VENUE', km: '~2.5 km', icon: 'music', image: '', imageAlt: '', taken: 0, cap: 12, x: 250, slot: 'pm', y: 330,
+      desc: 'Placeholder. Microphones, speakers and simple synths: build instruments and listening machines.',
+      leads: [{ name: 'Lead name', role: 'Discipline · studio' }], prereq: 'None.', bring: ['Headphones', 'A notebook'] }
   ],
   openDays: [
     { icon: 'store', text: 'Maker Market · ~20 stalls' },
@@ -930,6 +964,13 @@ var CONTENT = {
     { icon: 'print', text: 'Screen-print, laser, 3D print' },
     { icon: 'wrench', text: 'Workshops, included' },
     { icon: 'music', text: 'Music · Sat + Sun' }
+  ],
+  // Studio Experiment hosts: the leads of the live Studio Experiments replace these as soon as they load.
+  hosts: [
+    { name: 'Host', role: 'TBA', bio: 'Being confirmed. Hosts are announced here as their Studio Experiments go live.' },
+    { name: 'Host', role: 'TBA', bio: 'Being confirmed. Hosts are announced here as their Studio Experiments go live.' },
+    { name: 'Host', role: 'TBA', bio: 'Being confirmed. Hosts are announced here as their Studio Experiments go live.' },
+    { name: 'Host', role: 'TBA', bio: 'Being confirmed. Hosts are announced here as their Studio Experiments go live.' }
   ],
   speakers: [
     { name: 'Speaker', role: 'TBA', bio: 'Being confirmed. Speakers are announced here as they’re confirmed.' },
@@ -952,6 +993,7 @@ var CONTENT = {
 var ICON = {
   bag: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5h6v3"/>',
   cut: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.1 15.9 18 4M15.9 15.9 6 4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
   chip: '<rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
   gear: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
@@ -984,7 +1026,7 @@ var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)')
 
 /* ---------- marquee ---------- */
 (function () {
-  var items = ['MAKE', 'BREAK', 'CREATE', '18–24 JAN 2027', 'MOIRA · GOA', '5 STUDIO EXPERIMENTS', 'THE FESTIVAL · 23–24 JAN'], s = '';
+  var items = ['MAKE', 'BREAK', 'CREATE', '18–24 JAN 2027', 'MOIRA · GOA', '10+ STUDIO EXPERIMENTS', 'THE FESTIVAL · 23–24 JAN'], s = '';
   for (var k = 0; k < 2; k++) items.forEach(function (t, i) { s += '<span>' + t + '<i style="background:#0D0D12"></i></span>'; });
   $('#mq').innerHTML = s;
 })();
@@ -1001,13 +1043,13 @@ $('#phases').innerHTML = CONTENT.phases.map(function (p, i) {
 /* ---------- week ---------- */
 $('#days').innerHTML = CONTENT.week.map(function (d, i) {
   var c = NEON[i % 3];
-  var rows = d.rows.map(function (r) {
-    return '<div class="r"><b>' + r[0] + '</b><span>' + r[1] + '</span></div>';
-  }).join('');
-  return '<div class="day rv' + (d.open ? ' open' : '') + '" tabindex="0" role="button" aria-label="' + d.day + ', ' + d.title + ': show times" style="--i:' + i + '"><div class="day-in">' +
+  var rows = d.rows.map(function (r) { return '<div class="r"><span>' + r + '</span></div>'; }).join('');
+  /* the optional day's dashed hexagon outline */
+  var dash = d.optional ? '<svg class="dash" viewBox="0 0 100 115.47" preserveAspectRatio="none" aria-hidden="true"><polygon points="50,1 99,29.4 99,86.1 50,114.5 1,86.1 1,29.4"/></svg>' : '';
+  return '<div class="day rv' + (d.open ? ' open' : '') + (d.optional ? ' opt' : '') + '" tabindex="0" role="button" aria-label="' + d.day + ', ' + d.title + (d.optional ? ' (optional)' : '') + ': see what happens" style="--i:' + i + '"><div class="day-in">' +
     '<div class="face front"><div class="fi"><span class="chip">' + d.day + '</span>' + ic(d.icon) + '<h3 class="u">' + d.title + '</h3>' +
-    (d.open ? '<span class="kick">DAY PASS · FROM 10 AM</span>' : '') + '<span class="hint">TIMES ↻</span></div></div>' +
-    '<div class="face back"><div class="fi"><span class="bh">' + d.day.replace(/^\S+\s+/, '') + ' JAN</span>' + rows + '</div></div>' +
+    (d.open ? '<span class="kick">DAY PASS</span>' : '') + (d.optional ? '<span class="kick">OPTIONAL · RESIDENTS</span>' : '') + '<span class="hint">WHAT\'S ON ↻</span></div>' + dash + '</div>' +
+    '<div class="face back"><div class="fi"><span class="bh">' + d.day.replace(/^\S+\s+/, '') + ' JAN</span>' + rows + '</div>' + dash + '</div>' +
     '</div></div>';
 }).join('');
 document.querySelectorAll('.day').forEach(function (el) {
@@ -1029,13 +1071,16 @@ function resPic(src, w, alt, extra) {
 }
 /* a card or a pin opens that Studio Experiment on its own page, where every one is a tap away */
 function openRes(i) { var r = CONTENT.residencies[i]; location.href = 'experiments.html#' + (r.n || i + 1); }
+/* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
+function resSlotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–5:30 PM' : r.slot === 'am' ? 'MORNINGS · 10 AM–1 PM' : ''; }
+function resSlot(r) { var t = resSlotText(r); return t ? '<span class="chip">' + ic('clock') + resEsc(t) + '</span>' : ''; }
 function drawResidencies() {
   var R = CONTENT.residencies;
   $('#res').innerHTML = R.length ? R.map(function (r, i) {
     var full = r.taken >= r.cap;
     return '<article class="rc tilt rv' + (full ? ' full' : '') + '" style="--i:' + i + '" data-i="' + i + '" tabindex="0" role="link" aria-label="' + resEsc(r.name) + ': see details">' +
       '<div class="rc-art">' + (r.image ? resPic(r.image, 800, r.imageAlt, ' loading="lazy"') : ic(r.icon)) + '<span class="num">' + resNum(r, i) + '</span></div>' +
-      '<div class="rc-b"><span class="chip y" style="align-self:flex-start">' + resEsc((r.theme || 'TBA').toUpperCase()) + '</span><b>' + resEsc(r.name) + '</b><span class="h">' + resEsc([r.host, r.km].filter(Boolean).join(' · ')) + '</span>' +
+      '<div class="rc-b"><span class="rc-chips"><span class="chip y">' + resEsc((r.theme || 'TBA').toUpperCase()) + '</span>' + resSlot(r) + '</span><b>' + resEsc(r.name) + '</b><span class="h">' + resEsc([r.host, r.km].filter(Boolean).join(' · ')) + '</span>' +
       '<div class="meter"><div class="bar"><i data-w="' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '"></i></div><span>' + (full ? r.cap + ' / ' + r.cap + ' · FULL' : r.taken + ' / ' + r.cap + ' SIGNED UP') + '</span></div>' +
       '<span class="rc-more">DETAILS ' + ic('arrow') + '</span></div></article>';
   }).join('') : '<p class="kick">The first Studio Experiments are being confirmed. Check back soon.</p>';
@@ -1049,15 +1094,28 @@ function drawResidencies() {
       '<g class="pin-in"><path d="M0 0C-14-18-15-38 0-38S14-18 0 0Z" fill="var(--y)" stroke="var(--line)" stroke-width="2.5"/><circle cy="-25" r="9" fill="var(--bar)"/>' +
       '<text y="-21" text-anchor="middle" font-family="Unbounded,sans-serif" font-weight="800" font-size="10" fill="var(--bar-ink)">' + (r.n || i + 1) + '</text></g></g>';
   }).join('');
-  $('#legend').innerHTML = R.map(function (r, i) {
-    return '<div><span class="chip">' + resNum(r, i) + '</span>' + resEsc(r.name) + ' <span class="kick">' + resEsc(r.km) + '</span></div>';
+  /* the legend lists the studios, each with the numbers of the Studio Experiments it hosts.
+     Names come from each live Studio Experiment's linked studio (Live residencies → Studio);
+     until any are linked, CONTENT.studios (placeholders) shows instead. */
+  var studios = [], byName = {};
+  R.forEach(function (r, i) {
+    var nm = r.studio && r.studio.name;
+    if (!nm) return;
+    if (!byName[nm]) studios.push(byName[nm] = { name: nm, km: r.km, nums: [] });
+    byName[nm].nums.push(resNum(r, i));
+  });
+  if (!studios.length) studios = CONTENT.studios;
+  $('#legend').innerHTML = studios.map(function (st) {
+    return '<div><span class="chip">' + ic('home') + '</span><span>' + resEsc(st.name) +
+      (st.nums && st.nums.length ? ' <span class="kick">NO. ' + st.nums.join(' + ') + '</span>' : '') +
+      (st.km ? ' <span class="kick">' + resEsc(st.km) + '</span>' : '') + '</span></div>';
   }).join('');
   var tip = $('#tip'), map = $('#map');
   document.querySelectorAll('.pin').forEach(function (p) {
     function show() {
       var r = CONTENT.residencies[+p.dataset.i], full = r.taken >= r.cap;
       var box = map.getBoundingClientRect(), pb = p.getBoundingClientRect();
-      tip.innerHTML = '<b>' + resEsc(r.name) + '</b><small>' + resEsc([r.host, r.km].filter(Boolean).join(' · ')) + ' · ' + (full ? 'FULL' : r.taken + '/' + r.cap + ' signed up') + '</small>';
+      tip.innerHTML = '<b>' + resEsc(r.name) + '</b><small>' + resEsc([resSlotText(r), r.host, r.km].filter(Boolean).join(' · ')) + ' · ' + (full ? 'FULL' : r.taken + '/' + r.cap + ' signed up') + '</small>';
       tip.style.left = (pb.left + pb.width / 2 - box.left) + 'px';
       tip.style.top = (pb.bottom - box.top) + 'px';
       tip.style.setProperty('--c', 'var(--' + NEON[+p.dataset.i % 3] + ')');
@@ -1079,7 +1137,7 @@ MBC_RESIDENCIES(function (d) {
   document.querySelectorAll('#res .rv').forEach(function (el) { if (window.MBC_REVEAL) MBC_REVEAL(el); else el.classList.add('in'); });
   document.querySelectorAll('#res .tilt').forEach(function (el) { if (window.MBC_TILT) MBC_TILT(el); });
   var st = document.querySelector('#stats [data-count="' + CONTENT.stats[1].n + '"]');
-  if (st && CONTENT.stats[1].label === 'Studio Experiments') { st.dataset.count = d.list.length; if (st.textContent !== '0') st.textContent = d.list.length; }
+  if (st && CONTENT.stats[1].label === 'Studio Experiments' && d.list.length > CONTENT.stats[1].n) { st.dataset.count = d.list.length; if (st.textContent !== '0') st.textContent = d.list.length; }
 });
 
 /* ---------- "How the festival works": the video, from YouTube ----------
@@ -1238,6 +1296,31 @@ function spkCard(p, i, href) {
       (p.bio ? '<p class="bio">' + resEsc(p.bio) + '</p>' : '') +
       '<span class="rc-more">' + (p.title ? 'THE TALK' : 'DETAILS') + ' ' + ic('arrow') + '</span></div></a>';
 }
+/* ---------- Studio Experiment hosts: one card per lead, from the live Studio Experiments ---------- */
+function hostCard(h, i) {
+  var slot = h.slot === 'pm' ? 'AFTERNOONS' : h.slot === 'am' ? 'MORNINGS' : '';
+  return '<a class="rc tilt" href="' + (h.n ? 'experiments.html#' + h.n : 'apply.html') + '" style="--i:' + i + '" aria-label="' + resEsc(h.name) + (h.n ? ': see their Studio Experiment' : '') + '">' +
+    '<div class="rc-art' + (h.photo ? ' face' : '') + '">' + (h.photo ? resPic(h.photo, 600, 'Photo of ' + h.name, ' loading="lazy"') : '<span class="av-art">' + avatar(i + 2) + '</span>') + '</div>' +
+    '<div class="rc-b"><span class="rc-chips">' + (h.role ? '<span class="chip y">' + resEsc(h.role.toUpperCase()) + '</span>' : '') + (slot ? '<span class="chip">' + ic('clock') + slot + '</span>' : '') + '</span><b>' + resEsc(h.name) + '</b>' +
+      (h.what ? '<p class="talk">' + ic('wrench') + '<span>' + resEsc(h.what) + '</span></p>' : '') +
+      (h.bio ? '<p class="bio">' + resEsc(h.bio) + '</p>' : '') +
+      '<span class="rc-more">' + (h.n ? 'THE STUDIO EXPERIMENT' : 'DETAILS') + ' ' + ic('arrow') + '</span></div></a>';
+}
+var HOST_ASK = '<a class="ask" href="apply.html">' + ic('wrench') + '<b class="u" style="font-size:17px">Want to host?</b><span style="font-size:13px">Propose a Studio Experiment, in the mornings or the afternoons.</span><span class="mono" style="font-size:12px;font-weight:700">PROPOSE →</span></a>';
+function drawHosts(list) { $('#hostRow').innerHTML = list.slice(0, 4).map(hostCard).join('') + (list.some(function (h) { return h.n; }) ? '<a class="ask" href="experiments.html">' + ic('wrench') + '<b class="u" style="font-size:17px">Every Studio Experiment</b><span style="font-size:13px">What each one makes, who leads it, mornings or afternoons.</span><span class="mono" style="font-size:12px;font-weight:700">SEE ALL →</span></a>' : HOST_ASK); }
+drawHosts(CONTENT.hosts);
+/* the leads of the live Studio Experiments (placeholder names like "Lead name" are skipped) */
+MBC_RESIDENCIES(function (d) {
+  if (!d) return;
+  var hosts = [];
+  d.list.forEach(function (r) {
+    (r.leads || []).forEach(function (l, k) {
+      if (!l.name || /^(co-)?lead name$|^sample /i.test(l.name)) return;
+      hosts.push({ n: r.n, name: l.name, role: l.role || '', photo: l.photo || '', slot: r.slot, what: [r.name, r.theme].filter(Boolean).join(' · '), bio: k === 0 ? r.bio || '' : '' });
+    });
+  });
+  if (hosts.length) drawHosts(hosts);
+});
 $('#spk').innerHTML = CONTENT.speakers.map(function (p, i) { return spkCard(p, i, 'speakers.html'); }).join('') + '<a class="ask rv" href="speak.html" style="--i:4">' + ic('mic') + '<b class="u" style="font-size:17px">Want to speak?</b><span style="font-size:13px">Apply to give a talk at The Festival.</span><span class="mono" style="font-size:12px;font-weight:700">APPLY →</span></a>';
 fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } })
   .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })

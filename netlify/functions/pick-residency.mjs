@@ -1,4 +1,5 @@
-/* My pass: lock in a Studio Experiment (residency) for a resident booked without one.
+/* My pass: lock in one of a resident's two Studio Experiments (residencies), for a resident booked
+   without it. The residency's number says which slot it fills (Morning or Afternoon).
    The resident can pick their own; the buyer can pick for anyone on their booking.
    Once picked it's locked: only the team can change it (in Airtable).
    Body: { pass: <pass id>, exp: <studio number> } */
@@ -21,5 +22,5 @@ export default async function (req, context) {
   if (!mine && !buyer) return json(403, { ok: false, message: 'Only the resident or the person who booked can pick this.' });
   var r = await setResidency(p.id, parseInt(b.exp, 10), 'resident', s.email);
   if (!r.ok) return json(r.status || 409, { ok: false, message: r.message });
-  return json(200, { ok: true, experiment: r.pass.experiment, me: await view(s.email, s.team) });
+  return json(200, { ok: true, experiment: r.pass.experiment, experiment2: r.pass.experiment2, slot: r.slot, me: await view(s.email, s.team) });
 }

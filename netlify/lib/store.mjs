@@ -55,10 +55,10 @@ export async function loadResidencies(need) {
 }
 export function useResidencies(list) {
   TICKETS.experiments.length = 0;
-  list.forEach(function (e) { TICKETS.experiments.push({ n: e.n, name: e.name, theme: e.theme || '', cap: +e.cap || 0, live: e.live !== false, rec: e.rec || null }); });
+  list.forEach(function (e) { TICKETS.experiments.push({ n: e.n, name: e.name, theme: e.theme || '', cap: +e.cap || 0, live: e.live !== false, rec: e.rec || null, slot: e.slot || '' }); });
 }
 export function forgetResidencies() { residenciesSeen = 0; }
-function maxExp(rec) { return Math.max.apply(null, [0].concat((rec.residents || []).map(function (r) { return +r.experiment || 0; }))); }
+function maxExp(rec) { return Math.max.apply(null, [0].concat((rec.residents || []).map(function (r) { return Math.max(+r.experiment || 0, +r.experiment2 || 0); }))); }
 
 export async function listKeys(prefix) { var s = await S(); var r = await s.list({ prefix: prefix }); return (r.blobs || []).map(function (b) { return b.key; }); }
 
@@ -260,7 +260,7 @@ export function useOf(rec) {
   var res = rec.residents.filter(live), all = res.concat(rec.children.filter(live)), dps = rec.dayPasses.filter(live);
   function n(list, f) { return list.filter(f).length; }
   return { residents: res.length, beds: n(all, function (x) { return x.stay; }), meals: n(all, function (x) { return x.meal; }),
-    exp: Array.apply(null, Array(Math.max(expSlots(), maxExp(rec)))).map(function (e, i) { return n(res, function (x) { return x.experiment === i + 1; }); }),
+    exp: Array.apply(null, Array(Math.max(expSlots(), maxExp(rec)))).map(function (e, i) { return n(res, function (x) { return x.experiment === i + 1; }) + n(res, function (x) { return x.experiment2 === i + 1; }); }),
     sat: n(dps, function (d) { return d.day === 'sat'; }), sun: n(dps, function (d) { return d.day === 'sun'; }), both: n(dps, function (d) { return d.day === 'both'; }) };
 }
 /* rewrite an order's count key after its people changed (one key per order) */

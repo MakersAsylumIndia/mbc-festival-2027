@@ -54,7 +54,7 @@ process.env.AIRTABLE_TOKEN = 'pat_FAKE';
 process.env.MBC_COUPONS =JSON.stringify({ SCHOOL33: { pct: 33, label: 'Schools · 33% off' }, FREE: { pct: 100 } });
 
 /* the Studio Experiments as copied from Airtable's Live residencies (rows recLIVE1–5) */
-mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap, live: true, status: 'Live', show: {} }; }), photos: {} }));
+mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap, live: true, status: 'Live', slot: e.slot, show: {} }; }), photos: {} }));
 var createOrder = (await import('../functions/create-order.mjs')).default;
 var verify = (await import('../functions/verify-payment.mjs')).default;
 var hook = (await import('../functions/razorpay-webhook.mjs')).default;
@@ -71,8 +71,8 @@ var buyer = { name: 'Meera Iyer', email: 'meera@example.com', phone: '+91 982001
 var order = {
   buyer: buyer,
   residents: [
-    { name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 2, meal: true, stay: false },
-    { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 4, meal: true, stay: true }
+    { name: 'Asha Rao', dob: '1991-08-14', email: 'asha@example.com', phone: '+91 9820011224', experiment: 1, experiment2: 2, meal: true, stay: false },
+    { name: 'Dev Rao', dob: '1988-02-02', email: 'dev@example.com', phone: '+91 9820044556', experiment: 3, experiment2: 4, meal: true, stay: true }
   ],
   children: [{ name: 'Kabir Rao', dob: '2017-05-20', meal: true, stay: true }],
   dayPasses: [{ day: 'sat', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 9820099887' }],
@@ -104,11 +104,12 @@ await t('a real signature marks it paid and returns the summary', async function
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.ok, true);
   assert.equal(r.body.summary.buyer.email, 'meera@example.com');
-  assert.equal(r.body.summary.residents[1].experiment, 'Experiment 04 · Kinetic machines');
+  assert.equal(r.body.summary.residents[1].experiment, 'Experiment 03 · Clay + fire');
+  assert.equal(r.body.summary.residents[1].experiment2, 'Experiment 04 · Kinetic machines');
   assert.equal(r.body.summary.test, true);
   assert.equal('dob' in r.body.summary.residents[0], false);
   var sold = await soldNow();
-  assert.equal(sold.beds, 2); assert.equal(sold.exp[3], 1); assert.equal(sold.residents, 2);
+  assert.equal(sold.beds, 2); assert.equal(sold.exp[3], 1); assert.equal(sold.exp[0], 1); assert.equal(sold.exp[1], 1); assert.equal(sold.exp[2], 1); assert.equal(sold.residents, 2);
 });
 
 await t('the paid order lands in Airtable: order, residents, child, day pass', async function () {
@@ -118,7 +119,8 @@ await t('the paid order lands in Airtable: order, residents, child, day pass', a
   assert.equal(f.fldzJRCJLBX2WI4N0, 'Meera Iyer'); assert.equal(f.fldGshaBrhYxgJpZ2, 'Paid'); assert.equal(f.flddt6JAhLG0nw22d, 'Goa');
   assert.equal(f.fldsU5LtPXEYZlezk, 2 * R + 3 * 4200 + 2 * 35000 + 300); assert.equal(f.fldRK4148mnkQ76yW, true);
   assert.equal(f.fldu244hIKH73l82c, 'pay_1'); assert.match(f.fldyhVLCtuZ8pwmJA, /Asha Rao, Dev Rao/);
-  assert.deepEqual(rs[1].fields.fld0TYNCi3z9plL9L, ['recLIVE4']);   /* Residency: linked to Live residencies row No. 4 */
+  assert.deepEqual(rs[1].fields.fld0TYNCi3z9plL9L, ['recLIVE3']);   /* Morning residency: linked to Live residencies row No. 3 */
+  assert.deepEqual(rs[1].fields.fldpCOrL2nbA5aUAa, ['recLIVE4']);   /* Afternoon residency: No. 4 */
   assert.equal(rs[1].fields.fldeskWHt5kRcRh3J, '1988-02-02');
   assert.deepEqual(rs[0].fields.flddo1y0veAXumLG9, [o[0].id]);
   assert.equal(dp[0].fields.fldfVVq174T4Fze0J, 'Saturday 23 Jan');
@@ -166,7 +168,7 @@ await t('the webhook alone can confirm a payment (tab closed)', async function (
 });
 
 await t('rules: under-13 resident, child without an adult, shared email', async function () {
-  var r = await call(createOrder, { buyer: buyer, residents: [{ name: 'Tiny', dob: '2016-01-01', email: 't@example.com', phone: '+91 9833333333', experiment: 1 }], children: [{ name: 'Kid', dob: '2019-01-01' }] });
+  var r = await call(createOrder, { buyer: buyer, residents: [{ name: 'Tiny', dob: '2016-01-01', email: 't@example.com', phone: '+91 9833333333', experiment: 1, experiment2: 2 }], children: [{ name: 'Kid', dob: '2019-01-01' }] });
   assert.equal(r.status, 422);
   assert.ok(r.body.errors.some(function (e) { return /under 13/.test(e); }));
   assert.ok(r.body.errors.some(function (e) { return /adult resident/.test(e); }));
@@ -175,13 +177,13 @@ await t('rules: under-13 resident, child without an adult, shared email', async 
 });
 
 await t('full Studio Experiments and beds are not oversold', async function () {
-  var p = price({ buyer: buyer, residents: [{ name: 'Late Comer', dob: '1990-01-01', email: 'l@example.com', phone: '+91 9855555555', experiment: 3, stay: true }] }, { exp: [0, 0, 8, 0, 0], beds: 20 });
+  var p = price({ buyer: buyer, residents: [{ name: 'Late Comer', dob: '1990-01-01', email: 'l@example.com', phone: '+91 9855555555', experiment: 3, experiment2: 2, stay: true }] }, { exp: [0, 0, 8, 0, 0], beds: 20 });
   assert.ok(p.errors.some(function (e) { return /is full/.test(e); }));
   assert.ok(p.errors.some(function (e) { return /beds are all taken/.test(e); }));
 });
 
 await t('coupons come off the passes only, and are checked on the server', async function () {
-  var p = price({ buyer: buyer, residents: [{ name: 'Cee Pon', dob: '1990-01-01', email: 'c@example.com', phone: '+91 9866666666', experiment: 1, meal: true }], coupon: 'school33' }, {});
+  var p = price({ buyer: buyer, residents: [{ name: 'Cee Pon', dob: '1990-01-01', email: 'c@example.com', phone: '+91 9866666666', experiment: 1, experiment2: 2, meal: true }], coupon: 'school33' }, {});
   assert.equal(p.discount, Math.round(R * 0.33)); assert.equal(p.total, R + 4200 - Math.round(R * 0.33));
   assert.equal((await call(coupon, { code: 'SCHOOL33' })).body.pct, 33);
   assert.equal((await call(coupon, { code: 'GUESS' })).body.ok, false);
@@ -235,7 +237,7 @@ await t('if Airtable is still down, the webhook asks Razorpay to retry', async f
 });
 
 await t('two people paying for the last bed: the second order is flagged "Needs check"', async function () {
-  var c = await call(createOrder, { buyer: buyer, residents: [{ name: 'Last Bed', dob: '1990-01-01', email: 'lastbed@example.com', phone: '+91 9811144455', experiment: 1, stay: true }], children: [] });
+  var c = await call(createOrder, { buyer: buyer, residents: [{ name: 'Last Bed', dob: '1990-01-01', email: 'lastbed@example.com', phone: '+91 9811144455', experiment: 1, experiment2: 2, stay: true }], children: [] });
   assert.equal(c.status, 200, JSON.stringify(c.body));
   var saved = mem.get('sold'), now = await soldNow();
   mem.set('sold', JSON.stringify({ beds: 20 - now.beds }));   /* someone else paid for the last bed first */

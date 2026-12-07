@@ -12,13 +12,13 @@ t('the public page: 18–24 Jan, no welcome evening, no check-out day, no venues
   var v = P.view('public');
   assert.equal(dates(v), '18 19 20 21 22 23 24');
   assert.equal(hasVenue(v), false);
-  assert.ok(!JSON.stringify(v).match(/Welcome evening|Backyard|Mabel House/));
+  assert.ok(!JSON.stringify(v).match(/Opening ceremony|Backyard|Mabel House/));
 });
 
-t('residents: 17–24 Jan with the welcome evening and meals, still no venues', function () {
+t('residents: 17–24 Jan with the opening ceremony and meals, still no venues', function () {
   var v = P.view('resident');
   assert.equal(dates(v), '17 18 19 20 21 22 23 24');
-  assert.equal(v[0].slots[0].what, 'Welcome evening');
+  assert.equal(v[0].slots[0].what, 'Opening ceremony + welcome dinner');
   assert.ok(v[1].slots.some(function (s) { return s.what === 'Community breakfast'; }));
   assert.equal(hasVenue(v), false);
 });
@@ -39,6 +39,16 @@ t('the team: every day from arrival to check-out, with venues; slots in time ord
     assert.deepEqual(ts, ts.slice().sort(), d.date);
   });
   assert.equal(P.view('nobody').length, 0);
+});
+
+t('Mon–Fri all run the same rhythm: a morning and an afternoon Studio Experiment, 3 hours each (15 hours each over the week)', function () {
+  var week = P.view('public').filter(function (d) { return d.tag === 'res'; });
+  assert.equal(week.length, 5);
+  week.forEach(function (d) {
+    var st = d.slots.filter(function (s) { return s.kind === 'studio'; });
+    assert.deepEqual(st.map(function (s) { return P.span(s) + ' ' + s.what; }), ['10 AM–1 PM Morning Studio Experiment', '2:30–5:30 PM Afternoon Studio Experiment'], d.date);
+  });
+  assert.ok(!JSON.stringify(P.days).match(/swap|Kickoff/i));
 });
 
 t('times read like the homepage', function () {
