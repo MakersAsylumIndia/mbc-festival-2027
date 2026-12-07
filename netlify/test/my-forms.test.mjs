@@ -230,6 +230,10 @@ await t('a co-host fills in their own card and can change the proposal; taken of
   var m = await mine(id, 'ravi@example.com');
   assert.equal(m.status, 200); assert.equal(m.body.open, true); assert.equal(m.body.cohost, true);
   assert.equal((await mine(id, 'lead@example.com')).body.cohost, false);
+  /* Ravi is emailed once, telling him to log in; later saves don't email him again */
+  var toRavi = function () { return mails.filter(function (x) { return x.to === 'ravi@example.com'; }); };
+  assert.equal(toRavi().length, 1); assert.match(toRavi()[0].subject, /co-host/); assert.match(toRavi()[0].text, /pass\.html#forms/);
+  assert.match(toRavi()[0].text, /Rhea Kamat has named you/); assert.match(toRavi()[0].text, new RegExp(id));
   /* Ravi adds his links, a few lines and a photo */
   var mineToo = Object.assign({}, APP, { email: 'ravi@example.com', photos: { host: 1, cohost: 1 },
     coHosts: [{ name: 'Ravi Menon', email: 'ravi@example.com', phone: '+91 98200 11111', links: ['https://ravi.example.in'], bio: 'Builds sensors into clothes.' }] });
@@ -243,6 +247,7 @@ await t('a co-host fills in their own card and can change the proposal; taken of
   /* the lead saves again: Ravi's photo stays marked as sent */
   var again = await call('apply', Object.assign({}, mineToo, { email: 'lead@example.com' }), { edit: id, as: 'lead@example.com' });
   assert.equal(again.status, 200); assert.equal(JSON.parse(mem.get('apply/' + id)).data.coHosts[0].photo, true);
+  assert.equal(toRavi().length, 1, 'not emailed again');
   /* the lead takes Ravi off: he can't open or change it any more */
   assert.equal((await call('apply', Object.assign({}, APP, { coHosts: [] }), { edit: id, as: 'lead@example.com' })).status, 200);
   assert.equal((await mine(id, 'ravi@example.com')).status, 404);

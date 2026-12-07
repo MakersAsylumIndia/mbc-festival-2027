@@ -70,12 +70,12 @@
       sections: [
         { h: 'About you', sub: 'The lead host: the person we talk to about the residency. If it’s accepted, your name, photo and these lines go on the website with it.', fields: [
           { k: 'name', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name', err: 'Add your name.' },
-          { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
+          { k: 'email', t: 'email', label: 'Email', hint: 'You’ll use this to log in on My pass and see or change your answers later.', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', hint: 'We’ll call or WhatsApp you about your proposal.', req: true, auto: 'tel' },
           { k: 'links', t: 'links', label: 'Links', hint: 'LinkedIn, Instagram, your website, or any link that shows your work. At least one.', req: true, err: 'Add at least one link: LinkedIn, Instagram, a website or anything that shows your work.' },
           { k: 'bio', t: 'textarea', label: 'A few lines about you', hint: 'What you make, what you teach, where you work.', req: true, min: 20, max: 800, rows: 3, err: 'Write a few lines about yourself.' },
           { k: 'hostPhoto', t: 'photos', kind: 'host', label: 'Your photo', hint: 'A clear photo of you, for the website. Any photo format; we shrink it before sending.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' },
-          { k: 'coHosts', t: 'people', more: true, kind: 'cohost', label: 'Co-hosts', hint: 'Running it with someone? Add each of them: their name, email and phone are enough to send this. Their links, a few lines and a photo can wait: each co-host can log in on My pass with their own email and fill those in, until the form closes or we accept the proposal. Leave this empty if it’s just you.', one: 'Co-host', add: 'Add a co-host', max: 4 }
+          { k: 'coHosts', t: 'people', more: true, kind: 'cohost', label: 'Co-hosts', hint: 'Running it with someone? Add each of them: their name, email and phone are enough to send this. Their links, a few lines and a photo can wait: we email each co-host, and they can log in on My pass with their own email and fill those in, until the form closes or we accept the proposal. Leave this empty if it’s just you.', one: 'Co-host', add: 'Add a co-host', max: 4 }
         ] },
         { h: 'The residency', sub: 'What would people build with you over five days, four hours a day (20 hours in all)? Each Studio Experiment runs either every morning or every afternoon.', fields: [
           { k: 'title', t: 'text', label: 'Title', req: true, min: 3, max: 100, full: true, ph: 'e.g. Soft circuits on handloom', err: 'Give your residency a title.' },
@@ -116,7 +116,7 @@
         { h: 'Contact person', sub: 'Who we should talk to about the space.', fields: [
           { k: 'contact', t: 'text', label: 'Name', req: true, max: 80, auto: 'name', err: 'Add the contact person’s name.' },
           { k: 'role', t: 'text', label: 'Role', hint: 'Owner, manager, caretaker…', max: 80 },
-          { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
+          { k: 'email', t: 'email', label: 'Email', hint: 'You’ll use this to log in on My pass and see or change your answers later.', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', hint: 'We’ll call or WhatsApp to arrange a visit.', req: true, auto: 'tel' }
         ] }
       ],
@@ -133,7 +133,7 @@
       sections: [
         { h: 'About you', sub: 'Who is sending the nomination. We’ll only contact you about it.', fields: [
           { k: 'by', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name' },
-          { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
+          { k: 'email', t: 'email', label: 'Email', hint: 'You’ll use this to log in on My pass and see or change your answers later.', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', req: true, auto: 'tel' },
           { k: 'own', t: 'choice', label: 'Is it your own project?', req: true, opts: ['Yes, it\'s mine', 'No, someone else\'s'], full: true, err: 'Tell us whether it’s your own project.' }
         ] },
@@ -168,7 +168,7 @@
       sections: [
         { h: 'About you', sub: 'If your talk is accepted, your name, photo and these lines go on the website with it.', fields: [
           { k: 'name', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name', err: 'Add your name.' },
-          { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
+          { k: 'email', t: 'email', label: 'Email', hint: 'You’ll use this to log in on My pass and see or change your answers later.', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', hint: 'We’ll call or WhatsApp you about your talk.', req: true, auto: 'tel' },
           { k: 'org', t: 'text', label: 'Organisation', hint: 'Optional. Where you work or what you run, if you’d like it shown with your name.', max: 100 },
           { k: 'links', t: 'links', label: 'Links', hint: 'LinkedIn, Instagram, your website, or any link that shows your work. At least one.', req: true, full: true },
@@ -193,7 +193,7 @@
       sections: [
         { h: 'About you', fields: [
           { k: 'name', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name', err: 'Add your name.' },
-          { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
+          { k: 'email', t: 'email', label: 'Email', hint: 'You’ll use this to log in on My pass and see or change your answers later.', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', req: true, auto: 'tel' },
           { k: 'age', t: 'number', label: 'Age', req: true, min: 13, max: 100, err: 'Add your age (13 or over).' },
           { k: 'does', t: 'choice', label: 'What do you do?', req: true, opts: ['Student', 'Working with an organisation', 'Freelance or own business', 'Something else'], full: true, err: 'Tell us what you do.' },
@@ -222,7 +222,7 @@
       sections: [
         { h: 'Contact person', sub: 'Who we talk to about the stall. If it’s approved, the pay link goes to this email.', fields: [
           { k: 'name', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name', err: 'Add your name.' },
-          { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
+          { k: 'email', t: 'email', label: 'Email', hint: 'You’ll use this to log in on My pass and see or change your answers later.', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', hint: 'We’ll call or WhatsApp you about your stall.', req: true, auto: 'tel' }
         ] },
         { h: 'Your stall', sub: 'Once the stall is paid for, its name, logo and links go on The Festival page.', fields: [
@@ -259,7 +259,7 @@
         { h: 'Your contact details', fields: [
           { k: 'contact', t: 'text', label: 'Your name', req: true, max: 80, auto: 'name', err: 'Add your name.' },
           { k: 'role', t: 'text', label: 'Your role', hint: 'Your title or position.', max: 80 },
-          { k: 'email', t: 'email', label: 'Email', req: true, auto: 'email' },
+          { k: 'email', t: 'email', label: 'Email', hint: 'You’ll use this to log in on My pass and see or change your answers later.', req: true, auto: 'email' },
           { k: 'phone', t: 'phone', label: 'Phone', req: true, auto: 'tel' }
         ] },
         { h: 'Your organisation', fields: [

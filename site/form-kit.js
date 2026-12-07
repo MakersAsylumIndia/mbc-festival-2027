@@ -77,7 +77,7 @@
           return '<label><input type="' + (x.t === 'choice' ? 'radio' : 'checkbox') + '" name="' + x.k + '" value="' + esc(o) + '">' + esc(o) + '</label>';
         }).join('') + '</div></div>';
       case 'links': return wrapA + span + '<div class="links" data-links="' + x.k + '"></div><button class="link-add" type="button" data-addlink="' + x.k + '">+ ADD ANOTHER LINK</button></div>';
-      case 'people': return wrapA + span + '<div class="people" data-people="' + x.k + '"></div><button class="link-add" type="button" data-addperson="' + x.k + '">+ ' + esc((x.add || 'Add another person').toUpperCase()) + '</button></div>';
+      case 'people': return wrapA + span + '<div class="people" data-people="' + x.k + '"></div><button class="btn sm" type="button" style="justify-self:start;align-self:flex-start;margin-top:4px" data-addperson="' + x.k + '">+ ' + esc((x.add || 'Add another person').toUpperCase()) + '</button></div>';
       case 'skills': return wrapA + span + '<div class="skills" data-skills="' + x.k + '"></div><button class="link-add" type="button" data-addskill="' + x.k + '">+ ' + esc((x.add || 'Add a skill').toUpperCase()) + '</button></div>';
       case 'items': return wrapA + lab + '<div class="items"><input class="in" id="' + id + '" data-itemin="' + x.k + '" maxlength="400" autocomplete="off"' + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + '><button class="btn sm" type="button" data-additem="' + x.k + '">ADD</button></div>' +
         '<ul class="chips" data-items="' + x.k + '" aria-label="' + esc(x.label) + '"></ul></div>';

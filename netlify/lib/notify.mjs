@@ -117,6 +117,18 @@ export async function sendFormEmail(to, name, e, values, ref, closes) {
     html: frame(e.subject, '<p>Hi ' + esc(name) + ',</p><p>' + esc(thanks) + ' Your reference is <b>' + esc(ref) + '</b>.</p><p>' + esc(next) + '</p><p>' + esc(change) + '<a href="' + link + '">' + esc(link) + '</a></p><p>Questions? Reply to this email.</p>') });
 }
 
+/* to a co-host named on a Studio Experiment proposal: they can log in with this email and fill in
+   their own card (links, a few lines, photo) or change the proposal, until the form closes */
+export async function sendCoHostEmail(to, name, host, title, ref, closes) {
+  var link = siteUrl() + '/pass.html#forms', first = String(name || '').split(' ')[0] || 'there';
+  var lines = [host + ' has named you as a co-host on a Studio Experiment proposal for Make Break Create 2027' + (title ? ': "' + title + '"' : '') + ' (reference ' + ref + ').',
+    'Log in on My pass with this email to add your links, a few lines about you and your photo for the website, and to see or change the proposal' + (closes ? ', until ' + closes : '') + ' or until we accept it.',
+    'Not expecting this? Reply and tell us, and we\'ll take your name off.'];
+  return sendMail({ to: to, subject: 'You\'re a co-host on a Studio Experiment proposal · Make Break Create 2027',
+    text: 'Hi ' + first + ',\n\n' + lines[0] + '\n\n' + lines[1] + '\n' + link + '\n\n' + lines[2] + '\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('You\'re a co-host', '<p>Hi ' + esc(first) + ',</p><p>' + esc(lines[0]) + '</p><p>' + esc(lines[1]) + '</p><p><a href="' + link + '">' + esc(link) + '</a></p><p>' + esc(lines[2]) + '</p>') });
+}
+
 /* one email per person with their QR code(s): their own pass, plus any children they look after */
 export async function sendPassEmail(to, passes) {
   var att = [], blocks = '';

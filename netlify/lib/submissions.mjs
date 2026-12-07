@@ -6,6 +6,7 @@ import FORMS from '../../site/forms-config.js';
 import { getJSON, setJSON, takeLock, dropLock } from './store.mjs';
 import { todayIST } from './forms.mjs';
 import { configured, listedWhy, FORM_TABLES } from './airtable.mjs';
+import { sendCoHostEmail, mailReady } from './notify.mjs';
 
 function key(email) { return 'subs/' + String(email || '').trim().toLowerCase(); }
 
@@ -33,10 +34,24 @@ export function mayEdit(a, email) {
   return a.email === email || ((a.data && a.data.coHosts) || []).some(function (p) { return p && p.email === email; });
 }
 /* note the answer under each co-host's email too, so they can log in and find it */
+/* and email each co-host once (the first time they're on it), so they know to log in */
 export async function addCoHosts(a) {
+  var news = [];
   for (var p of ((a.data && a.data.coHosts) || [])) {
-    if (p && p.email && p.email !== a.email) { try { await addSub(p.email, a.id, a.form); } catch (e) { console.error('Co-host list failed for ' + a.id); } }
+    if (p && p.email && p.email !== a.email) {
+      try { await addSub(p.email, a.id, a.form); } catch (e) { console.error('Co-host list failed for ' + a.id); }
+      news.push(p);
+    }
   }
+  if (!news.length || !(mailReady() || globalThis.__MBC_MAIL)) return;
+  var saved = await getJSON('apply/' + a.id); if (!saved) return;
+  var told = saved.coMailed || [], f = FORMS.forms[a.form] || {}, changed = false;
+  for (var c of news) {
+    if (told.indexOf(c.email) >= 0) continue;
+    try { await sendCoHostEmail(c.email, c.name, String((a.data && a.data.name) || 'The lead host'), String((a.data && a.data.title) || ''), a.id, f.closes); told.push(c.email); changed = true; }
+    catch (e) { console.error('Co-host email failed for ' + a.id + ': ' + (e && (e.code || e.name))); }
+  }
+  if (changed) { saved = await getJSON('apply/' + a.id); if (saved) { saved.coMailed = told; await setJSON('apply/' + a.id, saved); } }
 }
 /* one answer, if this email may open it (mayEdit); else null */
 export async function ownSub(email, ref) {
