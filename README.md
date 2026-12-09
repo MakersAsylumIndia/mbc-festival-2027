@@ -73,7 +73,7 @@ Two Airtable tables, kept apart on purpose:
   - **No.** is the residency's permanent number. Bookings, seat counts and studio check-in use it. Don't delete a row someone has booked: set it to Hidden.
   - **Led by**: one person per line, `Name — role`. **What to bring**: one item per line. **Map X / Map Y** place the pin on the illustrated map (0–600 across, 0–400 down).
   - **Seats booked** is counted by Airtable from the Residents linked to the row (cancelled passes left out).
-  - *Agreed fixed cost*, *Agreed cost per participant* and *Team notes* are never sent to the website.
+  - *Team notes* is never sent to the website.
 - The website copies Live residencies every 10 minutes (`reconcile.mjs`), and whenever a page loads and the copy is more than 3 minutes old (`residencies.mjs`). So a new or changed row shows on the homepage, the tickets page, My pass and the team scanner within a few minutes.
 - Residents → **Residency** links to Live residencies, so every row in that table appears in its dropdown on its own; nobody adds options by hand. (The old *Studio Experiment (old, not used)* column can be deleted.)
 - Photos: Airtable's attachment links expire after a few hours, so the website keeps its own copy (`residency-photo.mjs`, Netlify Blobs `img/`) and serves it through Netlify's image service, which shrinks it and turns it into WebP. Only photos of Live rows are served.
