@@ -47,7 +47,7 @@ var T = {
   /* Studio Experiment proposals from apply.html, for the team to review */
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
-               fixed: 'fldeTbH0EBonF2PXY', perHead: 'fld9YvqdxPJowZIic', seats: 'fldKEm7JFvcl4gztO', outcome: 'fldgqTZrp7mEC5zuG', slotPref: 'fldiqzpzRlpcR3CIU', minAge: 'fldg10YFrFW3cmYjC', workPhotos: 'fldDdqTlbiwpbFITx',
+               seats: 'fldKEm7JFvcl4gztO', minSeats: 'fldEdSya7RN5q2H7x', outcome: 'fldgqTZrp7mEC5zuG', slotPref: 'fldiqzpzRlpcR3CIU', minAge: 'fldg10YFrFW3cmYjC', workPhotos: 'fldDdqTlbiwpbFITx',
                space: 'fldPcmZE5QL55ZKYx', spaceWhere: 'fldNMYjbu6GJRIlmI', spaceAbout: 'fldSI5mM8uoUFES2w', at: 'flduCFrAlRoTmanRs', appId: 'fldjNtkXZpr4ZLBST', photos: 'fld0v9ua1CVZUrYV2' },
   /* studios offered from host.html, or with a residency proposal (apply.html), for the team to review */
   spaces:    { id: 'tblG1ToKrkIqtA06a', name: 'fld47hqB7atsM52th', status: 'fldT89QSECRpdj6WR', offerId: 'fldigw5lruQ7IPKff', at: 'fldO1N4ueBeqJAHm5', address: 'fld2Nt0y1n1czgUoi',
@@ -185,7 +185,7 @@ export var FORM_TABLES = {
     values: { ranBefore: { 'Yes': true, 'No, it’s new': false }, space: { 'No, I need one': 'No', 'Not sure yet': 'Not sure' },
       slotPref: { 'Mornings (9 AM–1 PM)': 'Mornings', 'Afternoons (2:30–6:30 PM)': 'Afternoons', 'Either works': 'Either works' } },
     cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore, slotPref: A.slotPref,
-      before: A.before, fixed: A.fixed, perHead: A.perHead, seats: A.seats, outcome: A.outcome, space: A.space, spaceNotes: A.spaceAbout },
+      before: A.before, minSeats: A.minSeats, seats: A.seats, outcome: A.outcome, space: A.space, spaceNotes: A.spaceAbout },
     also: { form: 'host', when: { k: 'space', in: ['Yes'] }, link: S.application, as: { contact: 'name' }, fixed: { role: 'Studio Experiment host' } },
     /* Co-hosts: one block each, a blank line between: "name · email · phone", then "Links: …" and
        "About: …" when they gave them (coHostsOf reads it back). Co-host photos: file names

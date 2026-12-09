@@ -47,7 +47,7 @@ function jpeg(n) { var b = Buffer.alloc(n || 5000, 9); b[0] = 0xFF; b[1] = 0xD8;
 function good(over) {
   return Object.assign({ name: 'Anita Kulkarni', email: 'Anita@Example.com', phone: '+91 98765 43210', links: ['https://instagram.com/anita.makes', 'anita.example.in'],
     bio: 'Textile engineer and teacher, Pune.', title: 'Soft circuits on handloom', about: 'Five days weaving conductive thread into handloom cloth, then building small wearable circuits with it.',
-    ranBefore: 'Yes', slotPref: 'Afternoons (2:30–6:30 PM)', minAge: ['Yes, it’s safe for ages 13–17 too'], before: 'Twice in Pune, 2025.', fixed: '40,000', perHead: '3500', seats: '8', outcome: 'A working wearable piece each, and a shared sample book.',
+    ranBefore: 'Yes', slotPref: 'Afternoons (2:30–6:30 PM)', minAge: ['Yes, it’s safe for ages 13–17 too'], before: 'Twice in Pune, 2025.', minSeats: '4', seats: '8', outcome: 'A working wearable piece each, and a shared sample book.',
     space: 'No, I need one', spaceNotes: 'ignored unless not sure',
     photos: { host: 1, work: 5 }, consent: true, website: '' }, over || {});
 }
@@ -66,7 +66,7 @@ await t('a complete proposal is saved to Residency applications as New, a copy i
   var x = rows[rows.length - 1], f = x.fields, c = AP.cols;
   assert.equal(x.table, 'tblxCtDMU7mrKcwAq'); assert.equal(f[AP.ref], r.body.id);
   assert.equal(f[AP.status], 'New'); assert.equal(f[c.title], 'Soft circuits on handloom'); assert.equal(f[c.email], 'anita@example.com');
-  assert.equal(f[c.fixed], 40000); assert.equal(f[c.perHead], 3500); assert.equal(f[c.seats], 8);
+  assert.equal(f[c.seats], 8); assert.equal(f[c.minSeats], 4);
   assert.equal(f[c.space], 'No'); assert.equal(f[c.ranBefore], true); assert.equal(f[c.slotPref], 'Afternoons'); assert.equal(f.fldg10YFrFW3cmYjC, '13+', 'ticked: open to 13–17'); assert.equal(f[c.before], 'Twice in Pune, 2025.'); assert.equal(f[AP.expected], 6);
   assert.equal(f[c.spaceNotes], null);   /* only asked when not sure */
   assert.equal(f[c.links], 'https://instagram.com/anita.makes\nhttps://anita.example.in');
@@ -167,13 +167,17 @@ await t('photo uploads need this answer\'s signature, in time, and real image by
 
 await t('missing or wrong answers are refused with a reason each; nothing is saved', async function () {
   var before = rows.length;
-  var r = await call(good({ name: '', bio: 'hi', links: ['instagram'], title: '', about: 'short', fixed: '-5', perHead: 'abc', seats: '0', outcome: '', space: '', photos: { host: 0, work: 2 }, consent: false }));
+  var r = await call(good({ name: '', bio: 'hi', links: ['instagram'], title: '', about: 'short', seats: '0', outcome: '', space: '', photos: { host: 0, work: 2 }, consent: false }));
   assert.equal(r.status, 422);
-  ['name', 'about yourself', 'full web address', 'photo of yourself', 'title', 'about', 'Fixed cost', 'per participant', 'seats', 'come away', 'space', 'workshops', 'Tick the box'].forEach(function (w) {
+  ['name', 'about yourself', 'full web address', 'photo of yourself', 'title', 'about', 'seats', 'come away', 'space', 'workshops', 'Tick the box'].forEach(function (w) {
     assert.ok(r.body.errors.some(function (e) { return e.toLowerCase().indexOf(w.toLowerCase()) >= 0; }), 'expected an error about ' + w + ': ' + r.body.errors.join(' | '));
   });
   assert.equal((await call(good({ photos: { host: 1, work: 11 } }))).status, 422);
   assert.equal((await call(good({ ranBefore: '' }))).status, 422);
+  var mm = await call(good({ minSeats: '9', seats: '8' }));
+  assert.equal(mm.status, 422, 'maximum seats below the minimum is refused');
+  assert.ok(mm.body.errors.some(function (e) { return e.indexOf('can’t be fewer than minimum sign-ups') >= 0; }), mm.body.errors.join(' | '));
+  assert.equal((await call(good({ minSeats: '' }))).status, 422, 'the minimum is required');
   assert.equal((await call(good({ slotPref: '' }))).status, 422, 'the slot preference is required');
   assert.equal((await call(good({ slotPref: 'Evenings' }))).status, 422, 'only the listed slot preferences');
   /* with a space, the space questions must be answered too */
