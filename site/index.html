@@ -398,6 +398,26 @@ html.js .rv.in{opacity:1;transform:none}
 .fx .dots button{width:12px;height:12px;padding:0;border:2px solid #0D0D12;background:#F2F2EC;cursor:pointer}
 .fx .dots button[aria-current=true]{background:var(--y)}
 .logos{grid-column:1/-1;display:flex;flex-direction:column;gap:10px}
+/* The Festival: a yellow block like How it unfolds, with the photo carousel full width across the top */
+.panel.wide.fest{display:flex;flex-direction:column;align-items:stretch;gap:22px;background:var(--y);color:#0D0D12;box-shadow:10px 10px 0 var(--sh);padding:0 clamp(28px,4vw,52px) clamp(28px,4vw,52px)}
+.fest > *{--line:#0D0D12;--sh:#0D0D12;--ink2:#3A3A44}
+.fest .fx{order:-1;width:auto;margin:0 calc(-1 * clamp(28px,4vw,52px)) clamp(4px,1.5vw,16px);aspect-ratio:16/9;border:0;border-bottom:2px solid #0D0D12;background:#0D0D12;align-self:stretch}
+.fest .fx .sl img{object-position:50% 45%}
+/* where each festival photo is cropped (0% shows the top, 100% the bottom), so heads stay in frame */
+.fest .fx img[src$="IMG_0902.jpg"]{object-position:50% 38%}
+.fest .fx img[src$="IMG_8889.JPG"]{object-position:50% 28%}
+.fest .fx img[src$="IMG_8895.JPG"]{object-position:50% 40%}
+.fest .fx img[src$="IMG_8896.JPG"]{object-position:50% 62%}
+.fest .fx img[src$="IMG_8902.JPG"]{object-position:50% 68%}
+.fest .fx img[src$="IMG20241228113652.jpg"]{object-position:50% 52%}
+.fest .fx img[src$="IMG20241228155558.jpg"]{object-position:50% 60%}
+.fest .feats{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:1000px){.fest .feats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.fest .feat{color:var(--ink)}
+.fest .feat:hover{background:#fff;color:#0D0D12}
+.fest .btn.y{background:#0D0D12;color:var(--y)}
+.fest .slg a.add{background:#fff}
+@media (max-width:700px){.fest .fx{aspect-ratio:4/3}}
 .slg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .slg a{position:relative;aspect-ratio:1;border:2px solid var(--line);background:#fff;color:#0D0D12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:hidden;text-decoration:none;font:700 10.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.04em;text-align:center;padding:8px;transition:transform .2s}
 .slg a:hover{transform:translateY(-3px)}
@@ -840,7 +860,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ THE FESTIVAL + AWARDS ============ -->
 <section class="sec alt" id="open">
   <div class="wrap rows">
-    <div class="panel rv wide" style="--c:var(--y)">
+    <div class="panel rv wide fest" style="--c:var(--y)">
       <div class="w-txt">
       <div><span class="kick">// 04 · SAT 23 + SUN 24 · DAY PASS</span><h3 class="u" style="margin-top:8px">The Festival</h3></div>
       <div class="feats" id="feats"></div>
