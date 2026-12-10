@@ -248,4 +248,31 @@ await t('free passes from the team page: admins only; the days, meals and founde
   assert.equal(r.body.list[0].active, false);
 });
 
+await t('Maker Market stalls: a Paid stall gives the contact person and their helper a free pass for the stall days', async function () {
+  var MKT = 'tblOj5E0vJRt6Vfax', M = { status: 'fldqOUpUUUpw0R2ms', name: 'fldmE8CE5qIIWYHu1', email: 'fldERjipdiBbraVZ7', phone: 'fldfpUuuINsxYfQBh', stallName: 'fldkpkRYpk92vAAu4', days: 'fldtvgnNT5OlOYBhZ',
+    hName: 'fldObO2LWFReuSZgW', hEmail: 'fldrtPkMLHpv55F5H', hPhone: 'fldvfyfJ6l3GOnVCK' };
+  function stall(id, o) { var f = {}; Object.keys(o).forEach(function (k) { f[M[k]] = o[k]; }); return { id: id, fields: f }; }
+  db[MKT] = [
+    stall('recStall1', { status: 'Paid', name: 'Sana Seller', email: 'Sana@Example.com', phone: '+91 98200 00011', stallName: 'Sana Prints', days: 'Sat 23 Jan', hName: 'Hari Helper', hEmail: 'hari@example.com', hPhone: '+91 98200 00012' }),
+    stall('recStall2', { status: 'Paid', name: 'Solo Maker', email: 'solo@example.com', stallName: 'Solo Lamps', days: 'Both days', hName: 'Same Person', hEmail: 'SOLO@example.com' }),
+    stall('recStall3', { status: 'Approved', name: 'Not Paid', email: 'unpaid@example.com', stallName: 'Later', days: 'Both days', hEmail: 'unpaidhelper@example.com' })];
+  assert.deepEqual(RPS.daysOf({ role: 'Stall holder', stallDays: 'Sun 24 Jan' }), ['2027-01-24']);
+  assert.deepEqual(RPS.daysOf({ role: 'Stall holder' }), ['2027-01-23', '2027-01-24'], 'a row the team added by hand: both Festival days');
+  await RPS.syncRolePasses();
+  var a = passOf('sana@example.com'), h = passOf('hari@example.com');
+  assert.deepEqual(a.roles, ['Stall holder']); assert.deepEqual(a.days, ['2027-01-23']); assert.equal(a.meal, false);
+  assert.deepEqual(h.roles, ['Stall holder']); assert.deepEqual(h.days, ['2027-01-23']); assert.equal(h.name, 'Hari Helper');
+  assert.equal(rp('stallhelp/recStall1').fields[F.rpFor], 'Helper at Sana Prints'); assert.equal(rp('stall/recStall1').fields[F.rpFor], 'Sana Prints');
+  assert.equal(mailTo('sana@example.com').length, 1); assert.equal(mailTo('hari@example.com').length, 1);
+  assert.deepEqual(passOf('solo@example.com').days, ['2027-01-23', '2027-01-24']);
+  assert.equal(rp('stallhelp/recStall2'), undefined, 'a helper with the owner\'s own email: one pass only');
+  assert.ok(!passOf('unpaid@example.com')); assert.ok(!passOf('unpaidhelper@example.com'), 'not until it\'s Paid');
+  var J = CHK.RULES.judge;
+  assert.equal(J(h, 'entry', '2027-01-23').valid, true); assert.equal(J(h, 'entry', '2027-01-24').valid, false, 'only the stall\'s day');
+  /* the stall is no longer Paid (say, refunded): both passes stop */
+  db[MKT][0].fields[M.status] = 'Refunded';
+  await RPS.syncRolePasses();
+  assert.ok(passOf('sana@example.com').void); assert.ok(passOf('hari@example.com').void);
+});
+
 console.log('\n' + ok + ' checks passed');

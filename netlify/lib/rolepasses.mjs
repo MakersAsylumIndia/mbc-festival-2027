@@ -8,6 +8,9 @@
    - Award nominee: a nomination ticked "Show on website" (the nominator if it's their own
      project, otherwise the maker they named);
    - Volunteer: Status "Confirmed";
+   - Stall holder: a Maker Market stall whose Status is "Paid" (paid on the website, or marked
+     Paid by the team for a free stall): the contact person, and the helper named in the row
+     (Helper name / email / phone), for the stall's days (Sat, Sun or both);
    - Guest: a free pass an admin gave on the team page (freepass.mjs), with the days, meals and
      founder bed the admin picked.
    Each one becomes a row in "Role passes" (Added by: Website, Key says where it came from).
@@ -18,7 +21,8 @@
 
    Passes: one per email, with every Active role on it (one QR code). Days:
    hosts, space hosts and volunteers the whole week; speakers their talk day and both Festival
-   days; award nominees both Festival days; guests the days the admin picked. The pass is emailed when it's made, and again when
+   days; award nominees both Festival days; stall holders their stall's days (both Festival days if
+   the team added the row by hand); guests the days the admin picked. The pass is emailed when it's made, and again when
    a role is added. A person with no Active row left: the pass stops working (void); it comes
    back if they're selected again. */
 import { TICKETS } from './core.mjs';
@@ -28,7 +32,7 @@ import { rolePassData, writeRolePassRows, ROLES } from './airtable.mjs';
 import { activeGrants } from './freepass.mjs';
 import { sendRolePassEmail, niceDays, mailReady } from './notify.mjs';
 
-var ORDER = [ROLES.host, ROLES.space, ROLES.speaker, ROLES.nominee, ROLES.volunteer, ROLES.guest];
+var ORDER = [ROLES.host, ROLES.space, ROLES.speaker, ROLES.nominee, ROLES.stall, ROLES.volunteer, ROLES.guest];
 var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* 'Wed 20 Jan' → '2027-01-20' (a festival day), or '' */
@@ -40,6 +44,7 @@ export function daysOf(row) {
   var both = TICKETS.festivalDays.both;
   if (row.role === ROLES.speaker) { var t = talkDate(row.talkDay); return uniq((t ? [t] : []).concat(both)).sort(); }
   if (row.role === ROLES.nominee) return both.slice();
+  if (row.role === ROLES.stall) { var fd = TICKETS.festivalDays; return (row.stallDays === 'Sat 23 Jan' ? fd.sat : row.stallDays === 'Sun 24 Jan' ? fd.sun : both).slice(); }
   if (row.role === ROLES.guest) return ((row.grant && row.grant.days) || []).slice().sort();   /* the days the admin picked (none: the free pass was stopped) */
   if (ORDER.indexOf(row.role) >= 0) return TICKETS.days.slice();
   return [];   /* no role picked yet */
@@ -57,6 +62,8 @@ export async function syncRolePasses(until) {
     d.people.push({ key: k, role: ROLES.guest, name: g.name, email: g.email, phone: g.phone, for: g.note || 'Free pass' });
   });
   d.rows.forEach(function (r) { if (grantOf[r.key]) r.grant = grantOf[r.key]; });
+  var stallDays = {}; d.people.forEach(function (p) { if (p.stallDays) stallDays[p.key] = p.stallDays; });   /* a stall's days, from its row (not kept in Role passes) */
+  d.rows.forEach(function (r) { if (stallDays[r.key]) r.stallDays = stallDays[r.key]; });
   var rows = d.rows, byKey = {}, wanted = {}, creates = [], edits = {};
   function edit(r, k, v) { if (r[k] === v || (Array.isArray(v) && same(r[k], v))) return; r[k] = v; (edits[r.rec] = edits[r.rec] || { rec: r.rec })[k] = v; }
   rows.forEach(function (r) { if (r.key) byKey[r.key] = r; });
@@ -67,6 +74,7 @@ export async function syncRolePasses(until) {
     var r = byKey[p.key];
     if (!r) {
       var n = { key: p.key, role: p.role, status: 'Active', by: 'Website', name: p.name, email: p.email, phone: p.phone, for: p.for || '', talkDay: p.talkDay || '', exps: p.exps || [], pass: '', sent: '' };
+      if (p.stallDays) n.stallDays = p.stallDays;
       if (grantOf[p.key]) n.grant = grantOf[p.key];
       n.days = niceDays(daysOf(n)); creates.push(n); return;
     }

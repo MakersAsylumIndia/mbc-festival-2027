@@ -235,7 +235,7 @@ export var FORM_TABLES = {
     photos: { logo: 'fldNhUZsWPok56RES', products: 'fldg5yZxZEDJ9nuHz' },
     cols: { name: 'fldmE8CE5qIIWYHu1', email: 'fldERjipdiBbraVZ7', phone: 'fldfpUuuINsxYfQBh', stallName: 'fldkpkRYpk92vAAu4', brand: 'fldvIdhZa5jCM9tXn', legal: 'fldaKfCTOx6p7VmTc',
       gstin: 'fldQVIRTQaMsw9Gkk', links: 'fldaK9ZtANZvCzBTW', category: 'fldkf2B4KeojLFFFr', products: 'fldjWGwlj8QOZFMfv', prices: 'fldH32G6LAfoIf68B', days: 'fldtvgnNT5OlOYBhZ',
-      notes: 'fldoxpUc0x9gr0ri6' } },
+      notes: 'fldoxpUc0x9gr0ri6', helper: 'fldqNjcMnZRPk1iCR', helperName: 'fldObO2LWFReuSZgW', helperEmail: 'fldrtPkMLHpv55F5H', helperPhone: 'fldvfyfJ6l3GOnVCK' } },
   volunteer: { id: 'tblwHNfwhBTw8VwND', ref: 'fldyoXHfWwLH7ScGg', status: 'fldNmGX9s24ji8H9c', at: 'fldpx4vUhmwNLmhCP', edited: 'fldmPnIp64EwwOaX5',
     cols: { name: 'fldDWFOyYuc7luPYV', email: 'fldHqoMyFRAHUW9dD', phone: 'fldnK7uWUKl6boqbg', age: 'fld61ivbi1mQo2xh0', does: 'fldRwlgpjnyjiP7EF',
       school: 'fldi28d6fvdZMxcff', org: 'fldqX0bx04Bis3Ia2', other: 'fldMFglV07G5VVAEN', why: 'fldmniK6XWJEFg5s9', interest: 'fld2fyjzE7HgHd2od' } },
@@ -417,7 +417,7 @@ export async function lineupRows() {
 var RP = { id: 'tblhmn2pxwDCpf51N', name: 'fldUXStnAYyc5eeSV', email: 'fldxDN814PVNymK1W', phone: 'fldUXNJUbhxgGscB0', role: 'fldFcDi4ktHJgSmba',
   status: 'fldyqbmrKw2R3gBsj', by: 'flduav8gERNtmwfHq', for: 'fldgzjgcF6nUcCL8p', talkDay: 'fldFG0awUVfa3QGsT', days: 'fldjRzxAMDVmvI4z9',
   pass: 'fldXENThgzHd9Vfsm', sent: 'fldvskgBKDFFtEn60', key: 'fldrReoFfaTQAisf7', exps: 'fldCtMDJyDvcRncp7' };
-export var ROLES = { host: 'Studio Experiment host', space: 'Space host', speaker: 'Speaker', volunteer: 'Volunteer', nominee: 'Award nominee', guest: 'Guest' };
+export var ROLES = { host: 'Studio Experiment host', space: 'Space host', speaker: 'Speaker', volunteer: 'Volunteer', nominee: 'Award nominee', stall: 'Stall holder', guest: 'Guest' };
 /* a short tag for an email (in co-host photo file names): the same email always gives the same tag */
 export function picTag(email) { return crypto.createHash('sha256').update(String(email || '').trim().toLowerCase()).digest('hex').slice(0, 8); }
 /* the proposal's Co-hosts text → [{ name, email, phone, links, bio }]. A line with an email starts a
@@ -478,6 +478,15 @@ export async function rolePassData() {
     var f = x.fields || {}; if (text(f[V.status]) !== 'Confirmed') return;
     people.push({ key: 'volunteer/' + x.id, role: ROLES.volunteer, for: '', name: text(f[V.cols.name]).trim(), email: text(f[V.cols.email]).trim(), phone: text(f[V.cols.phone]) });
   });
+  /* Maker Market stalls that are Paid (or that the team marked Paid for free): the contact person
+     and their helper, for the stall's days */
+  (await allRows(MKT.id)).forEach(function (x) {
+    var s = stallOf(x); if (s.status !== STALL_STATUS.paid) return;
+    var what = s.stallName || 'Maker Market stall';
+    people.push({ key: 'stall/' + x.id, role: ROLES.stall, name: s.name, email: s.email, phone: s.phone, for: what, stallDays: s.days });
+    if (s.helperEmail && s.helperEmail !== s.email)
+      people.push({ key: 'stallhelp/' + x.id, role: ROLES.stall, name: s.helperName, email: s.helperEmail, phone: s.helperPhone, for: 'Helper at ' + what, stallDays: s.days });
+  });
   var rows = (await allRows(RP.id)).map(function (x) {
     var f = x.fields || {};
     return { rec: x.id, key: text(f[RP.key]).trim(), role: text(f[RP.role]), status: text(f[RP.status]), name: text(f[RP.name]).trim(), email: text(f[RP.email]).trim(),
@@ -510,14 +519,15 @@ export async function writeRolePassRows(creates, updates) {
 var MKT = { id: 'tblOj5E0vJRt6Vfax', ref: 'fldC12kXgJhi2PE6g', status: 'fldqOUpUUUpw0R2ms', name: 'fldmE8CE5qIIWYHu1', email: 'fldERjipdiBbraVZ7', phone: 'fldfpUuuINsxYfQBh',
   stallName: 'fldkpkRYpk92vAAu4', links: 'fldaK9ZtANZvCzBTW', logo: 'fldNhUZsWPok56RES', category: 'fldkf2B4KeojLFFFr', products: 'fldjWGwlj8QOZFMfv', shots: 'fldg5yZxZEDJ9nuHz',
   days: 'fldtvgnNT5OlOYBhZ', fee: 'fldYbtqi1p5aYmJcH', sent: 'fldkXGu299nZKAGxK', paidAt: 'fldlnaCcPB2sSpqRJ', payId: 'fldiwQ6QLyEjUwRhy', amount: 'fldHdhdKUyfSssyKY',
-  lineup: 'fld8ZufmawdKgFpHu' };
+  lineup: 'fld8ZufmawdKgFpHu', helperName: 'fldObO2LWFReuSZgW', helperEmail: 'fldrtPkMLHpv55F5H', helperPhone: 'fldvfyfJ6l3GOnVCK' };
 export var STALL_STATUS = { approved: 'Approved', paid: 'Paid' };
 function stallOf(x) {
   var f = x.fields || {}, M = MKT;
   return { rec: x.id, ref: text(f[M.ref]).trim(), status: text(f[M.status]), name: text(f[M.name]).trim(), email: text(f[M.email]).trim().toLowerCase(), phone: text(f[M.phone]),
     stallName: text(f[M.stallName]).trim(), links: text(f[M.links]), category: text(f[M.category]), products: long(f[M.products]), days: text(f[M.days]),
     fee: f[M.fee] == null ? null : +f[M.fee], sent: text(f[M.sent]), paidAt: text(f[M.paidAt]), payId: text(f[M.payId]), lineup: list(f[M.lineup]),
-    logo: photos(f[M.logo]), shots: photos(f[M.shots]) };
+    logo: photos(f[M.logo]), shots: photos(f[M.shots]),
+    helperName: text(f[M.helperName]).trim(), helperEmail: text(f[M.helperEmail]).trim().toLowerCase(), helperPhone: text(f[M.helperPhone]) };
 }
 export async function stallRows() { return (await allRows(MKT.id)).map(stallOf); }
 export async function stallByRef(ref) {

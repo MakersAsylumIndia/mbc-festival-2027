@@ -91,7 +91,7 @@ export async function sendStallPayEmail(to, name, s, fee, link) {
       '<p style="font-size:13px;color:#50505C">Your reference is <b>' + esc(s.ref) + '</b>. Questions? Reply to this email.</p>') });
 }
 export async function sendStallPaidEmail(to, name, s, amount, payId) {
-  var line = 'Thanks: we have your stall fee of ' + inr(amount) + ' for "' + s.stallName + '" (' + s.days + '). Your stall is now on The Festival page.';
+  var line = 'Thanks: we have your stall fee of ' + inr(amount) + ' for "' + s.stallName + '" (' + s.days + '). Your stall is now on The Festival page. Your free Festival pass (and your helper\'s, if you named one) comes in a separate email within the next half hour.';
   return sendMail({ to: to, subject: 'Stall fee received · Make Break Create 2027 Maker Market',
     text: 'Hi ' + name + ',\n\n' + line + ' ' + siteUrl() + '/festival.html\n\nReference ' + s.ref + ', payment ID ' + payId + '.\n\nThe team will be in touch about setting up. Questions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
     html: frame('Stall fee received', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + '</p><p><a href="' + siteUrl() + '/festival.html">See The Festival page</a></p>' +

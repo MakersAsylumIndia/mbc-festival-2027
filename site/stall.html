@@ -229,7 +229,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   function show(s) {
     stall = s; $('#box').hidden = false;
     $('#sName').textContent = s.stallName; $('#sRef').textContent = s.ref; $('#sDays').textContent = s.days; $('#sFee').textContent = inr(s.fee);
-    if (s.stage === 'paid') { $('#lead').textContent = 'Your stall is paid for and on The Festival page. Thank you!'; $('#note').innerHTML = '<a href="festival.html" style="text-decoration:underline">See The Festival page</a>'; $('#payBtn').hidden = true; return; }
+    if (s.stage === 'paid') { $('#lead').textContent = 'Your stall is paid for and on The Festival page. Thank you! Your free Festival passes (yours, and your helper’s if you named one) come by email.'; $('#note').innerHTML = '<a href="festival.html" style="text-decoration:underline">See The Festival page</a>'; $('#payBtn').hidden = true; return; }
     if (s.stage !== 'due') { $('#lead').textContent = 'This stall isn’t open for payment right now. Write to us from the contact page.'; $('#payBtn').hidden = true; return; }
     $('#lead').textContent = 'Hi ' + (s.name || '').split(' ')[0] + ', your stall is approved. Pay the stall fee to confirm it; it goes on The Festival page as soon as it’s paid.';
     $('#note').textContent = 'Payments are handled by Razorpay (UPI, cards, net banking). You’ll get a receipt by email.';

@@ -239,12 +239,18 @@
         ] },
         { h: 'Your days', sub: 'The Maker Market is open on both days of The Festival.', fields: [
           { k: 'days', t: 'choice', label: 'Which days do you want a stall?', req: true, opts: STALL_DAYS, full: true, err: 'Choose your days.' },
-          { k: 'fee', t: 'info', text: '<b>The stall fee is ₹{perDay} a day</b> (₹{bothDays} for both days). Nothing is charged now. If we approve your stall, we email you a link to pay on this website, and your stall goes on The Festival page once it’s paid.' },
+          { k: 'fee', t: 'info', text: '<b>The stall fee is ₹{perDay} a day</b> (₹{bothDays} for both days). Nothing is charged now. If we approve your stall, we email you a link to pay on this website, and your stall goes on The Festival page once it’s paid. Each stall gets <b>two free Festival passes</b> for its days: one for you and one for a helper.' },
           { k: 'notes', t: 'textarea', label: 'Anything else we should know?', hint: 'Power, space or setup needs, sharing a stall, anything.', max: 1000, rows: 3, full: true }
+        ] },
+        { h: 'Your helper', sub: 'Your stall comes with a second free pass, for one person helping you at it. Don’t know who yet? Skip this: you can send us their details later and we’ll add them.', fields: [
+          { k: 'helper', t: 'choice', label: 'Will someone help you at the stall?', opts: ['Yes, add their details', 'Not sure yet', 'No, just me'], full: true },
+          { k: 'helperName', t: 'text', label: 'Helper’s name', req: true, max: 80, show: { k: 'helper', in: ['Yes, add their details'] }, err: 'Add your helper’s name.' },
+          { k: 'helperEmail', t: 'email', label: 'Helper’s email', hint: 'Their own email, not yours: their pass is sent here.', req: true, show: { k: 'helper', in: ['Yes, add their details'] }, err: 'Add your helper’s email.' },
+          { k: 'helperPhone', t: 'phone', label: 'Helper’s phone', show: { k: 'helper', in: ['Yes, add their details'] } }
         ] }
       ],
       email: { subject: 'We got your Maker Market stall application', thanks: 'Thanks for applying for a stall at the Make Break Create 2027 Maker Market: "{stallName}".',
-        next: 'The team reads every application and will get back to you. Nothing is charged now: if your stall is approved, we email you a link to pay the stall fee, and your stall goes on The Festival page once it’s paid.' },
+        next: 'The team reads every application and will get back to you. Nothing is charged now: if your stall is approved, we email you a link to pay the stall fee, and your stall goes on The Festival page once it’s paid. You and your helper then get free Festival passes by email.' },
       greet: 'name'
     },
 
