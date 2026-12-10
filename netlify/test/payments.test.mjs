@@ -81,7 +81,7 @@ var order = {
   items: { resident: 99 }, total: 1
 };
 var ok = 0, t = function (name, f) { return f().then(function () { ok++; console.log('ok  ' + name); }); };
-var early = Date.now() < new Date('2026-12-15T23:59:59+05:30').getTime();
+var early = Date.now() < new Date('2026-12-21T23:59:59+05:30').getTime();
 var R = early ? 25000 : 35000;
 
 await t('prices the order on the server, ignoring browser totals', async function () {

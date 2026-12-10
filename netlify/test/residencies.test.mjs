@@ -184,7 +184,7 @@ await t('two Studio Experiments per resident: one morning, one afternoon; a row 
   /* early bird: either slot (or both) can be left for later */
   globalThis.__MBC_NOW = new Date('2026-12-10T12:00:00+05:30').getTime();
   assert.equal(errs('later', 4), undefined); assert.equal(errs(1, 'later'), undefined); assert.equal(errs('later', 'later'), undefined);
-  globalThis.__MBC_NOW = new Date('2026-12-20T12:00:00+05:30').getTime();
+  globalThis.__MBC_NOW = new Date('2026-12-22T12:00:00+05:30').getTime();
   assert.match(errs('later', 4).join(' '), /needs a morning Studio Experiment/, 'not after the early bird ends');
   delete globalThis.__MBC_NOW;
   /* a Live row nobody gave a Slot: not on the website, not bookable */

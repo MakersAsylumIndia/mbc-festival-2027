@@ -9,7 +9,7 @@
    ===================================================================== */
 (function (root) {
   var TICKETS = {
-    earlyBirdEnds: '2026-12-15T23:59:59+05:30',
+    earlyBirdEnds: '2026-12-21T23:59:59+05:30',
     /* Early-bird residents may book now and pick their two Studio Experiments (residencies) later, on
        My pass. The deadline is softBy; anyone who misses it gets a grace period until pickBy.
        Once picked it's locked; only the team can change it (in Airtable). After pickBy the
