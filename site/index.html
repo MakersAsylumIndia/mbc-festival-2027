@@ -749,10 +749,11 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <div class="wrap bz">
     <div class="bz-t rv">
       <span class="kick">// 01 · WHERE IT HAPPENS · MOIRA, BARDEZ</span>
-      <h2 class="u">Experience the less visited side of Goa</h2>
-      <p class="lead">Most people come to Goa for its beaches, and some for its waterfalls. Few come here to make things. Make Break Create takes you inland, to the villages of Bardez in North Goa, where studios and workshops sit among paddy fields and palm groves.</p>
-      <p>The festival's heart is Moira, a quiet village of old Indo-Portuguese homes a few minutes inland from Mapusa. It gives its name to the Moira banana, grown in backyards across the village, and its whitewashed church is still the centre of village life. Maker's Asylum is here, and the studios hosting the Studio Experiments are close by.</p>
-      <p>Around it, Bardez holds Aldona, Assagao and Siolim, with Mapusa as its market town and the coast at Calangute and Anjuna to the west. Rivers, fields and villages sit close together, so everything in the week is a short ride apart: studios in the mornings, a village dinner in the evening, and The Festival at Maker's Asylum on the weekend.</p>
+      <h2 class="u">The Wise Fools of Moira</h2>
+      <p>Moira has always been a little different. For generations, Goans have told stories of the “Mad Moidekars”, the Wise Fools of Moira: villagers teased for their unusual ideas and loved for their ingenuity, Goa's own cousins of England's Wise Men of Gotham. The folklorist Lucio Rodrigues gathered their tales, and people here still put it simply: Moidekars work hard, and know how to have fun.</p>
+      <p>It is a village of woodworkers and of the long Moira banana. Over the years it has become home to another kind of wise fool too: artists, makers, dreamers and people who never quite fit a traditional mould, who drifted to this side of Goa, found a welcome and stayed, alongside the families who have been here all along.</p>
+      <p>When we went looking for a home for Maker's Asylum in 2020, Moira felt like it had been waiting for us. We fell in love with the village, with its neighbours Aldona and Nachinola, and with this whole quiet, river-wrapped side of Bardez.</p>
+      <p>Make Break Create is our invitation to come and meet our neighbours: the creatives, artists, makers and designers doing remarkable work here and giving back to the village. Spend a week in their studios through the Studio Experiments, share their tables, and breathe the air of a Goa most visitors never get to see.</p>
     </div>
     <div class="bz-c rv" id="bzCar" style="--i:1" role="region" aria-roledescription="carousel" aria-label="Pictures of Moira and Bardez"></div>
   </div>
@@ -1243,7 +1244,15 @@ var HOW_VIDEO = { wide: 'https://youtu.be/9sFUvrVEmRM', tall: 'https://youtube.c
    and the headline acts with a photo (from the Festival line-up). With none, the drawing shows.
    Logos: the first picture of each Live stall in the Festival line-up (a paid stall's logo). */
 var PAST_MARKETS = [
-  { src: 'past-market-1.jpg', caption: '' }
+  { src: 'IMG_4379.jpg', caption: 'The market under the trees' },
+  { src: 'IMG_4367.jpg', caption: 'Young makers presenting their projects' },
+  { src: 'IMG_0902.jpg', caption: 'Handmade brass jewellery' },
+  { src: 'IMG_8889.JPG', caption: 'Ceramics' },
+  { src: 'IMG_8895.JPG', caption: 'Watercolours' },
+  { src: 'IMG_8896.JPG', caption: 'Carving a clay pot together' },
+  { src: 'IMG_8902.JPG', caption: 'Painting a mural' },
+  { src: 'IMG20241228113652.jpg', caption: 'Playtesting a board game' },
+  { src: 'IMG20241228155558.jpg', caption: 'Watching the 3D printer' }
 ];
 function festivalPics() {
   var box = $('#fx'), slides = [], at = 0, timer = null;
@@ -1401,12 +1410,14 @@ fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } 
    Put the photos in site/ (landscape, about 1600px wide, under 500 KB) and fill in src; they show in this order.
    A row with no src shows a dashed "photo coming" tile with its caption, so the layout can be checked. */
 var BARDEZ_GALLERY = [
-  { src: 'past-market-1.jpg', caption: 'An evening at Maker\'s Asylum, Moira' },
-  { src: '', caption: 'Paddy fields in Moira' },
-  { src: '', caption: 'Old Goan homes' },
-  { src: '', caption: 'The village church, Moira' },
-  { src: '', caption: 'Aldona, by the river' },
-  { src: '', caption: 'Mapusa market' }
+  { src: 'bardez-river-jetty.jpg', caption: 'A jetty on the river' },
+  { src: 'bardez-aldona-bridge.jpg', caption: 'The old stone bridge, Aldona' },
+  { src: 'Calvim-Bridge-Aldona.jpeg.webp', caption: 'The Calvim bridge, Aldona' },
+  { src: 'bardez-forest-road.jpg', caption: 'A forest road in Bardez' },
+  { src: 'bardez-riverside-garden.jpg', caption: 'A riverside garden' },
+  { src: 'bardez-history-walk.jpg', caption: 'A history walk' },
+  { src: '3745b57c-29c5-4ebf-8196-cdadf2b0eb27%201.jpg', caption: 'An old Goan verandah' },
+  { src: 'Arthshila.jpeg', caption: 'Arthshila' }
 ];
 /* a large carousel: moves on every 5 seconds (not when the visitor prefers less motion, or while
    the pointer or keyboard is on it); ← → buttons and a dot per photo */
