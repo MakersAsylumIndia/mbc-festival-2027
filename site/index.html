@@ -185,6 +185,22 @@ html.js .rv.in{opacity:1;transform:none}
 .uf-ph{position:relative;margin:0 calc(-1 * clamp(28px,4vw,52px)) clamp(28px,4vw,44px);aspect-ratio:21/8;overflow:hidden;background:#0D0D12;border-bottom:2px solid #0D0D12}
 .uf-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 @media (max-width:700px){.uf-ph{aspect-ratio:4/3}}
+.uf-go{margin-top:clamp(28px,4vw,44px)}
+[hidden]{display:none!important}
+/* ===== Bardez: words + a gallery of the area ===== */
+.bz-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-bottom:36px}
+.bz-t{border:2px solid var(--line);background:var(--card);padding:26px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;box-shadow:6px 6px 0 var(--sh)}
+.bz-t h3{margin:0;font-size:clamp(20px,2.2vw,26px)}
+.bz-t p{margin:0;color:var(--ink2);line-height:1.6}
+.bz-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,14vw);gap:14px}
+.bz-gal figure{position:relative;margin:0;border:2px solid var(--line);background:var(--bg2);overflow:hidden}
+.bz-gal figure:first-child{grid-column:span 2;grid-row:span 2}
+.bz-gal img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+@media (hover:hover){.bz-gal figure:hover img{transform:scale(1.05)}}
+.bz-gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(13,13,18,.85));color:#F2F2EC;font:700 11px/1.3 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.bz-gal .ph{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;color:var(--ink2);font:700 11px/1.3 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.bz-gal .ph .ic{width:28px;height:28px}
+@media (max-width:900px){.bz-g{grid-template-columns:1fr}.bz-gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}}
 .uf-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,60px)}
 .uf-t{margin:0;font-size:clamp(40px,6.4vw,88px);line-height:.95;text-transform:uppercase;display:flex;flex-direction:column}
 .uf-t .ol{color:#fff;font-size:.62em}
@@ -235,14 +251,14 @@ html.js .rv.in{opacity:1;transform:none}
 .day:nth-child(n+5){grid-row:2;margin-top:calc(-28.87% + var(--g) * .866)}
 .day:nth-child(1){grid-column:1/3}.day:nth-child(2){grid-column:3/5}.day:nth-child(3){grid-column:5/7}.day:nth-child(4){grid-column:7/9}
 .day:nth-child(5){grid-column:2/4}.day:nth-child(6){grid-column:4/6}.day:nth-child(7){grid-column:6/8}.day:nth-child(8){grid-column:8/10}
-.day::before,.face,.fi{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.day::before,.day .face,.day .fi{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .day::before{content:"";position:absolute;inset:0;background:var(--sh);transform:translate(6px,6px);transition:background .2s,transform .2s}
 .day:focus-visible::before,.day.flip::before{background:var(--y);transform:translate(8px,8px)}
 .day-in{position:relative;height:100%;transition:transform .6s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
 .day:focus-visible .day-in,.day.flip .day-in{transform:rotateY(180deg)}
 /* hover flips only with a real mouse; on phones a tap toggles .flip (sticky touch-hover would stop it flipping back) */
 @media (hover:hover){.day:hover::before{background:var(--y);transform:translate(8px,8px)}.day:hover .day-in{transform:rotateY(180deg)}}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--line)}
+.day .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--line)}
 .fi{position:absolute;inset:3px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16% 13%}
 .front .ic{width:40px;height:40px;color:var(--ink)}
 .front h3{margin:0;font-size:clamp(15px,1.6vw,20px)}
@@ -531,14 +547,16 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 }
 
 /* ===== Responsive ===== */
+/* the header is tightened on mid-size screens so the tickets button never runs off the edge */
+@media (max-width:1360px){.links{gap:14px}.links a{font-size:13px}.nav{gap:16px}.nav-r{gap:10px}}
 @media (max-width:1100px){
   .links{gap:12px}.links a{font-size:13px}.nav{gap:16px}.mem{display:none}
   .res{grid-template-columns:repeat(3,minmax(0,1fr))}
   .inv{grid-template-columns:repeat(4,minmax(0,1fr))}
   .spk{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-/* header switches to the menu button below 1000px, so the links, log in and tickets never crowd */
-@media (max-width:1000px){
+/* header switches to the menu button below 1240px, so the links, log in and tickets never crowd */
+@media (max-width:1240px){
   .links{display:none;position:absolute;top:70px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:2px solid var(--line);padding:8px 24px 16px}
   .links.open{display:flex}
   .links a{padding:12px 0;font-size:16px}
@@ -678,6 +696,11 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 
 <div class="mq" aria-hidden="true"><div class="mq-in" id="mq"></div></div>
 
+<!-- ============ STATS ============ -->
+<section class="sec" style="padding:80px 0 0">
+  <div class="wrap stats" id="stats"></div>
+</section>
+
 <!-- ============ ABOUT: THE DECENTRALISED FESTIVAL ============ -->
 <section class="sec" id="about">
   <div class="wrap ab-g">
@@ -705,13 +728,9 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
         <p class="uf-k">Seven days across<br>North Goa</p>
       </div>
       <ol class="phs" id="phases"></ol>
+      <div class="uf-go"><a class="btn" href="programme.html">VIEW THE FULL PROGRAMME <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </div>
   </div>
-</section>
-
-<!-- ============ STATS ============ -->
-<section class="sec" style="padding-top:72px">
-  <div class="wrap stats" id="stats"></div>
 </section>
 
 <!-- ============ PEOPLE OF THE FESTIVAL ============
@@ -741,8 +760,8 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   </div>
 </section>
 
-<!-- ============ WEEK ============ -->
-<section class="sec alt" id="week">
+<!-- ============ WEEK (hidden for now; the programme button lives in How it unfolds. Remove "hidden" to bring it back.) ============ -->
+<section class="sec alt" id="week" hidden>
   <div class="wrap">
     <div class="sh rv"><div><span class="kick">// 02 · THE WEEK</span><h2 class="u">Seven days on the floor</h2></div><p>Hover or tap a day to flip it and see what’s on.</p></div>
     <div class="days" id="days"></div>
@@ -753,11 +772,12 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ STUDIO EXPERIMENTS ============ -->
 <section class="sec" id="experiments">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 03 · STUDIO EXPERIMENTS</span><h2 class="u">Pick two Studio Experiments.<br>Build for five days.</h2></div><p>At least ten, run by makers in five studios around Moira. Each runs either in the mornings (9 AM–1 PM) or in the afternoons (2:30–6:30 PM), 4 hours a day, 20 hours in all. A resident pass gets you one of each.</p></div>
+    <div class="sh rv"><div><span class="kick">// 02 · STUDIO EXPERIMENTS</span><h2 class="u">Pick two Studio Experiments.<br>Build for five days.</h2></div><p>At least ten, run by makers in five studios around Moira. Each runs either in the mornings (9 AM–1 PM) or in the afternoons (2:30–6:30 PM), 4 hours a day, 20 hours in all. A resident pass gets you one of each.</p></div>
     <div class="res" id="res"></div>
     <div class="cta-row rv"><a class="btn y" href="experiments.html">SEE EVERY STUDIO EXPERIMENT <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="apply.html">PROPOSE ONE</a><a class="btn" href="host.html">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
 
-    <div class="mapwrap">
+    <!-- the map of studios: hidden for now (Bardez, below, stands in). Remove "hidden" to bring it back. -->
+    <div class="mapwrap" hidden>
       <div class="rv">
         <span class="kick">// ALL IN MOIRA</span>
         <h3 class="u" style="font-size:28px;margin:8px 0 12px">A short ride from Maker's Asylum</h3>
@@ -788,6 +808,27 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
         <div class="tip" id="tip"></div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ BARDEZ: where the festival happens ============
+     The gallery comes from BARDEZ_GALLERY in the script below: put the photos in site/ and list them there. -->
+<section class="sec" id="bardez">
+  <div class="wrap">
+    <div class="sh rv"><div><span class="kick">// 03 · WHERE IT HAPPENS</span><h2 class="u">Bardez, North Goa</h2></div><p>The festival is spread across villages in Bardez taluka, with Moira at its heart.</p></div>
+    <div class="bz-g">
+      <div class="bz-t rv">
+        <span class="chip y">MOIRA</span>
+        <h3 class="u">A village of fields and old houses</h3>
+        <p>Moira is a quiet village of paddy fields, palm groves and old Indo-Portuguese homes, a few minutes inland from Mapusa. It gives its name to the Moira banana, grown in backyards across the village, and its whitewashed church still sits at the centre of village life. Maker's Asylum is here, and the studios hosting the Studio Experiments are close by.</p>
+      </div>
+      <div class="bz-t rv" style="--i:1">
+        <span class="chip y">BARDEZ TALUKA</span>
+        <h3 class="u">Rivers, villages and a market town</h3>
+        <p>Bardez is the part of North Goa that holds Moira, Aldona, Assagao and Siolim, with Mapusa as its market town and the coast at Calangute and Anjuna to the west. Rivers, fields and villages sit close together, so everything in the week is a short ride apart: studios in the mornings, a village dinner in the evening, and The Festival at Maker's Asylum on the weekend.</p>
+      </div>
+    </div>
+    <div class="bz-gal" id="bzGal" role="list" aria-label="Pictures of Moira and Bardez"></div>
   </div>
 </section>
 
@@ -925,6 +966,7 @@ var CONTENT = {
   ],
   // "How it unfolds" timeline (copy from the festival flyer). `hl` is the word on the white bar.
   phases: [
+    { date: 'Sun 17 Jan · Evening', tag: 'Residents', pre: 'Opening', hl: 'Night', text: 'An opening ceremony and welcome dinner for residents and the team, the evening before the studios open.' },
     { date: '18–22 Jan', tag: 'Nodes', pre: 'Studio', hl: 'Experiments', text: 'Multidisciplinary experiments in studios across Moira and Aldona.' },
     { date: '23–24 Jan', tag: 'Day pass', pre: 'The', hl: 'Festival', text: 'Maker Market, open-hardware talks, music and the Maker Awards.' }
   ],
@@ -1351,6 +1393,22 @@ fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } 
     var L = d.list.slice(0, 4);
     $('#spk').innerHTML = L.map(function (p, i) { return spkCard(p, i, 'speakers.html#' + p.n).replace(' rv"', '"'); }).join('') + '<a class="ask" href="speakers.html">' + ic('mic') + '<b class="u" style="font-size:17px">All the speakers</b><span style="font-size:13px">Their talks, and where to find their work.</span><span class="mono" style="font-size:12px;font-weight:700">SEE ALL →</span></a>';
   }, function () {});
+/* ---------- Bardez: a gallery of Moira and the taluka ----------
+   Put the photos in site/ (landscape, about 1600px wide, under 500 KB) and fill in src; the first one is shown large.
+   A row with no src shows a dashed "photo coming" tile with its caption, so the layout can be checked. */
+var BARDEZ_GALLERY = [
+  { src: 'past-market-1.jpg', caption: 'An evening at Maker\'s Asylum, Moira' },
+  { src: '', caption: 'Paddy fields in Moira' },
+  { src: '', caption: 'Old Goan homes' },
+  { src: '', caption: 'The village church, Moira' },
+  { src: '', caption: 'Aldona, by the river' },
+  { src: '', caption: 'Mapusa market' }
+];
+$('#bzGal').innerHTML = BARDEZ_GALLERY.map(function (g, i) {
+  return g.src
+    ? '<figure role="listitem" class="rv" style="--i:' + i + '"><img src="' + resEsc(g.src) + '" alt="' + resEsc(g.caption) + '" loading="lazy">' + (g.caption ? '<figcaption>' + resEsc(g.caption) + '</figcaption>' : '') + '</figure>'
+    : '<figure role="listitem" class="ph rv" style="--i:' + i + '">' + ic('pin') + '<span>' + resEsc(g.caption) + '</span><span style="font-weight:400">PHOTO COMING</span></figure>';
+}).join('');
 /* ---------- People of the Festival: one card per row of the Airtable table (lib/people.mjs) ----------
    Photo, role at the festival, name, title, and their profile or portfolio link (opens in a new tab). */
 function personCard(p, i) {
