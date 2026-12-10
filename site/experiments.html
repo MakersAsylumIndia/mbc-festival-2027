@@ -85,7 +85,7 @@ var DEMO = [
     desc: 'Sample text. Five days building circuits that light up, blink and react to sound, from your first solder joint to a finished piece for The Festival.\n\nWe start with the basics and end with a room full of lights that respond to the people walking past.',
     outcome: 'Each resident leaves with a working sound-reactive light they built, and the group sets up a shared installation for The Festival.',
     leads: [{ name: 'Sample Host', role: 'Electronics · Sample Studio' }], bio: 'Sample bio. Builds interactive light pieces and runs workshops for schools across Goa.',
-    links: ['https://example.org', 'https://instagram.com/example'], prereq: 'None. Beginners welcome.', bring: ['Laptop (if you have one)', 'Closed shoes', 'A notebook'],
+    links: ['https://example.org', 'https://instagram.com/example'], videoLinks: [{ site: 'vimeo', id: '76979871' }], prereq: 'None. Beginners welcome.', bring: ['Laptop (if you have one)', 'Closed shoes', 'A notebook'],
     image: '', gallery: [demoPic(1, '#FFD21F'), demoPic(2, '#FF8A3D'), demoPic(3, '#FF4D5E'), demoPic(4, '#B48CFF'), demoPic(5, '#9BE7C4')], studio: { name: 'Sample Studio', desc: 'A ground-floor workshop with big tables, good light and a garden.', facilities: ['Wi-Fi', 'Power backup', 'Drinking water', 'Toilets'], photos: [] } },
   { n: 2, name: 'Soft circuits', theme: 'Textiles + sensing', host: '', km: '~2 km', icon: 'needle', cap: 12, taken: 12, slot: 'pm', pair: { n: 1, name: 'Light that listens', slot: 'am' },
     desc: 'Sample text. Stitching, weaving and conductive thread: make fabric that senses and responds.', outcome: '',
@@ -102,6 +102,18 @@ function slotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' :
 function pairNote(r) {
   var p = r.pair; if (!p || !p.n) return '';
   return '<p class="dt-pair">' + ic('home') + '<span>This studio also hosts <a href="#' + p.n + '">' + esc(p.name) + '</a> in the ' + (p.slot === 'pm' ? 'afternoons (2:30–6:30 PM)' : 'mornings (9 AM–1 PM)') + '. Residents can take it as their ' + (p.slot === 'pm' ? 'afternoon' : 'morning') + ' Studio Experiment.</span></p>';
+}
+/* videos: short clips play from our own copy; YouTube (privacy mode) and Vimeo links play in their players, right here */
+function vidsHtml(clips, links, what) {
+  clips = (clips || []).filter(function (v) { return v && /^\/residency-photo\/att[A-Za-z0-9]{14}$/.test(v.src); });
+  links = (links || []).filter(function (v) { return v && (v.site === 'youtube' ? /^[\w-]{11}$/.test(v.id) : v.site === 'vimeo' && /^\d{5,12}$/.test(v.id)); });
+  if (!clips.length && !links.length) return '';
+  return '<div class="vids">' + clips.map(function (v, k) {
+      return '<video controls playsinline preload="metadata" src="' + esc(v.src) + '" aria-label="' + esc(what) + ' video ' + (k + 1) + '"></video>';
+    }).join('') + links.map(function (v) {
+      var src = v.site === 'youtube' ? 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0' : 'https://player.vimeo.com/video/' + v.id + '?dnt=1';
+      return '<iframe src="' + src + '" title="' + esc(what) + ' video" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    }).join('') + '</div>';
 }
 function render(r, i) {
   var full = r.taken >= r.cap, left = Math.max(0, r.cap - r.taken), num = r.n < 10 ? '0' + r.n : String(r.n);
@@ -126,6 +138,7 @@ function render(r, i) {
       pairNote(r) +
       (r.desc ? '<section class="dt-sec"><h3>WHAT IT\'S ABOUT</h3>' + K.paras(r.desc) + '</section>' : '') +
       (r.outcome ? '<section class="dt-sec"><h3>WHAT YOU\'LL MAKE</h3><div class="out">' + K.paras(r.outcome) + '</div></section>' : '') +
+      ((r.videos || []).length || (r.videoLinks || []).length ? '<section class="dt-sec"><h3>VIDEOS</h3>' + vidsHtml(r.videos, r.videoLinks, r.name) + '</section>' : '') +
       '<div class="dt-two">' +
         (leads.length || r.bio ? '<section class="dt-sec"><h3>YOUR HOST' + (leads.length > 1 ? 'S' : '') + '</h3>' +
           /* each host: photo, name, role, then their own lines and links (the first host's are the residency's) */
@@ -144,7 +157,8 @@ function render(r, i) {
         ((studio.facilities || []).length ? '<ul class="tags">' + studio.facilities.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
         (spics.length ? '<div class="gal noswipe" style="margin-top:14px">' + spics.map(function (p, k) {
           return '<button type="button" data-pics="studio" data-k="' + k + '" aria-label="Studio photo ' + (k + 1) + ' of ' + spics.length + ', larger">' + K.pic(p, 480, '', ' loading="lazy"') + '</button>';
-        }).join('') + '</div>' : '') + '</div></section>' : '') +
+        }).join('') + '</div>' : '') +
+        ((studio.videos || []).length ? '<div style="margin-top:14px">' + vidsHtml(studio.videos, [], studio.name || 'Studio') + '</div>' : '') + '</div></section>' : '') +
     '</div>';
 }
 

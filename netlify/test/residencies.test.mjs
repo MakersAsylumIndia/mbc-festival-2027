@@ -15,6 +15,9 @@ globalThis.__MBC_STORE = {
 
 /* pretend Airtable: the Live residencies table and the photos' download links */
 function webp() { var b = Buffer.alloc(3000, 7); b.write('RIFF', 0); b.write('WEBP', 8); return b; }
+/* a 3 MB MP4 clip: "ftyp" + an "isom" brand, then filler that counts up (so a range can be checked) */
+function mp4() { var b = Buffer.alloc(3 * 1024 * 1024); for (var i = 0; i < b.length; i++) b[i] = i % 251; b.writeUInt32BE(24, 0); b.write('ftypisom', 4); return b; }
+function clip(id) { return { id: id, url: 'https://v5.airtableusercontent.com/x/' + id, filename: id + '.mp4', type: 'video/mp4', size: 3 * 1024 * 1024, thumbnails: {} }; }
 function att(id) { return { id: id, url: 'https://v5.airtableusercontent.com/x/' + id, filename: id + '.webp', type: 'image/webp', size: 3000, thumbnails: {} }; }
 function row(n, f) {
   return { id: 'recLIVE' + n, fields: Object.assign({ fldChltTYF2rkIUAy: 'Experiment 0' + n, flddc2bKUqAHGfVod: n, fldgnXlT7tFrqQpNo: 'Live', fldrBJYcQOBdwXNFQ: 'Theme ' + n, fldsTU75laCPJ2uZ2: 10, fldWQtcs4WZrRgXW4: n % 2 ? 'Morning' : 'Afternoon' }, f || {}) };
@@ -26,7 +29,7 @@ globalThis.fetch = async function (url) {
     return new Response(JSON.stringify({ records: rows }), { status: 200 });
   }
   if (url.indexOf('https://api.airtable.com/v0/appluoInSWbZ7x3uS/tblpbw7fcmfxcXZCU') === 0) return new Response('{"records":[]}', { status: 200 });   /* Live speakers: none */
-  if (url.indexOf('https://v5.airtableusercontent.com/') === 0) { fetched.push(url); return new Response(webp(), { status: 200 }); }
+  if (url.indexOf('https://v5.airtableusercontent.com/') === 0) { fetched.push(url); return new Response(/VID/.test(url) ? mp4() : webp(), { status: 200 }); }
   throw new Error('unexpected fetch ' + url);
 };
 process.env.AIRTABLE_TOKEN = 'pat_FAKE';
@@ -108,7 +111,7 @@ await t('the Studio Experiments page gets everything from the host form: outcome
   assert.equal(six.outcome, 'A woven panel that lights up when touched.');
   assert.equal(six.bio, 'Textile engineer.\n\nRuns a handloom studio.');
   assert.deepEqual(six.links, ['https://anita.example.in/', 'https://instagram.com/anita'], 'only https links reach the page');
-  assert.deepEqual(six.studio, { name: 'Weaver\'s shed', desc: 'A shed with six looms.', facilities: ['Wi-Fi', 'Power backup'], photos: ['/residency-photo/attSTUDIOLIVE001A'] });
+  assert.deepEqual(six.studio, { name: 'Weaver\'s shed', desc: 'A shed with six looms.', facilities: ['Wi-Fi', 'Power backup'], photos: ['/residency-photo/attSTUDIOLIVE001A'], videos: [] });
   assert.ok(!/address|lat|lng|phone|email|contact/i.test(JSON.stringify(six.studio)), 'no address or contact');
   assert.equal((await getPhoto('attSTUDIOLIVE001A')).status, 200);
   assert.equal((await getPhoto('attSTUDIODRAFT01A')).status, 404, 'a draft\'s studio photos stay private');
@@ -116,6 +119,32 @@ await t('the Studio Experiments page gets everything from the host form: outcome
   rows[5].fields.fldn1MpdbgeATi6oK = 'Edited by the team.';
   await CAT.refreshResidencies();
   assert.equal((await getList()).list[4].outcome, 'Edited by the team.');
+});
+
+await t('video clips and YouTube / Vimeo links play on the page; clips are served in parts; the team\'s links win', async function () {
+  Object.assign(rows[5].fields, {
+    fldQVu2RWcwZnmCGN: [att('attLIVEPHOTO0001A'), clip('attVIDLIVE000001A')],        /* the row's own photos + a clip */
+    fld9G3i3cDUIQOC7X: [att('attSTUDIOLIVE001A'), clip('attVIDSTUDIO0001A')],
+    fld2ObAwLh4ZE1L7x: ['https://youtu.be/dQw4w9WgXcQ\nhttps://example.com/not-a-video\nhttps://vimeo.com/76979871']
+  });
+  await CAT.refreshResidencies();
+  var six = (await getList()).list[4];
+  assert.deepEqual(six.gallery, ['/residency-photo/attLIVEPHOTO0001A'], 'clips stay out of the photo carousel');
+  assert.deepEqual(six.videos, [{ src: '/residency-photo/attVIDLIVE000001A', type: 'video/mp4' }]);
+  assert.deepEqual(six.studio.videos, [{ src: '/residency-photo/attVIDSTUDIO0001A', type: 'video/mp4' }]);
+  assert.deepEqual(six.videoLinks, [{ site: 'youtube', id: 'dQw4w9WgXcQ' }, { site: 'vimeo', id: '76979871' }]);
+  /* served in parts of at most 2 MB, with the right byte range */
+  var r = await photo(new Request('http://x/residency-photo/attVIDLIVE000001A', { headers: { Range: 'bytes=100-199' } }), { params: { id: 'attVIDLIVE000001A' } });
+  assert.equal(r.status, 206); assert.equal(r.headers.get('content-type'), 'video/mp4'); assert.equal(r.headers.get('content-range'), 'bytes 100-199/3145728');
+  var b = new Uint8Array(await r.arrayBuffer()); assert.equal(b.length, 100); assert.equal(b[0], 100 % 251);
+  r = await photo(new Request('http://x/residency-photo/attVIDLIVE000001A', { headers: { Range: 'bytes=0-' } }), { params: { id: 'attVIDLIVE000001A' } });
+  assert.equal(r.status, 206); assert.equal(r.headers.get('content-range'), 'bytes 0-2097151/3145728'); assert.equal(r.headers.get('netlify-cdn-cache-control'), 'no-store');
+  r = await photo(new Request('http://x/residency-photo/attVIDLIVE000001A', { headers: { Range: 'bytes=9999999-' } }), { params: { id: 'attVIDLIVE000001A' } });
+  assert.equal(r.status, 416);
+  /* the team's own Video links replace the proposal's */
+  rows[5].fields.fldR078yO4Kb4Rvjd = 'https://www.youtube.com/watch?v=aaaaaaaaaaa';
+  await CAT.refreshResidencies();
+  assert.deepEqual((await getList()).list[4].videoLinks, [{ site: 'youtube', id: 'aaaaaaaaaaa' }]);
 });
 
 await t('co-hosts from the proposal: a card each with their own photo, lines and links; never their email or phone', async function () {

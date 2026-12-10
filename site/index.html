@@ -187,20 +187,28 @@ html.js .rv.in{opacity:1;transform:none}
 @media (max-width:700px){.uf-ph{aspect-ratio:4/3}}
 .uf-go{margin-top:clamp(28px,4vw,44px)}
 [hidden]{display:none!important}
-/* ===== Bardez: words + a gallery of the area ===== */
-.bz-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-bottom:36px}
-.bz-t{border:2px solid var(--line);background:var(--card);padding:26px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;box-shadow:6px 6px 0 var(--sh)}
-.bz-t h3{margin:0;font-size:clamp(20px,2.2vw,26px)}
-.bz-t p{margin:0;color:var(--ink2);line-height:1.6}
-.bz-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,14vw);gap:14px}
-.bz-gal figure{position:relative;margin:0;border:2px solid var(--line);background:var(--bg2);overflow:hidden}
-.bz-gal figure:first-child{grid-column:span 2;grid-row:span 2}
-.bz-gal img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
-@media (hover:hover){.bz-gal figure:hover img{transform:scale(1.05)}}
-.bz-gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(13,13,18,.85));color:#F2F2EC;font:700 11px/1.3 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
-.bz-gal .ph{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:12px;color:var(--ink2);font:700 11px/1.3 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
-.bz-gal .ph .ic{width:28px;height:28px}
-@media (max-width:900px){.bz-g{grid-template-columns:1fr}.bz-gal{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:150px}}
+/* ===== Bardez: the words on one side, a large photo carousel of the area on the other ===== */
+.bz{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,56px);align-items:center}
+.bz-t{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.bz-t h2{margin:0;font-size:clamp(30px,3.6vw,50px);line-height:1.02}
+.bz-t p{margin:0;color:var(--ink2);line-height:1.65}
+.bz-t p.lead{color:var(--ink);font-size:clamp(17px,1.4vw,19px)}
+.bz-c{position:relative;border:2px solid var(--line);background:var(--bg2);aspect-ratio:4/3;overflow:hidden;box-shadow:8px 8px 0 var(--sh)}
+.bz-c .sl{position:absolute;inset:0;margin:0;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+.bz-c .sl.on{opacity:1;visibility:visible}
+.bz-c img{display:block;width:100%;height:100%;object-fit:cover}
+.bz-c figcaption{position:absolute;left:0;right:0;bottom:0;padding:38px 16px 14px;background:linear-gradient(transparent,rgba(13,13,18,.85));color:#F2F2EC;font:700 12px/1.3 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
+.bz-c .ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;color:var(--ink2);font:700 12px/1.3 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase;border:2px dashed var(--line);inset:14px}
+.bz-c .ph .ic{width:34px;height:34px}
+.bz-c .go{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;cursor:pointer;z-index:2}
+.bz-c .go .ic{width:20px;height:20px}
+.bz-c .go.p{left:12px}.bz-c .go.p .ic{transform:scaleX(-1)}
+.bz-c .go.n{right:12px}
+.bz-c .go:focus-visible,.bz-c .dots button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
+.bz-c .dots{position:absolute;top:12px;right:12px;display:flex;gap:6px;z-index:2}
+.bz-c .dots button{width:12px;height:12px;padding:0;border:2px solid #0D0D12;background:#F2F2EC;cursor:pointer}
+.bz-c .dots button[aria-current=true]{background:var(--y)}
+@media (max-width:900px){.bz{grid-template-columns:1fr}.bz-c{aspect-ratio:4/3}}
 .uf-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,60px)}
 .uf-t{margin:0;font-size:clamp(40px,6.4vw,88px);line-height:.95;text-transform:uppercase;display:flex;flex-direction:column}
 .uf-t .ol{color:#fff;font-size:.62em}
@@ -814,23 +822,17 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 </section>
 
 <!-- ============ BARDEZ: where the festival happens ============
-     The gallery comes from BARDEZ_GALLERY in the script below: put the photos in site/ and list them there. -->
+     The carousel comes from BARDEZ_GALLERY in the script below: put the photos in site/ and list them there. -->
 <section class="sec" id="bardez">
-  <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 03 · WHERE IT HAPPENS</span><h2 class="u">Bardez, North Goa</h2></div><p>The festival is spread across villages in Bardez taluka, with Moira at its heart.</p></div>
-    <div class="bz-g">
-      <div class="bz-t rv">
-        <span class="chip y">MOIRA</span>
-        <h3 class="u">A village of fields and old houses</h3>
-        <p>Moira is a quiet village of paddy fields, palm groves and old Indo-Portuguese homes, a few minutes inland from Mapusa. It gives its name to the Moira banana, grown in backyards across the village, and its whitewashed church still sits at the centre of village life. Maker's Asylum is here, and the studios hosting the Studio Experiments are close by.</p>
-      </div>
-      <div class="bz-t rv" style="--i:1">
-        <span class="chip y">BARDEZ TALUKA</span>
-        <h3 class="u">Rivers, villages and a market town</h3>
-        <p>Bardez is the part of North Goa that holds Moira, Aldona, Assagao and Siolim, with Mapusa as its market town and the coast at Calangute and Anjuna to the west. Rivers, fields and villages sit close together, so everything in the week is a short ride apart: studios in the mornings, a village dinner in the evening, and The Festival at Maker's Asylum on the weekend.</p>
-      </div>
+  <div class="wrap bz">
+    <div class="bz-t rv">
+      <span class="kick">// 03 · WHERE IT HAPPENS · MOIRA, BARDEZ</span>
+      <h2 class="u">Experience the less visited side of Goa</h2>
+      <p class="lead">Most people come to Goa for its beaches, and some for its waterfalls. Few come here to make things. Make Break Create takes you inland, to the villages of Bardez in North Goa, where studios and workshops sit among paddy fields and palm groves.</p>
+      <p>The festival's heart is Moira, a quiet village of old Indo-Portuguese homes a few minutes inland from Mapusa. It gives its name to the Moira banana, grown in backyards across the village, and its whitewashed church is still the centre of village life. Maker's Asylum is here, and the studios hosting the Studio Experiments are close by.</p>
+      <p>Around it, Bardez holds Aldona, Assagao and Siolim, with Mapusa as its market town and the coast at Calangute and Anjuna to the west. Rivers, fields and villages sit close together, so everything in the week is a short ride apart: studios in the mornings, a village dinner in the evening, and The Festival at Maker's Asylum on the weekend.</p>
     </div>
-    <div class="bz-gal" id="bzGal" role="list" aria-label="Pictures of Moira and Bardez"></div>
+    <div class="bz-c rv" id="bzCar" style="--i:1" role="region" aria-roledescription="carousel" aria-label="Pictures of Moira and Bardez"></div>
   </div>
 </section>
 
@@ -1395,8 +1397,8 @@ fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } 
     var L = d.list.slice(0, 4);
     $('#spk').innerHTML = L.map(function (p, i) { return spkCard(p, i, 'speakers.html#' + p.n).replace(' rv"', '"'); }).join('') + '<a class="ask" href="speakers.html">' + ic('mic') + '<b class="u" style="font-size:17px">All the speakers</b><span style="font-size:13px">Their talks, and where to find their work.</span><span class="mono" style="font-size:12px;font-weight:700">SEE ALL →</span></a>';
   }, function () {});
-/* ---------- Bardez: a gallery of Moira and the taluka ----------
-   Put the photos in site/ (landscape, about 1600px wide, under 500 KB) and fill in src; the first one is shown large.
+/* ---------- Bardez: a carousel of Moira and the taluka ----------
+   Put the photos in site/ (landscape, about 1600px wide, under 500 KB) and fill in src; they show in this order.
    A row with no src shows a dashed "photo coming" tile with its caption, so the layout can be checked. */
 var BARDEZ_GALLERY = [
   { src: 'past-market-1.jpg', caption: 'An evening at Maker\'s Asylum, Moira' },
@@ -1406,11 +1408,31 @@ var BARDEZ_GALLERY = [
   { src: '', caption: 'Aldona, by the river' },
   { src: '', caption: 'Mapusa market' }
 ];
-$('#bzGal').innerHTML = BARDEZ_GALLERY.map(function (g, i) {
-  return g.src
-    ? '<figure role="listitem" class="rv" style="--i:' + i + '"><img src="' + resEsc(g.src) + '" alt="' + resEsc(g.caption) + '" loading="lazy">' + (g.caption ? '<figcaption>' + resEsc(g.caption) + '</figcaption>' : '') + '</figure>'
-    : '<figure role="listitem" class="ph rv" style="--i:' + i + '">' + ic('pin') + '<span>' + resEsc(g.caption) + '</span><span style="font-weight:400">PHOTO COMING</span></figure>';
-}).join('');
+/* a large carousel: moves on every 5 seconds (not when the visitor prefers less motion, or while
+   the pointer or keyboard is on it); ← → buttons and a dot per photo */
+(function () {
+  var box = $('#bzCar'), list = BARDEZ_GALLERY, at = 0, timer = null;
+  box.innerHTML = list.map(function (g, i) {
+    var lab = ' role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + list.length + (g.caption ? ': ' + resEsc(g.caption) : '') + '"';
+    return g.src
+      ? '<figure class="sl' + (i ? '' : ' on') + '"' + lab + '><img src="' + resEsc(g.src) + '" alt="' + resEsc(g.caption) + '"' + (i ? ' loading="lazy"' : '') + '>' + (g.caption ? '<figcaption>' + resEsc(g.caption) + '</figcaption>' : '') + '</figure>'
+      : '<figure class="sl ph' + (i ? '' : ' on') + '"' + lab + '>' + ic('pin') + '<span>' + resEsc(g.caption) + '</span><span style="font-weight:400">PHOTO COMING</span></figure>';
+  }).join('') + (list.length > 1 ? '<button class="go p" type="button" aria-label="Previous photo">' + ic('arrow') + '</button><button class="go n" type="button" aria-label="Next photo">' + ic('arrow') + '</button>' +
+    '<div class="dots">' + list.map(function (g, i) { return '<button type="button" aria-label="Photo ' + (i + 1) + '"' + (i ? '' : ' aria-current="true"') + ' data-go="' + i + '"></button>'; }).join('') + '</div>' : '');
+  function show(i) {
+    at = (i + list.length) % list.length;
+    box.querySelectorAll('.sl').forEach(function (el, k) { el.classList.toggle('on', k === at); });
+    box.querySelectorAll('.dots button').forEach(function (b, k) { if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function play() { clearInterval(timer); if (!reduce && list.length > 1) timer = setInterval(function () { show(at + 1); }, 5000); }
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('.go, [data-go]'); if (!b) return;
+    show(b.dataset.go != null ? +b.dataset.go : at + (b.classList.contains('p') ? -1 : 1)); play();
+  });
+  ['mouseenter', 'focusin'].forEach(function (ev) { box.addEventListener(ev, function () { clearInterval(timer); }); });
+  ['mouseleave', 'focusout'].forEach(function (ev) { box.addEventListener(ev, play); });
+  play();
+})();
 /* ---------- People of the Festival: one card per row of the Airtable table (lib/people.mjs) ----------
    Photo, role at the festival, name, title, and their profile or portfolio link (opens in a new tab). */
 function personCard(p, i) {

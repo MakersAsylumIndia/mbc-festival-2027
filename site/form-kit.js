@@ -19,6 +19,40 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* ---------- phone numbers: a country-code picker and the number (rules in forms-config.js) ---------- */
+  /* the closed picker shows the short "IN +91"; the open list shows "India +91" */
+  function ccOptions(sel) {
+    sel = sel || '91 IN';
+    return API.countryCodes.map(function (c) { var v = c[0] + ' ' + c[1]; return '<option value="' + v + '" data-long="' + esc(c[2]) + ' +' + c[0] + '" data-short="' + c[1] + ' +' + c[0] + '"' + (v === sel ? ' selected' : '') + '>' + esc(c[2]) + ' +' + c[0] + '</option>'; }).join('') +
+      '<option value="OTHER" data-long="Other (type the full number with its code)" data-short="OTHER"' + (sel === 'OTHER' ? ' selected' : '') + '>Other (type the full number with its code)</option>';
+  }
+  function ccShort(sel) { [].forEach.call(sel.options, function (o) { o.textContent = o.selected ? o.dataset.short : o.dataset.long; }); }
+  function ccLong(sel) { [].forEach.call(sel.options, function (o) { o.textContent = o.dataset.long; }); }
+  /* id / attrs: for the number box. The picker and box sit in .tel; the message under them in .er */
+  function telBox(id, attrs) {
+    return '<div class="tel"><select class="in cc" data-cc aria-label="Country code" autocomplete="tel-country-code">' + ccOptions() + '</select>' +
+      '<input class="in" id="' + id + '" type="tel" inputmode="tel" maxlength="24" autocomplete="tel-national" data-tel' + attrs + '></div><p class="er" data-telerr aria-live="polite"></p>';
+  }
+  function telGet(inp) { return API.phoneJoin(inp.parentNode.querySelector('[data-cc]').value, inp.value); }
+  function telSet(inp, v) {
+    var sp = API.phoneSplit(v), cc = inp.parentNode.querySelector('[data-cc]');
+    cc.value = sp.cc; if (!cc.value) cc.value = '91 IN'; ccShort(cc); inp.value = v ? sp.num : '';
+    inp.placeholder = cc.value === 'OTHER' ? '+255 712 345 678' : cc.value === '91 IN' ? '98765 43210' : '';
+  }
+  /* says what's wrong with a number once it's been typed (and stops saying it once it's fixed) */
+  function telCheck(inp, quiet) {
+    var v = inp.value.trim(), msg = v ? API.phone(telGet(inp)).err : '', er = inp.parentNode.nextElementSibling;
+    if (quiet && !er.textContent && msg) return;
+    er.textContent = msg; if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+  }
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.tel{display:flex}.tel .cc{width:118px;flex:none;border-right:0;padding-right:28px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 8px) 52%;background-size:6px 6px;background-repeat:no-repeat}' +
+      '.tel .in:not(.cc){min-width:0;flex:1}.tel .in[aria-invalid=true]{border-color:var(--err)}' +
+      '.th.vid{position:relative;background:#000;overflow:hidden}.th.vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.th.vid b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#fff;font-size:22px;text-shadow:0 1px 4px #000;pointer-events:none}.th.vid button,.th.vid small{z-index:1}' +
+      '.er{margin:6px 0 0;font:500 12.5px/1.35 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--err)}.er:empty{display:none}';
+    document.head.appendChild(st);
+  })();
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function dmy(d) { var p = d.split('-'); return +p[2] + ' ' + MON[+p[1] - 1]; }
   var FIELDS = API.fields(F), COLORS = ['--mk', '--br', '--cr', '--or'];
@@ -67,7 +101,7 @@
           '<p class="pnote" data-pnote="' + x.k + '" aria-live="polite"></p></div>';
       case 'text': return wrapA + lab + '<input' + common + ' maxlength="' + (x.max || 200) + '"></div>';
       case 'email': return wrapA + lab + '<input' + common + ' type="email" maxlength="120"></div>';
-      case 'phone': return wrapA + lab + '<input' + common + ' type="tel" maxlength="24"></div>';
+      case 'phone': return wrapA + lab + telBox(id, ' name="' + x.k + '"' + (x.req ? ' required' : '')) + '</div>';
       case 'url': return wrapA + lab + '<input' + common + ' type="url" inputmode="url" maxlength="500"></div>';
       case 'number': return wrapA + lab + '<input' + common + ' type="number" inputmode="numeric" min="' + (x.min || 0) + '" max="' + (x.max || 1e9) + '"></div>';
       case 'money': return wrapA + lab + '<div class="rup"><span>₹</span><input' + common + ' inputmode="numeric" placeholder="0"></div></div>';
@@ -84,8 +118,8 @@
       case 'photos':
         var one = x.max === 1;
         return wrapA + span + '<div class="drop" data-drop="' + x.kind + '">' + (one ? '<div class="me-pic" data-pic="' + x.kind + '" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' : '') +
-          '<p data-note="' + x.kind + '">' + (one ? 'No photo yet.' : 'No photos yet. ' + (x.min || 1) + ' to ' + x.max + ' photos, any photo format; we shrink them before sending.') + '</p>' +
-          '<label class="btn sm">' + (one ? 'CHOOSE PHOTO' : 'ADD PHOTOS') + '<input type="file" accept="image/*" data-file="' + x.kind + '"' + (one ? '' : ' multiple') + ' hidden></label></div>' +
+          '<p data-note="' + x.kind + '">' + (one ? 'No photo yet.' : 'No photos yet. ' + (x.min || 1) + ' to ' + x.max + (x.video ? ' photos or short video clips. Photos in any format (we shrink them); videos as MP4, MOV or WebM, up to 4 MB each.' : ' photos, any photo format; we shrink them before sending.')) + '</p>' +
+          '<label class="btn sm">' + (one ? 'CHOOSE PHOTO' : x.video ? 'ADD PHOTOS OR VIDEOS' : 'ADD PHOTOS') + '<input type="file" accept="' + (x.video ? 'image/*,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm' : 'image/*') + '" data-file="' + x.kind + '"' + (one ? '' : ' multiple') + ' hidden></label></div>' +
           (one ? '' : '<div class="thumbs" data-thumbs="' + x.kind + '"></div>') + '</div>';
     }
     return '';
@@ -140,8 +174,9 @@
       '<div class="f full"><span>Their photo <span class="opt">(optional)</span> <em>A clear photo, for the website.</em></span><div class="drop"><div class="me-pic" data-ppic aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
       '<p data-phnote>' + (v.photo ? 'Photo already sent. Choose another to replace it.' : 'No photo yet.') + '</p><label class="btn sm" data-ppick>CHOOSE PHOTO<input type="file" accept="image/*" data-pfile hidden></label></div></div>';
     c.innerHTML = '<p class="who"><b></b><button type="button" class="rmp" data-rmperson>REMOVE</button></p><div class="grid">' +
-      box1('name', 'Name', 'text', 80) + box1('email', 'Email', 'email', 120) + box1('phone', 'Phone', 'tel', 24) + more + '</div>';
-    ['name', 'email', 'phone'].forEach(function (p) { c.querySelector('[data-pk=' + p + ']').value = v[p] || ''; });
+      box1('name', 'Name', 'text', 80) + box1('email', 'Email', 'email', 120) + '<div class="f"><label for="pp' + n + 'phone">Phone</label>' + telBox('pp' + n + 'phone', ' data-pk="phone"') + '</div>' + more + '</div>';
+    ['name', 'email'].forEach(function (p) { c.querySelector('[data-pk=' + p + ']').value = v[p] || ''; });
+    telSet(c.querySelector('[data-pk=phone]'), v.phone || '');
     if (x.more) { c.querySelector('[data-pk=links]').value = (v.links || []).join(' '); c.querySelector('[data-pk=bio]').value = v.bio || ''; c.dataset.photo = v.photo ? '1' : ''; }
     box.appendChild(c); renumber(k); return c;
   }
@@ -163,6 +198,21 @@
     var b = e.target.closest('[data-rmperson]'); if (!b) return;
     var box = b.closest('[data-people]'); box.removeChild(b.closest('.person')); renumber(box.dataset.people); save();
   });
+
+  form.addEventListener('focusin', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-cc')) ccLong(e.target); });
+  form.addEventListener('mousedown', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-cc')) ccLong(e.target); });
+  form.addEventListener('focusout', function (e) {
+    var t = e.target; if (!t.hasAttribute) return;
+    if (t.hasAttribute('data-cc')) ccShort(t);
+    if (t.hasAttribute('data-tel')) telCheck(t);
+  });
+  form.addEventListener('change', function (e) {
+    var t = e.target; if (!t.hasAttribute || !t.hasAttribute('data-cc')) return;
+    var inp = t.parentNode.querySelector('[data-tel]'); ccShort(t);
+    inp.placeholder = t.value === 'OTHER' ? '+255 712 345 678' : t.value === '91 IN' ? '98765 43210' : '';
+    if (inp.value.trim()) telCheck(inp);
+  });
+  form.addEventListener('input', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-tel')) telCheck(e.target, true); });
 
   /* ---------- skills: one row each (a typed skill + its level), "+ add", "remove" ---------- */
   var sid = 0;
@@ -224,7 +274,8 @@
     if (x.t === 'links') return $$('[data-links=' + x.k + '] input').map(function (i) { return i.value.trim(); }).filter(Boolean);
     if (x.t === 'photos') return null;
     if (x.t === 'people') return $$('[data-people=' + x.k + '] .person').map(function (c) {
-      var o = {}; ['name', 'email', 'phone'].forEach(function (p) { o[p] = c.querySelector('[data-pk=' + p + ']').value.trim(); });
+      var o = {}; ['name', 'email'].forEach(function (p) { o[p] = c.querySelector('[data-pk=' + p + ']').value.trim(); });
+      o.phone = telGet(c.querySelector('[data-pk=phone]'));
       if (x.more) { o.links = c.querySelector('[data-pk=links]').value.split(/[\s,]+/).filter(Boolean); o.bio = c.querySelector('[data-pk=bio]').value.trim(); o.photo = c.dataset.photo === '1'; }
       return o;
     }).filter(function (o) { return o.name || o.email || o.phone; });
@@ -235,6 +286,7 @@
       var typed = $('[data-itemin=' + x.k + ']').value.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
       return (items[x.k] || []).concat(typed.filter(function (p) { return (items[x.k] || []).indexOf(p) < 0; }));
     }
+    if (x.t === 'phone') return telGet(form[x.k]);
     if (x.t === 'place') { var P = pins[x.k]; return { lat: P.pin ? P.pin[0] : null, lng: P.pin ? P.pin[1] : null, link: form[x.k].value.trim() }; }
     return form[x.k].value;
   }
@@ -307,6 +359,13 @@
 
   /* ---------- photos (shrunk here first: photo-shrink.js) ---------- */
   var photos = {}, busy = 0;
+  /* a short video clip: MP4, MOV or WebM, sent as it is (photos are shrunk), up to 4 MB */
+  var CLIP_MAX = 4 * 1024 * 1024;
+  function clipType(f) {
+    if (/^video\/(mp4|quicktime|webm)$/.test(f.type)) return f.type;
+    var m = /\.(mp4|m4v|mov|webm)$/i.exec(f.name || ''); if (!m || (f.type && !/^video\//.test(f.type))) return /^video\//.test(f.type) ? 'bad' : '';
+    return { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' }[m[1].toLowerCase()];
+  }
   function kb(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
   function noteOf(kind) { return $('[data-note=' + kind + ']'); }
   function drawPhotos(x) {
@@ -327,7 +386,8 @@
       return;
     }
     $('[data-thumbs=' + x.kind + ']').innerHTML = list.map(function (p, i) {
-      return p.busy ? '<div class="th busy">shrinking…</div>' :
+      return p.busy ? '<div class="th busy">shrinking…</div>' : p.video ?
+        '<div class="th vid"><video src="' + p.url + '#t=0.5" muted playsinline preload="metadata"></video><b aria-hidden="true">▶</b><button type="button" data-rm="' + x.kind + ':' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button><small>VIDEO · ' + kb(p.blob.size) + '</small></div>' :
         '<div class="th" style="background-image:url(\'' + p.url + '\')"><button type="button" data-rm="' + x.kind + ':' + i + '" aria-label="Remove ' + esc(p.name) + '">×</button><small>' + kb(p.blob.size) + '</small></div>';
     }).join('');
     var n = list.filter(function (p) { return !p.busy; }).length, all = n + old;
@@ -344,6 +404,13 @@
     var room = x.max - list.length - (had[x.kind] || 0);
     if (files.length > room) { note.textContent = 'Up to ' + x.max + ' photos: ' + (room > 0 ? 'only the first ' + room + ' were added.' : 'remove one to add another.'); note.classList.add('err'); files = files.slice(0, Math.max(0, room)); }
     files.forEach(function (file) {
+      var vt = clipType(file);
+      if (vt) {   /* a video clip: sent as it is, so it must already be small */
+        var why = !x.video ? 'only photos here.' : vt === 'bad' ? 'send videos as MP4, MOV or WebM.' : file.size > CLIP_MAX ? 'over 4 MB. Trim it to a few seconds' + (FIELDS.some(function (f) { return f.video && f.t === 'links'; }) ? ', or put it on YouTube or Vimeo and add the link under Video links.' : '.') : '';
+        if (why) { note.textContent = file.name + ': ' + why; note.classList.add('err'); return; }
+        var b = file.type === vt ? file : new Blob([file], { type: vt });
+        list.push({ name: file.name, blob: b, url: URL.createObjectURL(b), video: true }); drawPhotos(x); return;
+      }
       var slot = { name: file.name, busy: true }; list.push(slot); busy++; drawPhotos(x);
       window.MBC_SHRINK(file, x.edge || 2000).then(function (b) { slot.blob = b; slot.url = URL.createObjectURL(b); slot.busy = false; },
         function (e) { list.splice(list.indexOf(slot), 1); note.textContent = file.name + ': ' + e.message; note.classList.add('err'); })
@@ -385,6 +452,7 @@
         if (!$('[data-skills=' + x.k + ']').children.length) addSkill(x.k);   /* one empty row to start */
         skillRows(x.k); return;
       }
+      if (x.t === 'phone') { telSet(form[x.k], v || ''); return; }
       if (x.t === 'items') { items[x.k] = (Array.isArray(v) ? v : []).map(String).slice(0, x.max || 20); $('[data-itemin=' + x.k + ']').value = ''; drawItems(x.k); return; }
       if (v == null || x.t === 'photos' || x.t === 'info' || x.t === 'budget') return;
       if (x.t === 'place') { form[x.k].value = v.link || ''; pins[x.k].pin = !v.link && v.lat != null && v.lng != null && API.inIndia(+v.lat, +v.lng) ? [+v.lat, +v.lng] : null; pins[x.k].show(); return; }
@@ -496,7 +564,7 @@
     showErrors(c.errors); if (c.errors.length) { markBad(c.bad); return; }
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'SENDING…';
     /* the photos to upload (fixed once the answers are saved, so a retry only resends the missing ones) */
-    if (!sent) { queue = []; Object.keys(photos).forEach(function (k) { if (c.photos[k]) photos[k].forEach(function (p) { queue.push({ kind: k, blob: p.blob, name: 'photo ' + (queue.length + 1) }); }); });
+    if (!sent) { queue = []; Object.keys(photos).forEach(function (k) { if (c.photos[k]) photos[k].forEach(function (p) { queue.push({ kind: k, blob: p.blob, name: (p.video ? 'video ' : 'photo ') + (queue.length + 1) }); }); });
       FIELDS.forEach(function (x) {
         if (x.t === 'people' && x.kind) $$('[data-people=' + x.k + '] .person').forEach(function (cd) {
           if (cd._pic) queue.push({ kind: x.kind, who: cd.querySelector('[data-pk=email]').value.trim().toLowerCase(), blob: cd._pic.blob, name: 'the photo of ' + (cd.querySelector('[data-pk=name]').value.trim() || 'a co-host') });

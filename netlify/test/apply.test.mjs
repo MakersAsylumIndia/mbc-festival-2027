@@ -43,6 +43,8 @@ async function send(up, id, kind, bytes, sig, who) {
   return { status: r.status, body: await r.json() };
 }
 function webp(n) { var b = Buffer.alloc(n || 5000, 7); b.write('RIFF', 0); b.write('WEBP', 8); return b; }
+function mp4(n, brand) { var b = Buffer.alloc(n || 5000, 3); b.writeUInt32BE(24, 0); b.write('ftyp' + (brand || 'isom'), 4); return b; }
+function webm(n) { var b = Buffer.alloc(n || 5000, 4); b[0] = 0x1A; b[1] = 0x45; b[2] = 0xDF; b[3] = 0xA3; return b; }
 function jpeg(n) { var b = Buffer.alloc(n || 5000, 9); b[0] = 0xFF; b[1] = 0xD8; b[2] = 0xFF; return b; }
 function good(over) {
   return Object.assign({ name: 'Anita Kulkarni', email: 'Anita@Example.com', phone: '+91 98765 43210', links: ['https://instagram.com/anita.makes', 'anita.example.in'],
@@ -82,7 +84,7 @@ await t('co-hosts and pre-requisites: saved one per line; a skill needs a level;
     bring: ['Laptop', 'safety glasses, scissors', 'Laptop'] }));
   assert.equal(r.status, 200, JSON.stringify(r.body));
   var f = rowIn(AP.id).fields;
-  assert.equal(f.fldksj59IF0Hjlave, 'Ravi Menon · ravi@example.com · +91 98200 11111');
+  assert.equal(f.fldksj59IF0Hjlave, 'Ravi Menon · ravi@example.com · +91 9820011111');
   assert.equal(f.fldK18FJ8PX1PztT6, 'Hand sewing — Beginner\nSoldering — Intermediate');
   assert.equal(f.fldSBV8X6WDX3Epwc, 'Laptop\nsafety glasses\nscissors');
   /* none of them is required */
@@ -103,9 +105,9 @@ await t('co-hosts: only name, email and phone needed; links, lines and a photo w
       { name: 'Sara Dias', email: 'sara@example.com', phone: '+91 98200 33333' }] }));
   assert.equal(r.status, 200, JSON.stringify(r.body));
   var f = rowIn(AP.id).fields, id = r.body.id;
-  assert.equal(f.fldksj59IF0Hjlave, 'Ravi Menon · ravi@example.com · +91 98200 11111\nLinks: https://ravi.example.in\nAbout: Electronics maker. Goa.\n\nSara Dias · sara@example.com · +91 98200 33333');
+  assert.equal(f.fldksj59IF0Hjlave, 'Ravi Menon · ravi@example.com · +91 9820011111\nLinks: https://ravi.example.in\nAbout: Electronics maker. Goa.\n\nSara Dias · sara@example.com · +91 9820033333');
   assert.deepEqual(AT.coHostsOf(f.fldksj59IF0Hjlave).map(function (c) { return [c.name, c.email, c.phone, c.links, c.bio]; }),
-    [['Ravi Menon', 'ravi@example.com', '+91 98200 11111', 'https://ravi.example.in', 'Electronics maker. Goa.'], ['Sara Dias', 'sara@example.com', '+91 98200 33333', '', '']]);
+    [['Ravi Menon', 'ravi@example.com', '+91 9820011111', 'https://ravi.example.in', 'Electronics maker. Goa.'], ['Sara Dias', 'sara@example.com', '+91 9820033333', '', '']]);
   assert.deepEqual(AT.coHostsOf('A One · a@x.in · 9820011111\nB Two, b@x.in').map(function (c) { return c.name; }), ['A One', 'B Two'], 'the old one-per-line text');
   /* the photo: only for a co-host on the proposal, filed under a tag of their email */
   uploads.length = 0;
@@ -131,7 +133,7 @@ await t('a host with a space: the space also lands in Space offers, same referen
   assert.equal(s[c.spaceName], 'Anita’s loom room'); assert.equal(s[c.capacity], 10); assert.deepEqual(s[c.facilities], ['Wi-Fi', 'Toilets']);
   assert.equal(s[c.place.lat], 15.6101); assert.equal(s[c.place.pin], 'https://www.google.com/maps?q=15.6101,73.8512');
   assert.equal(s[c.contact], 'Anita Kulkarni'); assert.equal(s[c.role], 'Studio Experiment host');
-  assert.equal(s[c.email], 'anita@example.com'); assert.equal(s[c.phone], '+91 98765 43210'); assert.equal(s[SP.expected], 3);
+  assert.equal(s[c.email], 'anita@example.com'); assert.equal(s[c.phone], '+91 9876543210'); assert.equal(s[SP.expected], 3);
   assert.equal(mails.filter(function (m) { return m.to === 'anita@example.com'; }).length >= 1, true);
 });
 
@@ -163,6 +165,27 @@ await t('photo uploads need this answer\'s signature, in time, and real image by
   assert.equal((await send(a.body.upload, a.body.id, 'nope', webp())).status, 400);
   assert.equal((await send(a.body.upload, a.body.id, 'space', webp())).status, 409);       /* no space in this proposal */
   assert.equal((await send(a.body.upload, a.body.id, 'host', webp())).status, 200);
+});
+
+await t('short video clips: taken for workshop and space photos (MP4, MOV, WebM, under 4 MB), never for the host photo', async function () {
+  var r = await call(withSpace()), id = r.body.id, up = r.body.upload;
+  uploads.length = 0;
+  assert.equal((await send(up, id, 'host', mp4())).status, 415, 'the host photo stays a photo');
+  assert.equal((await send(up, id, 'host', mp4(5000, 'heic'))).status, 415, 'a HEIC photo isn\'t a video');
+  assert.equal((await send(up, id, 'work', mp4())).status, 200);
+  assert.equal((await send(up, id, 'work', mp4(5000, 'qt  '))).status, 200);
+  assert.equal((await send(up, id, 'work', webm(4 * 1024 * 1024 + 10))).status, 413);
+  assert.equal((await send(up, id, 'space', webm())).status, 200);
+  assert.deepEqual(uploads.map(function (x) { return x.type; }), ['video/mp4', 'video/quicktime', 'video/webm']);
+  assert.ok(/\.mp4$/.test(uploads[0].name) && /\.mov$/.test(uploads[1].name) && /\.webm$/.test(uploads[2].name));
+});
+
+await t('video links: YouTube or Vimeo only, saved one per line', async function () {
+  var bad = await call(good({ email: 'v1@example.com', videoLinks: ['https://example.com/clip'] }));
+  assert.equal(bad.status, 422); assert.deepEqual(bad.body.errors, ['Video links: use links to videos on YouTube or Vimeo.']);
+  var ok1 = await call(good({ email: 'v2@example.com', videoLinks: ['youtu.be/dQw4w9WgXcQ', 'https://vimeo.com/76979871'] }));
+  assert.equal(ok1.status, 200);
+  assert.equal(rowIn(AP.id).fields.fldO4o0gxfsACm6p3, 'https://youtu.be/dQw4w9WgXcQ\nhttps://vimeo.com/76979871');
 });
 
 await t('missing or wrong answers are refused with a reason each; nothing is saved', async function () {

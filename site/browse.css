@@ -93,6 +93,10 @@ h2:focus{outline:none}
 .dt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}
 @media (max-width:640px){.dt-two{grid-template-columns:1fr}}
 .out{padding:16px 18px;border-left:6px solid var(--c,var(--y));background:var(--bg2)}
+/* videos on a page: clips (our own copy) and YouTube / Vimeo players, played where they are */
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.vids video,.vids iframe{display:block;width:100%;aspect-ratio:16/9;border:2px solid var(--line);background:#000}
+.vids video{object-fit:contain}
 .gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
 .gal button{all:unset;flex:none;width:clamp(150px,30%,240px);aspect-ratio:4/3;scroll-snap-align:start;cursor:zoom-in;border:2px solid var(--line);overflow:hidden;background:var(--bg2)}
 .gal button:focus-visible{outline:3px solid var(--pu);outline-offset:2px}

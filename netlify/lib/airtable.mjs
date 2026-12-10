@@ -36,6 +36,8 @@ var T = {
                appHost: 'fldPeqj2FMSq2mPId', appHostPhoto: 'fldUXJEpLPcxfiDHC', appPhotos: 'fldrh5KSUNOkEcN6u',
                outcome: 'fldn1MpdbgeATi6oK', bio: 'fldPJXwrzg8FipOD7', links: 'fldLPD5UdFS0F3nnk',
                appOutcome: 'fldTxHFOxhEn7Zlfl', appBio: 'fldX6w2rV04il3qla', appLinks: 'fldkS9GaJKoqjg9lI', appAbout: 'fldFWI2s8RuqStSxT',
+               /* YouTube / Vimeo links: the team's, else the proposal's (a lookup) */
+               videoLinks: 'fldR078yO4Kb4Rvjd', appVideoLinks: 'fld2ObAwLh4ZE1L7x',
                /* the studio (a linked Space offers row): only these four are read; never its address or contact */
                studioName: 'fldyY06e33Xr8H5Sg', studioDesc: 'fldFiojP101w5Vlqn', studioFac: 'fld5XJKynmdrYurCU', studioPhotos: 'fld9G3i3cDUIQOC7X',
                /* from the application: its Co-hosts text (read only for names, links and lines: never shown whole) and Co-host photos */
@@ -186,7 +188,7 @@ export var FORM_TABLES = {
     photos: { host: A.hostPhoto, work: A.workPhotos, cohost: 'fldtfqKuGbK3EQaK8' },
     values: { ranBefore: { 'Yes': true, 'No, it’s new': false }, space: { 'No, I need one': 'No', 'Not sure yet': 'Not sure' },
       slotPref: { 'Mornings (9 AM–1 PM)': 'Mornings', 'Afternoons (2:30–6:30 PM)': 'Afternoons', 'Either works': 'Either works' } },
-    cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore, slotPref: A.slotPref,
+    cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, videoLinks: 'fldO4o0gxfsACm6p3', bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore, slotPref: A.slotPref,
       before: A.before, minSeats: A.minSeats, seats: A.seats, outcome: A.outcome, space: A.space, spaceNotes: A.spaceAbout },
     also: { form: 'host', when: { k: 'space', in: ['Yes'] }, link: S.application, as: { contact: 'name' }, fixed: { role: 'Studio Experiment host' } },
     /* Co-hosts: one block each, a blank line between: "name · email · phone", then "Links: …" and
@@ -331,6 +333,13 @@ function photos(v) {
     return { id: a.id, url: a.url, type: a.type, size: +a.size || 0, large: th.full ? th.full.url : th.large ? th.large.url : '', name: String(a.filename || '') };
   });
 }
+/* the video clips among the same attachments (MP4, MOV or WebM): { id, url, type, size, name } */
+var CLIP = /^video\/(mp4|quicktime|webm)$/;
+function clips(v) {
+  return (Array.isArray(v) ? v : []).filter(function (a) { return a && a.id && CLIP.test(a.type || ''); }).map(function (a) {
+    return { id: a.id, url: a.url, type: a.type, size: +a.size || 0, large: '', name: String(a.filename || '') };
+  });
+}
 function text(v) { return v == null ? '' : Array.isArray(v) ? v.join(', ') : typeof v === 'object' ? (v.name || '') : String(v); }
 /* long text, possibly looked up from a linked row (a list): paragraphs kept apart */
 function long(v) { return Array.isArray(v) ? v.map(text).filter(Boolean).join('\n\n') : text(v); }
@@ -358,7 +367,8 @@ export async function liveResidencyRows() {
     out.push({ rec: x.id, n: n, slot: slot, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0, teens: f[L.teens] === true,
       desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
       icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]),
-      photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]),
+      photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]), videos: clips(f[L.photos]), appVideos: clips(f[L.appPhotos]), studioVideos: clips(f[L.studioPhotos]),
+      videoLinks: long(f[L.videoLinks]), appVideoLinks: long(f[L.appVideoLinks]),
       appHost: text(f[L.appHost]), appHostPhoto: photos(f[L.appHostPhoto]), appPhotos: photos(f[L.appPhotos]),
       outcome: long(f[L.outcome]), bio: long(f[L.bio]), links: long(f[L.links]),
       appOutcome: long(f[L.appOutcome]), appBio: long(f[L.appBio]), appLinks: long(f[L.appLinks]).replace(/\n\n/g, '\n'), appAbout: long(f[L.appAbout]),

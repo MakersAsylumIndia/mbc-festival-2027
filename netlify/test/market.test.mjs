@@ -55,6 +55,7 @@ process.env.SITE_URL = 'https://makebreakcreate.xyz';
 
 var submit = (await import('../functions/submit-form.mjs')).default;
 var pay = (await import('../functions/stall-pay.mjs')).default;
+var photo = (await import('../functions/apply-photo.mjs')).default;
 var hook = (await import('../functions/razorpay-webhook.mjs')).default;
 var FORMS = (await import('../../site/forms-config.js')).default;
 var TICKETS = (await import('../../site/tickets-config.js')).default;
@@ -93,6 +94,20 @@ await t('a stall application lands in Maker Market applications with its answers
   assert.equal(col(ref, 'stallName'), 'Pinto Pottery'); assert.equal(col(ref, 'email'), 'leela@example.com'); assert.equal(col(ref, 'legal'), 'Pinto Pottery LLP');
   assert.equal(col(ref, 'links'), 'https://instagram.com/pintopottery'); assert.equal(col(ref, 'days'), 'Both days'); assert.equal(col(ref, 'category'), 'Craft & textiles');
   assert.match(mails[mails.length - 1].text, /Nothing is charged now/);
+});
+
+await t('the logo and product photos upload into the stall\'s row (product clips too; the logo stays a picture)', async function () {
+  var r = await form(good({ email: 'clips@example.com' })), up = r.body.upload;
+  async function send(kind, bytes) {
+    var q = '?id=' + r.body.id + '&exp=' + up.exp + '&sig=' + up.sig + '&kind=' + kind;
+    return (await photo(new Request('http://x/.netlify/functions/apply-photo' + q, { method: 'POST', body: bytes }))).status;
+  }
+  var webp = Buffer.alloc(5000, 7); webp.write('RIFF', 0); webp.write('WEBP', 8);
+  var mp4 = Buffer.alloc(5000, 3); mp4.writeUInt32BE(24, 0); mp4.write('ftypisom', 4);
+  assert.equal(await send('logo', mp4), 415);
+  assert.equal(await send('logo', webp), 200);
+  assert.equal(await send('products', mp4), 200);
+  assert.equal(await send('products', webp), 200);
 });
 
 await t('the questions: registered-business details only when registered; logo optional; at least 3 product photos', async function () {

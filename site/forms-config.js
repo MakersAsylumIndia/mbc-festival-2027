@@ -43,7 +43,7 @@
       { k: 'address', t: 'textarea', label: 'Address or area', hint: 'So we can find it on the ground: house name, road, landmark, village.', req: true, min: 5, max: 400, rows: 2, err: 'Add the address or area of the space.' },
       { k: 'facilities', t: 'checks', label: 'The space has', hint: 'Tick all that apply.', opts: FACILITIES },
       { k: 'equipment', t: 'textarea', label: 'Equipment and tools', hint: 'Machines, hand tools, workbenches, tables and chairs, anything else you can provide. Say if something needs supervision.', req: true, min: 10, max: 3000, rows: 4, err: 'Tell us what equipment and tools the space has or can provide.' },
-      { k: 'spacePhotos', t: 'photos', kind: 'space', label: 'Photos of the space', hint: 'Inside, outside, the work areas and the equipment.', req: true, min: 2, max: 10, edge: 2000 }
+      { k: 'spacePhotos', t: 'photos', kind: 'space', video: true, label: 'Photos of the space', hint: 'Inside, outside, the work areas and the equipment. Short video clips work too.', req: true, min: 2, max: 10, edge: 2000 }
     ];
   }
   /* The Maker Awards categories: the nomination form asks for one, and the Maker Awards page
@@ -91,7 +91,8 @@
           { k: 'prereqInfo', t: 'info', text: '<b>Pre-requisites.</b> What participants need before they arrive: the skills they should already have, and anything they should bring. Leave these empty if anyone can join with nothing.' },
           { k: 'skills', t: 'skills', label: 'Skills needed', hint: 'Type a skill and choose the level it’s needed at.', levels: ['Beginner', 'Intermediate'], add: 'Add a skill', max: 8 },
           { k: 'bring', t: 'items', label: 'What to bring', hint: 'Equipment participants should bring, like a laptop or a pair of pliers. Add one at a time, or several separated by commas.', ph: 'e.g. laptop, safety glasses', max: 20 },
-          { k: 'workPhotos', t: 'photos', kind: 'work', label: 'Photos from workshops you’ve run', hint: 'If you have them: 4 to 10 photos.', min: 4, max: 10, edge: 2000 }
+          { k: 'workPhotos', t: 'photos', kind: 'work', video: true, label: 'Photos from workshops you’ve run', hint: 'If you have them: 4 to 10 photos or short video clips.', min: 4, max: 10, edge: 2000 },
+          { k: 'videoLinks', t: 'links', video: true, label: 'Video links', hint: 'Longer videos of your workshops or your work, on YouTube or Vimeo. If the residency is accepted, they play on its page.', ph: 'https://youtube.com/watch?v=…' }
         ] },
         { h: 'The space', sub: 'Every Studio Experiment happens in a studio in or near Moira. Don’t have one? That’s fine: we can match you with one.', fields: [
           { k: 'space', t: 'choice', label: 'Do you have a place where you can host it?', req: true, opts: ['Yes', 'No, I need one', 'Not sure yet'], err: 'Tell us whether you have a space to host it.' },
@@ -150,7 +151,7 @@
           { k: 'link', t: 'url', label: 'Website or video', hint: 'Anything else that shows the project.', full: true, ph: 'https://' },
           { k: 'stage', t: 'choice', label: 'What stage is it in?', req: true, opts: ['Idea', 'Prototype', 'Testing with users', 'Deployed and in use', 'Selling or scaling up'], full: true, err: 'Tell us what stage the project is in.' },
           { k: 'impact', t: 'textarea', label: 'Impact so far', hint: 'Any numbers you have: people using it, units made, litres saved, money earned…', show: { k: 'stage', in: ['Deployed and in use', 'Selling or scaling up'] }, max: 1500, rows: 3, full: true },
-          { k: 'photos', t: 'photos', kind: 'project', label: 'Photos of the project', hint: 'The project itself, in use, being made.', req: true, min: 1, max: 8, edge: 2000 }
+          { k: 'photos', t: 'photos', kind: 'project', video: true, label: 'Photos of the project', hint: 'The project itself, in use, being made. Short video clips work too.', req: true, min: 1, max: 8, edge: 2000 }
         ] }
       ],
       email: { subject: 'We got your Maker Awards nomination', thanks: 'Thanks for nominating {name} for the Maker Awards at Make Break Create 2027.', next: 'The team reads every nomination and will get in touch if we need more. Nominees are invited to the festival; the jury picks the winners on 24 January.' },
@@ -234,7 +235,7 @@
           { k: 'category', t: 'choice', label: 'What kind of stall is it?', hint: 'Pick the closest. The team may change it.', req: true, opts: STALL_KINDS, full: true, err: 'Choose what kind of stall it is.' },
           { k: 'products', t: 'textarea', label: 'What you sell', hint: 'What you make, what it’s made of, how it’s made. This goes on the website with your stall.', req: true, min: 40, max: 2000, rows: 5, full: true, count: true, err: 'Describe what you sell (a few sentences at least).' },
           { k: 'prices', t: 'text', label: 'Price range', hint: 'Roughly, from the cheapest thing to the dearest.', max: 80, ph: '₹200 to ₹2,500' },
-          { k: 'shots', t: 'photos', kind: 'products', label: 'Photos of your products', hint: 'Clear photos of the things you’ll sell.', req: true, min: 3, max: 10, edge: 2000, err: 'Add at least 3 photos of your products.' }
+          { k: 'shots', t: 'photos', kind: 'products', video: true, label: 'Photos of your products', hint: 'Clear photos of the things you’ll sell. Short video clips work too.', req: true, min: 3, max: 10, edge: 2000, err: 'Add at least 3 photos of your products.' }
         ] },
         { h: 'Your days', sub: 'The Maker Market is open on both days of The Festival.', fields: [
           { k: 'days', t: 'choice', label: 'Which days do you want a stall?', req: true, opts: STALL_DAYS, full: true, err: 'Choose your days.' },
@@ -306,6 +307,68 @@
   }
   /* a link from Google Maps: maps.app.goo.gl/…, goo.gl/maps/…, google.com/maps…, maps.google.com… (.com, .co.in, .in) */
   var MAPLINK = /^https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps\/|(www\.)?google\.(com|co\.in|in)\/maps|maps\.google\.(com|co\.in|in)([\/?#]|$))/i;
+  /* ---------- phone numbers: a country code and the number ---------- */
+  /* Every country and territory, India first ([code digits, letters, name]); the same list as the
+     tickets page. A number is kept as "+91 9876543210": the code, a space, the number without its
+     leading 0. "Other" is for anyone whose code isn't listed: the whole number with its code. */
+  var CC = [['91', 'IN', 'India']].concat('Afghanistan|AF|93;Albania|AL|355;Algeria|DZ|213;American Samoa|AS|1684;Andorra|AD|376;Angola|AO|244;Anguilla|AI|1264;Antigua and Barbuda|AG|1268;Argentina|AR|54;Armenia|AM|374;Aruba|AW|297;Australia|AU|61;Austria|AT|43;Azerbaijan|AZ|994;Bahamas|BS|1242;Bahrain|BH|973;Bangladesh|BD|880;Barbados|BB|1246;Belarus|BY|375;Belgium|BE|32;Belize|BZ|501;Benin|BJ|229;Bermuda|BM|1441;Bhutan|BT|975;Bolivia|BO|591;Bosnia and Herzegovina|BA|387;Botswana|BW|267;Brazil|BR|55;British Virgin Islands|VG|1284;Brunei|BN|673;Bulgaria|BG|359;Burkina Faso|BF|226;Burundi|BI|257;Cambodia|KH|855;Cameroon|CM|237;Canada|CA|1;Cape Verde|CV|238;Cayman Islands|KY|1345;Central African Republic|CF|236;Chad|TD|235;Chile|CL|56;China|CN|86;Colombia|CO|57;Comoros|KM|269;Congo|CG|242;Congo (DRC)|CD|243;Cook Islands|CK|682;Costa Rica|CR|506;Cote d\'Ivoire|CI|225;Croatia|HR|385;Cuba|CU|53;Curacao|CW|599;Cyprus|CY|357;Czechia|CZ|420;Denmark|DK|45;Djibouti|DJ|253;Dominica|DM|1767;Dominican Republic|DO|1809;Ecuador|EC|593;Egypt|EG|20;El Salvador|SV|503;Equatorial Guinea|GQ|240;Eritrea|ER|291;Estonia|EE|372;Eswatini|SZ|268;Ethiopia|ET|251;Falkland Islands|FK|500;Faroe Islands|FO|298;Fiji|FJ|679;Finland|FI|358;France|FR|33;French Guiana|GF|594;French Polynesia|PF|689;Gabon|GA|241;Gambia|GM|220;Georgia|GE|995;Germany|DE|49;Ghana|GH|233;Gibraltar|GI|350;Greece|GR|30;Greenland|GL|299;Grenada|GD|1473;Guadeloupe|GP|590;Guam|GU|1671;Guatemala|GT|502;Guinea|GN|224;Guinea-Bissau|GW|245;Guyana|GY|592;Haiti|HT|509;Honduras|HN|504;Hong Kong|HK|852;Hungary|HU|36;Iceland|IS|354;Indonesia|ID|62;Iran|IR|98;Iraq|IQ|964;Ireland|IE|353;Israel|IL|972;Italy|IT|39;Jamaica|JM|1876;Japan|JP|81;Jordan|JO|962;Kazakhstan|KZ|7;Kenya|KE|254;Kiribati|KI|686;Kosovo|XK|383;Kuwait|KW|965;Kyrgyzstan|KG|996;Laos|LA|856;Latvia|LV|371;Lebanon|LB|961;Lesotho|LS|266;Liberia|LR|231;Libya|LY|218;Liechtenstein|LI|423;Lithuania|LT|370;Luxembourg|LU|352;Macau|MO|853;Madagascar|MG|261;Malawi|MW|265;Malaysia|MY|60;Maldives|MV|960;Mali|ML|223;Malta|MT|356;Marshall Islands|MH|692;Martinique|MQ|596;Mauritania|MR|222;Mauritius|MU|230;Mayotte|YT|262;Mexico|MX|52;Micronesia|FM|691;Moldova|MD|373;Monaco|MC|377;Mongolia|MN|976;Montenegro|ME|382;Montserrat|MS|1664;Morocco|MA|212;Mozambique|MZ|258;Myanmar|MM|95;Namibia|NA|264;Nauru|NR|674;Nepal|NP|977;Netherlands|NL|31;New Caledonia|NC|687;New Zealand|NZ|64;Nicaragua|NI|505;Niger|NE|227;Nigeria|NG|234;North Korea|KP|850;North Macedonia|MK|389;Norway|NO|47;Oman|OM|968;Pakistan|PK|92;Palau|PW|680;Palestine|PS|970;Panama|PA|507;Papua New Guinea|PG|675;Paraguay|PY|595;Peru|PE|51;Philippines|PH|63;Poland|PL|48;Portugal|PT|351;Puerto Rico|PR|1787;Qatar|QA|974;Reunion|RE|262;Romania|RO|40;Russia|RU|7;Rwanda|RW|250;Saint Kitts and Nevis|KN|1869;Saint Lucia|LC|1758;Saint Vincent and the Grenadines|VC|1784;Samoa|WS|685;San Marino|SM|378;Sao Tome and Principe|ST|239;Saudi Arabia|SA|966;Senegal|SN|221;Serbia|RS|381;Seychelles|SC|248;Sierra Leone|SL|232;Singapore|SG|65;Sint Maarten|SX|1721;Slovakia|SK|421;Slovenia|SI|386;Solomon Islands|SB|677;Somalia|SO|252;South Africa|ZA|27;South Korea|KR|82;South Sudan|SS|211;Spain|ES|34;Sri Lanka|LK|94;Sudan|SD|249;Suriname|SR|597;Sweden|SE|46;Switzerland|CH|41;Syria|SY|963;Taiwan|TW|886;Tajikistan|TJ|992;Tanzania|TZ|255;Thailand|TH|66;Timor-Leste|TL|670;Togo|TG|228;Tonga|TO|676;Trinidad and Tobago|TT|1868;Tunisia|TN|216;Turkey|TR|90;Turkmenistan|TM|993;Turks and Caicos Islands|TC|1649;Tuvalu|TV|688;Uganda|UG|256;Ukraine|UA|380;United Arab Emirates|AE|971;United Kingdom|GB|44;United States|US|1;Uruguay|UY|598;US Virgin Islands|VI|1340;Uzbekistan|UZ|998;Vanuatu|VU|678;Vatican City|VA|39;Venezuela|VE|58;Vietnam|VN|84;Yemen|YE|967;Zambia|ZM|260;Zimbabwe|ZW|263'.split(';').map(function (r) { r = r.split('|'); return [r[2], r[1], r[0]]; }));
+  var CODES = {}; CC.forEach(function (c) { CODES[c[0]] = 1; });
+  /* the country shown when a saved number's code is shared (+1, +7, +44…) */
+  var PREFER = { '1': 'US', '7': 'RU', '39': 'IT', '44': 'GB', '47': 'NO', '61': 'AU', '262': 'RE', '590': 'GP', '599': 'CW' };
+  /* the picker's value ("91 IN", or "OTHER") and the number typed → the number as it's kept */
+  function phoneJoin(cc, num) {
+    var d = String(num || '').replace(/\D/g, ''), code = String(cc || '91 IN').split(' ')[0];
+    if (!d) return '';
+    if (cc === 'OTHER') return '+' + d;
+    if (/^\s*(\+|00)/.test(String(num)) && d.indexOf(code) === 0) d = d.replace(/^0*/, '').slice(code.length);   /* typed the code again */
+    else if (code === '91' && d.length === 12 && d.indexOf('91') === 0) d = d.slice(2);
+    if (code !== '39') d = d.replace(/^0+/, '');   /* the 0 dialled inside a country (Italy keeps it) */
+    return '+' + code + ' ' + d;
+  }
+  /* a number as it's kept → { cc, num } for the picker and the box. Older answers have no code:
+     a 10-digit number is taken as Indian. */
+  function phoneSplit(v) {
+    v = String(v || '').trim(); var m = /^\+(\d{1,4})\s+([\d\s()-]+)$/.exec(v);
+    if (m && CODES[m[1]]) {
+      var iso = PREFER[m[1]] || CC.filter(function (c) { return c[0] === m[1]; })[0][1];
+      return { cc: m[1] + ' ' + iso, num: m[2].replace(/\D/g, '') };
+    }
+    if (/^\+/.test(v)) return { cc: 'OTHER', num: v.replace(/[^\d+]/g, '') };
+    return { cc: '91 IN', num: v.replace(/\D/g, '') };
+  }
+  /* check a number and tidy it: { v: "+91 9876543210", err: '' } (err says what's wrong) */
+  function phone(v) {
+    v = String(v == null ? '' : v).trim().slice(0, 30);
+    if (!v) return { v: '', err: 'Add a phone number.' };
+    var m = /^\+(\d{1,4})\s+([\d\s()-]+)$/.exec(v), d;
+    if (m) {
+      d = m[2].replace(/\D/g, ''); if (m[1] !== '39') d = d.replace(/^0+/, '');
+      if (!CODES[m[1]]) return { v: v, err: 'Pick the phone number’s country code from the list.' };
+      if (m[1] === '91') return /^[2-9]\d{9}$/.test(d) ? { v: '+91 ' + d, err: '' } : { v: v, err: 'Enter a 10-digit Indian phone number.' };
+      return d.length >= 4 && m[1].length + d.length >= 8 && m[1].length + d.length <= 15 ? { v: '+' + m[1] + ' ' + d, err: '' } : { v: v, err: 'That phone number is too short or too long for its country code.' };
+    }
+    d = v.replace(/[\s()-]/g, '');
+    if (/^\+\d{8,15}$/.test(d)) return { v: d, err: '' };
+    if (/^[2-9]\d{9}$/.test(d)) return { v: '+91 ' + d, err: '' };   /* an older answer, without a code */
+    return { v: v, err: /^\+/.test(d) ? 'Type the full phone number with its country code, like +255 712 345 678.' : 'Add the country code and the phone number.' };
+  }
+
+  /* ---------- video links: YouTube or Vimeo ---------- */
+  /* a link → { site: 'youtube' | 'vimeo', id } (what the page needs to play it), or null */
+  function videoLink(u) {
+    var m, s = String(u || '').trim();
+    if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+    var h; try { h = new URL(s); } catch (e) { return null; }
+    var host = h.hostname.replace(/^(www\.|m\.)/, '');
+    if (host === 'youtu.be' && (m = /^\/([\w-]{11})/.exec(h.pathname))) return { site: 'youtube', id: m[1] };
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (h.pathname === '/watch' && /^[\w-]{11}$/.test(h.searchParams.get('v') || '')) return { site: 'youtube', id: h.searchParams.get('v') };
+      if ((m = /^\/(?:embed|shorts|live|v)\/([\w-]{11})/.exec(h.pathname))) return { site: 'youtube', id: m[1] };
+    }
+    if ((host === 'vimeo.com' || host === 'player.vimeo.com') && (m = /^\/(?:video\/|channels\/[\w-]+\/|groups\/[\w-]+\/videos\/)?(\d{5,12})(?:\/|$)/.exec(h.pathname))) return { site: 'vimeo', id: m[1] };
+    return null;
+  }
+
   function toHttps(l) { l = trim(l, 500); if (l && !/^https?:\/\//i.test(l)) l = 'https://' + l.replace(/^\/+/, ''); return l.replace(/^http:\/\//i, 'https://'); }
 
   /* Check one form's answers. body: { <k>: value, ..., photos: { <kind>: count } }
@@ -335,8 +398,8 @@
         v = trim(v, 120).toLowerCase(); d[x.k] = v;
         if ((x.req || v) && !EMAIL.test(v)) fail(x, err || 'Add a valid email.');
       } else if (x.t === 'phone') {
-        v = trim(v, 24); d[x.k] = v; var digits = v.replace(/\D/g, '').length;
-        if ((x.req || v) && (digits < 8 || digits > 15)) fail(x, err || 'Add a phone number.');
+        var pv = phone(v); d[x.k] = pv.err ? trim(v, 30) : pv.v;
+        if ((x.req || trim(v)) && pv.err) fail(x, trim(v) ? pv.err : (err || pv.err));
       } else if (x.t === 'number' || x.t === 'money') {
         var raw = String(v == null ? '' : v).replace(x.t === 'money' ? /[,\s₹]/g : /\s/g, ''), num = raw === '' ? NaN : Number(raw);
         var okNum = isFinite(num) && Math.floor(num) === num && num >= (x.min || 0) && num <= (x.max || 1e9);
@@ -352,10 +415,12 @@
         d[x.k] = list;
         if (x.req && !list.length) fail(x, err || 'Add at least one link.');
         if (list.some(function (l) { return !URL1.test(l); })) fail(x, 'Each link should be a full web address, starting with https://');
+        else if (x.video && list.some(function (l) { return !videoLink(l); })) fail(x, label(x) + ': use links to videos on YouTube or Vimeo.');
       } else if (x.t === 'people') {
         var ppl = (Array.isArray(v) ? v : []).slice(0, 30).map(function (p) {
           p = p && typeof p === 'object' ? p : {};
-          var o = { name: trim(p.name, 80), email: trim(p.email, 120).toLowerCase(), phone: trim(p.phone, 24) };
+          var pv = phone(p.phone), o = { name: trim(p.name, 80), email: trim(p.email, 120).toLowerCase(), phone: pv.err ? trim(p.phone, 30) : pv.v };
+          o._perr = trim(p.phone) ? pv.err : 'Add a phone number.';
           /* more: a co-host's links, a few lines and whether their photo has arrived (all optional) */
           if (x.more) { o.links = (Array.isArray(p.links) ? p.links : []).map(function (l) { return toHttps(String(l).slice(0, 300)); }).filter(Boolean).slice(0, 4); o.bio = trim(p.bio, 800); o.photo = p.photo === true; }
           return o;
@@ -365,10 +430,10 @@
         if (ppl.length > (x.max || 8)) fail(x, label(x) + ': ' + (x.max || 8) + ' at most.');
         if (x.kind) { var pn = +((body.photos || {})[x.kind]) || 0; ph[x.kind] = pn; if (pn > 3 * (x.max || 8)) fail(x, label(x) + ': too many photos.'); }
         ppl.forEach(function (p, i) {
-          var who = (x.one || 'Person') + ' ' + (i + (x.from || 1)), dg = p.phone.replace(/\D/g, '').length;
+          var who = (x.one || 'Person') + ' ' + (i + (x.from || 1)), pe = p._perr; delete p._perr;
           if (p.name.length < 2) fail(x, who + ': add their name.');
           if (!EMAIL.test(p.email)) fail(x, who + ': add a valid email.');
-          if (dg < 8 || dg > 15) fail(x, who + ': add a phone number.');
+          if (pe) fail(x, who + ': ' + pe.charAt(0).toLowerCase() + pe.slice(1));
           if (x.more && p.links.some(function (l) { return !URL1.test(l); })) fail(x, who + ': each link should be a full web address, starting with https://');
         });
       } else if (x.t === 'skills') {
@@ -417,7 +482,8 @@
   /* today's date in India, YYYY-MM-DD */
   function todayIST(now) { return new Date((now || Date.now()) + 5.5 * 3600e3).toISOString().slice(0, 10); }
 
-  var api = { forms: FORMS, awards: AWARDS, stallKinds: STALL_KINDS, stallDays: STALL_DAYS, isOpen: isOpen, todayIST: todayIST, check: check, fields: all, coordsFromLink: coordsFromLink, inIndia: inIndia };
+  var api = { forms: FORMS, awards: AWARDS, stallKinds: STALL_KINDS, stallDays: STALL_DAYS, isOpen: isOpen, todayIST: todayIST, check: check, fields: all, coordsFromLink: coordsFromLink, inIndia: inIndia,
+    countryCodes: CC, phone: phone, videoLink: videoLink, phoneJoin: phoneJoin, phoneSplit: phoneSplit };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MBC_FORMS = api;
 })(this);

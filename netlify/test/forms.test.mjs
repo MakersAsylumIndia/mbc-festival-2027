@@ -73,8 +73,8 @@ await t('a nomination lands in Award nominations with its answers; the source li
 var NC = { nomName: 'fldAm54APMx5QNXIV', nomEmail: 'fldtgty16PSMRRiwU', nomPhone: 'fldaKeBg5fg2qG6l4', makers: 'fldSGOV6YuuAus3LU', contacts: 'fldsqzwfsrH31gh2V' };
 function ncol(k) { return last().fields[NC[k]]; }
 await t('someone else\'s project: each maker has their own name, email and phone; the first is the lead maker', async function () {
-  assert.equal(ncol('nomName'), 'Tomas D\'Souza'); assert.equal(ncol('nomEmail'), 'tomas@example.com'); assert.equal(ncol('nomPhone'), '+91 98220 33333');
-  assert.equal(ncol('makers'), 'Tomas D\'Souza'); assert.equal(ncol('contacts'), 'Tomas D\'Souza · tomas@example.com · +91 98220 33333');
+  assert.equal(ncol('nomName'), 'Tomas D\'Souza'); assert.equal(ncol('nomEmail'), 'tomas@example.com'); assert.equal(ncol('nomPhone'), '+91 9822033333');
+  assert.equal(ncol('makers'), 'Tomas D\'Souza'); assert.equal(ncol('contacts'), 'Tomas D\'Souza · tomas@example.com · +91 9822033333');
   var r = await call('nominate', good('nominate', { makers: [] }));
   assert.equal(r.status, 422); assert.deepEqual(r.body.errors, ['Add the lead maker’s name, email and phone.']);
   r = await call('nominate', good('nominate', { makers: [{ name: 'Tomas D\'Souza', email: 'tomas@example.com', phone: '+91 98220 33333' }, { name: 'Ria', email: 'nope', phone: '' }] }));
@@ -82,14 +82,14 @@ await t('someone else\'s project: each maker has their own name, email and phone
   r = await call('nominate', good('nominate', { makers: [{ name: 'Tomas D\'Souza', email: 'tomas@example.com', phone: '+91 98220 33333' }, { name: 'Ria Naik', email: 'Ria@Example.com', phone: '9822044444' }, { name: '', email: '', phone: '' }] }));
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(ncol('nomName'), 'Tomas D\'Souza'); assert.equal(ncol('makers'), 'Tomas D\'Souza\nRia Naik');
-  assert.equal(ncol('contacts'), 'Tomas D\'Souza · tomas@example.com · +91 98220 33333\nRia Naik · ria@example.com · 9822044444');
+  assert.equal(ncol('contacts'), 'Tomas D\'Souza · tomas@example.com · +91 9822033333\nRia Naik · ria@example.com · +91 9822044444');
   var many = []; for (var i = 0; i < 9; i++) many.push({ name: 'Maker ' + i, email: 'm' + i + '@example.com', phone: '98220000' + i + '0' });
   assert.equal((await call('nominate', good('nominate', { makers: many }))).status, 422);
 });
 await t('your own project: you are maker 1 (not asked again); others who made it with you are optional', async function () {
   var r = await call('nominate', good('nominate', { own: 'Yes, it\'s mine', makers: [] }));
   assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(ncol('nomEmail'), null);
-  assert.equal(ncol('makers'), 'Asha Rao'); assert.equal(ncol('contacts'), 'Asha Rao · asha@example.com · +91 98450 11111');
+  assert.equal(ncol('makers'), 'Asha Rao'); assert.equal(ncol('contacts'), 'Asha Rao · asha@example.com · +91 9845011111');
   r = await call('nominate', good('nominate', { own: 'Yes, it\'s mine', makers: [], team: [{ name: 'Dev', email: 'dev@example.com', phone: '9822055555' }] }));
   assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(ncol('makers'), 'Asha Rao\nDev');
   r = await call('nominate', good('nominate', { own: 'Yes, it\'s mine', team: [{ name: 'Dev', email: '', phone: '' }] }));
@@ -183,6 +183,28 @@ await t('unknown form, bot, Airtable down, closed form', async function () {
   FORMS.forms.volunteer.closes = '2026-12-01';
   try { var c = await call('volunteer', good('volunteer')); } finally { FORMS.forms.volunteer.closes = null; }
   assert.equal(c.status, 409);
+});
+
+await t('phone numbers: a country code and the number, checked and kept as "+91 9876543210"', async function () {
+  var P = FORMS.phone;
+  assert.deepEqual(P('+91 98765 43210'), { v: '+91 9876543210', err: '' });
+  assert.deepEqual(P('9876543210'), { v: '+91 9876543210', err: '' });          /* an older answer, without a code */
+  assert.deepEqual(P('+44 07700 900123'), { v: '+44 7700900123', err: '' });   /* the 0 dialled inside the UK dropped */
+  assert.deepEqual(P('+255712345678'), { v: '+255712345678', err: '' });       /* "Other": the whole number */
+  assert.match(P('+91 12345').err, /10-digit Indian/);
+  assert.match(P('+999 1234567').err, /country code/);
+  assert.match(P('+33 1').err, /too short/);
+  assert.match(P('12').err, /country code and the phone number/);
+  assert.equal(FORMS.phoneJoin('91 IN', '098765 43210'), '+91 9876543210');
+  assert.equal(FORMS.phoneJoin('91 IN', '+91 98765 43210'), '+91 9876543210');
+  assert.equal(FORMS.phoneJoin('OTHER', '+255 712 345 678'), '+255712345678');
+  assert.equal(FORMS.phoneJoin('91 IN', ''), '');
+  assert.deepEqual(FORMS.phoneSplit('+1 4155550100'), { cc: '1 US', num: '4155550100' });
+  assert.deepEqual(FORMS.phoneSplit('98765 43210'), { cc: '91 IN', num: '9876543210' });
+  var r = await call('speak', good('speak', { phone: '+91 12345' }));
+  assert.equal(r.status, 422); assert.deepEqual(r.body.errors, ['Enter a 10-digit Indian phone number.']);
+  r = await call('nominate', good('nominate', { makers: [{ name: 'Tomas D\'Souza', email: 'tomas@example.com', phone: '+999 123456' }] }));
+  assert.equal(r.status, 422); assert.deepEqual(r.body.errors, ['Maker 1: pick the phone number’s country code from the list.']);
 });
 
 console.log('\n' + ok + ' checks passed');
