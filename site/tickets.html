@@ -371,6 +371,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 </footer>
 
 <script src="tickets-config.js"></script>
+<script src="fx.js"></script>
 <script src="residencies.js"></script>
 <script>
 /* Prices and passes come from tickets-config.js (the payment server charges from the same file). */
@@ -1095,7 +1096,7 @@ $('#order').addEventListener('submit', function (e) {
   var hid = bad.filter(function (el) { var t = el.closest('#tp2Res, #tp2Day'); return t && t.hidden; });
   if (hid.length) $('#formMsg').textContent += ' ' + hid.length + ' ' + (hid.length === 1 ? 'is' : 'are') + ' under the ' + (hid[0].closest('#tp2Res') ? 'Residency' : 'Day passes') + ' tab at the top.';
   if (bad.length && bad[0].type === 'hidden') bad[0] = $('select, input:not([type=hidden])', bad[0].closest('.f')) || bad[0];
-  if (bad.length) { bad[0].focus({ preventScroll: true }); bad[0].scrollIntoView({ block: 'center' }); return; }
+  if (bad.length) { var first = bad[0], w = fx('shake', $('#payBtn')); setTimeout(function () { first.focus({ preventScroll: true }); first.scrollIntoView({ block: 'center' }); }, w); return; }
   var data = orderData(), t = totals();
 
   var btn = $('#payBtn'); btn.disabled = true; btn.textContent = 'OPENING RAZORPAY…';
@@ -1108,7 +1109,7 @@ $('#order').addEventListener('submit', function (e) {
           'On the live site this opens Razorpay\'s checkout for ' + inr(t.total) + '. Here is what would be sent:', JSON.stringify(data, null, 2));
         return done();
       }
-      if (!o.ok) { showDlg('CHECK', 'Something needs fixing', o.body.message || 'Please try again.', o.body.errors && o.body.errors.length > 1 ? o.body.errors.join('\n') : ''); return done(); }
+      if (!o.ok) { fx('shake', btn); showDlg('CHECK', 'Something needs fixing', o.body.message || 'Please try again.', o.body.errors && o.body.errors.length > 1 ? o.body.errors.join('\n') : ''); return done(); }
       var d = o.body;
       if (d.free) return confirmed(d.ref, d.summary, d.fb);
       return loadRazorpay().then(function () {
@@ -1169,9 +1170,12 @@ function postJSON(url, body) {
     }, function () { clearTimeout(timer); return LIVE ? { network: true } : { preview: true }; });
 }
 /* paid: keep the summary for this tab only, then show the confirmation page */
+/* fx.js: sparks when it worked, a shake when it didn't (0 if not loaded) */
+function fx(k, el) { return window.MBCFx && el ? MBCFx[k](el) : 0; }
 function confirmed(ref, summary, fb) {
   try { sessionStorage.setItem('mbc-confirmed', JSON.stringify(Object.assign({}, summary, { fb: fb || '' }))); } catch (e) {}
-  location.href = 'confirmed.html?ref=' + encodeURIComponent(ref);
+  var w = fx('spark', $('#payBtn'));
+  setTimeout(function () { location.href = 'confirmed.html?ref=' + encodeURIComponent(ref); }, w);
 }
 /* ---------- theme ---------- */
 $('#theme').addEventListener('click', function () {

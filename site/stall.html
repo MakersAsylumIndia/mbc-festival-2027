@@ -213,6 +213,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 </footer>
 
 <script src="tickets-config.js"></script>
+<script src="fx.js"></script>
 <script src="feedback.js"></script>
 <script>
 (function () {
@@ -220,7 +221,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   var API = '/.netlify/functions/stall-pay', q = new URLSearchParams(location.search), ref = q.get('ref') || '', t = q.get('t') || '';
   var preview = !/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname), stall = null;
   function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
-  function say(m, bad) { var e = $('#msg'); e.textContent = m; e.classList.toggle('err', !!bad); }
+  function say(m, bad) { var e = $('#msg'); e.textContent = m; e.classList.toggle('err', !!bad); if (bad && window.MBCFx) MBCFx.shake($('#payBtn')); }
   function call(method, body) {
     return fetch(API + (method === 'GET' ? '?ref=' + encodeURIComponent(ref) + '&t=' + encodeURIComponent(t) : ''), method === 'GET' ? {} :
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -238,6 +239,8 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
     $('#payBtn').textContent = 'PAY ' + inr(s.fee); $('#payBtn').hidden = false;
   }
   function paid(fb, email) {
+    var w = window.MBCFx ? MBCFx.spark($('#payBtn')) : 0;   /* sparks, then the paid view (the Pay button goes) */
+    if (w && !paid.waited) { paid.waited = true; return setTimeout(function () { paid(fb, email); }, w); }
     stall.stage = 'paid'; show(stall); say('Payment received. A receipt is on its way to your email.');
     if (fb && window.MBCFeedback) MBCFeedback.show($('#box'), { t: fb, ref: stall.ref, kind: 'stall', name: stall.name, email: email });
   }

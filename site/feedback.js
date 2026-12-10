@@ -66,16 +66,16 @@
     $('[data-send]').addEventListener('click', function () {
       if (busy || !rating) return;
       var who = el.querySelector('input[name=fbk-who]:checked'), body = { t: o.t, rating: rating, text: $('[data-t]').value, named: !!who && who.value === 'named' };
-      if (demo) return thanks('Preview: on the live site this goes to the Feedback table in Airtable' + (body.named ? ' with your name and email.' : ', anonymously.'));
+      if (demo) { var dw = window.MBCFx ? MBCFx.spark(this) : 0; return setTimeout(function () { thanks('Preview: on the live site this goes to the Feedback table in Airtable' + (body.named ? ' with your name and email.' : ', anonymously.'))}, dw); }
       busy = true; this.disabled = true; $('[data-err]').hidden = true;
       var btn = this;
       fetch('/.netlify/functions/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (j) { return { s: r.status, b: j }; }, function () { return { s: r.status, b: {} }; }); }, function () { return { s: 0, b: {} }; })
         .then(function (r) {
           busy = false;
-          if (r.s === 200) return thanks('Thanks for telling us.');
+          if (r.s === 200) { var w = window.MBCFx ? MBCFx.spark(btn) : 0; return setTimeout(function () { thanks('Thanks for telling us.'); }, w); }
           if (r.s === 409 || r.s === 403) return thanks(r.b.message || 'Thank you!');
-          btn.disabled = false; $('[data-err]').hidden = false;
+          btn.disabled = false; $('[data-err]').hidden = false; if (window.MBCFx) MBCFx.shake(btn);
           $('[data-err]').textContent = r.b.message || 'That didn’t go through. Try again in a moment.';
         });
     });

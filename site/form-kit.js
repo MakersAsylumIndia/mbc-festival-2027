@@ -576,7 +576,9 @@
     return ok({ id: id, at: at, email: inn });
   }
   function hm(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
-  function dbox(html, err) { var b = $('#dbox'); b.innerHTML = html; b.classList.toggle('err', !!err); b.hidden = false; }
+  /* fx.js: sparks when it worked, a shake when it didn't (0 if not loaded) */
+  function fx(k, el) { return window.MBCFx && el ? MBCFx[k](el) : 0; }
+  function dbox(html, err) { var b = $('#dbox'); b.innerHTML = html; b.classList.toggle('err', !!err); b.hidden = false; fx(err ? 'shake' : 'spark', $('#saveDraft')); }
   function dbar(html) { var b = $('#draftbar'); b.innerHTML = html; b.hidden = false; }
   /* a 6-digit code to the given email, confirmed right here (the same login as My pass); then done() */
   function login(box, lead, email, done) {
@@ -686,7 +688,9 @@
     $$('[aria-invalid]', form).forEach(function (x) { x.removeAttribute('aria-invalid'); });
     if (!list.length) { box.hidden = true; return; }
     box.innerHTML = '<b>Please fix ' + (list.length === 1 ? 'this' : 'these ' + list.length + ' things') + ':</b><ul>' + list.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
-    box.hidden = false; box.focus(); box.scrollIntoView({ block: 'start' });
+    box.hidden = false;
+    var wait = fx('shake', $('#send'));   /* let them see the Send button shake, then go to the list */
+    setTimeout(function () { box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start' }); }, wait);
   }
   /* mark the boxes that still need an answer */
   function markBad(keys) {
@@ -761,6 +765,7 @@
           failed.map(function (f) { return f.p.name + ' (' + f.why + ')'; }).join('; ') + '. Press "Try the photos again", or email them to us with your reference.']);
         return;
       }
+      if (!finish.sparked) { finish.sparked = true; var w = fx('spark', btn); if (w) return setTimeout(function () { finish(failed); }, w); }   /* sparks, then the thank-you */
       try { localStorage.removeItem(DRAFT); localStorage.removeItem(DRAFT + '-at'); } catch (e) {}
       if (DID && demo) fakeSet(fakeList().filter(function (x) { return x.id !== DID; }));
       if (DID) { DID = ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} }   /* the server deleted the draft */
