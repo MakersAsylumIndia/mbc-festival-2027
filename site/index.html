@@ -1009,7 +1009,7 @@ var CONTENT = {
     { n: 7, label: 'Days', icon: 'sun', c: 'mk' },
     { n: 10, label: 'Studio Experiments', icon: 'wrench', c: 'br' }, // at least 10: the live count replaces it once it's bigger
     { n: 100, label: 'Resident makers', icon: 'users', c: 'cr' },
-    { n: 20, label: 'Market stalls', icon: 'store', c: 'or' }
+    { text: 'Goa', label: 'Location · India', icon: 'pin', c: 'or' }
   ],
   // The studios on the map's legend until the live Studio Experiments have their studios linked in Airtable.
   studios: [
@@ -1147,7 +1147,7 @@ var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)')
 
 /* ---------- stats ---------- */
 $('#stats').innerHTML = CONTENT.stats.map(function (s, i) {
-  return '<div class="stat rv" style="--i:' + i + ';--c:var(--' + (s.c || 'mk') + ')">' + ic(s.icon) + '<div class="n">' + (s.pre || '') + '<span data-count="' + s.n + '">0</span></div><span class="l">' + s.label + '</span></div>';
+  return '<div class="stat rv" style="--i:' + i + ';--c:var(--' + (s.c || 'mk') + ')">' + ic(s.icon) + '<div class="n">' + (s.text ? s.text : (s.pre || '') + '<span data-count="' + s.n + '">0</span>') + '</div><span class="l">' + s.label + '</span></div>';
 }).join('');
 $('#phases').innerHTML = CONTENT.phases.map(function (p, i) {
   return '<li class="ph" style="--i:' + i + '"><span class="ph-dot" aria-hidden="true"></span><span class="ph-line" aria-hidden="true"></span>' +
