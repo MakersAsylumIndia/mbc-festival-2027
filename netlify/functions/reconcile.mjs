@@ -20,6 +20,7 @@ import { configured, residentExps } from '../lib/airtable.mjs';
 import { syncFromAirtable, todayIST } from '../lib/residency.mjs';
 import { refreshResidencies, studioProblems } from '../lib/catalog.mjs';
 import { refreshSpeakers } from '../lib/speakers.mjs';
+import { refreshPeople } from '../lib/people.mjs';
 import { refreshNominees, refreshLineup } from '../lib/showcase.mjs';
 import { TICKETS, residentSeats } from '../lib/core.mjs';
 import { listKeys, getJSON, setJSON, remove, finalize, queueAlert, loadResidencies, forgetResidencies } from '../lib/store.mjs';
@@ -59,6 +60,7 @@ export default async function () {
       }
     } catch (e) { console.error('Seat check failed: ' + e.message); }
     try { await refreshSpeakers(); } catch (e) { console.error('Live speakers refresh failed: ' + e.message); }
+    try { await refreshPeople(); } catch (e) { console.error('People of the Festival refresh failed: ' + e.message); }
     try { await refreshNominees(); } catch (e) { console.error('Nominees refresh failed: ' + e.message); }
     try { await refreshLineup(); } catch (e) { console.error('Line-up refresh failed: ' + e.message); }
   }

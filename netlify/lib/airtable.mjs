@@ -44,6 +44,8 @@ var T = {
   speakers:  { id: 'tblpbw7fcmfxcXZCU', name: 'fldp3Ww3FWF3y3Gcb', n: 'fld59yD9klMSUztJr', status: 'flddx2xVxWmjEJPuz', order: 'fldcPYC2T52iCtmZS', role: 'fldVp7bxJ3fyLBIK3', org: 'fld39vLBMnF6o3NnF',
                title: 'fld7UfOedRQnCSTro', talk: 'fldxDsSA6C7aouIxZ', bio: 'flddaXDstHdXGzVBu', photo: 'fldhFR5YMrVXin6BR', links: 'fldsZ5r9mxJvjVXcu', day: 'fldpZL6ZOESat4ULQ', time: 'fldjsWIoTG0jjQq31',
                nameApp: 'fld5JaLQU0lpOrHoP', bioApp: 'fld2jwcr4nVtZI6m2', photoApp: 'fldJeAcUKG3pvaVSJ', linksApp: 'fldQsMlRf744j5doL', topicApp: 'fldnuO9S5ssMYLZhY', orgApp: 'fldJj5Ij72yRoTxYZ', whyApp: 'fldaR5ICJwQEQBRlR' },
+  /* "People of the Festival" cards on the home page (lib/people.mjs). No email or phone fields, on purpose. */
+  people:    { id: 'tblrh5hp1eIunViVL', name: 'fldFDzAoCoP1ZzXS3', photo: 'fldstDbo8kYKLNIgK', title: 'fld2nfSKwV1Br32qM', link: 'fld6qHTZnw3DYVISP', role: 'flduRqeJ1SWiXTYJr', show: 'flds3ABXLWSjFvPyx', order: 'fldJ2d0580mjB78Uk' },
   /* Studio Experiment proposals from apply.html, for the team to review */
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
@@ -532,6 +534,15 @@ export async function markStallPaid(s, pay) {
   await sendRows('PATCH', [{ id: s.rec, fields: f }], MKT.id);
 }
 
+/* the rows of "People of the Festival", in the order they were added */
+export async function peopleRows() {
+  var P = T.people;
+  return (await allRows(P.id)).map(function (x) {
+    var f = x.fields || {};
+    return { rec: x.id, added: Date.parse(x.createdTime) || 0, show: f[P.show] === true, order: f[P.order] == null ? null : +f[P.order],
+      name: text(f[P.name]).trim(), title: text(f[P.title]).trim(), role: text(f[P.role]).trim(), link: text(f[P.link]).trim(), photo: photos(f[P.photo]) };
+  }).sort(function (a, b) { return a.added - b.added; });
+}
 export async function liveSpeakerRows() {
   var P = T.speakers, out = [];
   (await allRows(P.id)).forEach(function (x) {

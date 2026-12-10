@@ -1,7 +1,7 @@
 /* A residency photo for the website: GET /residency-photo/<Airtable attachment id>
    Only photos of rows in "Live residencies" (or their linked application and studio) and of
    Live speakers, Maker Awards nominations shown on the website and the Live Festival line-up
-   are served.
+   are served, and the photos of People of the Festival shown on the home page.
    The first request copies the photo from Airtable into Blobs (img/<id>); after that it's
    served from there, so it keeps working when Airtable's own link expires. Pages ask for it
    through Netlify's image service (/.netlify/images?...&fm=webp), which shrinks it and turns
@@ -9,6 +9,7 @@
 import { getBytes, setBytes } from '../lib/store.mjs';
 import { residencies } from '../lib/catalog.mjs';
 import { speakers } from '../lib/speakers.mjs';
+import { people } from '../lib/people.mjs';
 import { nominees, lineup } from '../lib/showcase.mjs';
 
 export const config = { path: '/residency-photo/:id' };
@@ -33,7 +34,7 @@ export default async function (req, context) {
   var bytes = await getBytes('img/' + id);
   if (!bytes) {
     /* which copy knows this photo: the residencies', the speakers', the nominees' or the line-up's */
-    var from, c, p, copies = [residencies, speakers, nominees, lineup];
+    var from, c, p, copies = [residencies, speakers, nominees, lineup, people];
     for (var k = 0; k < copies.length && !p; k++) { from = copies[k]; c = await from(10 * 60e3); p = c && c.photos && c.photos[id]; }
     if (!p) return notFound();
     /* Airtable's links last a couple of hours: get fresh ones if the copy is older than an hour */

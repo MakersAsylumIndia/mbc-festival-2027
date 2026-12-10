@@ -623,7 +623,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
     <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
     <a href="#" class="wm h logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
     <nav class="links" id="links" aria-label="Main">
-      <a href="programme.html">Programme</a><a href="#experiments">Studio Experiments</a><a href="#open">The Festival</a><a href="#awards">Maker Awards</a><a href="#speakers">Speakers</a><a href="#involve">Apply</a>
+      <a href="programme.html">Programme</a><a href="#experiments">Studio Experiments</a><a href="#open">The Festival</a><a href="#awards">Maker Awards</a><a href="#people">People</a><a href="#involve">Apply</a>
     </nav>
     <div class="nav-r">
       <button class="ib" id="theme" aria-label="Switch between light and dark">
@@ -714,16 +714,27 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <div class="wrap stats" id="stats"></div>
 </section>
 
-<!-- ============ HOSTS ============ -->
-<section class="sec" id="hosts">
+<!-- ============ PEOPLE OF THE FESTIVAL ============
+     A stand-in for "Who's hosting" and "Who's talking" (hidden below) until the live Studio Experiments
+     and speakers are in. Cards come from the Airtable table "People of the Festival" (rows ticked
+     "Show on website"). The section stays hidden until there is at least one card. -->
+<section class="sec" id="people" hidden>
+  <div class="wrap">
+    <div class="sh rv"><div><span class="kick">// 01 · PEOPLE OF THE FESTIVAL</span><h2 class="u">Who's making it happen</h2></div><p>The makers, speakers, hosts and friends behind Make Break Create 2027.</p></div>
+    <div class="spk" id="peopleRow"></div>
+  </div>
+</section>
+
+<!-- ============ HOSTS (hidden for now: People of the Festival stands in. Remove "hidden" to bring it back.) ============ -->
+<section class="sec" id="hosts" hidden>
   <div class="wrap">
     <div class="sh rv"><div><span class="kick">// 01 · STUDIO EXPERIMENT HOSTS</span><h2 class="u">Who's hosting</h2></div><p>The makers leading the Studio Experiments, in studios around Moira.</p></div>
     <div class="spk" id="hostRow"></div>
   </div>
 </section>
 
-<!-- ============ SPEAKERS ============ -->
-<section class="sec" id="speakers">
+<!-- ============ SPEAKERS (hidden for now: People of the Festival stands in. Remove "hidden" to bring it back.) ============ -->
+<section class="sec" id="speakers" hidden>
   <div class="wrap">
     <div class="sh rv"><div><span class="kick">// 02 · BREAKFAST TALKS + SPEAKERS</span><h2 class="u">Who's talking</h2></div><p>Breakfast talks every morning for residents: interesting, inspiring and of the moment. Ideas that makers need to hear right now.</p></div>
     <div class="spk" id="spk"></div>
@@ -733,7 +744,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ WEEK ============ -->
 <section class="sec alt" id="week">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 03 · THE WEEK</span><h2 class="u">Seven days on the floor</h2></div><p>Hover or tap a day to flip it and see what’s on.</p></div>
+    <div class="sh rv"><div><span class="kick">// 02 · THE WEEK</span><h2 class="u">Seven days on the floor</h2></div><p>Hover or tap a day to flip it and see what’s on.</p></div>
     <div class="days" id="days"></div>
     <div class="rv" style="margin-top:32px"><a class="btn" href="programme.html">VIEW THE FULL PROGRAMME <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   </div>
@@ -742,7 +753,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ STUDIO EXPERIMENTS ============ -->
 <section class="sec" id="experiments">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 04 · STUDIO EXPERIMENTS</span><h2 class="u">Pick two Studio Experiments.<br>Build for five days.</h2></div><p>At least ten, run by makers in five studios around Moira. Each runs either in the mornings (9 AM–1 PM) or in the afternoons (2:30–6:30 PM), 4 hours a day, 20 hours in all. A resident pass gets you one of each.</p></div>
+    <div class="sh rv"><div><span class="kick">// 03 · STUDIO EXPERIMENTS</span><h2 class="u">Pick two Studio Experiments.<br>Build for five days.</h2></div><p>At least ten, run by makers in five studios around Moira. Each runs either in the mornings (9 AM–1 PM) or in the afternoons (2:30–6:30 PM), 4 hours a day, 20 hours in all. A resident pass gets you one of each.</p></div>
     <div class="res" id="res"></div>
     <div class="cta-row rv"><a class="btn y" href="experiments.html">SEE EVERY STUDIO EXPERIMENT <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="apply.html">PROPOSE ONE</a><a class="btn" href="host.html">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
 
@@ -785,7 +796,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
   <div class="wrap rows">
     <div class="panel rv wide" style="--c:var(--y)">
       <div class="w-txt">
-      <div><span class="kick">// 05 · SAT 23 + SUN 24 · DAY PASS</span><h3 class="u" style="margin-top:8px">The Festival</h3></div>
+      <div><span class="kick">// 04 · SAT 23 + SUN 24 · DAY PASS</span><h3 class="u" style="margin-top:8px">The Festival</h3></div>
       <div class="feats" id="feats"></div>
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><a class="btn y" href="#tickets">₹300 / DAY · ₹500 BOTH</a><a class="btn" href="festival.html">HEADLINERS + STALLS</a><span class="kick">ALSO AT THE GATE</span></div>
       </div>
@@ -799,7 +810,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
     </div>
     <div class="panel rv wide aw" id="awards" style="--c:var(--sh);--i:1">
       <div class="w-txt">
-      <div><span class="kick">// 06 · WINNERS ON SUN 24 JAN</span><h3 class="u" style="margin-top:8px">Maker Awards</h3></div>
+      <div><span class="kick">// 05 · WINNERS ON SUN 24 JAN</span><h3 class="u" style="margin-top:8px">Maker Awards</h3></div>
       <p>For independent makers, in five categories. Nominate yourself or someone else, until 11 Jan. Shortlisted nominees are shown on the Maker Awards page and invited to the festival. A jury picks the winners.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn y" href="nominate.html">NOMINATE</a><a class="btn" href="awards.html">THE AWARDS + NOMINEES</a></div>
       </div>
@@ -828,7 +839,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ TICKETS ============ -->
 <section class="sec alt" id="tickets">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 07 · TICKETS</span><h2 class="u">Get your pass</h2></div><p>Buy for yourself or a group, and add your kids. Early-bird prices end 15 Dec.</p></div>
+    <div class="sh rv"><div><span class="kick">// 06 · TICKETS</span><h2 class="u">Get your pass</h2></div><p>Buy for yourself or a group, and add your kids. Early-bird prices end 15 Dec.</p></div>
     <div class="tks">
       <div class="tk tilt rv" style="--c:var(--y)">
         <span class="chip" style="align-self:flex-start">RESIDENT PASS · ALL 7 DAYS</span>
@@ -863,7 +874,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ GET INVOLVED ============ -->
 <section class="sec" id="involve">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 08 · GET INVOLVED</span><h2 class="u">Bring something<br>to the floor</h2></div><p><b>All applications close 24 Dec.</b></p></div>
+    <div class="sh rv"><div><span class="kick">// 07 · GET INVOLVED</span><h2 class="u">Bring something<br>to the floor</h2></div><p><b>All applications close 24 Dec.</b></p></div>
     <div class="inv" id="inv"></div>
   </div>
 </section>
@@ -1339,6 +1350,31 @@ fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } 
     if (!d || !Array.isArray(d.list) || !d.list.length) return;
     var L = d.list.slice(0, 4);
     $('#spk').innerHTML = L.map(function (p, i) { return spkCard(p, i, 'speakers.html#' + p.n).replace(' rv"', '"'); }).join('') + '<a class="ask" href="speakers.html">' + ic('mic') + '<b class="u" style="font-size:17px">All the speakers</b><span style="font-size:13px">Their talks, and where to find their work.</span><span class="mono" style="font-size:12px;font-weight:700">SEE ALL →</span></a>';
+  }, function () {});
+/* ---------- People of the Festival: one card per row of the Airtable table (lib/people.mjs) ----------
+   Photo, role at the festival, name, title, and their profile or portfolio link (opens in a new tab). */
+function personCard(p, i) {
+  var link = /^https:\/\//.test(p.link || '') ? p.link : '', tag = link ? 'a' : 'div';
+  return '<' + tag + ' class="rc tilt"' + (link ? ' href="' + resEsc(link) + '" target="_blank" rel="noopener" aria-label="' + resEsc(p.name) + ': their work (opens in a new tab)"' : '') + ' style="--i:' + i + '">' +
+    '<div class="rc-art' + (p.photo ? ' face' : '') + '">' + (p.photo ? resPic(p.photo, 600, 'Photo of ' + p.name, ' loading="lazy"') : '<span class="av-art">' + avatar(i) + '</span>') + '</div>' +
+    '<div class="rc-b">' + (p.role ? '<span class="chip y" style="align-self:flex-start">' + resEsc(p.role.toUpperCase()) + '</span>' : '') + '<b>' + resEsc(p.name) + '</b>' +
+      (p.title ? '<span class="h">' + resEsc(p.title) + '</span>' : '') +
+      (link ? '<span class="rc-more">PROFILE ' + ic('arrow') + '</span>' : '') + '</div></' + tag + '>';
+}
+fetch('/.netlify/functions/people', { headers: { Accept: 'application/json' } })
+  .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+  .then(null, function () { return null; })
+  .then(function (d) {
+    /* preview copies (no server): sample people, so the cards can be checked */
+    if (!d && !/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) d = { list: [
+      { name: 'Sample Person', title: 'Founder, Sample Studio', role: 'Studio Experiment host', link: 'https://example.com/' },
+      { name: 'Second Person', title: 'Industrial designer', role: 'Speaker', link: '' },
+      { name: 'Third Person', title: 'Artist and educator', role: 'Jury', link: 'https://example.com/' }] };
+    if (!d || !Array.isArray(d.list) || !d.list.length) return;
+    $('#peopleRow').innerHTML = d.list.map(personCard).join('');
+    $('#people').hidden = false;
+    document.querySelectorAll('#people .rv').forEach(function (el) { if (window.MBC_REVEAL) MBC_REVEAL(el); else el.classList.add('in'); });
+    document.querySelectorAll('#peopleRow .tilt').forEach(function (el) { if (window.MBC_TILT) MBC_TILT(el); });
   }, function () {});
 /* ---------- Maker Awards: a preview of the shortlisted nominees (from the Maker Awards page's list) ---------- */
 var NOM_CATS = { 'Community Impact': ['Community', 'var(--y)'], 'Open Source & Open Hardware': ['Open source', 'var(--or)'], 'Sustainability & Repair': ['Repair', 'var(--cr)'],
