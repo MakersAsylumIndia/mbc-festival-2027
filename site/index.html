@@ -146,6 +146,16 @@ section{position:relative}
 .sh{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:36px}
 .sh h2{margin:8px 0 0;font-size:clamp(30px,4vw,48px)}
 .sh p{margin:0;max-width:420px;color:var(--ink2)}
+/* Studio Experiments intro */
+.se-hd{margin-bottom:40px}
+.se-hd h2{margin:8px 0 22px;font-size:clamp(30px,4vw,48px)}
+.se-intro{font-size:clamp(17px,1.6vw,20px);line-height:1.6;color:var(--ink2);margin:0;max-width:62ch}
+.se-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-bottom:48px}
+.se-c{border:2px solid var(--line);background:var(--card);padding:clamp(22px,2.6vw,38px)}
+.se-tag{display:inline-block;background:var(--y);color:#0D0D12;font:700 13px 'JetBrains Mono',monospace;letter-spacing:.08em;padding:8px 14px;margin-bottom:18px}
+.se-c p{margin:0;font-size:17px;line-height:1.6;color:var(--ink2)}
+.se-c b{color:var(--ink);font-weight:700}
+@media (max-width:760px){.se-g{grid-template-columns:1fr}}
 .alt{background:var(--bg2)}
 
 /* reveal on scroll */
@@ -818,7 +828,17 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ STUDIO EXPERIMENTS ============ -->
 <section class="sec" id="experiments">
   <div class="wrap">
-    <div class="sh rv"><div><span class="kick">// 03 · STUDIO EXPERIMENTS</span><h2 class="u">Pick two Studio Experiments.<br>Build for five days.</h2></div><p>At least ten, run by makers in five studios around Moira. Each runs either in the mornings (9 AM–1 PM) or in the afternoons (2:30–6:30 PM), 4 hours a day, 20 hours in all. A resident pass gets you one of each.</p></div>
+    <div class="se-hd rv">
+      <span class="kick">// 03 · STUDIO EXPERIMENTS</span>
+      <h2 class="u">What are Studio Experiments?</h2>
+      <p class="se-intro">Studio Experiments are hands-on, five-day sessions led by makers in their own studios around Moira. For one week, artists, engineers, craftspeople, designers and the simply curious make and eat side by side, testing ideas with their hands instead of only talking about them. We think experimenting is a habit worth practising: try it, break it, find out why, build it better. It is how makers solve problems, and it is the mindset we hope you carry home.</p>
+    </div>
+    <div class="se-g">
+      <div class="se-c rv" style="--i:0"><span class="se-tag">01 · CROSS OVER</span><p><b>Two disciplines, one week.</b> A morning Studio Experiment and an afternoon one, in different crafts. The best ideas live in the overlap: a potter wiring her first sensor, a coder with clay on his hands.</p></div>
+      <div class="se-c rv" style="--i:1"><span class="se-tag">02 · GO DEEP</span><p><b>Five days in a real studio.</b> Learn from a maker in their own space, with their tools and their way of working, not a syllabus. Long enough to get past the first attempt.</p></div>
+      <div class="se-c rv" style="--i:2"><span class="se-tag">03 · BREAK IT</span><p><b>Failure is part of the plan.</b> Prototypes are meant to crack. Every broken first version teaches you something the finished one never could.</p></div>
+      <div class="se-c rv" style="--i:3"><span class="se-tag">04 · BUILD TOGETHER</span><p><b>Leave with work, and with people.</b> Breakfast talks, studio dinners and a village of neighbours, then share what you made at The Festival on the weekend.</p></div>
+    </div>
     <div class="res" id="res"></div>
     <div class="cta-row rv"><a class="btn y" href="experiments.html">SEE EVERY STUDIO EXPERIMENT <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn" href="apply.html">PROPOSE ONE</a><a class="btn" href="host.html">OFFER A STUDIO IN MOIRA</a><span class="kick">APPLICATIONS CLOSE 24 DEC</span></div>
 
