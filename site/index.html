@@ -181,6 +181,10 @@ html.js .rv.in{opacity:1;transform:none}
 .hl{background:linear-gradient(transparent 82%,var(--y) 82% 95%,transparent 95%);padding:0 .06em}
 /* ===== How it unfolds ===== */
 .uf{background:var(--y);color:#0D0D12;border:2px solid var(--line);box-shadow:10px 10px 0 var(--sh);padding:clamp(28px,4vw,52px)}
+.uf.has-ph{padding-top:0}
+.uf-ph{position:relative;margin:0 calc(-1 * clamp(28px,4vw,52px)) clamp(28px,4vw,44px);aspect-ratio:21/8;overflow:hidden;background:#0D0D12;border-bottom:2px solid #0D0D12}
+.uf-ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+@media (max-width:700px){.uf-ph{aspect-ratio:4/3}}
 .uf-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,60px)}
 .uf-t{margin:0;font-size:clamp(40px,6.4vw,88px);line-height:.95;text-transform:uppercase;display:flex;flex-direction:column}
 .uf-t .ol{color:#fff;font-size:.62em}
@@ -694,7 +698,8 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <!-- ============ HOW IT UNFOLDS ============ -->
 <section class="sec" id="unfolds" style="padding-top:0">
   <div class="wrap">
-    <div class="uf rv">
+    <div class="uf rv has-ph">
+      <figure class="uf-ph"><img src="past-market-1.jpg" alt="An evening at a past Make Break Create: makers, market stalls and string lights under the trees" loading="lazy"></figure>
       <div class="uf-h">
         <h2 class="u uf-t"><span class="ol">How it</span><span>Unfolds</span></h2>
         <p class="uf-k">Seven days across<br>North Goa</p>
@@ -1181,7 +1186,7 @@ var HOW_VIDEO = { wide: 'https://youtu.be/9sFUvrVEmRM', tall: 'https://youtube.c
    and the headline acts with a photo (from the Festival line-up). With none, the drawing shows.
    Logos: the first picture of each Live stall in the Festival line-up (a paid stall's logo). */
 var PAST_MARKETS = [
-  /* { src: 'past-market-1.jpg', caption: 'Maker Market, Make Break Create 2025' } */
+  { src: 'past-market-1.jpg', caption: '' }
 ];
 function festivalPics() {
   var box = $('#fx'), slides = [], at = 0, timer = null;
