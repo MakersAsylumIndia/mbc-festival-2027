@@ -4,7 +4,7 @@
   "description": "Make Break Create 2027 website and its payment functions (Netlify).",
   "license": "Apache-2.0",
   "scripts": {
-    "test": "node netlify/test/payments.test.mjs && node netlify/test/passes.test.mjs && node netlify/test/races.test.mjs && node netlify/test/apply.test.mjs && node netlify/test/residencies.test.mjs && node netlify/test/spaces.test.mjs && node netlify/test/forms.test.mjs && node netlify/test/my-forms.test.mjs && node netlify/test/drafts.test.mjs && node netlify/test/market.test.mjs && node netlify/test/speakers.test.mjs && node netlify/test/people.test.mjs && node netlify/test/showcase.test.mjs && node netlify/test/programme.test.mjs && node netlify/test/rolepasses.test.mjs && node netlify/test/hosting.test.mjs"
+    "test": "node netlify/test/payments.test.mjs && node netlify/test/passes.test.mjs && node netlify/test/races.test.mjs && node netlify/test/apply.test.mjs && node netlify/test/residencies.test.mjs && node netlify/test/spaces.test.mjs && node netlify/test/forms.test.mjs && node netlify/test/my-forms.test.mjs && node netlify/test/drafts.test.mjs && node netlify/test/feedback.test.mjs && node netlify/test/market.test.mjs && node netlify/test/speakers.test.mjs && node netlify/test/people.test.mjs && node netlify/test/showcase.test.mjs && node netlify/test/programme.test.mjs && node netlify/test/rolepasses.test.mjs && node netlify/test/hosting.test.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^8.1.0",

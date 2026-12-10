@@ -213,6 +213,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 </footer>
 
 <script src="tickets-config.js"></script>
+<script src="feedback.js"></script>
 <script>
 (function () {
   var $ = function (q) { return document.querySelector(q); };
@@ -230,12 +231,16 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
     stall = s; $('#box').hidden = false;
     $('#sName').textContent = s.stallName; $('#sRef').textContent = s.ref; $('#sDays').textContent = s.days; $('#sFee').textContent = inr(s.fee);
     if (s.stage === 'paid') { $('#lead').textContent = 'Your stall is paid for and on The Festival page. Thank you! Your free Festival passes (yours, and your helper’s if you named one) come by email.'; $('#note').innerHTML = '<a href="festival.html" style="text-decoration:underline">See The Festival page</a>'; $('#payBtn').hidden = true; return; }
+    if (s.stage === 'free') { $('#lead').textContent = 'Your stall is approved and free: there’s nothing to pay. It’s on The Festival page, and your free Festival passes (yours, and your helper’s if you named one) come by email.'; $('#note').innerHTML = '<a href="festival.html" style="text-decoration:underline">See The Festival page</a>'; $('#sFee').textContent = 'Free'; $('#payBtn').hidden = true; return; }
     if (s.stage !== 'due') { $('#lead').textContent = 'This stall isn’t open for payment right now. Write to us from the contact page.'; $('#payBtn').hidden = true; return; }
     $('#lead').textContent = 'Hi ' + (s.name || '').split(' ')[0] + ', your stall is approved. Pay the stall fee to confirm it; it goes on The Festival page as soon as it’s paid.';
     $('#note').textContent = 'Payments are handled by Razorpay (UPI, cards, net banking). You’ll get a receipt by email.';
     $('#payBtn').textContent = 'PAY ' + inr(s.fee); $('#payBtn').hidden = false;
   }
-  function paid() { stall.stage = 'paid'; show(stall); say('Payment received. A receipt is on its way to your email.'); }
+  function paid(fb, email) {
+    stall.stage = 'paid'; show(stall); say('Payment received. A receipt is on its way to your email.');
+    if (fb && window.MBCFeedback) MBCFeedback.show($('#box'), { t: fb, ref: stall.ref, kind: 'stall', name: stall.name, email: email });
+  }
   function loadRazorpay() {
     if (window.Razorpay) return Promise.resolve();
     return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
@@ -248,7 +253,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   }
   $('#payBtn').addEventListener('click', function () {
     var btn = this;
-    if (preview) { say('Preview: on the live site this opens Razorpay to pay ' + inr(stall.fee) + '. Once paid, the stall turns Paid in Airtable and goes on The Festival page.'); return; }
+    if (preview) { say('Preview: on the live site this opens Razorpay to pay ' + inr(stall.fee) + '. Once paid, the stall turns Paid in Airtable and goes on The Festival page.'); if (window.MBCFeedback) MBCFeedback.show($('#box'), { ref: stall.ref, kind: 'stall', name: stall.name, email: 'you@example.com' }); return; }
     btn.disabled = true; btn.textContent = 'OPENING RAZORPAY…'; say('');
     var again = function () { btn.disabled = false; btn.textContent = 'PAY ' + inr(stall.fee); };
     call('POST', { action: 'order', ref: ref, t: t }).then(function (o) {
@@ -262,7 +267,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
           handler: function (res) {
             btn.textContent = 'CONFIRMING…';
             confirm(res, 0).then(function (v) {
-              if (v.body && v.body.ok) return paid();
+              if (v.body && v.body.ok) return paid(v.body.fb, v.body.email);
               if (v.status === 402) { say(v.body.message + ' Press Pay to try again.', true); return again(); }
               btn.hidden = true;
               say('Razorpay has your payment, so please don’t pay again. We’re confirming it and will email you within a few minutes. Payment ID ' + res.razorpay_payment_id + '.');

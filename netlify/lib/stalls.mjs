@@ -8,13 +8,16 @@
    4. Once the money is collected (stall-pay.mjs straight away, else Razorpay's webhook, else
       this background job), the row turns Paid, the stall goes on The Festival page (a Live row
       in Festival line-up) and they get a receipt.
+   A free stall: the team sets the row to Approved-Free instead. No pay link; the background job
+   lists it on The Festival page (within 10 minutes) and emails them that it's free and listed.
+   Its owner and helper get free passes like a paid stall (rolepasses.mjs).
    An order waiting for payment is kept in Netlify Blobs as stallorder/<Razorpay order id>. */
 import { TICKETS, hmac, sameSig, paysFor } from './core.mjs';
 import { getJSON, setJSON, listKeys, takeLock, dropLock, queueAlert } from './store.mjs';
 import { keys, getPayment, collect, orderPayments } from './razorpay.mjs';
 import { secret, siteUrl } from './passes.mjs';
-import { stallRows, stallByRef, markStallSent, markStallPaid, STALL_STATUS } from './airtable.mjs';
-import { sendStallPayEmail, sendStallPaidEmail, mailReady } from './notify.mjs';
+import { stallRows, stallByRef, markStallSent, markStallPaid, markStallFree, STALL_STATUS } from './airtable.mjs';
+import { sendStallPayEmail, sendStallPaidEmail, sendStallFreeEmail, mailReady } from './notify.mjs';
 
 export function stallFee(days) { return TICKETS.stall.perDay * (days === 'Both days' ? 2 : 1); }
 
@@ -24,7 +27,7 @@ export function goodToken(ref, t) { return !!secret() && !!ref && sameSig(payTok
 export function payLink(ref) { return siteUrl() + '/stall.html?ref=' + encodeURIComponent(ref) + '&t=' + payToken(ref); }
 
 /* where a stall stands, for the pay page */
-export function stage(s) { return s.status === STALL_STATUS.paid ? 'paid' : s.status === STALL_STATUS.approved ? 'due' : 'closed'; }
+export function stage(s) { return s.status === STALL_STATUS.paid ? 'paid' : s.status === STALL_STATUS.free ? 'free' : s.status === STALL_STATUS.approved ? 'due' : 'closed'; }
 
 /* Finish one stall order once Razorpay has the money: collect it if the bank only approved it,
    then mark the row Paid and list the stall (once). paymentId '' = look for any payment made
@@ -71,10 +74,18 @@ export async function finishStall(orderId, paymentId, via) {
 /* the background job: pay links for newly approved stalls, and payments nobody confirmed
    (the buyer closed the tab and the webhook didn't arrive). more(): time left? */
 export async function syncStalls(more) {
-  var done = { links: 0, paid: 0, waiting: 0 }, now = new Date().toISOString();
+  var done = { links: 0, paid: 0, waiting: 0, free: 0 }, now = new Date().toISOString();
   var rows = await stallRows();
   for (var i = 0; i < rows.length && more(); i++) {
     var s = rows[i];
+    if (s.status === STALL_STATUS.free && /^MKT-/.test(s.ref)) {   /* free: list it (once), tell them (once) */
+      if (!s.lineup.length) { await markStallFree(s); done.free++; }
+      if (s.email && mailReady() && !(await getJSON('stallfree/' + s.ref))) {
+        await sendStallFreeEmail(s.email, s.name.split(' ')[0] || 'there', s);
+        await setJSON('stallfree/' + s.ref, { at: now });
+      }
+      continue;
+    }
     if (s.status !== STALL_STATUS.approved || s.sent || !s.email || !/^MKT-/.test(s.ref)) continue;
     var fee = stallFee(s.days), was = await getJSON('stallsent/' + s.ref);
     if (!was) {                                   /* an email that went out but wasn't noted in Airtable isn't sent again */

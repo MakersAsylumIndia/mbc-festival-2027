@@ -255,7 +255,8 @@ await t('Maker Market stalls: a Paid stall gives the contact person and their he
   db[MKT] = [
     stall('recStall1', { status: 'Paid', name: 'Sana Seller', email: 'Sana@Example.com', phone: '+91 98200 00011', stallName: 'Sana Prints', days: 'Sat 23 Jan', hName: 'Hari Helper', hEmail: 'hari@example.com', hPhone: '+91 98200 00012' }),
     stall('recStall2', { status: 'Paid', name: 'Solo Maker', email: 'solo@example.com', stallName: 'Solo Lamps', days: 'Both days', hName: 'Same Person', hEmail: 'SOLO@example.com' }),
-    stall('recStall3', { status: 'Approved', name: 'Not Paid', email: 'unpaid@example.com', stallName: 'Later', days: 'Both days', hEmail: 'unpaidhelper@example.com' })];
+    stall('recStall3', { status: 'Approved', name: 'Not Paid', email: 'unpaid@example.com', stallName: 'Later', days: 'Both days', hEmail: 'unpaidhelper@example.com' }),
+    stall('recStall4', { status: 'Approved-Free', name: 'Free Maker', email: 'freemaker@example.com', stallName: 'Free Lamps', days: 'Sun 24 Jan', hName: 'Free Helper', hEmail: 'freehelper@example.com' })];
   assert.deepEqual(RPS.daysOf({ role: 'Stall holder', stallDays: 'Sun 24 Jan' }), ['2027-01-24']);
   assert.deepEqual(RPS.daysOf({ role: 'Stall holder' }), ['2027-01-23', '2027-01-24'], 'a row the team added by hand: both Festival days');
   await RPS.syncRolePasses();
@@ -267,6 +268,7 @@ await t('Maker Market stalls: a Paid stall gives the contact person and their he
   assert.deepEqual(passOf('solo@example.com').days, ['2027-01-23', '2027-01-24']);
   assert.equal(rp('stallhelp/recStall2'), undefined, 'a helper with the owner\'s own email: one pass only');
   assert.ok(!passOf('unpaid@example.com')); assert.ok(!passOf('unpaidhelper@example.com'), 'not until it\'s Paid');
+  assert.deepEqual(passOf('freemaker@example.com').days, ['2027-01-24'], 'Approved-Free: a pass too'); assert.deepEqual(passOf('freehelper@example.com').roles, ['Stall holder']);
   var J = CHK.RULES.judge;
   assert.equal(J(h, 'entry', '2027-01-23').valid, true); assert.equal(J(h, 'entry', '2027-01-24').valid, false, 'only the stall\'s day');
   /* the stall is no longer Paid (say, refunded): both passes stop */

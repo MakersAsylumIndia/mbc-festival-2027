@@ -1,6 +1,7 @@
 /* Step 2 of paying: Razorpay hands the browser a payment id and a signature.
    We check the signature with our secret key (so it can't be faked), then mark
    the order paid and send back what the confirmation page shows. */
+import { fbFor } from '../lib/feedback.mjs';
 import { json, hmac, sameSig } from '../lib/core.mjs';
 import { finalize, getJSON } from '../lib/store.mjs';
 import { keys, getPayment, collect } from '../lib/razorpay.mjs';
@@ -43,5 +44,5 @@ export default async function (req, context) {
   if (!r.ok) return json(404, { ok: false, message: r.message });
   /* Razorpay's webhook is confirming the same payment right now: ask the browser to check again in a moment */
   if (r.busy) return json(202, { ok: false, waiting: true, busy: true, message: 'Your payment is being confirmed.' });
-  return json(200, { ok: true, ref: r.record.ref, summary: r.summary });
+  return json(200, { ok: true, ref: r.record.ref, summary: r.summary, fb: fbFor(r.summary) });
 }

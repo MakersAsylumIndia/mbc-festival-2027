@@ -774,6 +774,7 @@
         '<p>Your reference is <code>' + esc(sent.id) + '</code>. We’ve emailed a copy to ' + esc(c.data.email) + '.</p>' +
         '<p>' + esc(F.email.next) + '</p>' + change +
         (demo ? '<p class="kick">PREVIEW: nothing was actually sent.</p>' : '') + '<p><a class="btn" href="index.html">BACK TO THE FESTIVAL</a></p>';
+      if (!EDIT && window.MBCFeedback) MBCFeedback.show($('#doneCard'), { t: sent.fb, ref: sent.id, kind: 'form', name: c.data[F.greet], email: c.data.email });
       $('#doneCard').focus(); window.scrollTo(0, 0);
     }
   });

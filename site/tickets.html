@@ -1110,7 +1110,7 @@ $('#order').addEventListener('submit', function (e) {
       }
       if (!o.ok) { showDlg('CHECK', 'Something needs fixing', o.body.message || 'Please try again.', o.body.errors && o.body.errors.length > 1 ? o.body.errors.join('\n') : ''); return done(); }
       var d = o.body;
-      if (d.free) return confirmed(d.ref, d.summary);
+      if (d.free) return confirmed(d.ref, d.summary, d.fb);
       return loadRazorpay().then(function () {
         var rz = new window.Razorpay({
           key: d.keyId, order_id: d.orderId, amount: d.amount, currency: 'INR',
@@ -1123,7 +1123,7 @@ $('#order').addEventListener('submit', function (e) {
             /* The money has gone through. If the connection drops now, keep trying for about half
                a minute; Razorpay also tells our server directly, so the order is safe either way. */
             confirmPayment(res, 0).then(function (v) {
-              if (v.ok && v.body && v.body.ok) return confirmed(v.body.ref, v.body.summary);
+              if (v.ok && v.body && v.body.ok) return confirmed(v.body.ref, v.body.summary, v.body.fb);
               if (v.status === 202 && v.body && v.body.busy) {
                 showDlg('PAID', 'Payment received, still confirming', 'Razorpay has your payment, so please don\'t pay again. We\'re finishing your booking and will email you within a few minutes. Order ' + d.ref + ', payment ID ' + res.razorpay_payment_id + '.');
                 return done();
@@ -1169,8 +1169,8 @@ function postJSON(url, body) {
     }, function () { clearTimeout(timer); return LIVE ? { network: true } : { preview: true }; });
 }
 /* paid: keep the summary for this tab only, then show the confirmation page */
-function confirmed(ref, summary) {
-  try { sessionStorage.setItem('mbc-confirmed', JSON.stringify(summary)); } catch (e) {}
+function confirmed(ref, summary, fb) {
+  try { sessionStorage.setItem('mbc-confirmed', JSON.stringify(Object.assign({}, summary, { fb: fb || '' }))); } catch (e) {}
   location.href = 'confirmed.html?ref=' + encodeURIComponent(ref);
 }
 /* ---------- theme ---------- */

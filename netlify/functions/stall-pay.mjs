@@ -10,6 +10,7 @@ import { keys, createOrder } from '../lib/razorpay.mjs';
 import { limited } from '../lib/limit.mjs';
 import { configured, stallByRef } from '../lib/airtable.mjs';
 import { goodToken, stallFee, stage, finishStall } from '../lib/stalls.mjs';
+import { fbToken } from '../lib/feedback.mjs';
 
 export default async function (req, context) {
   var lim = await limited('stall-pay', req, context); if (lim) return lim;
@@ -50,7 +51,10 @@ export default async function (req, context) {
       catch (e) { console.error('Stall payment failed for ' + orderId + ': ' + e.message); r = { ok: false, error: true }; }
       if (r.ok || r.unknown || r.failed) break;
     }
-    if (r.ok) return json(200, { ok: true, ref: r.ref });
+    if (r.ok) {
+      var who = null; try { who = await stallByRef(r.ref); } catch (e) {}   /* for feedback "with name"; anonymous works without it */
+      return json(200, { ok: true, ref: r.ref, email: (who && who.email) || '', fb: fbToken('stall', r.ref, who && who.name, who && who.email) });
+    }
     if (r.unknown) return json(404, { ok: false, message: 'We don’t know this payment. Write to us with your payment ID.' });
     if (r.failed) return json(402, { ok: false, message: 'This payment didn’t go through. You haven’t been charged.' });
     return json(202, { ok: false, waiting: true, message: 'Your payment is being confirmed.' });

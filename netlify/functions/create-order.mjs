@@ -4,6 +4,7 @@ import { json, price, newRef, emailKey, phoneKey } from '../lib/core.mjs';
 import { getJSON, setJSON, sold, finalize, loadResidencies } from '../lib/store.mjs';
 import { keys, createOrder } from '../lib/razorpay.mjs';
 import { limited } from '../lib/limit.mjs';
+import { fbFor } from '../lib/feedback.mjs';
 
 export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
@@ -39,7 +40,7 @@ export default async function (req, context) {
     await setJSON('pending/' + fid, Object.assign(rec, { orderId: fid }));
     await setJSON('ref/' + ref, { orderId: fid });
     var f = await finalize(fid, 'none', 'free');
-    return json(200, { free: true, ref: ref, summary: f.summary });
+    return json(200, { free: true, ref: ref, summary: f.summary, fb: fbFor(f.summary) });
   }
 
   var order;

@@ -237,4 +237,20 @@ await t('paid twice (two tabs): listed once, and the admins are told to refund t
   assert.ok(alerts.some(function (x) { return /paid twice/.test(x.subject); }), 'admins told');
 });
 
+await t('Approved-Free: no pay link or fee; listed on The Festival page by the background job, once; one email; the pay page says free', async function () {
+  var r = await form(good({ stallName: 'Free Lamps', email: 'free@example.com' })); assert.equal(r.status, 200);
+  var fref = r.body.id, x = row(fref); x.fields[MK.status] = 'Approved-Free'; addPhotos(x);
+  var n = mails.length, before = tbl(LINEUP).length;
+  var d = await S.syncStalls(function () { return true; });
+  assert.equal(d.free, 1); assert.equal(tbl(LINEUP).length, before + 1);
+  var li = tbl(LINEUP)[tbl(LINEUP).length - 1].fields;
+  assert.equal(li[L.name], 'Free Lamps'); assert.equal(li[L.status], 'Live'); assert.equal(li[L.type], 'Stall');
+  assert.equal(row(fref).fields[MK.status], 'Approved-Free', 'the Status stays'); assert.equal(row(fref).fields[C.payId], undefined); assert.equal(row(fref).fields[C.sent], undefined, 'no pay link');
+  var sent = mails.slice(n); assert.equal(sent.length, 1); assert.equal(sent[0].to, 'free@example.com'); assert.match(sent[0].text, /it's free/); assert.doesNotMatch(sent[0].text, /stall\.html/);
+  await S.syncStalls(function () { return true; });
+  assert.equal(tbl(LINEUP).length, before + 1, 'listed once'); assert.equal(mails.length, n + 1, 'emailed once');
+  var g = await get(fref, S.payToken(fref)); assert.equal(g.body.stage, 'free');
+  assert.equal((await post({ action: 'order', ref: fref, t: S.payToken(fref) })).status, 409, 'nothing to pay');
+});
+
 console.log('\n' + ok + ' checks passed');

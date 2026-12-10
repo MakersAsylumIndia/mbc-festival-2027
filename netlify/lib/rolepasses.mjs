@@ -8,8 +8,8 @@
    - Award nominee: a nomination ticked "Show on website" (the nominator if it's their own
      project, otherwise the maker they named);
    - Volunteer: Status "Confirmed";
-   - Stall holder: a Maker Market stall whose Status is "Paid" (paid on the website, or marked
-     Paid by the team for a free stall): the contact person, and the helper named in the row
+   - Stall holder: a Maker Market stall whose Status is "Paid" (paid on the website) or
+     "Approved-Free" (the team made it free): the contact person, and the helper named in the row
      (Helper name / email / phone), for the stall's days (Sat, Sun or both);
    - Guest: a free pass an admin gave on the team page (freepass.mjs), with the days, meals and
      founder bed the admin picked.

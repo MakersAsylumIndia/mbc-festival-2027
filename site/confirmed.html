@@ -150,6 +150,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   </div>
 </footer>
 
+<script src="feedback.js"></script>
 <script>
 /* The tickets page saves the paid order's summary in this browser tab (sessionStorage)
    and opens this page. Nothing private is in the link itself. */
@@ -237,6 +238,7 @@ function render(o) {
       who + '</aside>' +
     '</div>';
   $('#cal').href = ics(o);
+  if (window.MBCFeedback) MBCFeedback.show($('.next').parentNode, { t: o.fb, ref: o.ref, kind: 'tickets', name: o.buyer.name, email: o.buyer.email });
 }
 
 function renderEmpty() {

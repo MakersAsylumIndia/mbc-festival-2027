@@ -36,6 +36,7 @@ import { limited } from '../lib/limit.mjs';
 import { uploadSig, todayIST } from '../lib/forms.mjs';
 import { addSub, addCoHosts, ownSub, lockedWhy } from '../lib/submissions.mjs';
 import { deleteDraft, isDraftId } from '../lib/drafts.mjs';
+import { fbToken } from '../lib/feedback.mjs';
 
 export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
@@ -72,7 +73,7 @@ export default async function (req, context) {
   if (isDraftId(dr)) {   /* sent from a draft: the draft isn't needed any more */
     try { var who = await readSession(req); if (who) await deleteDraft(who.email, dr); } catch (e) { console.error('Draft delete failed after ' + ref); }
   }
-  return json(200, { ok: true, id: ref, upload: count ? sig(ref) : null });
+  return json(200, { ok: true, id: ref, upload: count ? sig(ref) : null, fb: fbToken(key, ref, c.data[f.greet], email) });
 }
 
 function sig(ref) { var exp = Date.now() + 3 * 3600e3; return { exp: exp, sig: uploadSig(ref, exp) }; }

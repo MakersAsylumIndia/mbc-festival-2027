@@ -98,6 +98,15 @@ export async function sendStallPaidEmail(to, name, s, amount, payId) {
       '<p style="font-size:13px;color:#50505C">Reference <b>' + esc(s.ref) + '</b>, payment ID ' + esc(payId) + '. The team will be in touch about setting up. Questions? Reply to this email.</p>') });
 }
 
+/* a stall the team made free (Approved-Free): it's listed, nothing to pay */
+export async function sendStallFreeEmail(to, name, s) {
+  var line = 'Good news: your Maker Market stall "' + s.stallName + '" (' + s.days + ') is approved, and it\'s free: there\'s no stall fee to pay. Your stall is now on The Festival page. Your free Festival pass (and your helper\'s, if you named one) comes in a separate email within the next half hour.';
+  return sendMail({ to: to, subject: 'Your Maker Market stall is approved · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\n' + line + ' ' + siteUrl() + '/festival.html\n\nReference ' + s.ref + '.\n\nThe team will be in touch about setting up. Questions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Your stall is approved', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + '</p><p><a href="' + siteUrl() + '/festival.html">See The Festival page</a></p>' +
+      '<p style="font-size:13px;color:#50505C">Reference <b>' + esc(s.ref) + '</b>. The team will be in touch about setting up. Questions? Reply to this email.</p>') });
+}
+
 export async function sendCodeEmail(to, code) {
   return sendMail({ to: to, subject: code + ' is your MBC 2027 login code',
     text: 'Your Make Break Create 2027 login code is ' + code + '. It works for 10 minutes.\n\nIf you didn\'t ask for it, ignore this email.',

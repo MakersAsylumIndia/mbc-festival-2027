@@ -279,7 +279,7 @@ export var LISTED = {
   speak:    { col: 'fldh9Dpq10zpEXu6S', why: 'the team has added you to the speakers' },
   nominate: { col: 'fldJj4CUzOajXeSPT', why: 'the team has listed it on the Maker Awards page' },
   /* a stall: once approved (the fee is worked out from the days asked for) */
-  market:   { col: 'fldqOUpUUUpw0R2ms', is: ['Approved', 'Paid'], why: 'the team has approved your stall' }
+  market:   { col: 'fldqOUpUUUpw0R2ms', is: ['Approved', 'Paid', 'Approved-Free'], why: 'the team has approved your stall' }
 };
 async function oneRow(table, rec) {
   var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table + '/' + rec + '?returnFieldsByFieldId=true',
@@ -481,7 +481,7 @@ export async function rolePassData() {
   /* Maker Market stalls that are Paid (or that the team marked Paid for free): the contact person
      and their helper, for the stall's days */
   (await allRows(MKT.id)).forEach(function (x) {
-    var s = stallOf(x); if (s.status !== STALL_STATUS.paid) return;
+    var s = stallOf(x); if (s.status !== STALL_STATUS.paid && s.status !== STALL_STATUS.free) return;
     var what = s.stallName || 'Maker Market stall';
     people.push({ key: 'stall/' + x.id, role: ROLES.stall, name: s.name, email: s.email, phone: s.phone, for: what, stallDays: s.days });
     if (s.helperEmail && s.helperEmail !== s.email)
@@ -520,7 +520,7 @@ var MKT = { id: 'tblOj5E0vJRt6Vfax', ref: 'fldC12kXgJhi2PE6g', status: 'fldqOUpU
   stallName: 'fldkpkRYpk92vAAu4', links: 'fldaK9ZtANZvCzBTW', logo: 'fldNhUZsWPok56RES', category: 'fldkf2B4KeojLFFFr', products: 'fldjWGwlj8QOZFMfv', shots: 'fldg5yZxZEDJ9nuHz',
   days: 'fldtvgnNT5OlOYBhZ', fee: 'fldYbtqi1p5aYmJcH', sent: 'fldkXGu299nZKAGxK', paidAt: 'fldlnaCcPB2sSpqRJ', payId: 'fldiwQ6QLyEjUwRhy', amount: 'fldHdhdKUyfSssyKY',
   lineup: 'fld8ZufmawdKgFpHu', helperName: 'fldObO2LWFReuSZgW', helperEmail: 'fldrtPkMLHpv55F5H', helperPhone: 'fldvfyfJ6l3GOnVCK' };
-export var STALL_STATUS = { approved: 'Approved', paid: 'Paid' };
+export var STALL_STATUS = { approved: 'Approved', paid: 'Paid', free: 'Approved-Free' };
 function stallOf(x) {
   var f = x.fields || {}, M = MKT;
   return { rec: x.id, ref: text(f[M.ref]).trim(), status: text(f[M.status]), name: text(f[M.name]).trim(), email: text(f[M.email]).trim().toLowerCase(), phone: text(f[M.phone]),
@@ -544,6 +544,11 @@ export async function markStallSent(rec, fee, at) {
    pictures across). Once only: a stall already linked to a line-up row isn't listed again. */
 export async function markStallPaid(s, pay) {
   var f = {}; f[MKT.status] = STALL_STATUS.paid; f[MKT.paidAt] = pay.at; f[MKT.payId] = pay.id; f[MKT.amount] = pay.amount;
+  await listStall(s, f);
+}
+/* a free stall (Status "Approved-Free"): listed the same way; the Status stays, nothing is paid */
+export async function markStallFree(s) { await listStall(s, {}); }
+async function listStall(s, f) {
   if (!s.lineup.length) {
     var L = LINEUP, g = {};
     g[L.name] = s.stallName || s.name; g[L.type] = 'Stall'; g[L.status] = 'Live'; g[L.category] = s.category || 'Other';
@@ -575,4 +580,16 @@ export async function liveSpeakerRows() {
       photo: photos(f[P.photo]).concat(photos(f[P.photoApp])), day: text(f[P.day]), time: text(f[P.time]).trim() });
   });
   return out;
+}
+
+/* ---------- Feedback (lib/feedback.mjs): one row per rating ---------- */
+var FB = { id: 'tbl7EFZ4iq9L5gvBE', action: 'fld2bmyEaP8neAE0l', rating: 'fldFT9kHBrfkPvcHE', liked: 'fld7cbS6BDL1pj42Z', improve: 'fldZ7db4IT3s11ddz',
+  sentAs: 'fld8Ni6VvjLbxQd8u', name: 'flddxBh4sZT5C1k5o', email: 'fldJ43w2F6o47zcUk', ref: 'fldVTEqAaCraGCDhY', date: 'fldJn9p7turP1yL7X' };
+export async function pushFeedback(r) {
+  var f = {};
+  f[FB.action] = r.action; f[FB.rating] = r.rating; f[FB.date] = r.date; f[FB.sentAs] = r.named ? 'With name' : 'Anonymous';
+  if (r.liked) f[FB.liked] = r.liked;
+  if (r.improve) f[FB.improve] = r.improve;
+  if (r.named) { f[FB.name] = r.name || null; f[FB.email] = r.email || null; f[FB.ref] = r.ref || null; }
+  return (await sendRows('POST', [{ fields: f }], FB.id))[0];
 }

@@ -32,6 +32,7 @@ export var LIMITS = {
   'apply-photo':    { max: 60,  min: 10 },
   'submit-form':    { max: 8,   min: 10 },
   'draft':          { max: 120, min: 10 },
+  'feedback':       { max: 10,  min: 10 },
   'stall-pay':      { max: 30,  min: 10 },
   /* team scanner: counted per team member, not per address (the whole team shares the venue Wi-Fi) */
   'team':           { max: 1500, min: 10 },
