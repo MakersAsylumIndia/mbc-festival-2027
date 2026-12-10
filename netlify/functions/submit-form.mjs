@@ -13,6 +13,8 @@
    person gets a thank-you email.
    `website` is a field people never see: a bot that fills it in gets a polite "thanks" and
    nothing is saved.
+   ?draft=<id>: the answers came from a saved draft (drafts.mjs); once they're sent, the draft
+   is deleted (if the person is logged in as its owner).
 
    Changing answers: POST ?form=<key>&edit=<reference>, logged in (My pass) with the email the
    form was sent from, while the form is open. The email can't change; photos already sent stay
@@ -33,6 +35,7 @@ import { sendFormEmail, mailReady, sendAlert } from '../lib/notify.mjs';
 import { limited } from '../lib/limit.mjs';
 import { uploadSig, todayIST } from '../lib/forms.mjs';
 import { addSub, addCoHosts, ownSub, lockedWhy } from '../lib/submissions.mjs';
+import { deleteDraft, isDraftId } from '../lib/drafts.mjs';
 
 export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
@@ -64,6 +67,10 @@ export default async function (req, context) {
   var name = String(c.data[f.greet] || '').split(' ')[0];
   if (email && (mailReady() || globalThis.__MBC_MAIL)) {
     try { await sendFormEmail(email, name, f.email, c.data, ref, f.closes); } catch (e) { console.error('Form email failed for ' + ref); }
+  }
+  var dr = q.get('draft');
+  if (isDraftId(dr)) {   /* sent from a draft: the draft isn't needed any more */
+    try { var who = await readSession(req); if (who) await deleteDraft(who.email, dr); } catch (e) { console.error('Draft delete failed after ' + ref); }
   }
   return json(200, { ok: true, id: ref, upload: count ? sig(ref) : null });
 }

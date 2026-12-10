@@ -8,13 +8,18 @@
    With ?edit=<reference> (the link in My pass) it opens the person's own answers instead
    (my-form.mjs; they must be logged in with the email they sent it from), lets them change
    them until the form closes and saves with submit-form?edit=. Photos already sent stay;
-   more can be added. After the form closes the answers are shown but can't be changed. */
+   more can be added. After the form closes the answers are shown but can't be changed.
+   Save draft (not in edit mode): keeps half-done answers on the server under the person's
+   email (draft.mjs; they confirm the email with a 6-digit code the first time), so they can
+   finish from any device: ?draft=<id> opens one, and My pass lists them. Photos aren't kept. */
 (function () {
   var KEY = document.body.getAttribute('data-form'), API = window.MBC_FORMS, F = API && API.forms[KEY];
   var form = document.getElementById('form'), FN = '/.netlify/functions/';
   if (!F) return;
   var EDIT = new URLSearchParams(location.search).get('edit') || '';
   if (!/^[A-Z]{3}-[0-9A-F]{8}$/.test(EDIT) || EDIT.slice(0, 3) !== F.ref) EDIT = '';
+  var DID = EDIT ? '' : new URLSearchParams(location.search).get('draft') || '';   /* the saved draft this is (draft.mjs) */
+  if (!/^[a-f0-9]{16}$/.test(DID)) DID = '';
   var had = {}, locked = false;   /* edit mode: photos already sent (kind → count); the form has closed */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
@@ -125,16 +130,18 @@
     return '';
   }
   form.innerHTML = '<p class="prev" id="prev" hidden>PREVIEW: no server here, so sending only shows what you would see. Nothing is saved.</p>' +
-    (EDIT ? '<div class="editbar" id="editbar" aria-live="polite"><p>Opening your answers…</p></div>' : '') +
+    (EDIT ? '<div class="editbar" id="editbar" aria-live="polite"><p>Opening your answers…</p></div>' : '<div class="editbar" id="draftbar" aria-live="polite" hidden></div>') +
     '<div class="errs" id="errs" role="alert" tabindex="-1" hidden></div>' +
     F.sections.map(function (s, i) {
       return '<section class="blk" data-sec="' + i + '" aria-labelledby="h' + (i + 1) + '"' + (s.show ? ' hidden' : '') + '><h2 class="u" id="h' + (i + 1) + '"><span class="n">' + (i + 1) + '</span>' + esc(s.h) + '</h2>' + (s.sub ? '<p class="sub">' + esc(s.sub) + '</p>' : '') +
         '<div class="card" style="--c:var(' + COLORS[i % COLORS.length] + ')"><div class="grid">' + s.fields.map(field).join('') + '</div></div></section>';
     }).join('') +
     '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
-    (EDIT ? '' : '<p class="later" style="max-width:720px;margin:0 0 16px;padding:10px 12px;border:2px dashed var(--line);font-size:13.5px;line-height:1.5"><b>You can come back to this.</b> Once it’s sent, log in on <a href="pass.html#forms" style="text-decoration:underline">My pass</a> with the same email to see your answers and change them' + (F.closes ? ', until the form closes on ' + esc(dmy(F.closes)) : ' until the form closes') + ' or until we accept it and list it on the website, whichever comes first.</p>') +
+    (EDIT ? '' : '<p class="later" style="max-width:720px;margin:0 0 16px;padding:10px 12px;border:2px dashed var(--line);font-size:13.5px;line-height:1.5"><b>Don’t have everything yet?</b> Fill in your email, press <b>Save draft</b> and finish it later, on this or any device: log in on <a href="pass.html#drafts" style="text-decoration:underline">My pass</a> with the same email and open it under Your drafts. Photos and videos aren’t kept in a draft, so add them just before you send.<br><br><b>You can come back to this.</b> Once it’s sent, log in on <a href="pass.html#forms" style="text-decoration:underline">My pass</a> with the same email to see your answers and change them' + (F.closes ? ', until the form closes on ' + esc(dmy(F.closes)) : ' until the form closes') + ' or until we accept it and list it on the website, whichever comes first.</p>') +
     '<label class="agree"><input type="checkbox" name="consent"><span>' + esc(F.consent || 'The Make Break Create team may contact me about this.') + ' (<a href="privacy.html" style="text-decoration:underline">Privacy</a>)</span></label>' +
-    '<button class="btn y" type="submit" id="send">' + esc(EDIT ? 'SAVE CHANGES' : F.page.send) + '</button>' +
+    '<div class="sendrow"><button class="btn y" type="submit" id="send">' + esc(EDIT ? 'SAVE CHANGES' : F.page.send) + '</button>' +
+    (EDIT ? '' : '<button class="btn" type="button" id="saveDraft">SAVE DRAFT</button>') + '</div>' +
+    (EDIT ? '' : '<div class="dbox" id="dbox" aria-live="polite" hidden></div>') +
     '<div class="prog" id="prog" aria-live="polite" hidden><span id="progText"></span><div class="bar2"><i id="progBar"></i></div></div>';
   var steps = $('#steps'); if (steps) steps.innerHTML = F.sections.map(function (s, i) { return '<li data-step="' + i + '"' + (s.show ? ' hidden' : '') + '><b>0' + (i + 1) + '</b>' + esc(s.h.toUpperCase()) + '</li>'; }).join('');
 
@@ -431,7 +438,7 @@
   });
 
   /* ---------- the typing is kept on this device until it's sent (photos aren't) ---------- */
-  var DRAFT = 'mbc-form-' + KEY + (EDIT ? '-' + EDIT : '');
+  var DRAFT = 'mbc-form-' + KEY + (EDIT ? '-' + EDIT : DID ? '-d-' + DID : '');
   function save() { if (EDIT) return; var b = answers(); delete b.photos; delete b.website; delete b.consent; try { localStorage.setItem(DRAFT, JSON.stringify(b)); } catch (e) {} }
   function fill(draft) {
     FIELDS.forEach(function (x) {
@@ -525,6 +532,154 @@
     });
   }
 
+  /* ---------- drafts: save half-done answers on the server, open them again later ---------- */
+  (function () {
+    var css = document.createElement('style');
+    css.textContent = '.sendrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}' +
+      '.dbox{max-width:720px;margin:16px 0 0;border:2px solid var(--line);border-left:6px solid var(--y);background:var(--card);padding:14px 16px;font-size:14.5px;line-height:1.5}' +
+      '.dbox p{margin:0 0 8px}.dbox p:last-child{margin:0}.dbox a:not(.btn){text-decoration:underline}.dbox.err{border-left-color:var(--br,#e5484d)}' +
+      '.drow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:8px 0}.drow .in{flex:1 1 220px;min-width:0;width:auto}' +
+      '.dlist{list-style:none;margin:8px 0 0;padding:0}.dlist li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 6px}';
+    document.head.appendChild(css);
+  })();
+  function call(name, method, body) {
+    var o = { method: method, headers: { Accept: 'application/json' } };
+    if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+    return fetch(FN + name, o).then(function (r) {
+      if ((r.headers.get('content-type') || '').indexOf('json') < 0) return fake(name, method, body);
+      return r.json().then(function (b) { return { status: r.status, body: b }; });
+    }, function () { return { status: -1, body: { message: 'No connection. Check your internet and try again.' } }; });
+  }
+  /* a preview with no server: drafts and the login are pretended, kept in this browser only (code 123456) */
+  var FAKE = 'mbc-demo-drafts';
+  function fakeList() { try { return JSON.parse(localStorage.getItem(FAKE) || '[]'); } catch (e) { return []; } }
+  function fakeSet(l) { try { localStorage.setItem(FAKE, JSON.stringify(l)); } catch (e) {} }
+  function fake(name, method, body) {
+    var ok = function (b) { return { status: 200, body: Object.assign({ ok: true, preview: true }, b) }; }, inn = false;
+    try { inn = sessionStorage.getItem('mbc-demo-in') || ''; } catch (e) {}
+    if (name === 'send-code') return ok({});
+    if (name === 'verify-code') {
+      if (body.code !== '123456') return { status: 401, body: { message: 'That code isn’t right. In this preview, use 123456.' } };
+      try { sessionStorage.setItem('mbc-demo-in', body.email); } catch (e) {}
+      return ok({});
+    }
+    if (name.indexOf('draft') !== 0) return { status: 0, body: {} };
+    if (!inn) return { status: 401, body: { ok: false } };
+    var q = new URLSearchParams(name.split('?')[1] || ''), l = fakeList(), mine = l.filter(function (d) { return d.email === inn; });
+    if (method === 'GET' && q.get('id')) { var d = mine.filter(function (x) { return x.id === q.get('id'); })[0]; return d ? ok({ id: d.id, form: d.form, data: d.data, at: d.at, closes: F.closes || null, open: true }) : { status: 404, body: { message: 'We couldn’t find this draft under your email.' } }; }
+    if (method === 'GET') return ok({ drafts: mine.filter(function (x) { return x.form === q.get('form'); }).map(function (x) { return { id: x.id, form: x.form, name: x.name, at: x.at }; }) });
+    if (String(body.data.email || '').toLowerCase() !== inn) return { status: 403, body: { other: true } };
+    var at = new Date().toISOString(), id = body.id || Array.from({ length: 16 }, function () { return '0123456789abcdef'[Math.floor(Math.random() * 16)]; }).join('');
+    l = l.filter(function (x) { return x.id !== id; });
+    l.push({ id: id, form: KEY, email: inn, noun: F.noun, name: String((F.named && body.data[F.named]) || body.data[F.greet] || ''), data: body.data, at: at, closes: F.closes || null, open: true });
+    fakeSet(l);
+    return ok({ id: id, at: at, email: inn });
+  }
+  function hm(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
+  function dbox(html, err) { var b = $('#dbox'); b.innerHTML = html; b.classList.toggle('err', !!err); b.hidden = false; }
+  function dbar(html) { var b = $('#draftbar'); b.innerHTML = html; b.hidden = false; }
+  /* a 6-digit code to the given email, confirmed right here (the same login as My pass); then done() */
+  function login(box, lead, email, done) {
+    box.innerHTML = '<p>' + lead + '</p><div class="drow"><button class="btn sm y" type="button" data-dl="send">SEND CODE TO ' + esc(email.toUpperCase()) + '</button></div>' +
+      '<div class="drow" data-dl="step2" hidden><input class="in" data-dl="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="The 6-digit code" placeholder="6-digit code">' +
+      '<button class="btn sm y" type="button" data-dl="check">CONFIRM</button></div><p data-dl="msg"></p>';
+    box.hidden = false;
+    var msg = box.querySelector('[data-dl=msg]');
+    function say(t) { msg.textContent = t; }
+    function send() {
+      say('Sending…');
+      call('send-code', 'POST', { email: email, draft: true }).then(function (r) {
+        if (r.status !== 200) { say(r.body.message || 'We couldn’t send the code just now. Try again in a minute.'); return; }
+        box.querySelector('[data-dl=step2]').hidden = false; say(r.body.preview ? 'PREVIEW: no email is sent on this copy. Use the code 123456.' : 'We’ve emailed a 6-digit code to ' + email + '. It may take a minute; check spam too.');
+        box.querySelector('[data-dl=code]').focus();
+      });
+    }
+    function check() {
+      var code = box.querySelector('[data-dl=code]').value.replace(/\D/g, '');
+      if (code.length !== 6) { say('Enter all 6 digits.'); return; }
+      say('Checking…');
+      call('verify-code', 'POST', { email: email, code: code }).then(function (r) {
+        if (r.status !== 200) { say(r.body.message || 'That code isn’t right.'); return; }
+        try { localStorage.setItem('mbc-user', '1'); } catch (e) {}
+        done();
+      });
+    }
+    box.querySelector('[data-dl=send]').addEventListener('click', send);
+    box.querySelector('[data-dl=check]').addEventListener('click', check);
+    /* Enter here mustn't send the whole form */
+    box.querySelector('[data-dl=code]').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  }
+  /* once a draft is saved, its email is fixed (the draft lives under it) */
+  function fixEmail() {
+    if (!form.email) return;
+    form.email.readOnly = true; form.email.title = 'This draft is saved under this email, so it can’t be changed here. To use another email, start a new form.';
+    form.email.style.cssText = 'background:var(--bg2);color:var(--ink2);cursor:not-allowed';
+  }
+  /* which saved version the typing on this device started from (so a newer save from another device wins) */
+  function base(at) { try { if (at) localStorage.setItem(DRAFT + '-at', at); else return localStorage.getItem(DRAFT + '-at'); } catch (e) {} }
+  function draftData() { var b = answers(); delete b.photos; delete b.website; delete b.consent; return b; }
+  var saving = false;
+  function saveDraft() {
+    if (saving) return;
+    var email = form.email ? form.email.value.trim().toLowerCase() : '';
+    if (!/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/.test(email)) {
+      dbox('<p><b>Fill in your email first.</b> The draft is saved under the email in the form, and you’ll use it to log in and finish it later.</p>', true);
+      if (form.email) { form.email.setAttribute('aria-invalid', 'true'); form.email.focus(); }
+      return;
+    }
+    if (form.email) form.email.removeAttribute('aria-invalid');
+    var btn = $('#saveDraft'); saving = true; btn.disabled = true; btn.textContent = 'SAVING…';
+    call('draft', 'POST', { form: KEY, id: DID || undefined, data: draftData() }).then(function (r) {
+      saving = false; btn.disabled = false; btn.textContent = 'SAVE DRAFT';
+      if (r.status === 503) { dbox('<p>Drafts aren’t switched on yet. Your typing is still kept on this device.</p>', true); return; }
+      if (r.status === 401 || (r.status === 403 && r.body.other)) {   /* not logged in, or logged in as someone else: confirm the form's email */
+        login($('#dbox'), '<b>Confirm your email to save this draft.</b> We’ll email a 6-digit code to ' + esc(email) + ', the email in the form. Use it later to log in on My pass and finish the form.', email, saveDraft);
+        $('#dbox').classList.remove('err'); return;
+      }
+      if (r.status === 404 && DID) { DID = ''; return saveDraft(); }   /* sent or deleted elsewhere: save it as a new draft */
+      if (r.status !== 200) { dbox('<p>' + esc(r.body.message || 'We couldn’t save the draft just now. Try again in a minute.') + '</p>', true); return; }
+      if (!DID) {   /* this typing now belongs to the saved draft */
+        try { localStorage.removeItem(DRAFT); } catch (e) {}
+        DRAFT = 'mbc-form-' + KEY + '-d-' + r.body.id; save();
+      }
+      DID = r.body.id; base(r.body.at); fixEmail();
+      try { history.replaceState(null, '', location.pathname + '?draft=' + DID); } catch (e) {}
+      dbox('<p><b>Draft saved' + (hm(r.body.at) ? ' at ' + esc(hm(r.body.at)) : '') + '.</b> To finish it later, on this or any device, log in on <a href="pass.html#drafts">My pass</a> with ' + esc(r.body.email || 'your email') +
+        ' and open it under Your drafts. Press Save draft again whenever you change something. Photos and videos aren’t kept in a draft: add them just before you send.</p>' +
+        (r.body.preview ? '<p class="kick">PREVIEW: saved only in this browser, nothing went to the server.</p>' : ''));
+    });
+  }
+  if (!EDIT) {
+    $('#saveDraft').addEventListener('click', saveDraft);
+    if (DID) {   /* opening a saved draft */
+      dbar('<p>Opening your draft…</p>');
+      call('draft?id=' + DID, 'GET').then(function (r) {
+        var b = r.body || {};
+        if (r.status === 503) { dbar('<p>Drafts aren’t switched on yet.</p>'); return; }
+        if (r.status === 401) { dbar('<p><b>Log in to open your draft.</b> Use the email you saved it with.</p><p><a class="btn sm y" href="pass.html#drafts">LOG IN ON MY PASS</a></p>'); return; }
+        if (r.status !== 200) {
+          DID = ''; try { history.replaceState(null, '', location.pathname); } catch (e) {}
+          dbar('<p>' + esc(b.message || 'We couldn’t open this draft just now.') + ' <a href="pass.html#drafts">See your drafts on My pass</a></p>'); return;
+        }
+        var local = null; try { local = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch (e) {}
+        if (local && base() !== b.at) local = null;   /* saved since from another device: that version wins */
+        fill(local || b.data); base(b.at); save();
+        if (form.email) { form.email.value = b.data.email || form.email.value; fixEmail(); }
+        if (!b.open) { dbar('<p><b>Your draft</b> · saved ' + esc(dmy(String(b.at).slice(0, 10))) + '.</p><p>This form closed' + (b.closes ? ' on ' + esc(dmy(b.closes)) : '') + ', so it can’t be sent any more. <a href="pass.html#drafts">Back to My pass</a></p>'); return; }
+        dbar('<p><b>Your draft</b> · saved ' + esc(dmy(String(b.at).slice(0, 10))) + ' at ' + esc(hm(b.at)) + '.</p><p>Finish it and press ' + esc(F.page.send) + ', or press Save draft to keep your changes for later. Photos and videos aren’t kept in a draft, so add them before you send. <a href="pass.html#drafts">Back to My pass</a></p>');
+      });
+    } else {
+      /* logged in with drafts of this form? offer them */
+      var on = false; try { on = !!localStorage.getItem('mbc-user'); } catch (e) {}
+      if (on) call('draft?form=' + KEY, 'GET').then(function (r) {
+        var list = (r.status === 200 && r.body.drafts) || []; if (!list.length) return;
+        dbar('<p><b>You have ' + (list.length === 1 ? 'a saved draft' : list.length + ' saved drafts') + ' of this form.</b> Continue one, or fill in a new one below.</p><ul class="dlist">' + list.map(function (d) {
+          return '<li><a class="btn sm y" href="?draft=' + encodeURIComponent(d.id) + '">CONTINUE</a><span>' + esc(d.name || 'Untitled draft') + ' · saved ' + esc(dmy(String(d.at).slice(0, 10))) + '</span></li>';
+        }).join('') + '</ul>');
+      });
+    }
+  }
+
   /* ---------- errors ---------- */
   function showErrors(list) {
     var box = $('#errs');
@@ -542,7 +697,7 @@
   var demo = false, sent = null;
   function post(body) {
     if (demo) return Promise.resolve({ status: 200, body: { ok: true, id: EDIT || F.ref + '-PREVIEW1', upload: Object.keys(body.photos).some(function (k) { return body.photos[k] > (had[k] || 0); }) ? { exp: 0, sig: '' } : null } });
-    return fetch(FN + 'submit-form?form=' + KEY + (EDIT ? '&edit=' + EDIT : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
+    return fetch(FN + 'submit-form?form=' + KEY + (EDIT ? '&edit=' + EDIT : '') + (DID ? '&draft=' + DID : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) {
       if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
       return r.json().then(function (b) { return { status: r.status, body: b }; });
     }, function () { return { status: -1, body: { message: 'No connection. Check your internet and press Send again.' } }; });
@@ -606,7 +761,9 @@
           failed.map(function (f) { return f.p.name + ' (' + f.why + ')'; }).join('; ') + '. Press "Try the photos again", or email them to us with your reference.']);
         return;
       }
-      try { localStorage.removeItem(DRAFT); } catch (e) {}
+      try { localStorage.removeItem(DRAFT); localStorage.removeItem(DRAFT + '-at'); } catch (e) {}
+      if (DID && demo) fakeSet(fakeList().filter(function (x) { return x.id !== DID; }));
+      if (DID) { DID = ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} }   /* the server deleted the draft */
       var who = String(c.data[F.greet] || '').trim().split(' ')[0];
       form.hidden = true; $('#done').hidden = false;
       var change = '<p>You can see your answers' + (F.closes ? ' and change them until ' + esc(dmy(F.closes)) : ' and change them') + ': <a href="pass.html#forms" style="text-decoration:underline">log in on My pass</a> with ' + esc(c.data.email) + '.</p>';

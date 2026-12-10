@@ -106,7 +106,7 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
 .rule{margin:0 0 16px;padding:10px 12px;background:var(--bg2);border-left:4px solid var(--rd);font-size:13.5px;color:var(--ink2);max-width:720px}
 .tkt .acts .btn{margin:0}
 .st-open{color:var(--ink)}
-#forms{scroll-margin-top:90px}
+#forms,#drafts{scroll-margin-top:90px}
 .empty{border:2px dashed var(--line);padding:24px;max-width:640px;color:var(--ink2)}
 #hosting{scroll-margin-top:90px}
 .hres{border:2px solid var(--line);padding:16px;background:var(--card);margin-top:14px}
@@ -161,9 +161,9 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
         <div class="row2"><button class="lnk" type="button" data-other>NOT YOU? USE ANOTHER EMAIL</button></div>
       </form>
       <form id="fEmail" novalidate hidden>
-        <span class="chip y">PASS HOLDERS, BUYERS + ANYONE WHO SENT US A FORM</span>
+        <span class="chip y">PASS HOLDERS, BUYERS + ANYONE WITH A FORM OR DRAFT</span>
         <h2>Log in</h2>
-        <p>Enter the email or phone number on your pass (or the email you booked with, or sent a form from) and we'll send you a 6-digit code: by email, or on WhatsApp for a phone number. No password needed.</p>
+        <p>Enter the email or phone number on your pass (or the email you booked with, sent a form from or saved a draft with) and we'll send you a 6-digit code: by email, or on WhatsApp for a phone number. No password needed.</p>
         <label class="k" for="email">EMAIL OR PHONE</label>
         <input class="em" id="email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="name@example.com or +91 98765 43210" required>
         <p class="msg" data-m aria-live="polite"></p>
@@ -212,6 +212,13 @@ label.k{display:block;margin-bottom:6px;font:700 11px/1.2 'JetBrains Mono',monos
         <h2>Your Studio Experiment</h2>
         <p>Everyone who has signed up for the Studio Experiment you host, so you can get in touch before the festival (what to bring, what to read up on). Please use these details only for your residency.</p>
         <div id="hostList"></div>
+      </div>
+
+      <!-- forms they started and saved as drafts, to finish and send later (drafts.mjs) -->
+      <div class="mod" id="drafts" hidden>
+        <h2>Your drafts</h2>
+        <p>Forms you started and saved to finish later. Open one to carry on, then send it from the form. Photos and videos aren't kept in a draft, so add them just before you send.</p>
+        <ul class="tks" id="draftList"></ul>
       </div>
 
       <!-- forms they sent from the website (proposals, nominations, talks, volunteering, partners) -->
@@ -362,14 +369,20 @@ document.getElementById('theme').addEventListener('click', function () {
     document.querySelectorAll('[data-demo]').forEach(function (n) { n.hidden = !demo; });
     $('[data-email]').textContent = me.email;
     $('#teamBar').hidden = !me.team;
-    var forms = me.forms || [], formsOnly = !me.passes.length && !me.orders.length && forms.length;
+    if (demo) {   /* drafts saved on the form pages of this preview (form-kit.js keeps them in this browser) */
+      var fk = []; try { fk = JSON.parse(localStorage.getItem('mbc-demo-drafts') || '[]'); } catch (e) {}
+      me.drafts = fk.filter(function (d) { return d.email === String(me.email).toLowerCase(); }).reverse().concat(me.drafts || []);
+    }
+    var forms = me.forms || [], drafts = me.drafts || [], formsOnly = !me.passes.length && !me.orders.length && (forms.length || drafts.length);
     $('#title').textContent = formsOnly ? 'My forms' : me.passes.length > 1 ? 'My passes' : 'My pass';
-    $('#lede').textContent = formsOnly ? 'What you\'ve sent us from the website. Change your answers until each form closes, or until the team takes it forward.' : 'Your pass and its QR code. Show the QR code to the MBC team at meals, activities and The Festival.';
+    $('#lede').textContent = formsOnly ? (forms.length ? 'What you\'ve sent us from the website. Change your answers until each form closes, or until the team takes it forward.' : '') + (drafts.length ? (forms.length ? ' ' : '') + 'Your drafts are below: open one to finish it and send it.' : '') : 'Your pass and its QR code. Show the QR code to the MBC team at meals, activities and The Festival.';
     $('#passes').innerHTML = me.passes.length ? me.passes.map(passCard).join('') : formsOnly ? '' :
       '<div class="empty">' + (me.orders.length ? 'There\'s no pass on this email: you booked for other people. Each of them gets a pass email and claims their own QR code.' : 'There\'s no pass on this email.') + ' <a href="tickets.html" style="text-decoration:underline">Get tickets</a></div>';
     $('#forms').hidden = !forms.length;
     $('#formList').innerHTML = forms.map(formCard).join('');
     if (location.hash === '#forms' && forms.length) setTimeout(function () { $('#forms').scrollIntoView(); }, 50);
+    drawDrafts(drafts);
+    if (location.hash === '#drafts') setTimeout(function () { $(drafts.length ? '#drafts' : forms.length ? '#forms' : '#me').scrollIntoView(); }, 50);
     $('#tip').hidden = !me.passes.length;
     var own = me.passes.some(function (p) { return p.kind !== 'child'; });
     $('#waMod').hidden = !own && !me.orders.length;
@@ -531,6 +544,33 @@ document.getElementById('theme').addEventListener('click', function () {
       '<dt>CHANGES</dt><dd class="' + (x.open ? 'st-open' : 'lockd') + '">' + (x.open ? (x.closes ? 'Open until ' + esc(fmtDate(x.closes)) : 'Open') : x.locked ? 'Locked: ' + esc(x.locked) : 'Closed on ' + esc(fmtDate(x.closes))) + '</dd></dl>' +
       '<div class="acts"><a class="btn sm' + (x.open ? ' y' : '') + '" href="' + esc(x.form) + '.html?edit=' + encodeURIComponent(x.ref) + '">' + (x.open ? 'SEE + CHANGE' : 'SEE ANSWERS') + '</a></div></li>';
   }
+  /* drafts: CONTINUE opens the form with the saved answers; DELETE removes the draft for good */
+  function drawDrafts(list) {
+    ME.drafts = list;
+    $('#drafts').hidden = !list.length;
+    $('#draftList').innerHTML = list.map(function (d, i) {
+      return '<li class="tkt" data-d="' + i + '"><div class="tkt-h"><b>' + esc(d.noun) + '</b><span class="chip y">DRAFT</span></div><dl>' +
+        (d.name ? '<dt>' + (d.form === 'volunteer' ? 'AREA' : 'TITLE') + '</dt><dd>' + esc(d.name) + '</dd>' : '') +
+        '<dt>SAVED</dt><dd>' + esc(fmtDate(String(d.at).slice(0, 10))) + '</dd>' +
+        '<dt>SEND BY</dt><dd class="' + (d.open ? 'st-open' : 'lockd') + '">' + (d.open ? (d.closes ? esc(fmtDate(d.closes)) : 'Open') : 'Closed on ' + esc(fmtDate(d.closes)) + ': it can\'t be sent now') + '</dd></dl>' +
+        '<div class="acts">' + (d.open ? '<a class="btn sm y" href="' + esc(d.form) + '.html?draft=' + encodeURIComponent(d.id) + '">CONTINUE</a>' : '') +
+        '<button class="btn sm" type="button" data-deldraft>DELETE</button><span class="done" aria-live="polite"></span></div></li>';
+    }).join('');
+  }
+  $('#draftList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-deldraft]'); if (!b) return;
+    var li = b.closest('[data-d]'), d = ME.drafts[+li.dataset.d];
+    if (!confirm('Delete this draft' + (d.name ? ' (' + d.name + ')' : '') + '? It can\'t be brought back.')) return;
+    b.disabled = true;
+    var gone = function () { drawDrafts(ME.drafts.filter(function (x) { return x.id !== d.id; })); };
+    if (demo) {
+      try { localStorage.setItem('mbc-demo-drafts', JSON.stringify(JSON.parse(localStorage.getItem('mbc-demo-drafts') || '[]').filter(function (x) { return x.id !== d.id; }))); } catch (e) {}
+      gone(); return;
+    }
+    fetch(F + 'draft?id=' + encodeURIComponent(d.id), { method: 'DELETE', credentials: 'same-origin' }).then(function (r) {
+      if (r.ok) gone(); else { b.disabled = false; li.querySelector('.done').textContent = 'Couldn\'t delete it just now. Try again.'; }
+    }, function () { b.disabled = false; li.querySelector('.done').textContent = 'No connection. Try again.'; });
+  });
   function fmtDate(d) { var p = String(d || '').split('-'), m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return p.length === 3 ? +p[2] + ' ' + m[+p[1] - 1] + ' ' + p[0] : d; }
   function orderBlock(o, oi) {
     return '<p class="kick">BOOKING ' + esc(o.ref) + (o.cancelled ? ' · CANCELLED ' + fmtDate(String(o.cancelled).slice(0, 10)) : '') + '</p><ul class="tks">' + o.tickets.map(function (t, ti) {
@@ -624,7 +664,8 @@ document.getElementById('theme').addEventListener('click', function () {
         { name: 'Asha Rao', email: 'asha.rao@example.com', phone: '+91 98200 11223', adult: true }, { name: 'Dev Rao', email: 'dev.rao@example.com', phone: '+91 98200 44556', adult: true },
         { name: 'Mira Iyer', email: 'mira@example.com', phone: '+91 98200 77889', adult: false }] }] };
       if (/host/.test(location.search)) return { email: 'nina@example.com', team: false, whatsapp: false, orders: [], pick: null, forms: forms.slice(2), hosting: hosting, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Nina Joshi', ref: 'ROLE', meal: false, stay: false, experiment: '', day: '', roles: ['Studio Experiment host'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] };
-      if (/forms/.test(location.search)) return { email: DEMO.email || 'nina@example.com', team: false, whatsapp: false, passes: [], orders: [], pick: null, forms: forms };
+      var drafts = [{ id: '0123456789abcdef', form: 'apply', noun: 'Studio Experiment proposal', name: 'Zineophilia', at: '2026-12-10T09:30:00Z', closes: '2026-12-31', open: true }];
+      if (/forms/.test(location.search)) return { email: DEMO.email || 'nina@example.com', team: false, whatsapp: false, passes: [], orders: [], pick: null, forms: forms, drafts: drafts };
       return DEMO.role === 'buyer'
         ? { email: DEMO.email || 'meera.k@example.com', team: false, whatsapp: true, passes: [kabir], orders: [order], pick: pick }
         : /rolepass/.test(location.search) ? { email: 'zoya@example.com', team: false, whatsapp: false, orders: [], pick: null, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Zoya Khan', ref: 'ROLE', meal: true, stay: false, experiment: '', day: '', roles: ['Speaker', 'Volunteer'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] }

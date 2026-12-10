@@ -4,7 +4,9 @@
    - phone: the code goes to that number on WhatsApp, if it's the phone on a pass. A
      number on more than one person's pass can't log in by phone (we wouldn't know
      whose account to open): they use their email.
-   Answers the same whether or not the email or phone has a ticket, so nobody can test them. */
+   Answers the same whether or not the email or phone has a ticket, so nobody can test them.
+   { email, draft: true } (Save draft on a form): the code goes to any email, since someone
+   saving their first draft has nothing on the site yet. */
 import { json } from '../lib/core.mjs';
 import { secret, readClaim, makeCode, mask, emailsForPhone } from '../lib/passes.mjs';
 import { telKey } from '../lib/core.mjs';
@@ -28,7 +30,7 @@ export default async function (req, context) {
   }
   if (!EMAIL.test(email)) return json(400, { ok: false, message: 'Enter a valid email, like name@example.com.' });
 
-  var r = await makeCode(email);
+  var r = await makeCode(email, b.draft === true && !b.claim);
   if (r.wait) return json(429, { ok: false, wait: r.wait, message: r.wait > 60 ? 'Too many codes asked for. Try again in an hour.' : 'Wait a few seconds before asking for another code.' });
   var phone = false;
   if (r.code) {

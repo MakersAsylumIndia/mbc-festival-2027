@@ -21,6 +21,7 @@ import crypto from 'node:crypto';
 import { TICKETS, telKey, expName } from './core.mjs';
 import { getJSON, setJSON, remove, takeLock, dropLock } from './store.mjs';
 import { hasSubs } from './submissions.mjs';
+import { hasDrafts } from './drafts.mjs';
 
 export function secret() { var s = process.env.MBC_SECRET || ''; return s.length >= 32 ? s : ''; }
 /* never sign with an empty or short key: without MBC_SECRET nothing can be signed or checked */
@@ -151,20 +152,21 @@ export function isTeam(email) {
 var CODE_MIN = 10, TRIES = 5, RESEND_S = 30, PER_HOUR = 6;
 function codeHash(email, code) { return sig('otp', email + '|' + code, 43); }
 /* returns { code } to send, or { wait: seconds }, or { skip: true } when the email has nothing to log in to */
-export async function makeCode(email) {
+/* any: send a code to any email (someone saving their first draft: they have nothing yet) */
+export async function makeCode(email, any) {
   email = String(email).toLowerCase();
   var l = await takeLock('otplock/' + email, 10e3, 300);
   if (!l) return { wait: RESEND_S };   /* another request for this email right now */
-  try { return await makeCodeNow(email); } finally { await dropLock(l); }
+  try { return await makeCodeNow(email, any); } finally { await dropLock(l); }
 }
-async function makeCodeNow(email) {
+async function makeCodeNow(email, any) {
   var person = await getJSON('person/' + email);
   var now = Date.now(), old = (await getJSON('otp/' + email)) || {};
   var sends = (old.sends || []).filter(function (t) { return now - t < 3600e3; });
   if (sends.length && now - sends[sends.length - 1] < RESEND_S * 1000) return { wait: RESEND_S };
   if (sends.length >= PER_HOUR) return { wait: 3600 };
-  /* emails with no pass (and no form sent from the website) get the same waits as real ones (so the answers give nothing away), but no code */
-  if (!person && !isTeam(email) && !(await hasSubs(email))) { sends.push(now); await setJSON('otp/' + email, { sends: sends }); return { skip: true }; }
+  /* emails with no pass (and no form sent or draft saved on the website) get the same waits as real ones (so the answers give nothing away), but no code */
+  if (!any && !person && !isTeam(email) && !(await hasSubs(email)) && !(await hasDrafts(email))) { sends.push(now); await setJSON('otp/' + email, { sends: sends }); return { skip: true }; }
   var code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
   sends.push(now);
   await setJSON('otp/' + email, { h: codeHash(email, code), x: now + CODE_MIN * 60e3, tries: 0, sends: sends });

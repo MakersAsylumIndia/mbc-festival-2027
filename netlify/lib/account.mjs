@@ -14,6 +14,7 @@ import { label, niceDays, sendPassEmail, sendPassWhatsApp } from './notify.mjs';
 import { pushClaim } from './airtable.mjs';
 import { studios, pickOpen, pickGrace } from './residency.mjs';
 import { listSubs } from './submissions.mjs';
+import { listDrafts } from './drafts.mjs';
 import { hostView } from './hosting.mjs';
 
 var DAY = { sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday 23 + Sunday 24 Jan' };
@@ -58,7 +59,8 @@ export async function view(email, team) {
   await loadResidencies();
   var person = await getPerson(email);
   var out = { email: email, team: !!team, whatsapp: !!(person && person.whatsapp), passes: [], orders: [] };
-  out.forms = await listSubs(email);   /* forms they sent from the website (see and change them until they close) */
+  out.forms = await listSubs(email);
+  out.drafts = await listDrafts(email);   /* forms they started and saved to finish later (drafts.mjs) */   /* forms they sent from the website (see and change them until they close) */
   try { var h = await hostView(email); if (h) out.hosting = h; }   /* Studio Experiment hosts: who signed up (hosting.mjs) */
   catch (e) { console.error('Host view failed: ' + e.message); }
   if (!person) return out;
