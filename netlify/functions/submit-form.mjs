@@ -12,7 +12,8 @@
    apply-photo.mjs with the signature returned here (good for 3 hours, this answer only). The
    person gets a thank-you email.
    `website` is a field people never see: a bot that fills it in gets a polite "thanks" and
-   nothing is saved.
+   nothing is saved. `captcha` is the "I'm not a robot" tick, checked with Google once
+   RECAPTCHA_SECRET is set (captcha.mjs); without a real tick: 400, nothing saved.
    ?draft=<id>: the answers came from a saved draft (drafts.mjs); once they're sent, the draft
    is deleted (if the person is logged in as its owner).
 
@@ -37,6 +38,7 @@ import { uploadSig, todayIST } from '../lib/forms.mjs';
 import { addSub, addCoHosts, ownSub, lockedWhy } from '../lib/submissions.mjs';
 import { deleteDraft, isDraftId } from '../lib/drafts.mjs';
 import { fbToken } from '../lib/feedback.mjs';
+import { checkCaptcha } from '../lib/captcha.mjs';
 
 export default async function (req, context) {
   if (req.method !== 'POST') return json(405, { message: 'Use POST.' });
@@ -50,6 +52,8 @@ export default async function (req, context) {
   var ref = f.ref + '-' + crypto.randomBytes(4).toString('hex').toUpperCase();
   if (b.website) return json(200, { ok: true, id: ref, upload: null });   /* a bot */
   if (!secret() || !configured()) return json(503, { ok: false, message: 'This form isn\'t switched on yet. Email us instead.' });
+  var cap = await checkCaptcha(b.captcha); delete b.captcha;   /* the "I'm not a robot" tick (captcha.mjs) */
+  if (!cap.ok) return json(cap.status, { ok: false, captcha: true, message: cap.message, errors: [cap.message] });
 
   var c = FORMS.check(key, b);
   if (c.errors.length) return json(422, { ok: false, errors: c.errors, message: c.errors[0] });

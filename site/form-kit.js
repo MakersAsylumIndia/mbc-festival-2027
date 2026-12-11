@@ -18,6 +18,12 @@
   if (!F) return;
   var EDIT = new URLSearchParams(location.search).get('edit') || '';
   if (!/^[A-Z]{3}-[0-9A-F]{8}$/.test(EDIT) || EDIT.slice(0, 3) !== F.ref) EDIT = '';
+  /* ---------- "I'm not a robot" (Google reCAPTCHA v2 checkbox) ----------
+     The site key is public; the secret key is only in Netlify (RECAPTCHA_SECRET, checked by
+     submit-form through netlify/lib/captcha.mjs). The tick shows only on the live site and its
+     Netlify address (the domains registered with Google), and not when changing sent answers. */
+  var RECAPTCHA_SITE_KEY = '6Ldx_UQuAAAAANvlR5SVKwLRkwR3bJlzry6ngrh0';
+  var CAP = !EDIT && !!RECAPTCHA_SITE_KEY && /(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname), capId = null;
   var DID = EDIT ? '' : new URLSearchParams(location.search).get('draft') || '';   /* the saved draft this is (draft.mjs) */
   if (!/^[a-f0-9]{16}$/.test(DID)) DID = '';
   var had = {}, locked = false;   /* edit mode: photos already sent (kind → count); the form has closed */
@@ -139,6 +145,7 @@
     '<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>' +
     (EDIT ? '' : '<p class="later" style="max-width:720px;margin:0 0 16px;padding:10px 12px;border:2px dashed var(--line);font-size:13.5px;line-height:1.5"><b>Don’t have everything yet?</b> Fill in your email, press <b>Save draft</b> and finish it later, on this or any device: log in on <a href="pass.html#drafts" style="text-decoration:underline">My pass</a> with the same email and open it under Your drafts. Photos and videos aren’t kept in a draft, so add them just before you send.<br><br><b>You can come back to this.</b> Once it’s sent, log in on <a href="pass.html#forms" style="text-decoration:underline">My pass</a> with the same email to see your answers and change them' + (F.closes ? ', until the form closes on ' + esc(dmy(F.closes)) : ' until the form closes') + ' or until we accept it and list it on the website, whichever comes first.</p>') +
     '<label class="agree"><input type="checkbox" name="consent"><span>' + esc(F.consent || 'The Make Break Create team may contact me about this.') + ' (<a href="privacy.html" style="text-decoration:underline">Privacy</a>)</span></label>' +
+    (EDIT ? '' : '<div class="cap" id="cap"></div>') +
     '<div class="sendrow"><button class="btn y" type="submit" id="send">' + esc(EDIT ? 'SAVE CHANGES' : F.page.send) + '</button>' +
     (EDIT ? '' : '<button class="btn" type="button" id="saveDraft">SAVE DRAFT</button>') + '</div>' +
     (EDIT ? '' : '<div class="dbox" id="dbox" aria-live="polite" hidden></div>') +
@@ -533,9 +540,25 @@
   }
 
   /* ---------- drafts: save half-done answers on the server, open them again later ---------- */
+  /* load Google's box (live site only); in a preview, a note shows where it will be */
+  (function () {
+    var box = $('#cap'); if (!box) return;
+    if (!CAP) {
+      if (RECAPTCHA_SITE_KEY && !/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) box.innerHTML = '<span class="capnote">On the live site, an \u201cI\u2019m not a robot\u201d box shows here.</span>';
+      return;
+    }
+    window.mbcCapReady = function () {
+      try { capId = grecaptcha.render(box, { sitekey: RECAPTCHA_SITE_KEY }); } catch (e) { capId = null; }
+    };
+    var sc = document.createElement('script');
+    sc.src = 'https://www.google.com/recaptcha/api.js?onload=mbcCapReady&render=explicit';
+    sc.async = true; sc.defer = true;
+    document.head.appendChild(sc);
+  })();
   (function () {
     var css = document.createElement('style');
     css.textContent = '.sendrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}' +
+      '.cap{margin:0 0 16px;min-height:0}.cap:empty{display:none}.cap .capnote{display:inline-block;padding:10px 12px;border:2px dashed var(--line);font-size:13px}' +
       '.dbox{max-width:720px;margin:16px 0 0;border:2px solid var(--line);border-left:6px solid var(--y);background:var(--card);padding:14px 16px;font-size:14.5px;line-height:1.5}' +
       '.dbox p{margin:0 0 8px}.dbox p:last-child{margin:0}.dbox a:not(.btn){text-decoration:underline}.dbox.err{border-left-color:var(--br,#e5484d)}' +
       '.drow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:8px 0}.drow .in{flex:1 1 220px;min-width:0;width:auto}' +
@@ -721,6 +744,11 @@
     if (busy) { showErrors(['Photos are still being shrunk. Give it a few seconds and press Send again.']); return; }
     var body = answers(), c = API.check(KEY, body);
     showErrors(c.errors); if (c.errors.length) { markBad(c.bad); return; }
+    if (CAP && !sent) {   /* the answers aren't saved yet: they need the tick */
+      var tick = capId !== null && window.grecaptcha ? grecaptcha.getResponse(capId) : '';
+      if (!tick) { showErrors([capId === null ? 'The "I\u2019m not a robot" box hasn\u2019t loaded. Check your connection and reload the page; what you typed is kept as a draft on this device.' : 'Tick "I\u2019m not a robot" just above the Send button, then press Send again.']); return; }
+      body.captcha = tick;
+    }
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'SENDING…';
     /* the photos to upload (fixed once the answers are saved, so a retry only resends the missing ones) */
     if (!sent) { queue = []; Object.keys(photos).forEach(function (k) { if (c.photos[k]) photos[k].forEach(function (p) { queue.push({ kind: k, blob: p.blob, name: (p.video ? 'video ' : 'photo ') + (queue.length + 1) }); }); });
@@ -739,6 +767,7 @@
         editBar(lockedText(EDIT, r.body.locked)); $('#editbar').scrollIntoView({ block: 'start' }); return;
       }
       if (r.status !== 200) {
+        if (CAP && capId !== null && window.grecaptcha) { try { grecaptcha.reset(capId); } catch (e) {} }   /* a tick works once */
         btn.disabled = false; btn.textContent = EDIT ? 'SAVE CHANGES' : F.page.send; $('#prog').hidden = true;
         showErrors(r.body.errors || [r.body.message || 'Something went wrong. Press Send again.']); return;
       }
