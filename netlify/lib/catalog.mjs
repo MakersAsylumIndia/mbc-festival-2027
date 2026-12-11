@@ -85,6 +85,8 @@ function entry(r, photos) {
   }
   return {
     n: r.n, rec: r.rec, name: name, theme: r.theme, cap: r.cap, status: r.status, live: live, slot: r.slot || '', teens: !!r.teens,
+    /* Upcoming: shown on the website as coming soon (name, theme, icon, a few lines), not bookable */
+    upcoming: !live && r.status === 'Upcoming' && !!r.name,
     studioRec: (r.studios || [])[0] || '', studioName: r.studioName || '', apps: r.apps || [],
     show: {
       slot: r.slot || '', teens: !!r.teens,

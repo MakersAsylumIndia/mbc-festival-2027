@@ -69,11 +69,12 @@ Two Airtable tables, kept apart on purpose:
 - **Live residencies**: the Studio Experiments people can pick. The team creates a row once they've agreed the residency with the host. Link it to the application in **Application**: the host's name, host photo, workshop photos, outcome, bio, links and description are then used for anything left empty on the row.
   - **Outcome**, **About the host** and **Host links** (one per line; only https links are shown) are shown on `experiments.html`.
   - **Studio** links to the space in **Space offers**. Its name, description, facilities and photos are shown on the page; its address, map pin and contact never leave Airtable.
-  - **Status**: *Draft* (being set up, not on the website), *Live* (on the website and bookable; needs a Name and Seats), *Hidden* (off the website; people already booked keep their seat).
+  - **Status**: *Draft* (being set up, not on the website), *Live* (on the website and bookable; needs a Name and Seats), *Upcoming* (on the website as "coming soon": only its Name, Theme, Icon, Description and Slot show, and it can't be booked), *Hidden* (off the website; people already booked keep their seat).
   - **No.** is the residency's permanent number. Bookings, seat counts and studio check-in use it. Don't delete a row someone has booked: set it to Hidden.
   - **Led by**: one person per line, `Name — role`. **What to bring**: one item per line. **Map X / Map Y** place the pin on the illustrated map (0–600 across, 0–400 down).
   - **Seats booked** is counted by Airtable from the Residents linked to the row (cancelled passes left out).
   - *Team notes* is never sent to the website.
+- **How many Resident passes can be sold**: `residentPasses` in `site/tickets-config.js` (now 50) while residencies are still being added; buyers choose "Decide later" (until the early bird ends) and pick on My pass. Set it to 0 to go back to the seats of the smaller slot (mornings or afternoons) of the Live residencies.
 - The website copies Live residencies every 10 minutes (`reconcile.mjs`), and whenever a page loads and the copy is more than 3 minutes old (`residencies.mjs`). So a new or changed row shows on the homepage, the tickets page, My pass and the team scanner within a few minutes.
 - Residents → **Residency** links to Live residencies, so every row in that table appears in its dropdown on its own; nobody adds options by hand. (The old *Studio Experiment (old, not used)* column can be deleted.)
 - Photos: Airtable's attachment links expire after a few hours, so the website keeps its own copy (`residency-photo.mjs`, Netlify Blobs `img/`) and serves it through Netlify's image service, which shrinks it and turns it into WebP. Only photos of Live rows are served.

@@ -195,8 +195,22 @@ await t('two Studio Experiments per resident: one morning, one afternoon; a row 
   rows.pop(); await CAT.refreshResidencies();
 });
 
+await t('an Upcoming row shows as coming soon: name, theme, icon and a few lines, never bookable or counted', async function () {
+  rows.push(row(9, { fldgnXlT7tFrqQpNo: 'Upcoming', fldChltTYF2rkIUAy: 'Build your own synth', fldrBJYcQOBdwXNFQ: 'Synths + sound', flda20VeAhyNKTj8E: 'music',
+    fldlIKUgarYGGhHUZ: 'Oscillators and filters.', fldYkPobxgFHZLqAH: 'Secret Host — Synths', fldsTU75laCPJ2uZ2: 12 }));
+  await CAT.refreshResidencies(); await STORE.sold();
+  var b = await getList();
+  assert.ok(!b.list.some(function (e) { return e.n === 9; }), 'not in the bookable list');
+  assert.deepEqual(b.upcoming, [{ n: 9, name: 'Build your own synth', theme: 'Synths + sound', icon: 'music', desc: 'Oscillators and filters.', slot: 'am' }]);
+  assert.ok(!b.all.some(function (e) { return e.n === 9; }), 'not offered anywhere a residency is picked');
+  assert.ok(!CORE.expLive(9), 'cannot be booked');
+  assert.ok((CORE.price(resident(9), { residents: 0 }).errors || []).length, 'a booking for it is refused');
+  rows.pop(); await CAT.refreshResidencies();
+});
+
 await t('Resident passes stop at the seats of the smaller slot (every resident takes one of each)', async function () {
   await CAT.refreshResidencies(); await STORE.sold();
+  var setLimit = CORE.TICKETS.residentPasses; CORE.TICKETS.residentPasses = 0;
   var seats = CORE.residentSeats({ residents: 0 });
   assert.deepEqual([seats.am, seats.pm, seats.total], [30, 18, 18], 'mornings: Nos. 1, 3, 5 (10 each); afternoons: No. 4 (10) + No. 6 (8)');
   function two(n) { var o = resident(1); o.residents.push(Object.assign({}, o.residents[0], { name: 'Dev Rao', email: 'dev@example.com', phone: '+91 9822222222' })); o.residents.length = n; return o; }
@@ -206,6 +220,14 @@ await t('Resident passes stop at the seats of the smaller slot (every resident t
   assert.deepEqual(CORE.overCaps({ residents: 19 }, { residents: 1 }), ['Resident passes oversold: 19 of 18 (the smaller of 30 morning and 18 afternoon seats).']);
   var b = await getList();
   assert.equal(b.seats.total, 18); assert.equal(b.seats.left, 18);
+  /* a set number of Resident passes (residentPasses) replaces the smaller slot */
+  CORE.TICKETS.residentPasses = 50;
+  seats = CORE.residentSeats({ residents: 40 });
+  assert.deepEqual([seats.total, seats.left], [50, 10]);
+  assert.equal(CORE.price(two(2), { residents: 48 }).errors, undefined);
+  assert.match(CORE.price(two(2), { residents: 49 }).errors.join(' '), /Only 1 Resident pass left/);
+  assert.deepEqual(CORE.overCaps({ residents: 51 }, { residents: 1 }), ['Resident passes oversold: 51 of 50 (the set limit, residentPasses in tickets-config.js).']);
+  CORE.TICKETS.residentPasses = setLimit;
 });
 
 await t('every studio: one morning and one afternoon Studio Experiment, same seats; each page names its partner', async function () {

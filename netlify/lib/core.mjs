@@ -17,8 +17,10 @@ export function expName(e) { return e ? (e.theme ? e.name + ' · ' + e.theme : e
 export function residentSeats(sold) {
   var cap = { am: 0, pm: 0 };
   TICKETS.experiments.forEach(function (e, i) { if (expLive(i + 1)) cap[e.slot] += +e.cap || 0; });
-  var total = Math.min(cap.am, cap.pm);
-  return { am: cap.am, pm: cap.pm, total: total, left: Math.max(0, total - ((sold && sold.residents) || 0)) };
+  /* residentPasses (tickets-config.js): a set number of Resident passes, for while residencies are
+     still being added; buyers choose "Decide later" and pick once more are live. 0 = the smaller slot. */
+  var fixed = +TICKETS.residentPasses || 0, total = fixed > 0 ? fixed : Math.min(cap.am, cap.pm);
+  return { am: cap.am, pm: cap.pm, total: total, fixed: fixed > 0, left: Math.max(0, total - ((sold && sold.residents) || 0)) };
 }
 export function expLive(n) { var e = TICKETS.experiments[n - 1]; return !!e && e.live !== false && !!SLOT[e.slot]; }
 /* Two Studio Experiments per resident. Each residency runs in one slot, every day Mon 18 to
@@ -284,7 +286,7 @@ export function overCaps(total, mine) {
   var out = [], bedCap = TICKETS.addons[1].bedsLeft;
   if (mine.beds && total.beds > bedCap) out.push('Founder beds oversold: ' + total.beds + ' of ' + bedCap + '.');
   var rs = residentSeats();
-  if (mine.residents && total.residents > rs.total) out.push('Resident passes oversold: ' + total.residents + ' of ' + rs.total + ' (the smaller of ' + rs.am + ' morning and ' + rs.pm + ' afternoon seats).');
+  if (mine.residents && total.residents > rs.total) out.push('Resident passes oversold: ' + total.residents + ' of ' + rs.total + (rs.fixed ? ' (the set limit, residentPasses in tickets-config.js).' : ' (the smaller of ' + rs.am + ' morning and ' + rs.pm + ' afternoon seats).'));
   TICKETS.experiments.forEach(function (e, i) {
     if ((mine.exp || [])[i] && (total.exp || [])[i] > e.cap) out.push(expName(e) + ' oversold: ' + total.exp[i] + ' of ' + e.cap + '.');
   });

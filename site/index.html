@@ -342,6 +342,7 @@ html.js .rv.in{opacity:1;transform:none}
 .rc.full .rc-art::after{content:"FULL";position:absolute;font:800 30px Unbounded,sans-serif;color:#0D0D12;background:var(--y);padding:4px 14px;transform:rotate(-12deg)}
 .rc.full{opacity:.82}
 .rc{cursor:pointer;outline:none}
+.rc.soon{color:inherit;text-decoration:none;border-style:dashed}.rc.soon .rc-art{opacity:.8}
 .rc:focus-visible{box-shadow:8px 8px 0 var(--c);outline:2px solid var(--line);outline-offset:3px}
 .rc-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rc-art .num{z-index:1;background:#1A1A20;padding:3px 6px}
@@ -1190,6 +1191,17 @@ function openRes(i) { var r = CONTENT.residencies[i]; location.href = 'experimen
 /* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
 function resSlotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
 function resSlot(r) { var t = resSlotText(r); return t ? '<span class="chip">' + ic('clock') + resEsc(t) + '</span>' : ''; }
+/* coming soon (Status Upcoming in Live residencies): a card each, linking to its page; not bookable */
+function soonCards() {
+  var S = CONTENT.upcoming || [], n0 = (CONTENT.residencies || []).length;
+  return S.map(function (r, k) {
+    return '<a class="rc soon tilt rv" style="--i:' + (n0 + k) + '" href="experiments.html#' + r.n + '" aria-label="' + resEsc(r.name) + ': coming soon, see what to expect">' +
+      '<div class="rc-art">' + ic(r.icon) + '<span class="num">' + (r.n < 10 ? '0' + r.n : r.n) + '</span></div>' +
+      '<div class="rc-b"><span class="rc-chips"><span class="chip y">' + resEsc((r.theme || 'TBA').toUpperCase()) + '</span><span class="chip">COMING SOON</span></span><b>' + resEsc(r.name) + '</b>' +
+      '<span class="h">Host and studio being confirmed</span>' +
+      '<span class="rc-more">WHAT TO EXPECT ' + ic('arrow') + '</span></div></a>';
+  }).join('');
+}
 function drawResidencies() {
   var R = CONTENT.residencies;
   $('#res').innerHTML = R.length ? R.map(function (r, i) {
@@ -1199,7 +1211,7 @@ function drawResidencies() {
       '<div class="rc-b"><span class="rc-chips"><span class="chip y">' + resEsc((r.theme || 'TBA').toUpperCase()) + '</span>' + resSlot(r) + '</span><b>' + resEsc(r.name) + '</b><span class="h">' + resEsc([r.host, r.km].filter(Boolean).join(' · ')) + '</span>' +
       '<div class="meter"><div class="bar"><i data-w="' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '"></i></div><span>' + (full ? r.cap + ' / ' + r.cap + ' · FULL' : r.taken + ' / ' + r.cap + ' SIGNED UP') + '</span></div>' +
       '<span class="rc-more">DETAILS ' + ic('arrow') + '</span></div></article>';
-  }).join('') : '<p class="kick">The first Studio Experiments are being confirmed. Check back soon.</p>';
+  }).join('') + soonCards() : '<p class="kick">The first Studio Experiments are being confirmed. Check back soon.</p>' + soonCards();
   document.querySelectorAll('.rc[data-i]').forEach(function (c) {
     c.addEventListener('click', function () { openRes(+c.dataset.i); });
     c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRes(+c.dataset.i); } });
@@ -1249,6 +1261,7 @@ drawResidencies();
 MBC_RESIDENCIES(function (d) {
   if (!d) return;
   CONTENT.residencies = d.list;
+  CONTENT.upcoming = d.upcoming || [];
   drawResidencies();
   document.querySelectorAll('#res .rv').forEach(function (el) { if (window.MBC_REVEAL) MBC_REVEAL(el); else el.classList.add('in'); });
   document.querySelectorAll('#res .tilt').forEach(function (el) { if (window.MBC_TILT) MBC_TILT(el); });

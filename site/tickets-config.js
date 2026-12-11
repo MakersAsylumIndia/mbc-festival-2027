@@ -66,6 +66,10 @@
        Every studio hosts one morning and one afternoon Studio Experiment with the same seats,
        so the morning seats and the afternoon seats are equal (here 32 + 32): Resident passes stop
        selling when the smaller slot is full, and the admins get an email when they differ. */
+    /* How many Resident passes can be sold. While residencies are still being added, a set number
+       (buyers choose "Decide later" and pick on My pass once more are live). 0 = no set number:
+       the seats of the smaller slot (mornings or afternoons) of the live residencies. */
+    residentPasses: 50,
     experiments: [
       /* three studios, each with a morning and an afternoon Studio Experiment of the same size */
       { name: 'Experiment 01', theme: 'Electronics + light',      taken: 0, cap: 12, slot: 'am' },
