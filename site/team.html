@@ -93,12 +93,13 @@ main{padding:16px;max-width:560px;margin:0 auto}
 .demo p{margin:0 0 10px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
 .demo div{display:flex;flex-wrap:wrap;gap:8px}
 .demo .btn{padding:9px 10px;font-size:11px;box-shadow:none}
-/* admins: links to the admin pages, in the top bar */
-.adm{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.adm a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:8px 10px;border:2px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
-.adm a:hover,.adm a:focus-visible{background:var(--y);color:#0D0D12;border-color:#0D0D12;outline:none}
-.adm span{font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2);align-self:center;margin-right:2px}
-.agl{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:7px 9px;border:2px solid var(--line);color:var(--ink);text-decoration:none;margin-left:auto}
+/* one line of page links: Agenda for everyone, the admin pages for admins */
+.tnav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto;justify-content:flex-end}
+.tnav a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:7px 9px;border:2px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
+.tnav a:hover,.tnav a:focus-visible{background:var(--y);color:#0D0D12;border-color:#0D0D12;outline:none}
+.tnav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tnav .adm{display:contents}
+@media (max-width:640px){.bar-h{flex-wrap:wrap}.tnav{order:3;flex-basis:100%;justify-content:flex-start;margin-left:0}}
 #agenda{margin-top:26px;scroll-margin-top:290px}
 </style>
 <link rel="stylesheet" href="programme.css">
@@ -111,9 +112,7 @@ main{padding:16px;max-width:560px;margin:0 auto}
 
 <div id="app" hidden>
   <div class="bar">
-    <div class="bar-h"><div class="brand">MBC 2027<span>TEAM</span></div><a class="agl" href="#agenda">AGENDA</a><div class="me"><span id="who"></span><br><button type="button" id="logout">LOG OUT</button></div></div>
-    <!-- admins only (MBC_ADMIN): each opens its own page, with a way back here -->
-    <nav class="adm" id="adm" hidden aria-label="Admin pages"><span>ADMINS</span><a href="orders.html">ORDERS</a><a href="passes.html">ALL PASSES</a><a href="free-passes.html">FREE PASSES</a></nav>
+    <div class="bar-h"><div class="brand">MBC 2027<span>TEAM</span></div><nav class="tnav" aria-label="Pages"><a href="#agenda">AGENDA</a><span class="adm" id="adm" hidden><a href="orders.html">ORDERS</a><a href="passes.html">ALL PASSES</a><a href="free-passes.html">FREE PASSES</a></span></nav><div class="me"><span id="who"></span><br><button type="button" id="logout">LOG OUT</button></div></div>
     <div class="mode" id="mode" hidden></div>
     <div class="ctl">
       <label for="day">DAY</label><div><select id="day"></select><div class="dayAuto" id="dayAuto" hidden></div></div>

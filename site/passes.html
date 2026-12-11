@@ -38,12 +38,14 @@ button,select,input{font:inherit}
 .me{font:400 11px 'JetBrains Mono',monospace;color:var(--ink2);text-align:right;word-break:break-all}
 .me button{background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);cursor:pointer;padding:0;font:inherit}
 .me a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--y)}
+/* one line of page links: Agenda for everyone, the admin pages for admins */
+.tnav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto;justify-content:flex-end}
+.tnav a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:7px 9px;border:2px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
+.tnav a:hover,.tnav a:focus-visible{background:var(--y);color:#0D0D12;border-color:#0D0D12;outline:none}
+.tnav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media (max-width:640px){.bar-h{flex-wrap:wrap}.tnav{order:3;flex-basis:100%;justify-content:flex-start;margin-left:0}}
 .back{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:9px 11px;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;text-decoration:none;box-shadow:2px 2px 0 var(--sh);white-space:nowrap}
-.anav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;max-width:1180px;margin-left:auto;margin-right:auto}
-.anav a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:8px 10px;border:2px solid var(--line);color:var(--ink);text-decoration:none}
-.anav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .bar-h{max-width:1180px;margin:0 auto}
-.bar-h .back{margin-left:auto}
 main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
 h1{font:800 26px/1.15 Unbounded,sans-serif;margin:0 0 4px}
 .sub{margin:0 0 16px;color:var(--ink2);font-size:14px}
@@ -89,8 +91,7 @@ h1{font:800 26px/1.15 Unbounded,sans-serif;margin:0 0 4px}
 <div id="gate" class="gate" hidden></div>
 
 <div id="app" hidden>
-  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>ALL PASSES</span></div><a class="back" href="team.html">&larr; BACK TO THE SCANNER</a></div>
-    <nav class="anav" aria-label="Admin pages"><a href="orders.html">ORDERS</a><a href="passes.html" aria-current="page">ALL PASSES</a><a href="free-passes.html">FREE PASSES</a></nav></div>
+  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>ALL PASSES</span></div><nav class="tnav" aria-label="Pages"><a href="team.html#agenda">AGENDA</a><a href="orders.html">ORDERS</a><a href="passes.html" aria-current="page">ALL PASSES</a><a href="free-passes.html">FREE PASSES</a></nav><a class="back" href="team.html">&larr; BACK TO THE SCANNER</a></div></div>
   <main>
     <h1>All passes</h1>
     <p class="sub">Every pass issued: bought (residents, children, day passes) and given (hosts, space hosts, speakers, award nominees, stall holders, volunteers, guests). One row per pass; someone with several roles has one pass.</p>
