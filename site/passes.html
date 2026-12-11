@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Make Break Create 2027">
+<meta property="og:title" content="All passes · MBC 2027 team">
+<meta property="og:description" content="Make Break Create, a Maker's Asylum festival. 18–24 Jan 2027, Moira, Goa.">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
+<meta name="twitter:card" content="summary_large_image">
+<title>All passes · MBC 2027 team</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')})();</script>
+<style>
+:root,[data-theme=light]{--bg:#F3F3EE;--bg2:#EAEAE3;--card:#FAFAF6;--ink:#0D0D12;--ink2:#50505C;--line:#1A1A20;--sh:#1A1A20;--err:#C4102C}
+[data-theme=dark]{--bg:#1A1A20;--bg2:#202028;--card:#24242C;--ink:#EDEDE6;--ink2:#A9A9B4;--line:#EDEDE6;--sh:#EDEDE6;--err:#FF6B81}
+:root{--y:#FFD60A;--or:#FF7A00;--rd:#FF2E4D;--gr:#00C46A;--pu:#B14DFF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit}
+[hidden]{display:none!important}
+.mono{font-family:'JetBrains Mono',monospace}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:10px 16px calc(10px) 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 14px/1 Unbounded,sans-serif;letter-spacing:.01em}
+.brand span{background:var(--y);color:#0D0D12;padding:3px 6px;margin-left:6px;font-size:11px}
+.me{font:400 11px 'JetBrains Mono',monospace;color:var(--ink2);text-align:right;word-break:break-all}
+.me button{background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);cursor:pointer;padding:0;font:inherit}
+.me a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--y)}
+.back{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:9px 11px;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;text-decoration:none;box-shadow:2px 2px 0 var(--sh);white-space:nowrap}
+.anav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;max-width:1180px;margin-left:auto;margin-right:auto}
+.anav a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:8px 10px;border:2px solid var(--line);color:var(--ink);text-decoration:none}
+.anav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.bar-h{max-width:1180px;margin:0 auto}
+.bar-h .back{margin-left:auto}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font:800 26px/1.15 Unbounded,sans-serif;margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--ink2);font-size:14px}
+.chip{background:none;border:2px solid var(--line);color:var(--ink);font:700 10.5px/1 'JetBrains Mono',monospace;padding:7px 9px;cursor:pointer;border-radius:0;letter-spacing:.03em}
+.chip[aria-pressed=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer;border-radius:0;text-decoration:none}
+.btn.y{background:var(--y);color:#0D0D12;border-color:#0D0D12;box-shadow:3px 3px 0 #0D0D12}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{margin:8px 0 0;font:400 12px 'JetBrains Mono',monospace;color:var(--ink2)}
+.err{color:var(--err)}
+.gate{max-width:480px;margin:48px auto;padding:0 16px}
+.gate h1{margin:0 0 10px}
+.gate p{color:var(--ink2)}
+.demo{border:2px dashed var(--line);padding:10px 12px;margin-bottom:14px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.tools input[type=search]{flex:1 1 280px;min-width:0;padding:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chips .lb{font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2);align-self:center;min-width:52px}
+.chip i{font-style:normal;opacity:.7;margin-left:4px}
+.tgl{font:700 10.5px 'JetBrains Mono',monospace;color:var(--ink2);display:flex;align-items:center;gap:6px;cursor:pointer}
+.count{font:400 12px 'JetBrains Mono',monospace;color:var(--ink2);margin:10px 0 8px}
+.list{border-top:2px solid var(--line)}
+.head,.row{display:grid;grid-template-columns:1.3fr 1.5fr 1.4fr 120px 110px;gap:14px;padding:12px 6px}
+.head{padding:0 6px 6px;font:700 10.5px 'JetBrains Mono',monospace;color:var(--ink2);letter-spacing:.05em}
+.row{border-bottom:1px solid var(--soft);align-items:start}
+.row b{display:block;font-weight:600}
+.row small{display:block;color:var(--ink2);font-size:12.5px;word-break:break-word}
+.row .id{font:700 12px 'JetBrains Mono',monospace;letter-spacing:.06em}
+.rl{display:inline-block;font:700 10px/1 'JetBrains Mono',monospace;padding:4px 6px;margin:0 4px 4px 0;border:1.5px solid var(--line);letter-spacing:.03em}
+.rl.buy{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.st{display:inline-block;font:700 10px/1 'JetBrains Mono',monospace;padding:5px 7px;letter-spacing:.03em;white-space:nowrap}
+.st.active{background:var(--gr);color:#0D0D12}.st.cancelled{background:var(--rd);color:#fff}.st.stopped{background:none;border:1.5px solid var(--ink2);color:var(--ink2)}
+.st.test{background:none;border:1.5px dashed var(--ink2);color:var(--ink2);margin-top:4px}
+.row.off{opacity:.6}
+.empty{padding:28px 6px;color:var(--ink2)}
+.dl{margin-left:auto}
+@media (max-width:760px){.head{display:none}.row{grid-template-columns:1fr auto;gap:4px 10px}.row .c3{grid-column:1/-1}.row .c2{grid-column:1/-1}}
+:root,[data-theme=light]{--soft:rgba(26,26,32,.18)}[data-theme=dark]{--soft:rgba(237,237,230,.2)}
+</style>
+</head>
+<body>
+<div id="gate" class="gate" hidden></div>
+
+<div id="app" hidden>
+  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>ALL PASSES</span></div><a class="back" href="team.html">&larr; BACK TO THE SCANNER</a></div>
+    <nav class="anav" aria-label="Admin pages"><a href="orders.html">ORDERS</a><a href="passes.html" aria-current="page">ALL PASSES</a><a href="free-passes.html">FREE PASSES</a></nav></div>
+  <main>
+    <h1>All passes</h1>
+    <p class="sub">Every pass issued: bought (residents, children, day passes) and given (hosts, space hosts, speakers, award nominees, stall holders, volunteers, guests). One row per pass; someone with several roles has one pass.</p>
+    <p class="demo" id="demo" hidden>PREVIEW: no server here, so these are sample passes.</p>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search a name, email, phone, pass ID or booking" aria-label="Search passes" autocomplete="off" spellcheck="false">
+      <label class="tgl"><input type="checkbox" id="tests"> SHOW TEST PASSES</label>
+      <button class="chip dl" type="button" id="csv">DOWNLOAD THIS LIST (CSV)</button>
+    </div>
+    <div class="chips" id="roles" role="group" aria-label="Role"></div>
+    <div class="chips" id="stats" role="group" aria-label="Status"></div>
+    <p class="count" id="count" aria-live="polite">Loading…</p>
+    <div class="head" aria-hidden="true"><span>NAME</span><span>ROLE</span><span>DAYS AND EXTRAS</span><span>PASS</span><span>STATUS</span></div>
+    <div class="list" id="list"></div>
+    <p class="hint" style="margin-top:30px">Logged in as <span id="who"></span> · <a href="#" id="logout" style="color:var(--ink)">log out</a></p>
+  </main>
+</div>
+<script>
+/* admin pages: who's logged in (me), and logging out */
+window.MBC_ADMIN_BOOT = function (next, start) {
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function gate(html) { $('#gate').innerHTML = html; $('#gate').hidden = false; $('#app').hidden = true; }
+  $('#logout').addEventListener('click', function (e) {
+    e.preventDefault();
+    fetch('/.netlify/functions/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function () {}).then(function () {
+      try { localStorage.removeItem('mbc-user'); } catch (e) {} location.href = 'pass.html?next=' + next; });
+  });
+  fetch('/.netlify/functions/me', { credentials: 'same-origin' }).then(function (r) {
+    if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
+    return r.json().then(function (b) { return { status: r.status, body: b }; });
+  }, function () { return { status: -1, body: { message: 'No connection. Check the internet and try again.' } }; }).then(function (r) {
+    /* 0: no server (a static preview); 503: logins aren't switched on yet */
+    if (r.status === 0 || r.status === 503) { $('#who').textContent = 'preview'; $('#app').hidden = false; return start({ demo: true, gate: gate }); }
+    if (r.status === 401) { location.href = 'pass.html?next=' + next; return; }
+    if (r.status !== 200) return gate('<h1>Admins</h1><p>' + esc(r.body.message || 'Couldn’t reach the server.') + '</p><p><a class="btn" href="team.html">&larr; BACK TO THE SCANNER</a></p>');
+    $('#who').textContent = r.body.me.email; $('#app').hidden = false;
+    start({ demo: false, gate: function (msg) { gate('<h1>Admins only</h1><p>You’re logged in as <b>' + esc(r.body.me.email) + '</b>. ' + msg + ' Ask the festival lead to add you to MBC_ADMIN.</p><p><a class="btn" href="team.html">&larr; BACK TO THE SCANNER</a></p>'); } });
+  });
+};
+</script>
+<script src="tickets-config.js"></script>
+<script>
+/* every pass, from team-passes (admins only); filter by role and status */
+MBC_ADMIN_BOOT('passes.html', function (ctx) {
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var ROLES = ['Resident', 'Child', 'Day pass', 'Studio Experiment host', 'Space host', 'Speaker', 'Award nominee', 'Stall holder', 'Volunteer', 'Guest'];
+  var BOUGHT = { Resident: 1, Child: 1, 'Day pass': 1 };
+  var STATS = { active: 'ACTIVE', cancelled: 'CANCELLED', stopped: 'STOPPED' };
+  var ALL = [], role = '', stat = 'active', showTests = false;
+  var W = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function dl(d) { var p = d.split('-').map(Number); return W[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ' ' + p[2]; }
+  function days(a) {
+    a = (a || []).slice().sort(); if (!a.length) return '';
+    var run = a.every(function (x, i) { return !i || Date.parse(x) - Date.parse(a[i - 1]) === 864e5; });
+    if (run && a.length > 2) return dl(a[0]) + ' to ' + dl(a[a.length - 1]) + ' Jan';
+    return a.map(dl).join(a.length === 2 && run ? ' + ' : ', ') + ' Jan';
+  }
+  function digits(s) { return String(s || '').replace(/\D/g, ''); }
+  function matches(p, q) {
+    if (!q) return true;
+    if ([p.name, p.email, p.phone, p.id, p.ref, p.roles.join(' '), p.exps.join(' ')].join(' ').toLowerCase().indexOf(q) >= 0) return true;
+    var dq = digits(q); return dq.length >= 4 && digits(p.phone).indexOf(dq) >= 0;
+  }
+  function base() { return ALL.filter(function (p) { return showTests || !p.test; }); }
+  function chips() {
+    var b = base(), inStat = b.filter(function (p) { return !stat || p.status === stat; });
+    function n(r) { return inStat.filter(function (p) { return !r || p.roles.indexOf(r) >= 0; }).length; }
+    $('#roles').innerHTML = '<span class="lb">ROLE</span>' + [''].concat(ROLES).filter(function (r) { return !r || n(r) || r === role; }).map(function (r) {
+      return '<button class="chip" type="button" data-r="' + esc(r) + '" aria-pressed="' + (r === role) + '">' + esc(r ? r.toUpperCase() : 'ALL') + '<i>' + n(r) + '</i></button>';
+    }).join('');
+    var inRole = b.filter(function (p) { return !role || p.roles.indexOf(role) >= 0; });
+    $('#stats').innerHTML = '<span class="lb">STATUS</span>' + [''].concat(Object.keys(STATS)).map(function (s) {
+      var c = inRole.filter(function (p) { return !s || p.status === s; }).length;
+      return '<button class="chip" type="button" data-s="' + s + '" aria-pressed="' + (s === stat) + '">' + (s ? STATS[s] : 'ALL') + '<i>' + c + '</i></button>';
+    }).join('');
+  }
+  function shown() {
+    var q = $('#q').value.trim().toLowerCase();
+    return base().filter(function (p) { return (!role || p.roles.indexOf(role) >= 0) && (!stat || p.status === stat) && matches(p, q); });
+  }
+  function draw() {
+    chips();
+    var s = shown(), tests = ALL.filter(function (p) { return p.test; }).length;
+    $('#count').textContent = s.length + ' of ' + base().length + ' pass' + (base().length === 1 ? '' : 'es') + (tests && !showTests ? ' (' + tests + ' test pass' + (tests === 1 ? '' : 'es') + ' hidden)' : '');
+    $('#list').innerHTML = !s.length ? '<p class="empty">No passes match.</p>' : s.map(function (p) {
+      var extras = [p.meal ? 'meal pass' : '', p.stay ? 'founder bed' : ''].filter(Boolean).join(' · ');
+      return '<div class="row' + (p.status === 'active' ? '' : ' off') + '">' +
+        '<div><b>' + esc(p.name || '(no name)') + '</b><small>' + esc(p.email) + (p.phone ? ' · ' + esc(p.phone) : '') + '</small></div>' +
+        '<div class="c2">' + p.roles.map(function (r) { return '<span class="rl' + (BOUGHT[r] ? ' buy' : '') + '">' + esc(r.toUpperCase()) + '</span>'; }).join('') +
+          (p.exps.length ? '<small>' + esc(p.exps.join(' · ')) + '</small>' : '') + '</div>' +
+        '<div class="c3"><small>' + esc(days(p.days)) + (extras ? '<br>' + esc(extras) : '') + '</small></div>' +
+        '<div><span class="id">' + esc(p.id) + '</span><small>' + (p.ref && p.ref !== 'ROLE' ? 'Booking ' + esc(p.ref) : 'Given free') + '</small>' + (p.email ? '<small>' + (p.claimed ? 'Claimed' : 'Not claimed yet') + '</small>' : '') + '</div>' +
+        '<div><span class="st ' + p.status + '">' + STATS[p.status] + '</span>' + (p.test ? '<br><span class="st test">TEST</span>' : '') + '</div></div>';
+    }).join('');
+  }
+  $('#roles').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) { role = b.dataset.r; draw(); } });
+  $('#stats').addEventListener('click', function (e) { var b = e.target.closest('[data-s]'); if (b) { stat = b.dataset.s; draw(); } });
+  $('#q').addEventListener('input', draw);
+  $('#tests').addEventListener('change', function () { showTests = this.checked; draw(); });
+  $('#csv').addEventListener('click', function () {
+    function c(v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+    var rows = [['Name', 'Email', 'Phone', 'Roles', 'Studio Experiments', 'Days', 'Meal pass', 'Founder bed', 'Pass ID', 'Booking', 'Status', 'Claimed', 'Test']].concat(shown().map(function (p) {
+      return [p.name, p.email, p.phone, p.roles.join(' + '), p.exps.join(' · '), days(p.days), p.meal ? 'yes' : '', p.stay ? 'yes' : '', p.id, p.ref, p.status, p.claimed ? 'yes' : '', p.test ? 'yes' : ''];
+    }));
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (r) { return r.map(c).join(','); }).join('\r\n')], { type: 'text/csv' }));
+    a.download = 'mbc-passes' + (role ? '-' + role.toLowerCase().replace(/\W+/g, '-') : '') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  function got(list) { ALL = list; draw(); }
+  if (ctx.demo) {
+    $('#demo').hidden = false;
+    var D = (window.MBC_TICKETS || {}).days || [];
+    return got([
+      { id: 'P-DEMO2027', kind: 'resident', roles: ['Resident'], name: 'Asha Rao', email: 'asha@example.com', phone: '+91 98200 11223', days: D, ref: 'MBC-7K2QF', test: false, status: 'active', claimed: true, meal: true, stay: false, exps: ['Experiment 02 · Textiles + soft circuits'] },
+      { id: 'P-K1DRAO01', kind: 'child', roles: ['Child'], name: 'Kabir Rao', email: '', phone: '', days: D, ref: 'MBC-7K2QF', test: false, status: 'active', claimed: false, meal: false, stay: false, exps: [] },
+      { id: 'P-R4V1SHAH', kind: 'day', roles: ['Day pass'], name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 99000 22110', days: D.slice(5, 6), ref: 'MBC-9PLMX', test: false, status: 'cancelled', claimed: false, meal: false, stay: false, exps: [] },
+      { id: 'P-H0STD3MO', kind: 'role', roles: ['Studio Experiment host', 'Space host'], name: 'Sample Host', email: 'host@example.com', phone: '+91 90000 00002', days: D, ref: 'ROLE', test: false, status: 'active', claimed: true, meal: false, stay: false, exps: ['Experiment 01 · Electronics + light'] },
+      { id: 'P-V0LUNT33', kind: 'role', roles: ['Volunteer'], name: 'Sample Volunteer', email: 'vol@example.com', phone: '+91 90000 00003', days: D, ref: 'ROLE', test: false, status: 'active', claimed: false, meal: true, stay: false, exps: [] },
+      { id: 'P-GU35TPA5', kind: 'role', roles: ['Guest'], name: 'Sample Partner', email: 'partner@example.com', phone: '+91 90000 00004', days: D.slice(5), ref: 'ROLE', test: false, status: 'stopped', claimed: false, meal: true, stay: false, exps: [] },
+      { id: 'P-TESTTEST', kind: 'day', roles: ['Day pass'], name: 'Test Person', email: 'test@example.com', phone: '', days: D.slice(6), ref: 'MBC-TEST1', test: true, status: 'active', claimed: false, meal: false, stay: false, exps: [] }]);
+  }
+  fetch('/.netlify/functions/team-passes', { credentials: 'same-origin' }).then(function (r) {
+    return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: {} }; });
+  }, function () { return { status: -1, body: { message: 'No connection. Check the internet and try again.' } }; }).then(function (r) {
+    if (r.status === 401) { location.href = 'pass.html?next=passes.html'; return; }
+    if (r.status === 403) return ctx.gate('Only admins can see every pass.');
+    if (r.status !== 200) { $('#count').textContent = r.body.message || 'Couldn’t load the passes.'; return; }
+    got(r.body.passes);
+  });
+});
+</script>
+</body>
+</html>

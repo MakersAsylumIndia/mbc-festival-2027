@@ -277,4 +277,23 @@ await t('Maker Market stalls: a Paid stall gives the contact person and their he
   assert.ok(passOf('sana@example.com').void); assert.ok(passOf('hari@example.com').void);
 });
 
+await t('all passes page: admins only; bought and given passes, one row each, with roles and status', async function () {
+  process.env.MBC_TEAM = 'admin@example.com, staff@example.com'; process.env.MBC_ADMIN = 'admin@example.com';
+  var P = await import('../lib/passes.mjs'), ST = await import('../lib/store.mjs');
+  var fn = (await import('../functions/team-passes.mjs')).default;
+  async function call(as) { var r = await fn(new Request('http://x/.netlify/functions/team-passes', { headers: { Cookie: P.sessionCookie(as).split(';')[0] } })); return { status: r.status, body: await r.json() }; }
+  await ST.setJSON('pass/P-BUY00001', { id: 'P-BUY00001', kind: 'resident', name: 'Bought Resident', email: 'b@example.com', experiment: 'Experiment 02', experiment2: '', meal: true, orderId: 'o1', ref: 'MBC-AAAAA', test: false, claimedAt: null });
+  await ST.setJSON('pass/P-BUY00002', { id: 'P-BUY00002', kind: 'day', name: 'Cancelled Day', day: 'sat', orderId: 'o2', ref: 'MBC-BBBBB', test: true, claimedAt: null, void: { at: 'x', reason: 'cancelled' } });
+  assert.equal((await call('staff@example.com')).status, 403, 'team, not admin');
+  var r = await call('admin@example.com'); assert.equal(r.status, 200);
+  var by = {}; r.body.passes.forEach(function (x) { by[x.id] = x; });
+  assert.deepEqual(by['P-BUY00001'].roles, ['Resident']); assert.equal(by['P-BUY00001'].status, 'active'); assert.deepEqual(by['P-BUY00001'].exps, ['Experiment 02']); assert.equal(by['P-BUY00001'].days.length, 7);
+  assert.equal(by['P-BUY00002'].status, 'cancelled'); assert.equal(by['P-BUY00002'].test, true); assert.deepEqual(by['P-BUY00002'].days, ['2027-01-23']);
+  var role = r.body.passes.filter(function (x) { return x.kind === 'role'; });
+  assert.ok(role.length > 0, 'role passes are listed too');
+  assert.ok(role.some(function (x) { return x.roles.indexOf('Guest') >= 0; }), 'the free pass given above');
+  assert.ok(role.some(function (x) { return x.status === 'stopped'; }), 'a role pass whose roles were taken away shows as stopped');
+  assert.ok(r.body.passes.every(function (x) { return Array.isArray(x.roles) && x.roles.length; }));
+});
+
 console.log('\n' + ok + ' checks passed');

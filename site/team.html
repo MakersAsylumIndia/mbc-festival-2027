@@ -93,34 +93,11 @@ main{padding:16px;max-width:560px;margin:0 auto}
 .demo p{margin:0 0 10px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
 .demo div{display:flex;flex-wrap:wrap;gap:8px}
 .demo .btn{padding:9px 10px;font-size:11px;box-shadow:none}
-/* admins: link to the Orders page */
-.adm{margin-top:26px;border:2px solid var(--line);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.adm p{margin:0;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
-.adm .btns{display:flex;gap:10px;flex-wrap:wrap}
-/* free passes (admins) */
-.fp{flex-basis:100%;border-top:2px solid var(--line);padding-top:14px;margin-top:4px}
-.fp h3{font:800 14px 'Unbounded',sans-serif;margin:0 0 6px}
-.fp .fp-i{margin:0 0 12px}
-.fp-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:560px){.fp-g{grid-template-columns:1fr}}
-.fp label{display:block;font:700 10.5px/1.3 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--ink)}
-.fp label small{font-weight:400;color:var(--ink2);letter-spacing:0}
-.fp-g input{display:block;width:100%;margin-top:4px;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0;font:500 15px Inter,sans-serif}
-.fp-g input[aria-invalid=true]{border-color:var(--err)}
-.fp-l{margin:14px 0 6px!important;font-weight:700!important;color:var(--ink)!important}
-.fp-pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.fp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.fp-days button{padding:10px 2px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 10.5px/1.15 'JetBrains Mono',monospace;cursor:pointer;border-radius:0}
-.fp-days button[aria-pressed=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
-.fp .fp-c{display:flex;gap:8px;align-items:center;font:500 14px Inter,sans-serif;margin:6px 0}
-.fp .fp-c input{width:18px;height:18px;accent-color:#0D0D12}
-.fp form .btn{margin-top:8px}
-.fp-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.fp-list li{border:2px solid var(--line);padding:10px 12px;font:500 13.5px/1.45 Inter,sans-serif}
-.fp-list li.off{opacity:.6;border-style:dashed}
-.fp-list b{font-weight:700}
-.fp-list .st{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.03em;color:var(--ink2);display:block;margin-top:4px}
-.fp-list .acts2{display:flex;gap:6px;margin-top:8px}
+/* admins: links to the admin pages, in the top bar */
+.adm{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.adm a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:8px 10px;border:2px solid var(--line);color:var(--ink);text-decoration:none;background:var(--card)}
+.adm a:hover,.adm a:focus-visible{background:var(--y);color:#0D0D12;border-color:#0D0D12;outline:none}
+.adm span{font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2);align-self:center;margin-right:2px}
 .agl{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:7px 9px;border:2px solid var(--line);color:var(--ink);text-decoration:none;margin-left:auto}
 #agenda{margin-top:26px;scroll-margin-top:290px}
 </style>
@@ -135,6 +112,8 @@ main{padding:16px;max-width:560px;margin:0 auto}
 <div id="app" hidden>
   <div class="bar">
     <div class="bar-h"><div class="brand">MBC 2027<span>TEAM</span></div><a class="agl" href="#agenda">AGENDA</a><div class="me"><span id="who"></span><br><button type="button" id="logout">LOG OUT</button></div></div>
+    <!-- admins only (MBC_ADMIN): each opens its own page, with a way back here -->
+    <nav class="adm" id="adm" hidden aria-label="Admin pages"><span>ADMINS</span><a href="orders.html">ORDERS</a><a href="passes.html">ALL PASSES</a><a href="free-passes.html">FREE PASSES</a></nav>
     <div class="mode" id="mode" hidden></div>
     <div class="ctl">
       <label for="day">DAY</label><div><select id="day"></select><div class="dayAuto" id="dayAuto" hidden></div></div>
@@ -156,33 +135,6 @@ main{padding:16px;max-width:560px;margin:0 auto}
     <section class="log"><h3>MARKED ON THIS PHONE</h3><ol id="log"><li><span>Nothing yet.</span></li></ol></section>
     <!-- the whole agenda, every day from arrival (17 Jan) to check-out (25 Jan), with venues (programme.js) -->
     <section class="ag" id="agenda" aria-labelledby="agT"></section>
-    <!-- admins only (MBC_ADMIN): all orders, cancellations and refunds are on orders.html -->
-    <div class="adm" id="adm" hidden><p>ADMINS: find any order, cancel some or all of its passes, refund. Or give someone a free pass.</p>
-      <div class="btns"><a class="btn" href="orders.html">ORDERS</a><button class="btn" type="button" id="fpOpen" aria-expanded="false" aria-controls="fp">FREE PASSES</button></div>
-      <!-- free passes (team-free-passes.mjs): the pass is made and emailed like any role pass -->
-      <section class="fp" id="fp" hidden aria-labelledby="fpT">
-        <h3 id="fpT">GIVE A FREE PASS</h3>
-        <p class="fp-i">They get it by email with a QR code, and on My pass when they log in with that email. Hosts, co-hosts, space hosts, speakers, award nominees and volunteers get theirs automatically: use this for anyone else.</p>
-        <form id="fpForm" novalidate>
-          <div class="fp-g">
-            <label>NAME<input name="name" maxlength="80" autocomplete="off"></label>
-            <label>EMAIL<input name="email" type="email" maxlength="120" autocomplete="off"></label>
-            <label>PHONE<input name="phone" type="tel" maxlength="24" autocomplete="off"></label>
-            <label>FOR <small>(optional: e.g. Partner, Press, Co-host)</small><input name="note" maxlength="120" autocomplete="off"></label>
-          </div>
-          <p class="fp-l">DAYS</p>
-          <div class="fp-pre"><button type="button" class="chip" data-pre="all">ALL 7 DAYS</button><button type="button" class="chip" data-pre="residency">RESIDENCY · MON–FRI</button><button type="button" class="chip" data-pre="festival">THE FESTIVAL · SAT + SUN</button><button type="button" class="chip" data-pre="none">CLEAR</button></div>
-          <div class="fp-days" id="fpDays" role="group" aria-label="Days"></div>
-          <p class="fp-l">EXTRAS</p>
-          <label class="fp-c"><input type="checkbox" name="meal"> Meals: breakfast + lunch on those days</label>
-          <label class="fp-c"><input type="checkbox" name="stay"> Founder bed <span id="fpBeds" style="color:var(--ink2)"></span></label>
-          <p class="hint err" id="fpMsg" aria-live="polite"></p>
-          <button class="btn y" type="submit" id="fpSend">GIVE THE FREE PASS</button>
-        </form>
-        <h3 style="margin-top:20px">FREE PASSES GIVEN</h3>
-        <ol class="fp-list" id="fpList"></ol>
-      </section>
-    </div>
   </main>
 </div>
 
@@ -502,117 +454,6 @@ main{padding:16px;max-width:560px;margin:0 auto}
       return { status: 200, body: Object.assign(res, { used: DEMO.used[key] }) };
     }
   };
-})();
-</script>
-<script>
-/* Free passes (admins only; team-free-passes.mjs checks again). The menu opens under ADMINS. */
-(function () {
-  var FN = '/.netlify/functions/team-free-passes', CFG = window.MBC_TICKETS;
-  var $ = function (s) { return document.querySelector(s); }, form = $('#fpForm'), msg = $('#fpMsg');
-  if (!form || !CFG) return;
-  var DAYS = CFG.days, PRE = { all: DAYS.slice(), residency: DAYS.slice(0, 5), festival: CFG.festivalDays.both.slice(), none: [] };
-  var picked = [], data = null, demo = null, loaded = false;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function dl(d) { var p = d.split('-').map(Number); return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ' ' + p[2]; }
-  function same(a, b) { return a.slice().sort().join() === b.slice().sort().join(); }
-  function nice(days) {
-    if (same(days, PRE.all)) return 'All 7 days (Mon 18 to Sun 24 Jan)';
-    if (same(days, PRE.residency)) return 'Residency days (Mon 18 to Fri 22 Jan)';
-    if (same(days, PRE.festival)) return 'The Festival (Sat 23 + Sun 24 Jan)';
-    return days.map(function (d) { var s = dl(d); return s.charAt(0) + s.slice(1, 3).toLowerCase() + s.slice(3); }).join(', ') + ' Jan';
-  }
-  function call(body) {
-    if (demo) return Promise.resolve(fake(body));
-    return fetch(FN, body ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' }).then(function (r) {
-      if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
-      return r.json().then(function (b) { return { status: r.status, body: b }; });
-    }, function () { return { status: -1, body: { message: 'No connection. Check the Wi-Fi or mobile data and try again.' } }; });
-  }
-  /* a preview with no server: sample passes, changed in memory only */
-  function fake(body) {
-    if (body && body.action === 'save') {
-      var errs = [];
-      if (String(body.name || '').trim().length < 2) errs.push('Add their name.');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.email || '').trim())) errs.push('Add a valid email.');
-      var dg = String(body.phone || '').replace(/\D/g, '').length; if (dg < 8 || dg > 15) errs.push('Add a phone number.');
-      if (!body.days.length) errs.push('Pick at least one day.');
-      if (errs.length) return { status: 422, body: { ok: false, errors: errs, message: errs[0] } };
-      var em = body.email.trim().toLowerCase(), old = demo.list.filter(function (g) { return g.email === em; })[0];
-      if (body.stay && !(old && old.active && old.stay)) demo.beds.taken++;
-      if (!body.stay && old && old.active && old.stay) demo.beds.taken--;
-      demo.list = demo.list.filter(function (g) { return g.email !== em; });
-      demo.list.unshift({ name: body.name.trim(), email: em, phone: body.phone, note: body.note, days: body.days.slice().sort(), meal: body.meal, stay: body.stay, active: true, by: 'you', at: new Date().toISOString(), pass: { id: 'P-PREVIEW1', mailed: true } });
-    } else if (body && body.action === 'stop') {
-      demo.list.forEach(function (g) { if (g.email === body.email && g.active) { g.active = false; if (g.stay) demo.beds.taken--; } });
-    }
-    return { status: 200, body: { ok: true, list: demo.list, beds: demo.beds, synced: true } };
-  }
-  function startDemo() {
-    demo = { beds: { cap: CFG.addons[1].bedsLeft, taken: 6 }, list: [
-      { name: 'Sample Partner', email: 'partner@example.com', phone: '+91 98200 00000', note: 'Partner', days: PRE.festival, meal: true, stay: false, active: true, by: 'admin@example.com', at: '2026-12-01T10:00:00Z', pass: { id: 'P-SAMPLE01', mailed: true } },
-      { name: 'Sample Co-host', email: 'cohost@example.com', phone: '+91 98200 00001', note: 'Co-host', days: PRE.all, meal: true, stay: true, active: true, by: 'admin@example.com', at: '2026-11-28T10:00:00Z', pass: null }] };
-  }
-  /* the day buttons */
-  $('#fpDays').innerHTML = DAYS.map(function (d) { return '<button type="button" data-day="' + d + '" aria-pressed="false">' + dl(d) + '</button>'; }).join('');
-  function paint() { [].forEach.call(document.querySelectorAll('#fpDays [data-day]'), function (b) { b.setAttribute('aria-pressed', picked.indexOf(b.dataset.day) >= 0); }); }
-  $('#fp').addEventListener('click', function (e) {
-    var p = e.target.closest('[data-pre]'), d = e.target.closest('[data-day]');
-    if (p) { picked = PRE[p.dataset.pre].slice(); paint(); }
-    if (d) { var i = picked.indexOf(d.dataset.day); if (i < 0) picked.push(d.dataset.day); else picked.splice(i, 1); paint(); }
-  });
-  function draw() {
-    var b = data.beds, left = b.cap - b.taken;
-    $('#fpBeds').textContent = '(' + Math.max(0, left) + ' of ' + b.cap + ' left)';
-    $('#fpList').innerHTML = !data.list.length ? '<li>None yet.</li>' : data.list.map(function (g) {
-      var st = !g.active ? 'STOPPED' : !g.pass ? 'PASS COMING: MADE AND EMAILED WITHIN 10 MINUTES' : g.pass.void ? 'PASS STOPPED (CANCELLED IN ROLE PASSES)' : (g.pass.mailed ? 'PASS EMAILED' : 'PASS MADE') + ' · ' + g.pass.id;
-      return '<li' + (g.active ? '' : ' class="off"') + '><b>' + esc(g.name) + '</b>' + (g.note ? ' · ' + esc(g.note) : '') + '<br>' + esc(g.email) + ' · ' + esc(g.phone) +
-        '<br>' + esc(nice(g.days)) + (g.meal ? ' · meals' : '') + (g.stay ? ' · founder bed' : '') +
-        '<span class="st">' + esc(st) + ' · BY ' + esc(String(g.by || '').toUpperCase()) + '</span>' +
-        (g.active ? '<div class="acts2"><button type="button" class="chip" data-edit="' + esc(g.email) + '">CHANGE</button><button type="button" class="chip" data-stop="' + esc(g.email) + '">STOP</button></div>'
-          : '<div class="acts2"><button type="button" class="chip" data-edit="' + esc(g.email) + '">GIVE IT AGAIN</button></div>') + '</li>';
-    }).join('');
-  }
-  function load() {
-    $('#fpList').innerHTML = '<li>Loading…</li>';
-    call().then(function (r) {
-      if (r.status === 0 && !demo) { startDemo(); return load(); }
-      if (r.status !== 200) { $('#fpList').innerHTML = '<li>' + esc(r.body.message || 'Couldn’t load the free passes.') + '</li>'; return; }
-      data = r.body; draw();
-    });
-  }
-  $('#fpOpen').addEventListener('click', function () {
-    var box = $('#fp'); box.hidden = !box.hidden; this.setAttribute('aria-expanded', !box.hidden);
-    if (!box.hidden && !loaded) { loaded = true; load(); }
-  });
-  function reset() { form.reset(); picked = []; paint(); $('#fpSend').textContent = 'GIVE THE FREE PASS'; }
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var body = { action: 'save', name: form.name.value, email: form.email.value, phone: form.phone.value, note: form.note.value, days: picked.slice(), meal: form.meal.checked, stay: form.stay.checked };
-    var btn = $('#fpSend'); btn.disabled = true; msg.textContent = 'Saving…';
-    call(body).then(function (r) {
-      btn.disabled = false;
-      if (r.status !== 200) { msg.textContent = (r.body.errors || [r.body.message || 'That didn’t work. Try again.']).join(' '); return; }
-      msg.textContent = 'Saved. ' + (r.body.synced ? 'The pass is made and emailed to ' + body.email.trim().toLowerCase() + '.' : 'The pass will be made and emailed within 10 minutes.') + (demo ? ' (Preview: nothing was sent.)' : '');
-      data = r.body; draw(); reset();
-    });
-  });
-  $('#fpList').addEventListener('click', function (e) {
-    var ch = e.target.closest('[data-edit]'), stop = e.target.closest('[data-stop]');
-    if (ch) {
-      var g = data.list.filter(function (x) { return x.email === ch.dataset.edit; })[0]; if (!g) return;
-      form.name.value = g.name; form.email.value = g.email; form.phone.value = g.phone; form.note.value = g.note || ''; form.meal.checked = !!g.meal; form.stay.checked = !!g.stay;
-      picked = g.days.slice(); paint(); $('#fpSend').textContent = 'SAVE THE FREE PASS'; msg.textContent = 'Change what you need, then save. The pass keeps the same QR code.';
-      $('#fpT').scrollIntoView({ block: 'start' });
-    }
-    if (stop) {
-      if (!confirm('Stop the free pass for ' + stop.dataset.stop + '? Their pass stops working (unless they have another role, like host or volunteer), and a founder bed goes back.')) return;
-      msg.textContent = 'Stopping…';
-      call({ action: 'stop', email: stop.dataset.stop }).then(function (r) {
-        msg.textContent = r.status === 200 ? 'Stopped.' : (r.body.message || 'That didn’t work. Try again.');
-        if (r.status === 200) { data = r.body; draw(); }
-      });
-    }
-  });
 })();
 </script>
 </body>

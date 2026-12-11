@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Make Break Create 2027">
+<meta property="og:title" content="Free passes · MBC 2027 team">
+<meta property="og:description" content="Make Break Create, a Maker's Asylum festival. 18–24 Jan 2027, Moira, Goa.">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
+<meta name="twitter:card" content="summary_large_image">
+<title>Free passes · MBC 2027 team</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')})();</script>
+<style>
+:root,[data-theme=light]{--bg:#F3F3EE;--bg2:#EAEAE3;--card:#FAFAF6;--ink:#0D0D12;--ink2:#50505C;--line:#1A1A20;--sh:#1A1A20;--err:#C4102C}
+[data-theme=dark]{--bg:#1A1A20;--bg2:#202028;--card:#24242C;--ink:#EDEDE6;--ink2:#A9A9B4;--line:#EDEDE6;--sh:#EDEDE6;--err:#FF6B81}
+:root{--y:#FFD60A;--or:#FF7A00;--rd:#FF2E4D;--gr:#00C46A;--pu:#B14DFF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit}
+[hidden]{display:none!important}
+.mono{font-family:'JetBrains Mono',monospace}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:10px 16px calc(10px) 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 14px/1 Unbounded,sans-serif;letter-spacing:.01em}
+.brand span{background:var(--y);color:#0D0D12;padding:3px 6px;margin-left:6px;font-size:11px}
+.me{font:400 11px 'JetBrains Mono',monospace;color:var(--ink2);text-align:right;word-break:break-all}
+.me button{background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);cursor:pointer;padding:0;font:inherit}
+.me a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--y)}
+.back{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:9px 11px;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;text-decoration:none;box-shadow:2px 2px 0 var(--sh);white-space:nowrap}
+.anav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;max-width:1180px;margin-left:auto;margin-right:auto}
+.anav a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:8px 10px;border:2px solid var(--line);color:var(--ink);text-decoration:none}
+.anav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.bar-h{max-width:1180px;margin:0 auto}
+.bar-h .back{margin-left:auto}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font:800 26px/1.15 Unbounded,sans-serif;margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--ink2);font-size:14px}
+.chip{background:none;border:2px solid var(--line);color:var(--ink);font:700 10.5px/1 'JetBrains Mono',monospace;padding:7px 9px;cursor:pointer;border-radius:0;letter-spacing:.03em}
+.chip[aria-pressed=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer;border-radius:0;text-decoration:none}
+.btn.y{background:var(--y);color:#0D0D12;border-color:#0D0D12;box-shadow:3px 3px 0 #0D0D12}
+.btn:disabled{opacity:.5;cursor:default}
+.hint{margin:8px 0 0;font:400 12px 'JetBrains Mono',monospace;color:var(--ink2)}
+.err{color:var(--err)}
+.gate{max-width:480px;margin:48px auto;padding:0 16px}
+.gate h1{margin:0 0 10px}
+.gate p{color:var(--ink2)}
+.demo{border:2px dashed var(--line);padding:10px 12px;margin-bottom:14px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
+/* free passes (admins) */
+.fp{max-width:720px}
+.fp h3{font:800 14px 'Unbounded',sans-serif;margin:0 0 6px}
+.fp .fp-i{margin:0 0 12px}
+.fp-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.fp-g{grid-template-columns:1fr}}
+.fp label{display:block;font:700 10.5px/1.3 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--ink)}
+.fp label small{font-weight:400;color:var(--ink2);letter-spacing:0}
+.fp-g input{display:block;width:100%;margin-top:4px;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0;font:500 15px Inter,sans-serif}
+.fp-g input[aria-invalid=true]{border-color:var(--err)}
+.fp-l{margin:14px 0 6px!important;font-weight:700!important;color:var(--ink)!important}
+.fp-pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.fp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.fp-days button{padding:10px 2px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 10.5px/1.15 'JetBrains Mono',monospace;cursor:pointer;border-radius:0}
+.fp-days button[aria-pressed=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
+.fp .fp-c{display:flex;gap:8px;align-items:center;font:500 14px Inter,sans-serif;margin:6px 0}
+.fp .fp-c input{width:18px;height:18px;accent-color:#0D0D12}
+.fp form .btn{margin-top:8px}
+.fp-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.fp-list li{border:2px solid var(--line);padding:10px 12px;font:500 13.5px/1.45 Inter,sans-serif}
+.fp-list li.off{opacity:.6;border-style:dashed}
+.fp-list b{font-weight:700}
+.fp-list .st{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.03em;color:var(--ink2);display:block;margin-top:4px}
+.fp-list .acts2{display:flex;gap:6px;margin-top:8px}
+.fp .fp-i{font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
+.fp-list li{list-style:none}
+</style>
+</head>
+<body>
+<div id="gate" class="gate" hidden></div>
+
+<div id="app" hidden>
+  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>FREE PASSES</span></div><a class="back" href="team.html">&larr; BACK TO THE SCANNER</a></div>
+    <nav class="anav" aria-label="Admin pages"><a href="orders.html">ORDERS</a><a href="passes.html">ALL PASSES</a><a href="free-passes.html" aria-current="page">FREE PASSES</a></nav></div>
+  <main>
+    <h1>Free passes</h1>
+    <p class="sub">Give someone a free pass. It is made and emailed like any role pass.</p>
+    <p class="demo" id="demo" hidden>PREVIEW: no server here, so these are sample passes. Nothing is sent.</p>
+    <section class="fp" id="fp" aria-labelledby="fpT">
+        <h3 id="fpT">GIVE A FREE PASS</h3>
+        <p class="fp-i">They get it by email with a QR code, and on My pass when they log in with that email. Hosts, co-hosts, space hosts, speakers, award nominees and volunteers get theirs automatically: use this for anyone else.</p>
+        <form id="fpForm" novalidate>
+          <div class="fp-g">
+            <label>NAME<input name="name" maxlength="80" autocomplete="off"></label>
+            <label>EMAIL<input name="email" type="email" maxlength="120" autocomplete="off"></label>
+            <label>PHONE<input name="phone" type="tel" maxlength="24" autocomplete="off"></label>
+            <label>FOR <small>(optional: e.g. Partner, Press, Co-host)</small><input name="note" maxlength="120" autocomplete="off"></label>
+          </div>
+          <p class="fp-l">DAYS</p>
+          <div class="fp-pre"><button type="button" class="chip" data-pre="all">ALL 7 DAYS</button><button type="button" class="chip" data-pre="residency">RESIDENCY · MON–FRI</button><button type="button" class="chip" data-pre="festival">THE FESTIVAL · SAT + SUN</button><button type="button" class="chip" data-pre="none">CLEAR</button></div>
+          <div class="fp-days" id="fpDays" role="group" aria-label="Days"></div>
+          <p class="fp-l">EXTRAS</p>
+          <label class="fp-c"><input type="checkbox" name="meal"> Meals: breakfast + lunch on those days</label>
+          <label class="fp-c"><input type="checkbox" name="stay"> Founder bed <span id="fpBeds" style="color:var(--ink2)"></span></label>
+          <p class="hint err" id="fpMsg" aria-live="polite"></p>
+          <button class="btn y" type="submit" id="fpSend">GIVE THE FREE PASS</button>
+        </form>
+        <h3 style="margin-top:20px">FREE PASSES GIVEN</h3>
+        <ol class="fp-list" id="fpList"></ol>
+      </section>
+    <p class="hint" style="margin-top:30px">Logged in as <span id="who"></span> · <a href="#" id="logout" style="color:var(--ink)">log out</a></p>
+  </main>
+</div>
+<script src="tickets-config.js"></script>
+<script>
+/* admin pages: who's logged in (me), and logging out */
+window.MBC_ADMIN_BOOT = function (next, start) {
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function gate(html) { $('#gate').innerHTML = html; $('#gate').hidden = false; $('#app').hidden = true; }
+  $('#logout').addEventListener('click', function (e) {
+    e.preventDefault();
+    fetch('/.netlify/functions/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function () {}).then(function () {
+      try { localStorage.removeItem('mbc-user'); } catch (e) {} location.href = 'pass.html?next=' + next; });
+  });
+  fetch('/.netlify/functions/me', { credentials: 'same-origin' }).then(function (r) {
+    if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
+    return r.json().then(function (b) { return { status: r.status, body: b }; });
+  }, function () { return { status: -1, body: { message: 'No connection. Check the internet and try again.' } }; }).then(function (r) {
+    /* 0: no server (a static preview); 503: logins aren't switched on yet */
+    if (r.status === 0 || r.status === 503) { $('#who').textContent = 'preview'; $('#app').hidden = false; return start({ demo: true, gate: gate }); }
+    if (r.status === 401) { location.href = 'pass.html?next=' + next; return; }
+    if (r.status !== 200) return gate('<h1>Admins</h1><p>' + esc(r.body.message || 'Couldn’t reach the server.') + '</p><p><a class="btn" href="team.html">&larr; BACK TO THE SCANNER</a></p>');
+    $('#who').textContent = r.body.me.email; $('#app').hidden = false;
+    start({ demo: false, gate: function (msg) { gate('<h1>Admins only</h1><p>You’re logged in as <b>' + esc(r.body.me.email) + '</b>. ' + msg + ' Ask the festival lead to add you to MBC_ADMIN.</p><p><a class="btn" href="team.html">&larr; BACK TO THE SCANNER</a></p>'); } });
+  });
+};
+</script>
+<script>
+/* Free passes (admins only; team-free-passes.mjs checks again). */
+MBC_ADMIN_BOOT('free-passes.html', function (ctx) {
+  var FN = '/.netlify/functions/team-free-passes', CFG = window.MBC_TICKETS;
+  var $ = function (s) { return document.querySelector(s); }, form = $('#fpForm'), msg = $('#fpMsg');
+  if (!form || !CFG) return;
+  var DAYS = CFG.days, PRE = { all: DAYS.slice(), residency: DAYS.slice(0, 5), festival: CFG.festivalDays.both.slice(), none: [] };
+  var picked = [], data = null, demo = null;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function dl(d) { var p = d.split('-').map(Number); return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ' ' + p[2]; }
+  function same(a, b) { return a.slice().sort().join() === b.slice().sort().join(); }
+  function nice(days) {
+    if (same(days, PRE.all)) return 'All 7 days (Mon 18 to Sun 24 Jan)';
+    if (same(days, PRE.residency)) return 'Residency days (Mon 18 to Fri 22 Jan)';
+    if (same(days, PRE.festival)) return 'The Festival (Sat 23 + Sun 24 Jan)';
+    return days.map(function (d) { var s = dl(d); return s.charAt(0) + s.slice(1, 3).toLowerCase() + s.slice(3); }).join(', ') + ' Jan';
+  }
+  function call(body) {
+    if (demo) return Promise.resolve(fake(body));
+    return fetch(FN, body ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { credentials: 'same-origin' }).then(function (r) {
+      if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
+      return r.json().then(function (b) { return { status: r.status, body: b }; });
+    }, function () { return { status: -1, body: { message: 'No connection. Check the Wi-Fi or mobile data and try again.' } }; });
+  }
+  /* a preview with no server: sample passes, changed in memory only */
+  function fake(body) {
+    if (body && body.action === 'save') {
+      var errs = [];
+      if (String(body.name || '').trim().length < 2) errs.push('Add their name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(body.email || '').trim())) errs.push('Add a valid email.');
+      var dg = String(body.phone || '').replace(/\D/g, '').length; if (dg < 8 || dg > 15) errs.push('Add a phone number.');
+      if (!body.days.length) errs.push('Pick at least one day.');
+      if (errs.length) return { status: 422, body: { ok: false, errors: errs, message: errs[0] } };
+      var em = body.email.trim().toLowerCase(), old = demo.list.filter(function (g) { return g.email === em; })[0];
+      if (body.stay && !(old && old.active && old.stay)) demo.beds.taken++;
+      if (!body.stay && old && old.active && old.stay) demo.beds.taken--;
+      demo.list = demo.list.filter(function (g) { return g.email !== em; });
+      demo.list.unshift({ name: body.name.trim(), email: em, phone: body.phone, note: body.note, days: body.days.slice().sort(), meal: body.meal, stay: body.stay, active: true, by: 'you', at: new Date().toISOString(), pass: { id: 'P-PREVIEW1', mailed: true } });
+    } else if (body && body.action === 'stop') {
+      demo.list.forEach(function (g) { if (g.email === body.email && g.active) { g.active = false; if (g.stay) demo.beds.taken--; } });
+    }
+    return { status: 200, body: { ok: true, list: demo.list, beds: demo.beds, synced: true } };
+  }
+  function startDemo() {
+    demo = { beds: { cap: CFG.addons[1].bedsLeft, taken: 6 }, list: [
+      { name: 'Sample Partner', email: 'partner@example.com', phone: '+91 98200 00000', note: 'Partner', days: PRE.festival, meal: true, stay: false, active: true, by: 'admin@example.com', at: '2026-12-01T10:00:00Z', pass: { id: 'P-SAMPLE01', mailed: true } },
+      { name: 'Sample Co-host', email: 'cohost@example.com', phone: '+91 98200 00001', note: 'Co-host', days: PRE.all, meal: true, stay: true, active: true, by: 'admin@example.com', at: '2026-11-28T10:00:00Z', pass: null }] };
+  }
+  /* the day buttons */
+  $('#fpDays').innerHTML = DAYS.map(function (d) { return '<button type="button" data-day="' + d + '" aria-pressed="false">' + dl(d) + '</button>'; }).join('');
+  function paint() { [].forEach.call(document.querySelectorAll('#fpDays [data-day]'), function (b) { b.setAttribute('aria-pressed', picked.indexOf(b.dataset.day) >= 0); }); }
+  $('#fp').addEventListener('click', function (e) {
+    var p = e.target.closest('[data-pre]'), d = e.target.closest('[data-day]');
+    if (p) { picked = PRE[p.dataset.pre].slice(); paint(); }
+    if (d) { var i = picked.indexOf(d.dataset.day); if (i < 0) picked.push(d.dataset.day); else picked.splice(i, 1); paint(); }
+  });
+  function draw() {
+    var b = data.beds, left = b.cap - b.taken;
+    $('#fpBeds').textContent = '(' + Math.max(0, left) + ' of ' + b.cap + ' left)';
+    $('#fpList').innerHTML = !data.list.length ? '<li>None yet.</li>' : data.list.map(function (g) {
+      var st = !g.active ? 'STOPPED' : !g.pass ? 'PASS COMING: MADE AND EMAILED WITHIN 10 MINUTES' : g.pass.void ? 'PASS STOPPED (CANCELLED IN ROLE PASSES)' : (g.pass.mailed ? 'PASS EMAILED' : 'PASS MADE') + ' · ' + g.pass.id;
+      return '<li' + (g.active ? '' : ' class="off"') + '><b>' + esc(g.name) + '</b>' + (g.note ? ' · ' + esc(g.note) : '') + '<br>' + esc(g.email) + ' · ' + esc(g.phone) +
+        '<br>' + esc(nice(g.days)) + (g.meal ? ' · meals' : '') + (g.stay ? ' · founder bed' : '') +
+        '<span class="st">' + esc(st) + ' · BY ' + esc(String(g.by || '').toUpperCase()) + '</span>' +
+        (g.active ? '<div class="acts2"><button type="button" class="chip" data-edit="' + esc(g.email) + '">CHANGE</button><button type="button" class="chip" data-stop="' + esc(g.email) + '">STOP</button></div>'
+          : '<div class="acts2"><button type="button" class="chip" data-edit="' + esc(g.email) + '">GIVE IT AGAIN</button></div>') + '</li>';
+    }).join('');
+  }
+  function load() {
+    $('#fpList').innerHTML = '<li>Loading…</li>';
+    call().then(function (r) {
+      if (r.status === 0 && !demo) { startDemo(); $('#demo').hidden = false; return load(); }
+      if (r.status === 401) { location.href = 'pass.html?next=free-passes.html'; return; }
+      if (r.status === 403) return ctx.gate('Only admins can give free passes.');
+      if (r.status !== 200) { $('#fpList').innerHTML = '<li>' + esc(r.body.message || 'Couldn’t load the free passes.') + '</li>'; return; }
+      data = r.body; draw();
+    });
+  }
+  load();
+  function reset() { form.reset(); picked = []; paint(); $('#fpSend').textContent = 'GIVE THE FREE PASS'; }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = { action: 'save', name: form.name.value, email: form.email.value, phone: form.phone.value, note: form.note.value, days: picked.slice(), meal: form.meal.checked, stay: form.stay.checked };
+    var btn = $('#fpSend'); btn.disabled = true; msg.textContent = 'Saving…';
+    call(body).then(function (r) {
+      btn.disabled = false;
+      if (r.status !== 200) { msg.textContent = (r.body.errors || [r.body.message || 'That didn’t work. Try again.']).join(' '); return; }
+      msg.textContent = 'Saved. ' + (r.body.synced ? 'The pass is made and emailed to ' + body.email.trim().toLowerCase() + '.' : 'The pass will be made and emailed within 10 minutes.') + (demo ? ' (Preview: nothing was sent.)' : '');
+      data = r.body; draw(); reset();
+    });
+  });
+  $('#fpList').addEventListener('click', function (e) {
+    var ch = e.target.closest('[data-edit]'), stop = e.target.closest('[data-stop]');
+    if (ch) {
+      var g = data.list.filter(function (x) { return x.email === ch.dataset.edit; })[0]; if (!g) return;
+      form.name.value = g.name; form.email.value = g.email; form.phone.value = g.phone; form.note.value = g.note || ''; form.meal.checked = !!g.meal; form.stay.checked = !!g.stay;
+      picked = g.days.slice(); paint(); $('#fpSend').textContent = 'SAVE THE FREE PASS'; msg.textContent = 'Change what you need, then save. The pass keeps the same QR code.';
+      $('#fpT').scrollIntoView({ block: 'start' });
+    }
+    if (stop) {
+      if (!confirm('Stop the free pass for ' + stop.dataset.stop + '? Their pass stops working (unless they have another role, like host or volunteer), and a founder bed goes back.')) return;
+      msg.textContent = 'Stopping…';
+      call({ action: 'stop', email: stop.dataset.stop }).then(function (r) {
+        msg.textContent = r.status === 200 ? 'Stopped.' : (r.body.message || 'That didn’t work. Try again.');
+        if (r.status === 200) { data = r.body; draw(); }
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
