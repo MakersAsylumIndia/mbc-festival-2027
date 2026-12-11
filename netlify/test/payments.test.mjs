@@ -337,4 +337,17 @@ await t('Test-mode and Live-mode orders live in separate stores', async function
   process.env.RAZORPAY_KEY_ID = id;
 });
 
+await t('the home page event data (for Google event listings) has the prices in tickets-config.js', async function () {
+  var fs = await import('node:fs'), { TICKETS } = await import('../lib/core.mjs');
+  var html = fs.readFileSync(new URL('../../site/index.html', import.meta.url), 'utf8');
+  var ev = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  var price = function (re) { var o = ev.offers.filter(function (x) { return re.test(x.name); }); assert.equal(o.length, 1, String(re)); return o[0]; };
+  var fd = function (id) { return TICKETS.festival.filter(function (f) { return f.id === id; })[0].price; };
+  assert.equal(fd('sat'), fd('sun'));
+  assert.equal(+price(/day pass/).price, fd('sat')); assert.equal(+price(/both days/).price, fd('both'));
+  assert.equal(+price(/early bird/).price, TICKETS.resident.early); assert.equal(price(/early bird/).validThrough, TICKETS.earlyBirdEnds);
+  assert.equal(+price(/^Resident pass \(/).price, TICKETS.resident.full);
+  ev.offers.forEach(function (o) { assert.equal(o.priceCurrency, 'INR'); });
+});
+
 console.log('\n' + ok + ' checks passed');

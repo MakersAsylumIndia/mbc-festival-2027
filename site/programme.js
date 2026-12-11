@@ -150,7 +150,7 @@
   /* one day, every slot. o.publicNote: on the public page, mark residents-only slots */
   function dayHTML(d, o) {
     o = o || {};
-    var m = mark(d);
+    var m = o.noMarks ? {} : mark(d);
     return '<ol class="pg-sl">' + d.slots.map(function (s, i) {
       var st = i === m.on ? ' on' : i === m.next ? ' nx' : '';
       return '<li class="k-' + s.kind + st + '"><span class="pg-t">' + esc(span(s)) + '</span><span class="pg-i">' + ic(KIND_ICON[s.kind] || 'star') + '</span>' +
@@ -173,6 +173,28 @@
     }).join('') + '</ol>';
   }
 
-  root.MBC_PROGRAMME = { days: DAYS, flow: FLOW, view: view, today: today, nowMin: nowMin, startOf: startOf, mark: mark,
+  /* the public programme page: the daily rhythm, the strip of days and every public day.
+     programme.html draws it in the browser, and netlify/tools/bake-programme.mjs writes the same HTML
+     into the page itself, so search engines and AI tools that don't run JavaScript still read the
+     week. today: '' when baking (no TODAY marks). */
+  function publicPage(today) {
+    var days = view('public');
+    var strip = '<a href="#rhythm" data-id="rhythm">RHYTHM</a>' + days.map(function (d) {
+      return '<a href="#d' + d.date.slice(-2) + '" data-id="d' + d.date.slice(-2) + '" class="' + (d.tag === 'fest' ? 'fest' : '') + (d.date === today ? ' tod' : '') + '">' + d.short + (d.date === today ? ' · TODAY' : '') + '</a>';
+    }).join('');
+    var all = days.map(function (d, i) {
+      var id = 'd' + d.date.slice(-2), now = d.date === today;
+      return '<section class="pg-day' + (d.tag === 'fest' ? ' fest' : '') + (now ? ' tod' : '') + '" id="' + id + '" aria-labelledby="' + id + 'T">' +
+        '<div class="pg-dh"><span class="pg-big u">' + d.short + '</span>' +
+          '<span class="kick">' + d.long.toUpperCase() + (now ? ' · TODAY' : '') + '</span>' +
+          '<h2 class="u" id="' + id + 'T">' + esc(d.title) + '</h2>' + tag(d) +
+          (d.tag === 'fest' ? '<a class="btn y sm" href="tickets.html">GET A DAY PASS ' + ic('arrow') + '</a>' : i === 0 ? '<a class="btn sm" href="experiments.html">SEE THE STUDIO EXPERIMENTS ' + ic('arrow') + '</a>' : '') + '</div>' +
+        '<div class="pg-db">' + dayHTML(d, { publicNote: true, noMarks: !today }) +
+          (d.tag === 'res' ? '<p class="pg-plus">' + ic('food') + 'Plus community breakfast from 7:30 AM and lunch at 1 PM.</p>' : '') + '</div></section>';
+    }).join('');
+    return { days: days, flow: flowHTML(), strip: strip, all: all };
+  }
+
+  root.MBC_PROGRAMME = { publicPage: publicPage, days: DAYS, flow: FLOW, view: view, today: today, nowMin: nowMin, startOf: startOf, mark: mark,
     dayHTML: dayHTML, lineHTML: lineHTML, flowHTML: flowHTML, tag: tag, short: short, long: long, clock: clock, span: span, venuesFor: VENUES_FOR };
 })(this);

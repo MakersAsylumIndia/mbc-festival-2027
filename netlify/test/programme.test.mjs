@@ -59,4 +59,14 @@ t('times read like the homepage', function () {
   assert.equal(P.short('2027-01-23'), 'SAT 23');
 });
 
+var FS = await import('node:fs'), BAKE = await import('../tools/bake-programme.mjs');
+t('programme.html has the week written in (for readers without JavaScript), and it matches programme.js', function () {
+  var fs = FS, B = BAKE;
+  var page = fs.readFileSync(new URL('../../site/programme.html', import.meta.url), 'utf8');
+  assert.equal(page, B.baked(), 'programme.html is out of date: run  npm run bake');
+  assert.match(page, /<section class="pg-day fest" id="d23"/); assert.match(page, /The Festival|THE FESTIVAL/);
+  assert.doesNotMatch(page, /SUN 17|Sunday 17 January/i, 'the residents-only opening stays off the public page');
+  assert.doesNotMatch(page, /pg-v/, 'no venues on the public page');
+});
+
 console.log('\n' + ok + ' checks passed');
