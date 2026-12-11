@@ -139,6 +139,20 @@ button,input,select{font:inherit;color:inherit}
 select.in{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
 .tel{display:flex}
 .dob{display:grid;grid-template-columns:.8fr 1fr 1.1fr;gap:8px}
+/* the Studio Experiment pickers: their own box; dashed and yellow-tinted until chosen, solid yellow once chosen */
+.xp{grid-column:1/-1;border-top:2px solid var(--line);padding-top:14px;margin-top:4px}
+.xph{font:800 12px/1.3 Unbounded,sans-serif;letter-spacing:.04em;margin:0 0 10px}.xph em{display:block;font:400 12px/1.4 Inter,sans-serif;letter-spacing:0;color:var(--ink2);margin-top:3px}
+.xpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.xpf{padding:12px;border:2px dashed var(--y);background:color-mix(in srgb,var(--y) 10%,var(--card));transition:background .2s,border-color .2s}
+.xpl{display:flex;align-items:flex-start;gap:8px}.xpl>span{flex:1}
+.xpi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;border-radius:50%;padding:3px;box-sizing:content-box}
+.xpf.am .xpi{background:var(--y);color:#0D0D12}.xpf.pm .xpi{background:#2A2350;color:#E9E2FF}
+.xpt{flex:none;font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.06em;padding:4px 6px;border:1.5px dashed currentColor}
+.xpf.need .in{border-style:dashed}
+.xpf.set{border-style:solid;border-color:var(--line);background:var(--y);color:#0D0D12;box-shadow:4px 4px 0 var(--sh)}
+.xpf.set .slot{color:#0D0D12}.xpf.set .xpt{background:#0D0D12;color:var(--y);border:0}
+.xpf.set .in{background:#fff;color:#0D0D12;border-color:#0D0D12;font-weight:600}
+@media (max-width:640px){.xpg{grid-template-columns:1fr}}
 .dob .in{min-width:0}
 .tel .cc{width:112px;flex:none;border-right:0;padding-right:28px;background-position:calc(100% - 14px) 52%,calc(100% - 8px) 52%}
 .tel .in:not(.cc){min-width:0}
@@ -408,7 +422,7 @@ var coupon = null;        /* {code, pct, label} once the server accepts a code *
 
 /* ---------- read ?pass=resident|day and ?exp=<residency number> from the link ---------- */
 var qs = new URLSearchParams(location.search);
-var preExp = parseInt(qs.get('exp'), 10);
+var preExp = parseInt(qs.get('exp'), 10); var preDone = false;   /* applyPre(): done once */
 /* which picker the residency in the link goes in: its slot (Morning or Afternoon) */
 function preSlot() { var e = TICKETS.experiments[preExp - 1]; return (e && e.slot) || ''; }
 if (qs.get('pass') === 'resident' || preExp) Q.res = 1;
@@ -577,12 +591,31 @@ MBC_RESIDENCIES(function (d) {
     if (p.autoLater2 && p.exp2 === 'later') p.exp2 = '';
     p.autoLater = p.autoLater2 = false;
   });
+  applyPre();
   people.forEach(fixPicks);
   ['am', 'pm'].forEach(function (slot) {
     var f = SLOTS[slot].f;
-    $$('select[data-f=' + f + ']').forEach(function (s) { var i = +s.closest('[data-p]').getAttribute('data-p'); s.innerHTML = expOptions(people[i] ? people[i][f] : s.value, slot, isTeen(people[i])); });
+    $$('select[data-f=' + f + ']').forEach(function (s) { var i = +s.closest('[data-p]').getAttribute('data-p'); s.innerHTML = expOptions(people[i] ? people[i][f] : s.value, slot, isTeen(people[i])); markPick(s); });
   });
 });
+/* "Choose this one" on the Studio Experiments page (tickets.html?exp=N): the first resident gets it,
+   in its own slot. Done again when the live list arrives, since only then is the slot of a new
+   residency known. Once only, so it never undoes a pick made on this page. */
+function applyPre() {
+  if (preDone || !preExp || !people[0]) return;
+  var slot = preSlot(); if (!slot) return;
+  preDone = true;
+  var f = SLOTS[slot].f, p = people[0];
+  if (!slotOk(String(preExp), slot, isTeen(p))) return;
+  p[f] = preExp; if (f === 'exp') p.autoLater = false; else p.autoLater2 = false;
+}
+/* a residency picker looks different until something is chosen, and again once it is */
+function markPick(sel) {
+  var box = sel && sel.closest('.xpf'); if (!box) return;
+  var v = sel.value, set = v !== '' && v != null;
+  box.classList.toggle('set', set); box.classList.toggle('need', !set);
+  var tag = box.querySelector('.xpt'); if (tag) tag.textContent = !set ? 'PICK ONE' : v === 'later' ? 'DECIDING LATER' : 'CHOSEN';
+}
 /* A pick kept from before (a link, or the list changed since) that isn't a bookable residency of
    this slot any more is cleared, so the form never holds a choice its picker doesn't show. */
 function slotOk(v, slot, teen) {
@@ -595,15 +628,20 @@ function fixPicks(p) { ['am', 'pm'].forEach(function (slot) { var f = SLOTS[slot
 /* a resident's date of birth changed: redraw their two pickers (under-18s see the 18+ ones greyed out) */
 function redoPicks(card, p) {
   fixPicks(p);
-  ['am', 'pm'].forEach(function (slot) { var s = $('select[data-f=' + SLOTS[slot].f + ']', card); if (s) s.innerHTML = expOptions(p[SLOTS[slot].f], slot, isTeen(p)); });
+  ['am', 'pm'].forEach(function (slot) { var s = $('select[data-f=' + SLOTS[slot].f + ']', card); if (s) { s.innerHTML = expOptions(p[SLOTS[slot].f], slot, isTeen(p)); markPick(s); } });
 }   /* back to what the picker shows first */
 /* the two pickers on a resident's card */
+var SLOT_IC = {
+  am: '<svg class="xpi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>',
+  pm: '<svg class="xpi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
+};
 function expPickers(p) {
-  fixPicks(p);
-  return ['am', 'pm'].map(function (slot) {
-    var S = SLOTS[slot];
-    return '<label class="f">Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small><select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(p[S.f], slot, isTeen(p)) + '</select></label>';
-  }).join('');
+  applyPre(); fixPicks(p);
+  return '<div class="xp full"><p class="xph">YOUR STUDIO EXPERIMENTS <em>One in the mornings, one in the afternoons.</em></p><div class="xpg">' + ['am', 'pm'].map(function (slot) {
+    var S = SLOTS[slot], v = p[S.f], set = v !== '' && v != null;
+    return '<label class="f xpf ' + slot + (set ? ' set' : ' need') + '"><span class="xpl">' + SLOT_IC[slot] + '<span>Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small></span><b class="xpt">' + (!set ? 'PICK ONE' : v === 'later' ? 'DECIDING LATER' : 'CHOSEN') + '</b></span>' +
+      '<select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(v, slot, isTeen(p)) + '</select></label>';
+  }).join('') + '</div></div>';
 }
 function renderPeople() {
   while (people.length < Q.res) people.push({ name: '', dob: '', email: '', cc: '+91 IN', phone: '', pin: '', city: '', district: '', state: '', place: '', country: '', abroad: false, exp: people.length === 0 && preExp && preSlot() === 'am' ? preExp : laterFirst() ? 'later' : '', autoLater: !(people.length === 0 && preExp && preSlot() === 'am') && laterFirst(),
@@ -988,6 +1026,7 @@ $('#people').addEventListener('input', function (e) {
   p[f] = e.target.value;
   if (f === 'exp') p.autoLater = false;   /* their own choice now */
   if (f === 'exp2') p.autoLater2 = false;
+  if (f === 'exp' || f === 'exp2') markPick(e.target);
   if (f === 'name') renderSummary();
   if (f === 'dob') { checkKidAdult(); redoPicks(card, p); syncBeds(); }
   if (+card.dataset.p === 0 && p.me && BUY[f]) { p.me = false; $('[data-f=me]', card).checked = false; }
