@@ -26,7 +26,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
 <link rel="stylesheet" href="legal.css">
 <link rel="stylesheet" href="browse.css">
-<style>.dt-img.soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--bg) 14px 28px)}.dt-img.soon>.ic{width:96px;height:96px;opacity:.75}.soon-note{font-size:14.5px;line-height:1.55;margin:14px 0 16px}</style>
+<style>.dt-img.soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--bg) 14px 28px)}.dt-img.soon>.ic{width:96px;height:96px;opacity:.75}.soon-note{font-size:14.5px;line-height:1.55;margin:14px 0 16px}.br-nav a{grid-template-columns:40px minmax(0,1fr) 26px}.sm{display:grid;place-items:center;width:26px;height:26px;border-radius:50%}.sm .ic{width:16px;height:16px}.sm.am{background:var(--y);color:#0D0D12}.sm.pm{background:#2A2350;color:#E9E2FF}.br-nav a[aria-current] .sm.am{background:#0D0D12;color:var(--y)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sl{white-space:nowrap}.sl:before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 0}.sl.am:before{background:var(--y)}.sl.pm:before{background:#2A2350}</style>
 <link rel="stylesheet" href="ma-logo.css">
 <script src="analytics.js" async></script>
 </head>
@@ -55,7 +55,7 @@
 
   <div class="wrap br" id="br">
     <div class="br-side"><p class="br-count" id="count"></p><nav class="br-nav" id="list" aria-label="All Studio Experiments"></nav>
-      <p class="tip"><span class="keys">Tip: ← → keys switch. </span>A Resident pass includes two Studio Experiments: one in the mornings, one in the afternoons.</p></div>
+      <p class="tip"><span class="keys">Tip: ← → keys switch. </span>A Resident pass includes two Studio Experiments: one in the <span class="sl am">mornings</span>, one in the <span class="sl pm">afternoons</span>.</p></div>
     <article class="dt" id="detail" aria-live="polite"><p class="kick" style="padding:28px">LOADING…</p></article>
   </div>
 </main>
@@ -98,6 +98,12 @@ var DEMO = [
 /* the big photo at the top: one at a time, with arrows, a counter and thumbnails to jump */
 function heroPic(photos, k, alt) { return K.pic(photos[k], 1400, alt || ''); }
 /* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
+/* a sun for the mornings, a moon for the afternoons, so the slot shows at a glance in the list */
+function slotMark(r) {
+  return r.slot === 'am' ? '<span class="sm am" title="Mornings, 9 AM–1 PM">' + ic('sun') + '<span class="vh">Mornings</span></span>'
+    : r.slot === 'pm' ? '<span class="sm pm" title="Afternoons, 2:30–6:30 PM">' + ic('moon') + '<span class="vh">Afternoons</span></span>' : '<span class="sm"></span>';
+}
+function slotIc(r) { return ic(r.slot === 'pm' ? 'moon' : r.slot === 'am' ? 'sun' : 'clock'); }
 function slotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
 /* the other Studio Experiment in the same studio (every studio hosts one in the mornings, one in the afternoons) */
 function pairNote(r) {
@@ -128,7 +134,7 @@ function renderSoon(r, i) {
   document.getElementById('detail').style.setProperty('--c', 'var(--' + NEON[i % 3] + ')');
   return '<div class="dt-img soon" id="hero">' + ic(r.icon) + '<span class="num">' + num + '</span></div>' +
     '<div class="dt-b">' +
-      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + '<span class="chip">COMING SOON</span>' + (slotText(r) ? '<span class="chip">' + ic('clock') + esc(slotText(r)) + '</span>' : '') + '</span>' +
+      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + '<span class="chip">COMING SOON</span>' + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2></div>' +
       '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li><li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li></ul>' +
         '<p class="soon-note"><b>Not open for booking yet.</b> We’re confirming the host and the studio. ' + esc(laterText()) + '</p>' +
@@ -151,7 +157,7 @@ function render(r, i) {
       return '<button type="button" data-th="' + k + '"' + (k ? '' : ' aria-current="true"') + ' aria-label="Photo ' + (k + 1) + ' of ' + photos.length + '">' + K.pic(p, 200, '', ' loading="lazy"') + '</button>';
     }).join('') + '</div>' : '') +
     '<div class="dt-b">' +
-      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + (slotText(r) ? '<span class="chip">' + ic('clock') + esc(slotText(r)) + '</span>' : '') + '</span>' +
+      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2>' +
         (where ? '<span class="kick">' + ic('pin') + esc(where.toUpperCase()) + '</span>' : '') + '</div>' +
       '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li>' : '') + '<li>' + ic('users') + r.cap + ' SEATS · ' + (r.teens ? 'AGES 13+ (UNDER 18 BOOKED BY AN ADULT)' : 'AGES 18+') + '</li></ul>' +
@@ -199,9 +205,9 @@ function start(list, sample) {
     key: function (r) { return r.n; },
     name: function (r) { return r.name; },
     navItem: function (r) {
-      if (r.upcoming) return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small>' + esc(['COMING SOON', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + '</small></span>';
+      if (r.upcoming) return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small>' + esc(['COMING SOON', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + '</small></span>' + slotMark(r);
       var full = r.taken >= r.cap;
-      return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'pm' ? 'AFTERNOONS' : r.slot === 'am' ? 'MORNINGS' : '', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + (full ? ' · FULL' : ' · ' + Math.max(0, r.cap - r.taken) + ' LEFT') + '</small></span>';
+      return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'pm' ? 'AFTERNOONS' : r.slot === 'am' ? 'MORNINGS' : '', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + (full ? ' · FULL' : ' · ' + Math.max(0, r.cap - r.taken) + ' LEFT') + '</small></span>' + slotMark(r);
     },
     render: render,
     after: function (r) { current = r; at = 0; }
