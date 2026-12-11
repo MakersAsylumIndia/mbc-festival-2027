@@ -56,7 +56,7 @@ export default async function (req, context) {
   if (!cap.ok) return json(cap.status, { ok: false, captcha: true, message: cap.message, errors: [cap.message] });
 
   var c = FORMS.check(key, b);
-  if (c.errors.length) return json(422, { ok: false, errors: c.errors, message: c.errors[0] });
+  if (c.errors.length) return json(422, { ok: false, errors: c.errors, fields: c.fields, message: c.errors[0] });
   var count = 0; Object.keys(c.photos).forEach(function (k) { count += c.photos[k]; });
   var at = new Date().toISOString(), records = {}, recordId;
   try { recordId = await save(key, ref, at, c, records, null); }
@@ -131,7 +131,7 @@ async function edit(req, key, f, ref, b) {
   b.photos = {}; Object.keys(Object.assign({}, had, ph)).forEach(function (k) { b.photos[k] = Math.max(+ph[k] || 0, had[k] || 0); });
   var c = FORMS.check(key, b), added = 0;
   Object.keys(c.photos).forEach(function (k) { added += Math.max(0, c.photos[k] - (had[k] || 0)); });
-  if (c.errors.length) return json(422, { ok: false, errors: c.errors, message: c.errors[0] });
+  if (c.errors.length) return json(422, { ok: false, errors: c.errors, fields: c.fields, message: c.errors[0] });
   var at = new Date().toISOString(), records = Object.assign({}, a.records || {});
   try { await save(key, ref, a.at, c, records, at, a); }
   catch (e) {

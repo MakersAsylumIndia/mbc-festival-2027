@@ -91,7 +91,7 @@
           { k: 'prereqInfo', t: 'info', text: '<b>Pre-requisites.</b> What participants need before they arrive: the skills they should already have, and anything they should bring. Leave these empty if anyone can join with nothing.' },
           { k: 'skills', t: 'skills', label: 'Skills needed', hint: 'Type a skill and choose the level it’s needed at.', levels: ['Beginner', 'Intermediate'], add: 'Add a skill', max: 8 },
           { k: 'bring', t: 'items', label: 'What to bring', hint: 'Equipment participants should bring, like a laptop or a pair of pliers. Add one at a time, or several separated by commas.', ph: 'e.g. laptop, safety glasses', max: 20 },
-          { k: 'workPhotos', t: 'photos', kind: 'work', video: true, label: 'Photos from workshops you’ve run', hint: 'If you have them: 4 to 10 photos or short video clips.', min: 4, max: 10, edge: 2000 },
+          { k: 'workPhotos', t: 'photos', kind: 'work', video: true, label: 'Photos from workshops you’ve run', hint: 'If you have them: 2 to 10 photos or short video clips.', min: 2, max: 10, edge: 2000 },
           { k: 'videoLinks', t: 'links', video: true, label: 'Video links', hint: 'Longer videos of your workshops or your work, on YouTube or Vimeo. If the residency is accepted, they play on its page.', ph: 'https://youtube.com/watch?v=…' }
         ] },
         { h: 'The space', sub: 'Every Studio Experiment happens in a studio in or near Moira. Don’t have one? That’s fine: we can match you with one.', fields: [
@@ -382,9 +382,10 @@
      Returns { errors: [..], data: { <k>: cleaned value }, photos: { <kind>: count }, bad: [k of each field that failed] }.
      Used by the page before sending and by the server again. */
   function check(key, body) {
-    var f = Object.prototype.hasOwnProperty.call(FORMS, key) ? FORMS[key] : null, e = [], d = {}, ph = {}, bad = [];
-    function fail(x, msg) { e.push(msg); if (bad.indexOf(x.k) < 0) bad.push(x.k); }
-    if (!f) return { errors: ['Unknown form.'], data: d, photos: ph, bad: bad };
+    var f = Object.prototype.hasOwnProperty.call(FORMS, key) ? FORMS[key] : null, e = [], d = {}, ph = {}, bad = [], fields = {};
+    /* each message also goes under its question (fields: key → messages), so the page can show it there */
+    function fail(x, msg) { e.push(msg); if (bad.indexOf(x.k) < 0) bad.push(x.k); (fields[x.k] = fields[x.k] || []).push(msg); }
+    if (!f) return { errors: ['Unknown form.'], data: d, photos: ph, bad: bad, fields: fields };
     body = body || {};
     function shown(x) { return !x.show || x.show.in.indexOf(d[x.show.k]) >= 0; }
     all(f).forEach(function (x) {
@@ -399,7 +400,9 @@
       if (!shown(x)) { d[x.k] = x.t === 'links' || x.t === 'checks' || x.t === 'people' || x.t === 'skills' || x.t === 'items' ? [] : x.t === 'number' || x.t === 'money' || x.t === 'place' ? null : ''; return; }
       if (x.t === 'text' || x.t === 'textarea') {
         v = trim(v, x.max || (x.t === 'textarea' ? 2000 : 200)); d[x.k] = v;
-        if ((x.req && v.length < (x.min || 2)) || (!x.req && v && v.length < (x.min || 0))) fail(x, err || 'Add ' + label(x).toLowerCase() + '.');
+        var least = x.min || (x.req ? 2 : 0);
+        if (x.req && !v) fail(x, err || 'Add ' + label(x).toLowerCase() + '.');
+        else if (v && v.length < least) fail(x, x.min && x.min === x.max && err ? err : label(x) + ': write at least ' + least + ' characters (you have ' + v.length + ').');   /* an exact length (a GSTIN) keeps its own message */
       } else if (x.t === 'email') {
         v = trim(v, 120).toLowerCase(); d[x.k] = v;
         if ((x.req || v) && !EMAIL.test(v)) fail(x, err || 'Add a valid email.');
@@ -479,8 +482,8 @@
         d[x.k] = p;
       }
     });
-    if (body.consent !== true) e.push('Tick the box to say we may contact you.');
-    return { errors: e, data: d, photos: ph, bad: bad };
+    if (body.consent !== true) fail({ k: 'consent' }, 'Tick the box to say we may contact you.');
+    return { errors: e, data: d, photos: ph, bad: bad, fields: fields };
   }
 
   /* is the form still open on this day? (YYYY-MM-DD, India time) */

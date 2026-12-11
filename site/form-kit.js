@@ -82,7 +82,15 @@
 
   /* ---------- draw the questions ---------- */
   function hint(x) { return x.hint ? ' <em>' + esc(x.hint) + '</em>' : ''; }
-  function opt(x) { return x.req || x.t === 'photos' ? '' : ' <span class="opt">(optional)</span>'; }
+  /* every question says whether it must be answered: * (required) or (optional) */
+  function opt(x) { return x.req ? ' <span class="rq" aria-hidden="true">*</span><span class="vh"> (required)</span>' : ' <span class="opt">(optional)</span>'; }
+  /* how long an answer may be, shown with the question */
+  function n0(n) { return Number(n).toLocaleString('en-IN'); }
+  function lim(x) {
+    if (x.t !== 'textarea' && !(x.t === 'text' && x.min > 2)) return '';
+    var mx = x.max || (x.t === 'textarea' ? 2000 : 200), mn = x.min || 0;
+    return ' <span class="lim">' + (mn === mx ? mn + ' characters' : mn > 2 ? n0(mn) + '–' + n0(mx) + ' characters' : 'up to ' + n0(mx) + ' characters') + '</span>';
+  }
   /* prices from tickets-config.js, when the page loads it: {perDay} and {bothDays} for a stall */
   function prices(t) {
     var T = window.MBC_TICKETS || {}, st = T.stall, rs = T.revenueShare, R = T.resident;
@@ -97,10 +105,13 @@
     }
     return t;
   }
+  var LONGER = F.sections.some(function (s) { return s.fields.some(function (f) { return f.video && f.t === 'links'; }); })
+    ? 'Longer videos: put them on YouTube or Vimeo and add the link under Video links.'
+    : 'Longer videos: put them on YouTube or Vimeo and email us the link with your reference once you’ve sent this.';
   function field(x) {
     var full = x.full || x.t === 'textarea' || x.t === 'links' || x.t === 'photos' || x.t === 'choice' || x.t === 'checks' || x.t === 'place' || x.t === 'info' || x.t === 'budget' || x.t === 'people' || x.t === 'skills' || x.t === 'items';
     var wrapA = '<div class="f' + (full ? ' full' : '') + '" data-k="' + x.k + '"' + (x.show ? ' hidden' : '') + '>';
-    var id = 'f-' + x.k, lab = '<label for="' + id + '">' + esc(x.label) + opt(x) + hint(x) + '</label>';
+    var id = 'f-' + x.k, lab = '<label for="' + id + '">' + esc(x.label) + opt(x) + lim(x) + hint(x) + '</label>';
     var span = '<span>' + esc(x.label) + opt(x) + hint(x) + '</span>';
     var common = ' class="in" id="' + id + '" name="' + x.k + '"' + (x.req ? ' required' : '') + (x.ph ? ' placeholder="' + esc(x.ph) + '"' : '') + (x.auto ? ' autocomplete="' + x.auto + '"' : '');
     switch (x.t) {
@@ -116,7 +127,7 @@
       case 'url': return wrapA + lab + '<input' + common + ' type="url" inputmode="url" maxlength="500"></div>';
       case 'number': return wrapA + lab + '<input' + common + ' type="number" inputmode="numeric" min="' + (x.min || 0) + '" max="' + (x.max || 1e9) + '"></div>';
       case 'money': return wrapA + lab + '<div class="rup"><span>₹</span><input' + common + ' inputmode="numeric" placeholder="0"></div></div>';
-      case 'textarea': return wrapA + lab + '<textarea' + common + ' maxlength="' + (x.max || 2000) + '" rows="' + (x.rows || 4) + '"></textarea>' + (x.count ? '<span class="count" data-count="' + x.k + '"></span>' : '') + '</div>';
+      case 'textarea': return wrapA + lab + '<textarea' + common + ' maxlength="' + (x.max || 2000) + '" rows="' + (x.rows || 4) + '"></textarea><span class="count" data-count="' + x.k + '" aria-live="polite"></span></div>';
       case 'choice': case 'checks':
         return wrapA + span + '<div class="choice" role="' + (x.t === 'choice' ? 'radiogroup' : 'group') + '" aria-label="' + esc(x.label) + '">' + x.opts.map(function (o) {
           return '<label><input type="' + (x.t === 'choice' ? 'radio' : 'checkbox') + '" name="' + x.k + '" value="' + esc(o) + '">' + esc(o) + '</label>';
@@ -129,7 +140,8 @@
       case 'photos':
         var one = x.max === 1;
         return wrapA + span + '<div class="drop" data-drop="' + x.kind + '">' + (one ? '<div class="me-pic" data-pic="' + x.kind + '" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' : '') +
-          '<p data-note="' + x.kind + '">' + (one ? 'No photo yet.' : 'No photos yet. ' + (x.min || 1) + ' to ' + x.max + (x.video ? ' photos or short video clips. Photos in any format (we shrink them); videos as MP4, MOV or WebM, up to 4 MB each.' : ' photos, any photo format; we shrink them before sending.')) + '</p>' +
+          '<p data-note="' + x.kind + '">' + (one ? 'No photo yet.' : 'No photos yet. ' + (x.min || 1) + ' to ' + x.max + (x.video ? ' photos or short video clips.' : ' photos.')) + '</p>' +
+          '<p class="fmt">Photos: JPG, PNG, WebP or HEIC (iPhone); we shrink them before sending.' + (x.video ? '<br>Videos: MP4, MOV or WebM, under 4 MB (about 10 seconds). ' + LONGER : '') + '</p>' +
           '<label class="btn sm">' + (one ? 'CHOOSE PHOTO' : x.video ? 'ADD PHOTOS OR VIDEOS' : 'ADD PHOTOS') + '<input type="file" accept="' + (x.video ? 'image/*,video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm' : 'image/*') + '" data-file="' + x.kind + '"' + (one ? '' : ' multiple') + ' hidden></label></div>' +
           (one ? '' : '<div class="thumbs" data-thumbs="' + x.kind + '"></div>') + '</div>';
     }
@@ -138,6 +150,7 @@
   form.innerHTML = '<p class="prev" id="prev" hidden>PREVIEW: no server here, so sending only shows what you would see. Nothing is saved.</p>' +
     (EDIT ? '<div class="editbar" id="editbar" aria-live="polite"><p>Opening your answers…</p></div>' : '<div class="editbar" id="draftbar" aria-live="polite" hidden></div>') +
     '<div class="errs" id="errs" role="alert" tabindex="-1" hidden></div>' +
+    '<p class="rqkey">Questions marked <span class="rq" aria-hidden="true">*</span><span class="vh">with a star</span> must be answered. The rest are optional.</p>' +
     F.sections.map(function (s, i) {
       return '<section class="blk" data-sec="' + i + '" aria-labelledby="h' + (i + 1) + '"' + (s.show ? ' hidden' : '') + '><h2 class="u" id="h' + (i + 1) + '"><span class="n">' + (i + 1) + '</span>' + esc(s.h) + '</h2>' + (s.sub ? '<p class="sub">' + esc(s.sub) + '</p>' : '') +
         '<div class="card" style="--c:var(' + COLORS[i % COLORS.length] + ')"><div class="grid">' + s.fields.map(field).join('') + '</div></div></section>';
@@ -330,11 +343,12 @@
   form.addEventListener('change', toggles);
   function counters() {
     FIELDS.forEach(function (x) {
-      if (!x.count) return; var t = form[x.k], c = $('[data-count=' + x.k + ']'), n = t.value.length, min = x.min || 0;
-      c.textContent = n < min ? (min - n) + ' more characters at least' : n + ' / ' + (x.max || 2000);
+      if (x.t !== 'textarea') return; var t = form[x.k], c = $('[data-count=' + x.k + ']'), n = t.value.trim().length, min = x.min || 0, mx = x.max || 2000;
+      c.classList.toggle('short', n > 0 && n < min);
+      c.textContent = n > 0 && n < min ? n + ' characters: at least ' + n0(min) + ' needed (' + (min - n) + ' more)' : n0(n) + ' / ' + n0(mx) + ' characters';
     });
   }
-  form.addEventListener('input', counters);
+  form.addEventListener('input', counters); counters();
 
   /* ---------- where it is: a link from Google Maps ---------- */
   /* An earlier version of the form had a map with a pin. A pin from then (in a saved draft or an
@@ -420,7 +434,7 @@
     files.forEach(function (file) {
       var vt = clipType(file);
       if (vt) {   /* a video clip: sent as it is, so it must already be small */
-        var why = !x.video ? 'only photos here.' : vt === 'bad' ? 'send videos as MP4, MOV or WebM.' : file.size > CLIP_MAX ? 'over 4 MB. Trim it to a few seconds' + (FIELDS.some(function (f) { return f.video && f.t === 'links'; }) ? ', or put it on YouTube or Vimeo and add the link under Video links.' : '.') : '';
+        var why = !x.video ? 'only photos here.' : vt === 'bad' ? 'send videos as MP4, MOV or WebM.' : file.size > CLIP_MAX ? kb(file.size) + ', over the 4 MB limit. Trim it to about 10 seconds. ' + LONGER : '';
         if (why) { note.textContent = file.name + ': ' + why; note.classList.add('err'); return; }
         var b = file.type === vt ? file : new Blob([file], { type: vt });
         list.push({ name: file.name, blob: b, url: URL.createObjectURL(b), video: true }); drawPhotos(x); return;
@@ -558,6 +572,23 @@
   (function () {
     var css = document.createElement('style');
     css.textContent = '.sendrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}' +
+      /* required marks, length limits, photo formats */
+      '.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+      '.rq{color:var(--err);font-weight:700;margin-left:2px}.rqkey{font-size:13px;color:var(--ink2);margin:0 0 18px}' +
+      '.lim{display:inline-block;font:400 11px \'JetBrains Mono\',monospace;color:var(--ink2);text-transform:none;letter-spacing:.02em;border:1px solid var(--line);padding:0 5px;margin-left:6px;vertical-align:1px}' +
+      '.count.short{color:var(--err);font-weight:700}' +
+      '.fmt{font-size:12.5px;line-height:1.5;color:var(--ink2);margin:6px 0 0}' +
+      /* what still needs fixing: under the question, and the list that stays on screen */
+      '.f.bad,.agree.bad{border-left:4px solid var(--err);padding-left:10px}' +
+      '.ferr{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;color:var(--err);font-size:13.5px;font-weight:600;line-height:1.4}' +
+      '.ferr b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--err);color:#fff;font-size:11px;margin-right:4px;vertical-align:1px}' +
+      '.errs{position:sticky;top:var(--stick,72px);z-index:40;max-height:38vh;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.12)}' +
+      '.errs a{color:inherit;text-decoration:underline;cursor:pointer}' +
+      '.errs .eh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}.errs .eh b{display:inline;margin:0}.errs .enext{flex:1 1 220px;font-size:14px}' +
+      '.errs .eall{font:700 11px \'JetBrains Mono\',monospace;letter-spacing:.05em;background:none;border:2px solid var(--line);color:var(--ink);padding:3px 8px;cursor:pointer}' +
+      '.errs ul{margin:8px 0 0}' +
+      '.errs.ok{border-color:var(--gr,#00C46A);background:color-mix(in srgb,var(--gr,#00C46A) 10%,var(--card))}' +
+      '@media (max-width:640px){.errs{max-height:30vh;font-size:13px;padding:10px 12px}}' +
       '.cap{margin:0 0 16px;min-height:0}.cap:empty{display:none}.cap .capnote{display:inline-block;padding:10px 12px;border:2px dashed var(--line);font-size:13px}' +
       '.dbox{max-width:720px;margin:16px 0 0;border:2px solid var(--line);border-left:6px solid var(--y);background:var(--card);padding:14px 16px;font-size:14.5px;line-height:1.5}' +
       '.dbox p{margin:0 0 8px}.dbox p:last-child{margin:0}.dbox a:not(.btn){text-decoration:underline}.dbox.err{border-left-color:var(--br,#e5484d)}' +
@@ -706,19 +737,78 @@
   }
 
   /* ---------- errors ---------- */
-  function showErrors(list) {
-    var box = $('#errs');
+  /* ---------- what still needs fixing: under each question, and in a list that stays on screen ----------
+     list: the messages; map: question key → its messages (from API.check or the server).
+     '_cap' is the "I'm not a robot" box and 'consent' the tick box at the end.
+     After a Send that didn't go through, the answers are checked again as people type, and the
+     list shrinks as each thing is fixed. */
+  var live = false, allOpen = false;
+  function boxOf(k) { return k === 'consent' ? form.querySelector('.agree') : k === '_cap' ? $('#cap') : form.querySelector('.f[data-k="' + k + '"]'); }
+  function ctrlOf(k) {
+    if (k === 'consent') return form.consent;
+    if (k === '_cap') return null;
+    var x = fieldOf(k) || {};
+    return form.querySelector('#f-' + k) || form.querySelector('[data-links="' + k + '"] input') || form.querySelector('[data-people="' + k + '"] input') ||
+      form.querySelector('[data-skills="' + k + '"] input') || form.querySelector('[name="' + k + '"]') || (x.kind ? form.querySelector('[data-file="' + x.kind + '"]') : null);
+  }
+  function keyOf(msg, map) { for (var k in map) if (map[k].indexOf(msg) >= 0) return k; return ''; }
+  function seen(k) { var b = k && boxOf(k); return b && !b.hidden && !b.closest('[hidden]') ? b : null; }
+  function showErrors(list, map, how) {
+    var box = $('#errs'); map = map || {};
+    $$('.ferr', form).forEach(function (p) { p.remove(); });
+    $$('.bad', form).forEach(function (b) { b.classList.remove('bad'); });
     $$('[aria-invalid]', form).forEach(function (x) { x.removeAttribute('aria-invalid'); });
+    $$('[data-errdesc]', form).forEach(function (x) { var d = x.getAttribute('data-errdesc'); if (d) x.setAttribute('aria-describedby', d); else x.removeAttribute('aria-describedby'); x.removeAttribute('data-errdesc'); });
+    box.classList.remove('ok');
     if (!list.length) { box.hidden = true; return; }
-    box.innerHTML = '<b>Please fix ' + (list.length === 1 ? 'this' : 'these ' + list.length + ' things') + ':</b><ul>' + list.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+    Object.keys(map).forEach(function (k) {
+      var b = seen(k); if (!b || !map[k].length) return;
+      b.classList.add('bad');
+      var p = document.createElement('p'); p.className = 'ferr'; p.id = 'e-' + k;
+      p.innerHTML = map[k].map(function (m) { return '<span><b aria-hidden="true">!</b> ' + esc(m) + '</span>'; }).join('');
+      if (k === 'consent') b.parentNode.insertBefore(p, b.nextSibling); else b.appendChild(p);
+      var c = ctrlOf(k);
+      if (c) { var had = c.getAttribute('aria-describedby') || ''; c.setAttribute('aria-invalid', 'true'); c.setAttribute('data-errdesc', had); c.setAttribute('aria-describedby', (had + ' e-' + k).trim()); }
+    });
+    var first = '';
+    list.forEach(function (m) { var k = keyOf(m, map); if (!first && seen(k)) first = k; });
+    /* compact, so it can stay on screen: how many, the next one, and the whole list on demand */
+    function item(m) { var k = keyOf(m, map); return seen(k) ? '<a href="#e-' + k + '" data-go="' + esc(k) + '">' + esc(m) + '</a>' : esc(m); }
+    box.innerHTML = '<div class="eh"><b>Still to fix: ' + list.length + '</b><span class="enext">' + (list.length > 1 ? 'Next: ' : '') + item(list[0]) + '</span>' +
+      (list.length > 1 ? '<button type="button" class="eall" aria-expanded="' + allOpen + '">' + (allOpen ? 'HIDE LIST' : 'SHOW ALL ' + list.length) + '</button>' : '') + '</div>' +
+      (list.length > 1 ? '<ul' + (allOpen ? '' : ' hidden') + '>' + list.map(function (m) { return '<li>' + item(m) + '</li>'; }).join('') + '</ul>' : '');
     box.hidden = false;
-    var wait = fx('shake', $('#send'));   /* let them see the Send button shake, then go to the list */
-    setTimeout(function () { box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'start' }); }, wait);
+    if (how === 'live') return;
+    var wait = fx('shake', $('#send'));   /* let them see the Send button shake, then go to the first question to fix */
+    setTimeout(function () { goTo(first); }, wait);
   }
-  /* mark the boxes that still need an answer */
-  function markBad(keys) {
-    keys.forEach(function (k) { var el = form.querySelector('#f-' + k) || form.querySelector('[data-links=' + k + '] input') || form.querySelector('[data-people=' + k + '] input'); if (el) el.setAttribute('aria-invalid', 'true'); });
+  function goTo(k) {
+    var b = seen(k), box = $('#errs');
+    var how = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (!b) { box.focus({ preventScroll: true }); window.scrollTo({ top: Math.max(0, scrollY + box.getBoundingClientRect().top - 90), behavior: how }); return; }
+    /* just below the top bar and the list of things to fix, which both stay on screen */
+    var t = document.querySelector('.top'), cover = (t ? t.offsetHeight : 0) + (box.hidden ? 0 : box.offsetHeight) + 24;
+    window.scrollTo({ top: Math.max(0, scrollY + b.getBoundingClientRect().top - cover), behavior: how });
+    var c = ctrlOf(k); if (c && c.focus) c.focus({ preventScroll: true });
   }
+  function stick() { var t = document.querySelector('.top'); form.style.setProperty('--stick', ((t ? t.offsetHeight : 0) + 8) + 'px'); }
+  stick(); window.addEventListener('resize', stick);
+  $('#errs').addEventListener('click', function (e) {
+    var all = e.target.closest('.eall');
+    if (all) { allOpen = !allOpen; var ul = $('#errs ul'); if (ul) ul.hidden = !allOpen; all.setAttribute('aria-expanded', allOpen); all.textContent = allOpen ? 'HIDE LIST' : 'SHOW ALL ' + $$('#errs li').length; return; }
+    var a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); goTo(a.getAttribute('data-go'));
+  });
+  /* after a Send that didn't go through: check again as they type, and keep the list current */
+  var relook = null;
+  function recheck() {
+    if (!live || sent) return;
+    var c = API.check(KEY, answers());
+    if (c.errors.length) { showErrors(c.errors, c.fields, 'live'); return; }
+    showErrors([]);
+    var box = $('#errs'); box.classList.add('ok'); box.hidden = false;
+    box.innerHTML = '<b>All fixed.</b> Press ' + esc(EDIT ? 'SAVE CHANGES' : F.page.send) + ' when you’re ready.';
+  }
+  ['input', 'change'].forEach(function (ev) { form.addEventListener(ev, function () { clearTimeout(relook); relook = setTimeout(recheck, 300); }); });
 
   /* ---------- sending: the words first, then each photo ---------- */
   var demo = false, sent = null;
@@ -743,10 +833,10 @@
     e.preventDefault();
     if (busy) { showErrors(['Photos are still being shrunk. Give it a few seconds and press Send again.']); return; }
     var body = answers(), c = API.check(KEY, body);
-    showErrors(c.errors); if (c.errors.length) { markBad(c.bad); return; }
+    showErrors(c.errors, c.fields); if (c.errors.length) { live = true; return; }
     if (CAP && !sent) {   /* the answers aren't saved yet: they need the tick */
       var tick = capId !== null && window.grecaptcha ? grecaptcha.getResponse(capId) : '';
-      if (!tick) { showErrors([capId === null ? 'The "I\u2019m not a robot" box hasn\u2019t loaded. Check your connection and reload the page; what you typed is kept as a draft on this device.' : 'Tick "I\u2019m not a robot" just above the Send button, then press Send again.']); return; }
+      if (!tick) { live = false; var cm = capId === null ? 'The "I\u2019m not a robot" box hasn\u2019t loaded. Check your connection and reload the page; what you typed is kept as a draft on this device.' : 'Tick "I\u2019m not a robot" just above the Send button, then press Send again.'; showErrors([cm], { _cap: [cm] }); return; }
       body.captcha = tick;
     }
     var btn = $('#send'); btn.disabled = true; btn.textContent = 'SENDING…';
@@ -769,7 +859,8 @@
       if (r.status !== 200) {
         if (CAP && capId !== null && window.grecaptcha) { try { grecaptcha.reset(capId); } catch (e) {} }   /* a tick works once */
         btn.disabled = false; btn.textContent = EDIT ? 'SAVE CHANGES' : F.page.send; $('#prog').hidden = true;
-        showErrors(r.body.errors || [r.body.message || 'Something went wrong. Press Send again.']); return;
+        var sl = r.body.errors || [r.body.message || 'Something went wrong. Press Send again.'];
+        showErrors(sl, r.body.captcha ? { _cap: sl } : r.body.fields); if (r.body.fields) live = true; return;
       }
       sent = r.body;
       if (!sent.upload) return finish([]);

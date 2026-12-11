@@ -13,7 +13,7 @@
   }
   function toBlob(c, type, q) { return new Promise(function (ok) { c.toBlob(ok, type, q); }); }
   window.MBC_SHRINK = function (file, edge) {
-    if (!/^image\//.test(file.type) && !/\.(heic|heif|jpe?g|png|webp|gif|avif|bmp|tiff?)$/i.test(file.name)) return Promise.reject(new Error('That isn’t a photo.'));
+    if (!/^image\//.test(file.type) && !/\.(heic|heif|jpe?g|png|webp|gif|avif|bmp|tiff?)$/i.test(file.name)) return Promise.reject(new Error('This file type isn’t accepted. Use a photo in JPG, PNG, WebP or HEIC.'));
     if (file.size > MAXIN) return Promise.reject(new Error('Over 40 MB. Pick a smaller photo.'));
     return decode(file).then(function (img) {
       var w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
@@ -25,6 +25,6 @@
           .then(function (b) { if (!b) throw new Error('We couldn’t process that photo.'); return b.size > MAXOUT && max > 900 ? go(Math.round(max * 0.75), 0.75) : b; });
       }
       return go(edge, 0.82);
-    }, function () { throw new Error('We couldn’t read it. Save it as JPG or PNG and try again.'); });
+    }, function () { throw new Error('This photo’s format can’t be opened here. Save or export it as a JPG or PNG, then add it again.'); });
   };
 })();

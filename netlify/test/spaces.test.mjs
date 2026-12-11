@@ -80,7 +80,7 @@ await t('missing or wrong answers are refused with a reason each; nothing is sav
   var before = rows.length;
   var r = await call(good({ spaceName: '', spaceDesc: 'small', capacity: '0', place: { lat: null, lng: null, link: '' }, address: '', equipment: '', contact: '', email: 'nope', phone: '12', photos: { space: 1 }, consent: false }));
   assert.equal(r.status, 422);
-  ['name', 'Describe', 'host', 'Google Maps link', 'address', 'equipment', 'contact person', 'email', 'phone', 'Photos', 'Tick the box'].forEach(function (w) {
+  ['name', 'Description: write at least 40 characters (you have 5)', 'host', 'Google Maps link', 'address', 'equipment', 'contact person', 'email', 'phone', 'Photos', 'Tick the box'].forEach(function (w) {
     assert.ok(r.body.errors.some(function (e) { return e.toLowerCase().indexOf(w.toLowerCase()) >= 0; }), 'expected an error about ' + w + ': ' + r.body.errors.join(' | '));
   });
   assert.equal((await call(good({ place: { lat: 73.85, lng: 15.61, link: '' } }))).status, 422);           /* swapped: not in India */

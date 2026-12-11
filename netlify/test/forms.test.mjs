@@ -123,7 +123,7 @@ await t('a speaker needs a link, a bio, a photo, a topic and both reasons', asyn
   assert.equal(col('speak', 'links'), 'https://meera.example.in');
   var r = await call('speak', good('speak', { links: [], bio: 'hi', photos: { speaker: 0 }, topic: '', fit: 'short', why: '' }));
   assert.equal(r.status, 422);
-  ['link', 'yourself', 'photo', 'topic', 'fits', 'hear'].forEach(function (w) { assert.ok(r.body.errors.some(function (e) { return e.toLowerCase().indexOf(w) >= 0; }), w + ': ' + r.body.errors.join(' | ')); });
+  ['link', 'a few lines about you: write at least 20', 'photo', 'topic', 'relevant to make break create: write at least 30 characters (you have 5)', 'hear'].forEach(function (w) { assert.ok(r.body.errors.some(function (e) { return e.toLowerCase().indexOf(w) >= 0; }), w + ': ' + r.body.errors.join(' | ')); });
 });
 
 await t('a volunteer: only the follow-up for what they do is kept; no photos, so no upload link', async function () {

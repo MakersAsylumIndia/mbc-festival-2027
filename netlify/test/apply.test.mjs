@@ -190,9 +190,11 @@ await t('video links: YouTube or Vimeo only, saved one per line', async function
 
 await t('missing or wrong answers are refused with a reason each; nothing is saved', async function () {
   var before = rows.length;
-  var r = await call(good({ name: '', bio: 'hi', links: ['instagram'], title: '', about: 'short', seats: '0', outcome: '', space: '', photos: { host: 0, work: 2 }, consent: false }));
+  var r = await call(good({ name: '', bio: 'hi', links: ['instagram'], title: '', about: 'short', seats: '0', outcome: '', space: '', photos: { host: 0, work: 1 }, consent: false }));
   assert.equal(r.status, 422);
-  ['name', 'about yourself', 'full web address', 'photo of yourself', 'title', 'about', 'seats', 'come away', 'space', 'workshops', 'Tick the box'].forEach(function (w) {
+  assert.ok(r.body.errors.indexOf('A few lines about you: write at least 20 characters (you have 2).') >= 0, 'a short answer says how long it must be');
+  assert.ok(r.body.errors.indexOf('Photos from workshops you’ve run: add at least 2.') >= 0, 'workshop photos: 2 at least');
+  ['name', 'a few lines about you', 'full web address', 'photo of yourself', 'title', 'about', 'seats', 'come away', 'space', 'workshops', 'Tick the box'].forEach(function (w) {
     assert.ok(r.body.errors.some(function (e) { return e.toLowerCase().indexOf(w.toLowerCase()) >= 0; }), 'expected an error about ' + w + ': ' + r.body.errors.join(' | '));
   });
   assert.equal((await call(good({ photos: { host: 1, work: 11 } }))).status, 422);
