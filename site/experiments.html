@@ -26,7 +26,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
 <link rel="stylesheet" href="legal.css">
 <link rel="stylesheet" href="browse.css">
-<style>#detail .dt-img{height:clamp(260px,min(52vw,64vh),620px)}.hp{position:absolute;inset:0;overflow:hidden}.dt-img .hp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}.dt-img .hp img.bk{object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}.dt-img.soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--bg) 14px 28px)}.dt-img.soon>.ic{width:96px;height:96px;opacity:.75}.soon-note{font-size:14.5px;line-height:1.55;margin:14px 0 16px}.br-nav a{grid-template-columns:40px minmax(0,1fr) 26px}.slm{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}.slm .ic{width:16px;height:16px}.slm.am{background:var(--y);color:#0D0D12}.slm.pm{background:#2A2350;color:#E9E2FF}.br-nav a[aria-current] .slm.am{background:#0D0D12;color:var(--y)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sl{white-space:nowrap}.sl:before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 0}.sl.am:before{background:var(--y)}.sl.pm:before{background:#2A2350}</style>
+<style>#detail .dt-img{height:clamp(260px,min(52vw,64vh),620px)}.hp{position:absolute;inset:0;overflow:hidden}.dt-img .hp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}.dt-img .hp img.bk{object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}.hv{background:#000}.dt-img .hv video,.dt-img .hv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}.dt-img .zoom[hidden]{display:none}.dt-img.isv .ph-c{bottom:auto;top:14px}#detail .dt-th button{position:relative;background:#1A1A20}.dt-th video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}.dt-th .pl{position:absolute;inset:0;display:grid;place-items:center}.dt-th .pl:before{content:'';border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #F2F2EC;filter:drop-shadow(0 0 3px #000);margin-left:3px}.dt-img.soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--bg) 14px 28px)}.dt-img.soon>.ic{width:96px;height:96px;opacity:.75}.soon-note{font-size:14.5px;line-height:1.55;margin:14px 0 16px}.br-nav a{grid-template-columns:40px minmax(0,1fr) 26px}.slm{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}.slm .ic{width:16px;height:16px}.slm.am{background:var(--y);color:#0D0D12}.slm.pm{background:#2A2350;color:#E9E2FF}.br-nav a[aria-current] .slm.am{background:#0D0D12;color:var(--y)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sl{white-space:nowrap}.sl:before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 0}.sl.am:before{background:var(--y)}.sl.pm:before{background:#2A2350}</style>
 <link rel="stylesheet" href="ma-logo.css">
 <script src="analytics.js" async></script>
 </head>
@@ -98,6 +98,23 @@ var DEMO = [
 /* the big photo at the top: one at a time, with arrows, a counter and thumbnails to jump */
 /* the big photo: shown whole and centred, over a blurred copy of itself that fills the frame */
 function heroPic(photos, k, alt) { return '<span class="hp">' + K.pic(photos[k], 200, '', ' class="bk" aria-hidden="true"') + K.pic(photos[k], 1400, alt || '') + '</span>'; }
+/* the top gallery holds the photos first, then the videos: { p: photo } or { v: clip } or { l: YouTube/Vimeo link } */
+function goodClips(c) { return (c || []).filter(function (v) { return v && /^\/residency-photo\/att[A-Za-z0-9]{14}$/.test(v.src); }); }
+function goodLinks(l) { return (l || []).filter(function (v) { return v && (v.site === 'youtube' ? /^[\w-]{11}$/.test(v.id) : v.site === 'vimeo' && /^\d{5,12}$/.test(v.id)); }); }
+function linkSrc(v) { return v.site === 'youtube' ? 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0' : 'https://player.vimeo.com/video/' + v.id + '?dnt=1'; }
+function mediaOf(r) {
+  var photos = r.gallery && r.gallery.length ? r.gallery : r.image ? [r.image] : [];
+  return photos.map(function (p) { return { p: p }; }).concat(goodClips(r.videos).map(function (v) { return { v: v }; }), goodLinks(r.videoLinks).map(function (v) { return { l: v }; }));
+}
+function heroItem(m, k, r) {
+  if (m.p) return heroPic([m.p], 0, r.imageAlt);
+  if (m.v) return '<span class="hp hv"><video controls playsinline preload="metadata" src="' + esc(m.v.src) + '" aria-label="' + esc(r.name) + ' video"></video></span>';
+  return '<span class="hp hv"><iframe src="' + linkSrc(m.l) + '" title="' + esc(r.name) + ' video" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></span>';
+}
+function thumbItem(m) {
+  if (m.p) return K.pic(m.p, 200, '', ' loading="lazy"');
+  return (m.v ? '<video muted playsinline preload="metadata" src="' + esc(m.v.src) + '#t=0.5" aria-hidden="true" tabindex="-1"></video>' : '') + '<span class="pl" aria-hidden="true"></span>';
+}
 /* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
 /* a sun for the mornings, a moon for the afternoons, so the slot shows at a glance in the list */
 function slotMark(r) {
@@ -113,14 +130,12 @@ function pairNote(r) {
 }
 /* videos: short clips play from our own copy; YouTube (privacy mode) and Vimeo links play in their players, right here */
 function vidsHtml(clips, links, what) {
-  clips = (clips || []).filter(function (v) { return v && /^\/residency-photo\/att[A-Za-z0-9]{14}$/.test(v.src); });
-  links = (links || []).filter(function (v) { return v && (v.site === 'youtube' ? /^[\w-]{11}$/.test(v.id) : v.site === 'vimeo' && /^\d{5,12}$/.test(v.id)); });
+  clips = goodClips(clips); links = goodLinks(links);
   if (!clips.length && !links.length) return '';
   return '<div class="vids">' + clips.map(function (v, k) {
       return '<video controls playsinline preload="metadata" src="' + esc(v.src) + '" aria-label="' + esc(what) + ' video ' + (k + 1) + '"></video>';
     }).join('') + links.map(function (v) {
-      var src = v.site === 'youtube' ? 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0' : 'https://player.vimeo.com/video/' + v.id + '?dnt=1';
-      return '<iframe src="' + src + '" title="' + esc(what) + ' video" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+      return '<iframe src="' + linkSrc(v) + '" title="' + esc(what) + ' video" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     }).join('') + '</div>';
 }
 /* a residency that's coming soon (Status Upcoming in Live residencies): what to expect, no booking */
@@ -146,16 +161,16 @@ function renderSoon(r, i) {
 function render(r, i) {
   if (r.upcoming) return renderSoon(r, i);
   var full = r.taken >= r.cap, left = Math.max(0, r.cap - r.taken), num = r.n < 10 ? '0' + r.n : String(r.n);
-  var photos = (r.gallery && r.gallery.length ? r.gallery : r.image ? [r.image] : []);
+  var media = mediaOf(r);
   var studio = r.studio || null, spics = studio ? studio.photos || [] : [];
   var where = [r.host, r.km && r.km + ' from Maker\'s Asylum'].filter(Boolean).join(' · ');
   var leads = r.leads || [], links = (r.links || []).filter(K.safeLink);
   document.getElementById('detail').style.setProperty('--c', 'var(--' + NEON[i % 3] + ')');
-  var many = photos.length > 1;
-  return '<div class="dt-img' + (full ? ' full' : '') + (many ? ' noswipe' : '') + '" id="hero">' + (photos[0] ? heroPic(photos, 0, r.imageAlt) + '<button type="button" class="zoom" data-pics="main" aria-label="See this photo larger"></button>' : ic(r.icon)) + '<span class="num">' + num + '</span>' +
-      (many ? '<button class="ib ph-p" type="button" data-ph="-1" aria-label="Previous photo">' + ic('back') + '</button><button class="ib ph-n" type="button" data-ph="1" aria-label="Next photo">' + ic('arrow') + '</button><span class="ph-c kick" aria-live="polite">1 / ' + photos.length + '</span>' : '') + '</div>' +
-    (many ? '<div class="dt-th noswipe" aria-label="Photos">' + photos.map(function (p, k) {
-      return '<button type="button" data-th="' + k + '"' + (k ? '' : ' aria-current="true"') + ' aria-label="Photo ' + (k + 1) + ' of ' + photos.length + '">' + K.pic(p, 200, '', ' loading="lazy"') + '</button>';
+  var many = media.length > 1, m0 = media[0];
+  return '<div class="dt-img' + (full ? ' full' : '') + (many ? ' noswipe' : '') + (m0 && !m0.p ? ' isv' : '') + '" id="hero">' + (m0 ? heroItem(m0, 0, r) + (media.some(function (m) { return m.p; }) ? '<button type="button" class="zoom" data-pics="main" aria-label="See this photo larger"' + (m0.p ? '' : ' hidden') + '></button>' : '') : ic(r.icon)) + '<span class="num">' + num + '</span>' +
+      (many ? '<button class="ib ph-p" type="button" data-ph="-1" aria-label="Previous">' + ic('back') + '</button><button class="ib ph-n" type="button" data-ph="1" aria-label="Next">' + ic('arrow') + '</button><span class="ph-c kick" aria-live="polite">1 / ' + media.length + '</span>' : '') + '</div>' +
+    (many ? '<div class="dt-th noswipe" aria-label="Photos and videos">' + media.map(function (m, k) {
+      return '<button type="button" data-th="' + k + '"' + (k ? '' : ' aria-current="true"') + ' aria-label="' + (m.p ? 'Photo ' : 'Video ') + (k + 1) + ' of ' + media.length + '">' + thumbItem(m) + '</button>';
     }).join('') + '</div>' : '') +
     '<div class="dt-b">' +
       '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
@@ -167,7 +182,6 @@ function render(r, i) {
       pairNote(r) +
       (r.desc ? '<section class="dt-sec"><h3>WHAT IT\'S ABOUT</h3>' + K.paras(r.desc) + '</section>' : '') +
       (r.outcome ? '<section class="dt-sec"><h3>WHAT YOU\'LL MAKE</h3><div class="out">' + K.paras(r.outcome) + '</div></section>' : '') +
-      ((r.videos || []).length || (r.videoLinks || []).length ? '<section class="dt-sec"><h3>VIDEOS</h3>' + vidsHtml(r.videos, r.videoLinks, r.name) + '</section>' : '') +
       '<div class="dt-two">' +
         (leads.length || r.bio ? '<section class="dt-sec"><h3>YOUR HOST' + (leads.length > 1 ? 'S' : '') + '</h3>' +
           /* each host: photo, name, role, then their own lines and links (the first host's are the residency's) */
@@ -214,14 +228,16 @@ function start(list, sample) {
     after: function (r) { current = r; at = 0; }
   });
   var at = 0;   /* which hero photo is showing */
-  function mainPics() { return current.gallery && current.gallery.length ? current.gallery : [current.image]; }
+  function mainPics() { return mediaOf(current).filter(function (m) { return m.p; }).map(function (m) { return m.p; }); }
   function showPhoto(k) {
-    var pics = mainPics(), hero = document.getElementById('hero'); if (!hero || pics.length < 2) return;
-    at = (k + pics.length) % pics.length;
-    var old = hero.querySelector('.hp'), tmp = document.createElement('div');
-    tmp.innerHTML = heroPic(pics, at, current.imageAlt);
-    if (old) old.replaceWith(tmp.firstChild);
-    hero.querySelector('.ph-c').textContent = (at + 1) + ' / ' + pics.length;
+    var media = mediaOf(current), hero = document.getElementById('hero'); if (!hero || media.length < 2) return;
+    at = (k + media.length) % media.length;
+    var m = media[at], old = hero.querySelector('.hp'), tmp = document.createElement('div');
+    tmp.innerHTML = heroItem(m, at, current);
+    if (old) old.replaceWith(tmp.firstChild);   /* a playing video stops when it's swapped out */
+    hero.classList.toggle('isv', !m.p);
+    var z = hero.querySelector('.zoom'); if (z) z.hidden = !m.p;
+    hero.querySelector('.ph-c').textContent = (at + 1) + ' / ' + media.length;
     detail.querySelectorAll('.dt-th button').forEach(function (t, j) {
       if (j === at) { t.setAttribute('aria-current', 'true'); t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else t.removeAttribute('aria-current');
     });
