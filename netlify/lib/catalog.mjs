@@ -34,6 +34,8 @@ function leadsOf(text) {
     return { name: m[0].trim(), role: m.slice(1).join(' — ').trim() };
   });
 }
+/* Web link: the one word the team picked for the page address (letters, numbers, hyphens), or '' */
+function webWord(t) { var w = String(t || '').trim().toLowerCase().replace(/^#/, ''); return /^[a-z0-9][a-z0-9-]{0,39}$/.test(w) && !/^\d+$/.test(w) ? w : ''; }
 function lines(text) { return String(text || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 12); }
 /* web links, one per line or comma: only https:// ones reach the page (bare ones get https://) */
 export function links(text) {
@@ -90,7 +92,7 @@ function entry(r, photos) {
     studioRec: (r.studios || [])[0] || '', studioName: r.studioName || '', apps: r.apps || [],
     show: {
       slot: r.slot || '', teens: !!r.teens,
-      host: r.venue, km: r.km, icon: r.icon || 'wrench', desc: r.desc || r.appAbout || '', leads: leads, prereq: r.prereq, bring: lines(r.bring),
+      link: webWord(r.webLink), host: r.venue, km: r.km, icon: r.icon || 'wrench', desc: r.desc || r.appAbout || '', leads: leads, prereq: r.prereq, bring: lines(r.bring),
       outcome: r.outcome || r.appOutcome || '', bio: r.bio || r.appBio || '', links: links(r.links || r.appLinks), studio: studio,
       image: pics[0] ? photoUrl(pics[0].id) : '', imageAlt: r.alt || '', gallery: pics.map(function (p) { return photoUrl(p.id); }),
       videos: clips, videoLinks: videoLinks(r.videoLinks || r.appVideoLinks),

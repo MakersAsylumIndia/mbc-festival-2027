@@ -37,7 +37,7 @@ var T = {
                outcome: 'fldn1MpdbgeATi6oK', bio: 'fldPJXwrzg8FipOD7', links: 'fldLPD5UdFS0F3nnk',
                appOutcome: 'fldTxHFOxhEn7Zlfl', appBio: 'fldX6w2rV04il3qla', appLinks: 'fldkS9GaJKoqjg9lI', appAbout: 'fldFWI2s8RuqStSxT',
                /* YouTube / Vimeo links: the team's, else the proposal's (a lookup) */
-               videoLinks: 'fldR078yO4Kb4Rvjd', appVideoLinks: 'fld2ObAwLh4ZE1L7x',
+               videoLinks: 'fldR078yO4Kb4Rvjd', appVideoLinks: 'fld2ObAwLh4ZE1L7x', webLink: 'fldg28CWqDWKYBDK8',
                /* the studio (a linked Space offers row): only these four are read; never its address or contact */
                studioName: 'fldyY06e33Xr8H5Sg', studioDesc: 'fldFiojP101w5Vlqn', studioFac: 'fld5XJKynmdrYurCU', studioPhotos: 'fld9G3i3cDUIQOC7X',
                /* from the application: its Co-hosts text (read only for names, links and lines: never shown whole) and Co-host photos */
@@ -366,7 +366,7 @@ export async function liveResidencyRows() {
     var slot = { Morning: 'am', Afternoon: 'pm' }[text(f[L.slot])] || '';
     out.push({ rec: x.id, n: n, slot: slot, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0, teens: f[L.teens] === true,
       desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
-      icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]),
+      icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]), webLink: text(f[L.webLink]),
       photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]), videos: clips(f[L.photos]), appVideos: clips(f[L.appPhotos]), studioVideos: clips(f[L.studioPhotos]),
       videoLinks: long(f[L.videoLinks]), appVideoLinks: long(f[L.appVideoLinks]),
       appHost: text(f[L.appHost]), appHostPhoto: photos(f[L.appHostPhoto]), appPhotos: photos(f[L.appPhotos]),

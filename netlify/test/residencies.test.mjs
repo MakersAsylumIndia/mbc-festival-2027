@@ -197,11 +197,11 @@ await t('two Studio Experiments per resident: one morning, one afternoon; a row 
 
 await t('an Upcoming row shows as coming soon: name, theme, icon and a few lines, never bookable or counted', async function () {
   rows.push(row(9, { fldgnXlT7tFrqQpNo: 'Upcoming', fldChltTYF2rkIUAy: 'Build your own synth', fldrBJYcQOBdwXNFQ: 'Synths + sound', flda20VeAhyNKTj8E: 'music',
-    fldlIKUgarYGGhHUZ: 'Oscillators and filters.', fldYkPobxgFHZLqAH: 'Secret Host — Synths', fldsTU75laCPJ2uZ2: 12 }));
+    fldlIKUgarYGGhHUZ: 'Oscillators and filters.', fldYkPobxgFHZLqAH: 'Secret Host — Synths', fldsTU75laCPJ2uZ2: 12, fldg28CWqDWKYBDK8: ' #Synth ' }));
   await CAT.refreshResidencies(); await STORE.sold();
   var b = await getList();
   assert.ok(!b.list.some(function (e) { return e.n === 9; }), 'not in the bookable list');
-  assert.deepEqual(b.upcoming, [{ n: 9, name: 'Build your own synth', theme: 'Synths + sound', icon: 'music', desc: 'Oscillators and filters.', slot: 'am' }]);
+  assert.deepEqual(b.upcoming, [{ n: 9, link: 'synth', name: 'Build your own synth', theme: 'Synths + sound', icon: 'music', desc: 'Oscillators and filters.', slot: 'am' }]);
   assert.ok(!b.all.some(function (e) { return e.n === 9; }), 'not offered anywhere a residency is picked');
   assert.ok(!CORE.expLive(9), 'cannot be booked');
   assert.ok((CORE.price(resident(9), { residents: 0 }).errors || []).length, 'a booking for it is refused');

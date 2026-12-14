@@ -17,7 +17,7 @@ export default async function (req) {
   });
   /* coming soon: not bookable, so only what the cards need (no photos, hosts or seats) */
   var upcoming = c.list.filter(function (e) { return e.upcoming; }).map(function (e) {
-    return { n: e.n, name: e.name, theme: e.theme || '', icon: (e.show && e.show.icon) || 'wrench', desc: String((e.show && e.show.desc) || '').slice(0, 600), slot: e.slot || '' };
+    return { n: e.n, link: (e.show && e.show.link) || '', name: e.name, theme: e.theme || '', icon: (e.show && e.show.icon) || 'wrench', desc: String((e.show && e.show.desc) || '').slice(0, 600), slot: e.slot || '' };
   });
   var all = c.list.filter(function (e) { return e.status !== 'Draft' && e.status !== 'Removed' && e.status !== 'Upcoming'; }).map(function (e) { return { n: e.n, label: expName(e), live: e.live }; });
   return new Response(JSON.stringify({ at: c.at, list: list, upcoming: upcoming, all: all, seats: residentSeats(s) }), {

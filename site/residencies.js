@@ -11,22 +11,23 @@
   /* What visitors see. Airtable's No. (n) never changes and stays behind the scenes (bookings,
      seats, check-in, ?exp= links). On the pages each one shows instead:
        num   1, 2, 3… in order: the live ones (by No.), then the coming-soon ones
-       slug  a short address from its name, e.g. experiments.html#skateboarder-automata
+       slug  one word for its address: its Web link in Airtable if set, else the first word of
+             its name (experiments.html#skateboarder); a clash gets its number added (#clay-5)
      Old addresses with the No. (experiments.html#10) still open the right one. */
-  function slugOf(name) {
-    var w = String(name || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' ').split(/[^a-z0-9]+/)
-      .filter(function (x) { return x && !/^(and|the|of|a|an|for|with|in|on)$/.test(x); }), s = '';
-    for (var i = 0; i < w.length; i++) { if (s && (s + '-' + w[i]).length > 30) break; s = s ? s + '-' + w[i] : w[i]; }
-    return s;
+  /* the first real word of the name: "Build your own hardware synthesizer" -> build */
+  function wordOf(name) {
+    var w = String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/)
+      .filter(function (x) { return x && !/^(the|a|an|and|of|for|with|in|on|to|your|our|my)$/.test(x); });
+    return w[0] || '';
   }
   function label(d) {
     var seen = {}, k = 0, live = d.list.slice().sort(function (a, b) { return a.n - b.n; }), soon = (d.upcoming || []).slice().sort(function (a, b) { return a.n - b.n; });
-    live.concat(soon).forEach(function (e) {
-      e.num = ++k;
-      var s = slugOf(e.name) || 'experiment';
-      if (/^\d+$/.test(s) || seen[s]) s += '-' + e.n;   /* never just digits (those are old No. links), never twice */
-      seen[s] = 1; e.slug = s;
-    });
+    var all = live.concat(soon);
+    function take(e, s) { if (/^\d+$/.test(s)) s = 'no' + s; if (seen[s]) s += '-' + e.num; seen[s] = 1; e.slug = s; }   /* never just digits (old No. links), never twice */
+    all.forEach(function (e) { e.num = ++k; e.slug = ''; });
+    /* the Web links the team chose first, so an automatic word never takes one of them */
+    all.forEach(function (e) { if (/^[a-z0-9][a-z0-9-]{0,39}$/.test(e.link || '')) take(e, e.link); });
+    all.forEach(function (e) { if (!e.slug) take(e, wordOf(e.name) || 'experiment'); });
   }
   root.MBC_RESIDENCIES = function (cb) { if (data !== undefined) cb(data); else waiting.push(cb); };
   function done(d) {
