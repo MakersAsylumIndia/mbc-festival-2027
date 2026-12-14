@@ -33,7 +33,7 @@
 <body>
 <!-- Studio Experiments: one at a time, with a list to jump between them. Everything comes from the
      Airtable table "Live residencies" (through residencies.js); only rows with Status Live show.
-     A link to experiments.html#3 opens residency No. 3. -->
+     A link opens one by its short name (experiments.html#skateboarder-automata, made in residencies.js); an old link with its Airtable No. (experiments.html#10) still works. -->
 <header class="top">
   <div class="wrap nav" style="max-width:1240px">
     <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
@@ -124,9 +124,12 @@ function slotMark(r) {
 function slotIc(r) { return ic(r.slot === 'pm' ? 'moon' : r.slot === 'am' ? 'sun' : 'clock'); }
 function slotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
 /* the other Studio Experiment in the same studio (every studio hosts one in the mornings, one in the afternoons) */
+/* the number visitors see (1, 2, 3…; see residencies.js), not the Airtable No. behind it */
+function shownNo(r) { var n = r.num || r.n; return n < 10 ? '0' + n : String(n); }
+var BYN = {};   /* each residency by its Airtable No. */
 function pairNote(r) {
-  var p = r.pair; if (!p || !p.n) return '';
-  return '<p class="dt-pair">' + ic('home') + '<span>This studio also hosts <a href="#' + p.n + '">' + esc(p.name) + '</a> in the ' + (p.slot === 'pm' ? 'afternoons (2:30–6:30 PM)' : 'mornings (9 AM–1 PM)') + '. Residents can take it as their ' + (p.slot === 'pm' ? 'afternoon' : 'morning') + ' Studio Experiment.</span></p>';
+  var p = r.pair; if (!p || !p.n) return ''; var o = BYN[p.n];
+  return '<p class="dt-pair">' + ic('home') + '<span>This studio also hosts <a href="#' + esc(o ? o.slug || o.n : p.n) + '">' + esc(p.name) + '</a> in the ' + (p.slot === 'pm' ? 'afternoons (2:30–6:30 PM)' : 'mornings (9 AM–1 PM)') + '. Residents can take it as their ' + (p.slot === 'pm' ? 'afternoon' : 'morning') + ' Studio Experiment.</span></p>';
 }
 /* videos: short clips play from our own copy; YouTube (privacy mode) and Vimeo links play in their players, right here */
 function vidsHtml(clips, links, what) {
@@ -146,7 +149,7 @@ function laterText() {
     : 'Book a Resident pass with one of the open Studio Experiments for now, or check back here.';
 }
 function renderSoon(r, i) {
-  var num = r.n < 10 ? '0' + r.n : String(r.n);
+  var num = shownNo(r);
   document.getElementById('detail').style.setProperty('--c', 'var(--' + NEON[i % 3] + ')');
   return '<div class="dt-img soon" id="hero">' + ic(r.icon) + '<span class="num">' + num + '</span></div>' +
     '<div class="dt-b">' +
@@ -160,7 +163,7 @@ function renderSoon(r, i) {
 }
 function render(r, i) {
   if (r.upcoming) return renderSoon(r, i);
-  var full = r.taken >= r.cap, left = Math.max(0, r.cap - r.taken), num = r.n < 10 ? '0' + r.n : String(r.n);
+  var full = r.taken >= r.cap, left = Math.max(0, r.cap - r.taken), num = shownNo(r);
   var media = mediaOf(r);
   var studio = r.studio || null, spics = studio ? studio.photos || [] : [];
   var where = [r.host, r.km && r.km + ' from Maker\'s Asylum'].filter(Boolean).join(' · ');
@@ -211,18 +214,20 @@ function start(list, sample) {
     document.getElementById('br').innerHTML = '<div class="empty" style="grid-column:1/-1"><p>The first Studio Experiments are being confirmed. Check back soon.</p><a class="btn y" href="apply.html">PROPOSE ONE ' + ic('arrow') + '</a></div>';
     return;
   }
+  list.forEach(function (r) { BYN[r.n] = r; });
   var open = list.filter(function (r) { return !r.upcoming; }).length, soon = list.length - open;
   document.getElementById('count').textContent = open + ' STUDIO EXPERIMENT' + (open === 1 ? '' : 'S') + (soon ? ' · ' + soon + ' COMING SOON' : '') + (sample ? ' · SAMPLE DATA (PREVIEW)' : '');
   var current;
   K.browse({
     title: 'Studio Experiments · Make Break Create 2027',
     items: list, nav: document.getElementById('list'), detail: detail,
-    key: function (r) { return r.n; },
+    key: function (r) { return r.slug || r.n; },
+    alias: function (r) { return r.n; },
     name: function (r) { return r.name; },
     navItem: function (r) {
-      if (r.upcoming) return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small>' + esc(['COMING SOON', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + '</small></span>' + slotMark(r);
+      if (r.upcoming) return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small>' + esc(['COMING SOON', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + '</small></span>' + slotMark(r);
       var full = r.taken >= r.cap;
-      return '<span class="no">' + (r.n < 10 ? '0' + r.n : r.n) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'pm' ? 'AFTERNOONS' : r.slot === 'am' ? 'MORNINGS' : '', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + (full ? ' · FULL' : ' · ' + Math.max(0, r.cap - r.taken) + ' LEFT') + '</small></span>' + slotMark(r);
+      return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'pm' ? 'AFTERNOONS' : r.slot === 'am' ? 'MORNINGS' : '', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + (full ? ' · FULL' : ' · ' + Math.max(0, r.cap - r.taken) + ' LEFT') + '</small></span>' + slotMark(r);
     },
     render: render,
     after: function (r) { current = r; at = 0; }

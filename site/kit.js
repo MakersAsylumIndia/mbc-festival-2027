@@ -113,6 +113,7 @@
     function find() {
       var h = decodeURIComponent(location.hash.slice(1));
       for (var i = 0; i < items.length; i++) if (String(o.key(items[i])) === h) return i;
+      if (o.alias) for (var j = 0; j < items.length; j++) if (String(o.alias(items[j])) === h) return j;   /* an older address */
       return 0;
     }
     o.nav.innerHTML = items.map(function (it, i) {
