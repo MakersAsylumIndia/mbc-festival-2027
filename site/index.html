@@ -509,6 +509,9 @@ a.rc{color:inherit;text-decoration:none}
 .pt.logo img{display:block;height:72px;width:auto;max-width:100%;object-fit:contain}
 .pt.logo img.sq{height:96px}
 [data-theme=light] .pt.logo img{mix-blend-mode:multiply}
+/* logos with a light and a dark version: show the one that suits the page */
+.pt.logo img.on-dark,[data-theme=dark] .pt.logo img.on-light{display:none}
+[data-theme=dark] .pt.logo img.on-dark{display:block}
 @media (max-width:640px){.pt.logo img{height:56px}.pt.logo img.sq{height:76px}}
 footer{background:var(--bg);color:var(--ink);padding:56px 0 40px;border-top:2px solid var(--line)}
 .ft{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
@@ -999,7 +1002,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <section class="sec alt" style="padding:48px 0">
   <div class="wrap">
     <span class="kick">// PARTNERS</span>
-    <div class="parts rv" style="margin-top:18px"><div class="pt logo"><img src="Samagatha.png" alt="Samāgata Foundation" loading="lazy"></div><div class="pt logo" hidden style="display:none"><img class="sq" src="FabCityLogo.png" alt="Fab City" loading="lazy"></div><div class="pt logo" hidden style="display:none"><img class="sq" src="Foss.jpeg" alt="FOSS United" loading="lazy" style="height:72px"></div><div class="pt logo" hidden style="display:none"><img src="ef-logo.png" alt="Ethereum Foundation" loading="lazy" style="height:52px"></div><div class="pt logo"><img src="CCF%20-%20MKTG%20-%20Logo.png" alt="Climate Collective" loading="lazy" style="height:64px"></div><div class="pt logo"><img src="Arthshila-goalogo.png" alt="Arthshila Goa" loading="lazy" style="height:60px"></div></div>
+    <div class="parts rv" style="margin-top:18px"><div class="pt logo"><img src="Samagatha.png" alt="Samāgata Foundation" loading="lazy"></div><div class="pt logo" hidden style="display:none"><img class="sq" src="FabCityLogo.png" alt="Fab City" loading="lazy"></div><div class="pt logo" hidden style="display:none"><img class="sq" src="Foss.jpeg" alt="FOSS United" loading="lazy" style="height:72px"></div><div class="pt logo" hidden style="display:none"><img src="ef-logo.png" alt="Ethereum Foundation" loading="lazy" style="height:52px"></div><div class="pt logo"><img src="CCF%20-%20MKTG%20-%20Logo.png" alt="Climate Collective" loading="lazy" style="height:64px"></div><div class="pt logo"><img src="Arthshila-goalogo.png" alt="Arthshila Goa" loading="lazy" style="height:60px"></div><a class="pt logo" href="https://www.instagram.com/mirador.mandrem/" target="_blank" rel="noopener" aria-label="Mirador Mandrem on Instagram"><img class="on-light" src="mirador-mandrem-black.png" alt="Mirador Mandrem" loading="lazy" style="height:56px"><img class="on-dark" src="mirador-mandrem-white.png" alt="Mirador Mandrem" loading="lazy" style="height:56px"></a></div>
   </div>
 </section>
 </main>
