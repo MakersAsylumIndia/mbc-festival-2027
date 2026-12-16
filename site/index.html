@@ -1002,7 +1002,7 @@ html[data-theme=light] .tl.on{stroke:#1A1A20!important;stroke-width:6;opacity:1}
 <section class="sec alt" style="padding:48px 0">
   <div class="wrap">
     <span class="kick">// PARTNERS</span>
-    <div class="parts rv" style="margin-top:18px"><a class="pt logo" href="https://samagata.org/" target="_blank" rel="noopener" aria-label="Samāgata Foundation website"><img src="Samagatha.png" alt="Samāgata Foundation" loading="lazy"></a><a class="pt logo" href="https://fab.city/" target="_blank" rel="noopener" aria-label="Fab City website"><img class="sq" src="FabCityLogo.png" alt="Fab City" loading="lazy"></a><div class="pt logo" hidden style="display:none"><img class="sq" src="Foss.jpeg" alt="FOSS United" loading="lazy" style="height:72px"></div><div class="pt logo" hidden style="display:none"><img src="ef-logo.png" alt="Ethereum Foundation" loading="lazy" style="height:52px"></div><a class="pt logo" href="https://climatecollective.net/" target="_blank" rel="noopener" aria-label="Climate Collective website"><img src="CCF%20-%20MKTG%20-%20Logo.png" alt="Climate Collective" loading="lazy" style="height:64px"></a><a class="pt logo" href="https://www.arthshila.org/" target="_blank" rel="noopener" aria-label="Arthshila Goa website"><img src="Arthshila-goalogo.png" alt="Arthshila Goa" loading="lazy" style="height:60px"></a><a class="pt logo" href="https://www.instagram.com/mirador.mandrem/" target="_blank" rel="noopener" aria-label="Mirador Mandrem on Instagram"><img class="on-light" src="mirador-mandrem-black.png" alt="Mirador Mandrem" loading="lazy" style="height:56px"><img class="on-dark" src="mirador-mandrem-white.png" alt="Mirador Mandrem" loading="lazy" style="height:56px"></a></div>
+    <div class="parts rv" id="partnerRow" style="margin-top:18px"><a class="pt logo" href="https://samagata.org/" target="_blank" rel="noopener" aria-label="Samāgata Foundation website"><img src="Samagatha.png" alt="Samāgata Foundation" loading="lazy"></a><a class="pt logo" href="https://fab.city/" target="_blank" rel="noopener" aria-label="Fab City website"><img class="sq" src="FabCityLogo.png" alt="Fab City" loading="lazy"></a><div class="pt logo" hidden style="display:none"><img class="sq" src="Foss.jpeg" alt="FOSS United" loading="lazy" style="height:72px"></div><div class="pt logo" hidden style="display:none"><img src="ef-logo.png" alt="Ethereum Foundation" loading="lazy" style="height:52px"></div><a class="pt logo" href="https://climatecollective.net/" target="_blank" rel="noopener" aria-label="Climate Collective website"><img src="CCF%20-%20MKTG%20-%20Logo.png" alt="Climate Collective" loading="lazy" style="height:64px"></a><a class="pt logo" href="https://www.arthshila.org/" target="_blank" rel="noopener" aria-label="Arthshila Goa website"><img src="Arthshila-goalogo.png" alt="Arthshila Goa" loading="lazy" style="height:60px"></a><a class="pt logo" href="https://www.instagram.com/mirador.mandrem/" target="_blank" rel="noopener" aria-label="Mirador Mandrem on Instagram"><img class="on-light" src="mirador-mandrem-black.png" alt="Mirador Mandrem" loading="lazy" style="height:56px"><img class="on-dark" src="mirador-mandrem-white.png" alt="Mirador Mandrem" loading="lazy" style="height:56px"></a></div>
   </div>
 </section>
 </main>
@@ -1559,6 +1559,25 @@ fetch('/.netlify/functions/people', { headers: { Accept: 'application/json' } })
     $('#people').hidden = false;
     document.querySelectorAll('#people .rv').forEach(function (el) { if (window.MBC_REVEAL) MBC_REVEAL(el); else el.classList.add('in'); });
     document.querySelectorAll('#peopleRow .tilt').forEach(function (el) { if (window.MBC_TILT) MBC_TILT(el); });
+  }, function () {});
+/* ---------- Partners: the logos come from Airtable ("Live Partners"); the logos written into the page stay until that list has any ---------- */
+function partnerLogo(p) {
+  var img = function (src, cls) { return resPic(src, 480, p.name, (cls ? ' class="' + cls + '"' : '') + ' loading="lazy"'); };
+  var pics = p.dark && p.dark !== p.light ? img(p.light, 'on-light') + img(p.dark, 'on-dark') : img(p.light);
+  return p.link ? '<a class="pt logo" href="' + resEsc(p.link) + '" target="_blank" rel="noopener" aria-label="' + resEsc(p.name) + ' website">' + pics + '</a>'
+    : '<div class="pt logo">' + pics + '</div>';
+}
+fetch('/.netlify/functions/partners', { headers: { Accept: 'application/json' } })
+  .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
+  .then(function (d) {
+    var list = d && Array.isArray(d.list) ? d.list.filter(function (p) { return p && p.name && /^\/residency-photo\/att[A-Za-z0-9]+$/.test(p.light || '') && (!p.dark || /^\/residency-photo\/att[A-Za-z0-9]+$/.test(p.dark)) && (!p.link || /^https:\/\//.test(p.link)); }) : [];
+    if (!list.length) return;
+    $('#partnerRow').innerHTML = list.map(partnerLogo).join('');
+    /* a square-ish logo (like Fab City's) is drawn taller, so it doesn't look smaller than the wide ones */
+    document.querySelectorAll('#partnerRow img').forEach(function (im) {
+      var fit = function () { if (im.naturalWidth && im.naturalWidth < im.naturalHeight * 1.4) im.classList.add('sq'); };
+      if (im.complete) fit(); else im.addEventListener('load', fit);
+    });
   }, function () {});
 /* ---------- Maker Awards: a preview of the shortlisted nominees (from the Maker Awards page's list) ---------- */
 var NOM_CATS = { 'Community Impact': ['Community', 'var(--y)'], 'Open Source & Open Hardware': ['Open source', 'var(--or)'], 'Sustainability & Repair': ['Repair', 'var(--cr)'],

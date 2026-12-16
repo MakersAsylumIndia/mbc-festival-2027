@@ -48,6 +48,9 @@ var T = {
                nameApp: 'fld5JaLQU0lpOrHoP', bioApp: 'fld2jwcr4nVtZI6m2', photoApp: 'fldJeAcUKG3pvaVSJ', linksApp: 'fldQsMlRf744j5doL', topicApp: 'fldnuO9S5ssMYLZhY', orgApp: 'fldJj5Ij72yRoTxYZ', whyApp: 'fldaR5ICJwQEQBRlR' },
   /* "People of the Festival" cards on the home page (lib/people.mjs). No email or phone fields, on purpose. */
   people:    { id: 'tblrh5hp1eIunViVL', name: 'fldFDzAoCoP1ZzXS3', photo: 'fldstDbo8kYKLNIgK', title: 'fld2nfSKwV1Br32qM', link: 'fld6qHTZnw3DYVISP', role: 'flduRqeJ1SWiXTYJr', show: 'flds3ABXLWSjFvPyx', order: 'fldJ2d0580mjB78Uk' },
+  /* "Live Partners": the partner logos on the home page (lib/partners.mjs). Name and Link fall back to the linked Partner enquiry. */
+  partners:  { id: 'tblk6ePMdebgbn70I', name: 'flddmwKwobH5wrcR9', light: 'fldk5cTuldMVLOY9V', dark: 'fldxQiqWTnwa76gxT', link: 'fldEqanlZR8QaD0kH', category: 'fldjKUIAe5dGNSAbO',
+               show: 'fldtX7497hhDr9lX8', order: 'fldcB3uIZe39MJRb5', orgApp: 'fldEb3J9IkJKAzaXr', siteApp: 'fld7T5FlnYG6p2zdb' },
   /* Studio Experiment proposals from apply.html, for the team to review */
   apps:      { id: 'tblxCtDMU7mrKcwAq', title: 'fldWcuftQxbzHzFx7', status: 'fld6n7LuneBKmT6Rd', name: 'fldnmGvk3GzeN8XpO', email: 'fldBlC3udQ3bAN5U3', phone: 'fldRlqKqgAO8oLFnf',
                links: 'fldmFnoigjtgwWjSU', bio: 'fldzRU2lFRIbVTpqf', hostPhoto: 'fld48r6gpIoKT3DOD', about: 'fldFJyebSBauM7grQ', ranBefore: 'fldFpOLrAnHdEgueJ', before: 'fldp8jOdo6IxhiTl2',
@@ -566,6 +569,16 @@ export async function peopleRows() {
     var f = x.fields || {};
     return { rec: x.id, added: Date.parse(x.createdTime) || 0, show: f[P.show] === true, order: f[P.order] == null ? null : +f[P.order],
       name: text(f[P.name]).trim(), title: text(f[P.title]).trim(), role: text(f[P.role]).trim(), link: text(f[P.link]).trim(), photo: photos(f[P.photo]) };
+  }).sort(function (a, b) { return a.added - b.added; });
+}
+/* the rows of "Live Partners", in the order they were added. orgApp / siteApp: looked up from the linked Partner enquiry */
+export async function partnerRows() {
+  var P = T.partners;
+  return (await allRows(P.id)).map(function (x) {
+    var f = x.fields || {};
+    return { rec: x.id, added: Date.parse(x.createdTime) || 0, show: f[P.show] === true, order: f[P.order] == null ? null : +f[P.order],
+      name: text(f[P.name]).trim() || list(f[P.orgApp])[0] || '', link: text(f[P.link]).trim() || list(f[P.siteApp])[0] || '',
+      category: text(f[P.category]), light: photos(f[P.light]), dark: photos(f[P.dark]) };
   }).sort(function (a, b) { return a.added - b.added; });
 }
 export async function liveSpeakerRows() {
