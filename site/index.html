@@ -1570,7 +1570,9 @@ function partnerLogo(p) {
 fetch('/.netlify/functions/partners', { headers: { Accept: 'application/json' } })
   .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
   .then(function (d) {
-    var list = d && Array.isArray(d.list) ? d.list.filter(function (p) { return p && p.name && /^\/residency-photo\/att[A-Za-z0-9]+$/.test(p.light || '') && (!p.dark || /^\/residency-photo\/att[A-Za-z0-9]+$/.test(p.dark)) && (!p.link || /^https:\/\//.test(p.link)); }) : [];
+    /* logo addresses: balanced ones (/partner-logo/...) or, from an older copy, the originals */
+    var ok = function (u) { return /^\/(residency-photo\/att[A-Za-z0-9]+|partner-logo\/b\d+\.att[A-Za-z0-9]+\.att[A-Za-z0-9]+\.[ld])$/.test(u || ''); };
+    var list = d && Array.isArray(d.list) ? d.list.filter(function (p) { return p && p.name && ok(p.light) && (!p.dark || ok(p.dark)) && (!p.link || /^https:\/\//.test(p.link)); }) : [];
     if (!list.length) return;
     $('#partnerRow').innerHTML = list.map(partnerLogo).join('');
     $('#partners').hidden = false;
