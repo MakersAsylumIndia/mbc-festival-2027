@@ -39,14 +39,15 @@ function png() { return picture(400, 120, 20, 20, 380, 100, 0); }
 function att(id, type) { return { id: id, url: 'https://v5.airtableusercontent.com/x/' + id, filename: id + '.png', type: type || 'image/png', size: 3000, thumbnails: {} }; }
 /* field IDs of "Live Partners" */
 var F = { name: 'flddmwKwobH5wrcR9', light: 'fldk5cTuldMVLOY9V', dark: 'fldxQiqWTnwa76gxT', link: 'fldEqanlZR8QaD0kH', category: 'fldjKUIAe5dGNSAbO',
-  show: 'fldtX7497hhDr9lX8', order: 'fldcB3uIZe39MJRb5', orgApp: 'fldEb3J9IkJKAzaXr', siteApp: 'fld7T5FlnYG6p2zdb' };
+  show: 'fldtX7497hhDr9lX8', orgApp: 'fldEb3J9IkJKAzaXr', siteApp: 'fld7T5FlnYG6p2zdb' };
 function row(n, f) {
   var o = {}; o[F.name] = 'Partner ' + n; o[F.show] = true; o[F.light] = [att('attLOGOLIGHT' + n + 'AAAA')];
   return { id: 'recPRT' + n, createdTime: new Date(Date.UTC(2026, 11, n)).toISOString(), fields: Object.assign(o, f || {}) };
 }
-var rows = [], down = false;
+var rows = [], down = false, lastUrl = '';
 globalThis.fetch = async function (url) {
   if (url.indexOf('https://api.airtable.com/v0/appluoInSWbZ7x3uS/tblk6ePMdebgbn70I') === 0) {
+    lastUrl = url;
     if (down) return new Response('{}', { status: 503 });
     return new Response(JSON.stringify({ records: rows }), { status: 200 });
   }
@@ -71,10 +72,11 @@ await t('no partners yet: an empty list, not an error', async function () {
   assert.deepEqual((await getList()).list, []);
 });
 
-await t('only ticked rows with a name and a logo; Order first, then the order they were added', async function () {
-  rows = [row(1), row(2, { [F.order]: 1 }), row(3, { [F.show]: false }), row(4, { [F.name]: '' }), row(5, { [F.light]: [] }), row(6)];
+await t('only ticked rows with a name and a logo, in the order of the rows in Grid view (not when they were added)', async function () {
+  rows = [row(6), row(1), row(3, { [F.show]: false }), row(4, { [F.name]: '' }), row(5, { [F.light]: [] }), row(2)];
   await PT.refreshPartners();
-  assert.deepEqual((await getList()).list.map(function (p) { return p.name; }), ['Partner 2', 'Partner 1', 'Partner 6']);
+  assert.ok(/[?&]view=viwbgZ88znl9itJ9N(&|$)/.test(lastUrl), 'asks Airtable for Grid view\'s order');
+  assert.deepEqual((await getList()).list.map(function (p) { return p.name; }), ['Partner 6', 'Partner 1', 'Partner 2']);
 });
 
 await t('two logos: light and dark each used; one logo: used for both modes', async function () {

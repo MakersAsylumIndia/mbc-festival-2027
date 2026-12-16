@@ -28,15 +28,12 @@ export async function refreshPartners() {
     return a.id;
   }
   var pairs = {};
-  var list = (await partnerRows()).filter(function (r) { return r.show && r.name; }).map(function (r, i) {
+  var list = (await partnerRows()).filter(function (r) { return r.show && r.name; }).map(function (r) {
     var l = logo(r.light), d = logo(r.dark), L = l || d, D = d || l, key = L && VERSION + '.' + L + '.' + D;
     if (key) pairs[L + '.' + D] = 1;
     return { name: r.name.slice(0, 100), link: links(r.link)[0] || '', category: r.category.slice(0, 40),
-      light: key ? logoUrl(key, 'l') : '', dark: key ? logoUrl(key, D === L ? 'l' : 'd') : '', order: r.order, i: i };
-  }).filter(function (p) { return p.light; }).sort(function (a, b) {
-    var oa = a.order == null ? 1e9 : a.order, ob = b.order == null ? 1e9 : b.order;
-    return oa - ob || a.i - b.i;
-  }).map(function (p) { delete p.order; delete p.i; return p; });
+      light: key ? logoUrl(key, 'l') : '', dark: key ? logoUrl(key, D === L ? 'l' : 'd') : '' };
+  }).filter(function (p) { return p.light; });   /* in the order of the rows in Airtable's Grid view */
   /* only the logos of rows that made it onto the list are served */
   var used = {};
   Object.keys(pairs).forEach(function (k) { k.split('.').forEach(function (id) { used[id] = photos[id]; }); });
