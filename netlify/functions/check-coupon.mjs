@@ -10,7 +10,7 @@ export default async function (req, context) {
   var b; try { b = await req.json(); } catch (e) { b = {}; }
   var c = await findCoupon(b.code);
   if (!c) return json(200, { ok: false, message: 'That code didn\'t work. Check the spelling.' });
-  if (c.used) return json(200, { ok: false, message: 'That code has already been used.' });
+  if (c.used) return json(200, { ok: false, message: c.limit > 1 ? 'That code has been used as many times as it can be.' : 'That code has already been used.' });
   if (earlyBird()) {
     var end = new Date(TICKETS.earlyBirdEnds).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
     return json(200, { ok: false, message: 'Coupons work once early bird pricing ends on ' + end + '. Until then, the early bird price is the best price.' });

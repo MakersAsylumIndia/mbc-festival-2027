@@ -12,7 +12,7 @@ globalThis.__MBC_STORE = {
   list: async function (o) { return { blobs: [...mem.keys()].filter(function (k) { return k.indexOf(o.prefix) === 0; }).map(function (k) { return { key: k }; }) }; }
 };
 /* field IDs of "Coupons" */
-var F = { code: 'fldD2okjahpCFjMgf', label: 'fldNdj2LcrOFUJQcg', pct: 'fld669PyxAkfTcO4Y', active: 'fld9Z7zqlwqOBuJpQ', single: 'fldGc4YJuTE8rg6le', usedOn: 'fldPAwWRsOVax2GKQ', times: 'fld3tW5tSjOZ4G5LU' };
+var F = { code: 'fldD2okjahpCFjMgf', label: 'fldNdj2LcrOFUJQcg', pct: 'fld669PyxAkfTcO4Y', active: 'fld9Z7zqlwqOBuJpQ', limit: 'fldrJWrdRhKQcnIzq', usedOn: 'fldPAwWRsOVax2GKQ', times: 'fld3tW5tSjOZ4G5LU' };
 var n = 0;
 function row(f) { n++; return { id: 'recCPN' + String(n).padStart(11, '0'), createdTime: new Date(Date.UTC(2026, 11, n)).toISOString(), fields: Object.assign({ [F.active]: true }, f) }; }
 var rows = [], down = false, patches = [];
@@ -45,7 +45,7 @@ await t('active rows with a code and 1-100% off work; upper or lower case; the o
     row({ [F.code]: 'has space', [F.pct]: 10 }), row({ [F.code]: 'SCHOOL33', [F.pct]: 90 })];
   fresh();
   var c = await C.findCoupon(' School33 ');
-  assert.deepEqual(c, { code: 'SCHOOL33', pct: 33, label: 'Schools · 33% off', single: false, used: '', on: 'residents' });
+  assert.deepEqual(c, { code: 'SCHOOL33', pct: 33, label: 'Schools · 33% off', limit: 0, used: false, on: 'residents' });
   assert.equal((await C.findCoupon('partner25')).label, 'PARTNER25 · 25% off', 'no label: the code and the percentage');
   for (var bad of ['OFF', 'ZERO', 'BIG', 'HAS SPACE', '']) assert.equal(await C.findCoupon(bad), null, bad);
 });
@@ -60,22 +60,30 @@ await t('a new row reaches the website within a minute; unticking Active stops i
   assert.equal(await C.findCoupon('NEWCODE'), null);
 });
 
-await t('"Times used" counts the paid orders with the code; single use: "Used on order", then it\'s used', async function () {
-  rows = [row({ [F.code]: 'SHARED', [F.pct]: 25 }), row({ [F.code]: 'ONEOFF', [F.pct]: 100, [F.single]: true })];
+await t('"Times used" counts the paid orders with the code; a Use limit: "Used on orders", then it stops working', async function () {
+  rows = [row({ [F.code]: 'SHARED', [F.pct]: 25 }), row({ [F.code]: 'ONEOFF', [F.pct]: 100, [F.limit]: 1 }), row({ [F.code]: 'TWICE', [F.pct]: 20, [F.limit]: 2 })];
   fresh();
-  assert.equal((await C.findCoupon('ONEOFF')).used, '');
+  assert.equal((await C.findCoupon('ONEOFF')).used, false);
+  assert.equal((await C.findCoupon('TWICE')).limit, 2);
   mem.set(couponUseKey('SHARED', 'order_A'), JSON.stringify({ ref: 'MBC-AAAAA' }));
   mem.set(couponUseKey('SHARED', 'order_B'), JSON.stringify({ ref: 'MBC-BBBBB' }));
   mem.set(couponUseKey('ONEOFF', 'order_C'), JSON.stringify({ ref: 'MBC-CCCCC' }));
-  assert.equal((await C.findCoupon('ONEOFF')).used, 'MBC-CCCCC', 'used as soon as the order is paid');
-  assert.equal((await C.findCoupon('SHARED')).used, '');
+  mem.set(couponUseKey('TWICE', 'order_E'), JSON.stringify({ ref: 'MBC-EEEEE', at: 2 }));
+  mem.set(couponUseKey('TWICE', 'order_D'), JSON.stringify({ ref: 'MBC-DDDDD', at: 1 }));
+  assert.equal((await C.findCoupon('ONEOFF')).used, true, 'used up as soon as the order is paid');
+  assert.equal((await C.findCoupon('SHARED')).used, false, 'no limit');
+  assert.equal((await C.findCoupon('TWICE')).used, true, 'two uses of two');
   patches = [];
   await C.refreshCoupons();
   assert.equal(rows[0].fields[F.times], 2); assert.equal(rows[0].fields[F.usedOn], undefined);
   assert.equal(rows[1].fields[F.times], 1); assert.equal(rows[1].fields[F.usedOn], 'MBC-CCCCC');
+  assert.equal(rows[2].fields[F.times], 2); assert.equal(rows[2].fields[F.usedOn], 'MBC-DDDDD, MBC-EEEEE', 'oldest first');
   patches = [];
   await C.refreshCoupons();
   assert.equal(patches.length, 0, 'nothing written when nothing changed');
+  /* the team raises the limit: the code works again */
+  rows[2].fields[F.limit] = 3; await C.refreshCoupons();
+  assert.equal((await C.findCoupon('TWICE')).used, false);
 });
 
 await t('Airtable down: the last copy keeps working', async function () {

@@ -20,7 +20,7 @@ export default async function (req, context) {
   await loadResidencies(Math.max.apply(null, [0].concat((Array.isArray(input && input.residents) ? input.residents : []).map(function (r) { return parseInt(r && r.experiment, 10) || 0; }))));
   /* the coupon code, if any: from the Airtable table "Coupons" */
   var cp = input && input.coupon ? await findCoupon(input.coupon) : null;
-  if (cp && cp.used) return json(409, { message: 'The coupon ' + cp.code + ' has already been used. Remove it to continue, or use another code.' });
+  if (cp && cp.used) return json(409, { message: 'The coupon ' + cp.code + (cp.limit > 1 ? ' has been used as many times as it can be.' : ' has already been used.') + ' Remove it to continue, or use another code.' });
   var p = price(input, await sold(), null, cp);
   if (p.errors) return json(422, { message: p.errors[0], errors: p.errors });
 

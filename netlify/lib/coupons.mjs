@@ -1,5 +1,5 @@
-/* Coupon codes, from the Airtable table "Coupons": Code, Label, Discount %, Active, Single use,
-   and, filled in by the website, Times used and Used on order.
+/* Coupon codes, from the Airtable table "Coupons": Code, Label, Discount %, Active, Use limit,
+   and, filled in by the website, Times used and Used on orders.
    The team adds a row and ticks Active; the website picks it up within about a minute.
    A copy is kept in Blobs (config/coupons), so codes keep working if Airtable is down.
    Codes never reach the website's pages: the tickets page asks check-coupon.mjs about one
@@ -8,12 +8,12 @@
    One code per order.
 
    Every paid order that used a code is recorded in Blobs (coupon-use/<CODE>/<order>, by
-   finalize() in store.mjs); refreshCoupons() counts them into "Times used" (and, for a
-   single-use code, writes the order into "Used on order"). It runs within a minute of
+   finalize() in store.mjs); refreshCoupons() counts them into "Times used" (and, for a code
+   with a Use limit, lists the orders in "Used on orders"). It runs within a minute of
    someone checking a code, and every 10 minutes (reconcile.mjs).
-   Shared codes (Single use unticked) work for any number of orders. A single-use code stops
-   working once one order with it is paid. Two people paying with the same single-use code at
-   the very same moment can both get through (Blobs has no atomic writes); the second order is
+   Use limit empty: any number of orders. Use limit N: the code stops working once N paid
+   orders have used it (1 = single use). Two people paying with the code for its last use at
+   the very same moment can both get through (Blobs has no atomic writes); the extra order is
    then flagged "Needs check" and the admins get an email. */
 import { configured, couponRows, markCouponsUsed } from './airtable.mjs';
 import { getJSON, setJSON, takeLock, dropLock, listKeys } from './store.mjs';
@@ -24,13 +24,14 @@ var CODE = /^[A-Z0-9_-]{2,40}$/;
 
 export function normalCode(c) { return String(c || '').trim().toUpperCase(); }
 
-/* the paid orders that used a code: [{ key, ref }] (ref read only when asked: it costs a read each) */
-async function uses(code, withRefs) {
-  var keys = await listKeys(couponUseKey(code, ''));
-  if (!withRefs) return keys.map(function (k) { return { key: k }; });
-  var out = [];
-  for (var i = 0; i < keys.length; i++) { var u = await getJSON(keys[i]); out.push({ key: keys[i], ref: (u && u.ref) || '' }); }
-  return out;
+/* how many paid orders used a code */
+async function useCount(code) { return (await listKeys(couponUseKey(code, ''))).length; }
+
+/* the order references that used a code, oldest first (a read each, so only when the count changed) */
+async function useRefs(code) {
+  var keys = await listKeys(couponUseKey(code, '')), out = [];
+  for (var i = 0; i < keys.length; i++) { var u = await getJSON(keys[i]); if (u && u.ref) out.push(u); }
+  return out.sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).map(function (u) { return u.ref; }).join(', ');
 }
 
 /* builds the copy from Airtable: active rows with a valid code and 1-100% off.
@@ -42,10 +43,11 @@ export async function refreshCoupons() {
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i], code = normalCode(r.code), pct = Math.round(r.pct);
     if (!CODE.test(code)) continue;
-    var u = await uses(code, r.single && !r.usedOn), usedOn = r.usedOn || (r.single && u[0] ? u[0].ref : '');
-    if (u.length !== (r.times || 0) || usedOn !== r.usedOn) mark.push({ rec: r.rec, times: u.length, ref: usedOn !== r.usedOn ? usedOn : '' });
+    var n = await useCount(code), refs = null;
+    if (r.limit && (n !== (r.times || 0) || (n && !r.usedOn))) refs = await useRefs(code);
+    if (n !== (r.times || 0) || (refs != null && refs !== r.usedOn)) mark.push({ rec: r.rec, times: n, refs: refs != null && refs !== r.usedOn ? refs : null });
     if (!r.active || !(pct >= 1 && pct <= 100) || codes[code]) continue;
-    codes[code] = { pct: pct, label: r.label.slice(0, 60), single: r.single, usedOn: r.single ? usedOn : '' };
+    codes[code] = { pct: pct, label: r.label.slice(0, 60), limit: r.limit || 0 };
   }
   var c = { at: Date.now(), codes: codes };
   await setJSON(KEY, c);
@@ -67,15 +69,15 @@ async function current() {
   return c || { codes: {} };
 }
 
-/* The coupon for a code: { code, pct, label, single, used, on } or null if there's no such code.
-   used: for a single-use code, the order it was already used on (then it mustn't be used again).
+/* The coupon for a code: { code, pct, label, limit, used, on } or null if there's no such code.
+   limit: how many paid orders can use it (0: no limit). used: true once that many have.
    on: what it takes money off, kept with the order so a refund splits the discount the same way. */
 export async function findCoupon(code) {
   code = normalCode(code);
   if (!CODE.test(code)) return null;
   var c = (await current()).codes[code];
   if (!c) return null;
-  var used = c.usedOn || '';
-  if (c.single && !used) { var u = await uses(code, true); used = u.length ? (u[0].ref || 'another order') : ''; }
-  return { code: code, pct: c.pct, label: c.label || code + ' · ' + c.pct + '% off', single: !!c.single, used: used, on: 'residents' };
+  var limit = c.limit || (c.single ? 1 : 0);   /* single: a copy saved before Use limit */
+  var used = limit ? (await useCount(code)) >= limit : false;
+  return { code: code, pct: c.pct, label: c.label || code + ' · ' + c.pct + '% off', limit: limit, used: used, on: 'residents' };
 }

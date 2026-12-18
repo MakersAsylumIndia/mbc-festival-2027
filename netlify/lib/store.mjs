@@ -190,11 +190,13 @@ export async function finalize(orderId, paymentId, via, pay) {
       rec.contactsSet = true;
     }
     /* a coupon: record the use (counted into "Times used" in Airtable, lib/coupons.mjs).
-       A single-use code already used on another paid order means two people paid with it at once. */
+       A code with a Use limit already used that many times on other paid orders means
+       several people paid with it at the same moment. (single: orders from before Use limit.) */
     if (rec.coupon && rec.coupon.code && !rec.couponCounted) {
-      if (rec.coupon.single) {
-        var other = (await listKeys(couponUseKey(rec.coupon.code, ''))).filter(function (k) { return k !== couponUseKey(rec.coupon.code, orderId); })[0];
-        if (other) { var o = await getJSON(other); addFlags(rec, ['Single-use coupon ' + rec.coupon.code + ' was also used on ' + ((o && o.ref) || 'another order') + '.']); }
+      var limit = rec.coupon.limit || (rec.coupon.single ? 1 : 0);
+      if (limit) {
+        var others = (await listKeys(couponUseKey(rec.coupon.code, ''))).filter(function (k) { return k !== couponUseKey(rec.coupon.code, orderId); });
+        if (others.length >= limit) addFlags(rec, ['Coupon ' + rec.coupon.code + ' can be used on ' + limit + ' order' + (limit > 1 ? 's' : '') + ', and this is order number ' + (others.length + 1) + ' to use it.']);
       }
       await setJSON(couponUseKey(rec.coupon.code, orderId), { ref: rec.ref, at: Date.now() });
       rec.couponCounted = true;

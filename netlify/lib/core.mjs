@@ -234,7 +234,7 @@ export function price(input, sold, now, coupon) {
   var subtotal = lines.reduce(function (s, l) { return s + l.qty * l.each; }, 0);
   /* a coupon takes money off the Resident Passes only (not day passes, beds or meals), after early bird */
   var cp = coupon && coupon.pct > 0 && coupon.pct <= 100 && !coupon.used && !early && res.length
-    ? { code: coupon.code, pct: +coupon.pct, label: coupon.label, single: !!coupon.single, on: 'residents' } : null;
+    ? { code: coupon.code, pct: +coupon.pct, label: coupon.label, limit: coupon.limit || 0, on: 'residents' } : null;
   var discount = cp ? Math.round(res.length * resPrice * cp.pct / 100) : 0;
   coupon = cp;
   var total = subtotal - discount;

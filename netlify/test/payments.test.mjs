@@ -53,8 +53,8 @@ process.env.RAZORPAY_WEBHOOK_SECRET = 'hook_secret';
 process.env.AIRTABLE_TOKEN = 'pat_FAKE';
 /* coupon codes as copied from the Airtable table "Coupons" (lib/coupons.mjs; its own test is coupons.test.mjs).
    Saved "in the future" so the copy isn't refreshed from Airtable here. */
-mem.set('config/coupons', JSON.stringify({ at: 9e15, codes: { SCHOOL33: { pct: 33, label: 'Schools · 33% off', single: false, usedOn: '' },
-  FREE: { pct: 100, label: '', single: false, usedOn: '' }, ONCE: { pct: 100, label: 'One free pass', single: true, usedOn: '' } } }));
+mem.set('config/coupons', JSON.stringify({ at: 9e15, codes: { SCHOOL33: { pct: 33, label: 'Schools · 33% off', limit: 0 },
+  FREE: { pct: 100, label: '', limit: 0 }, ONCE: { pct: 100, label: 'One free pass', limit: 1 } } }));
 
 /* the Studio Experiments as copied from Airtable's Live residencies (rows recLIVE1–5) */
 mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap, live: true, status: 'Live', slot: e.slot, show: {} }; }), photos: {} }));
@@ -219,7 +219,7 @@ await t('a coupon comes off the Resident Passes only: not day passes, meals or b
   var p = price({ buyer: buyer, residents: [cee], dayPasses: [sat] }, {}, AFTER_EARLY, cp);
   assert.equal(p.discount, Math.round(FULL * 0.33));
   assert.equal(p.total, FULL + MEAL + BED + SAT - Math.round(FULL * 0.33));
-  assert.deepEqual(p.coupon, { code: 'SCHOOL33', pct: 33, label: 'Schools · 33% off', single: false, on: 'residents' });
+  assert.deepEqual(p.coupon, { code: 'SCHOOL33', pct: 33, label: 'Schools · 33% off', limit: 0, on: 'residents' });
   /* only day passes: nothing comes off */
   p = price({ buyer: buyer, residents: [], dayPasses: [sat] }, {}, AFTER_EARLY, cp);
   assert.equal(p.discount, 0); assert.equal(p.coupon, null); assert.equal(p.total, SAT);
@@ -247,7 +247,7 @@ await t('a 100% coupon confirms without Razorpay; a shared code works again and 
   assert.equal((await soldNow()) && [...mem.keys()].filter(function (k) { return k.indexOf('coupon-use/FREE/') === 0; }).length, 2, 'both uses recorded (for "Times used")');
 });
 
-await t('a single-use code works for one paid order, then says it has been used', async function () {
+await t('a code with Use limit 1 works for one paid order, then says it has been used', async function () {
   var one = Object.assign({}, cee, { name: 'Only Once', email: 'once@example.com', phone: '+91 9866600001', meal: false, stay: false });
   var r = await atTime(AFTER_EARLY, function () { return call(createOrder, { buyer: buyer, residents: [one], coupon: 'ONCE' }); });
   assert.equal(r.status, 200); assert.equal(r.body.free, true);
@@ -257,15 +257,15 @@ await t('a single-use code works for one paid order, then says it has been used'
   assert.equal((await atTime(AFTER_EARLY, function () { return call(coupon, { code: 'ONCE' }); })).body.ok, false);
 });
 
-await t('two orders paid with the same single-use code at once: the second is flagged Needs check', async function () {
+await t('two orders paid at once for the last use of a code: the extra one is flagged Needs check', async function () {
   var { finalize } = await import('../lib/store.mjs');
-  var cp = { code: 'RACE1', pct: 10, label: 'Race', single: true, on: 'residents' };
+  var cp = { code: 'RACE1', pct: 10, label: 'Race', limit: 1, on: 'residents' };
   for (var i = 1; i <= 2; i++) {
     mem.set('pending/order_RACE' + i, JSON.stringify({ ref: 'MBC-RACE' + i, status: 'created', buyer: buyer, residents: [], children: [], dayPasses: [], lines: [], subtotal: 0, discount: 0, total: 0, coupon: cp, use: { beds: 0, meals: 0, exp: [], sat: 0, sun: 0, both: 0, residents: 0 } }));
   }
   var a = await finalize('order_RACE1', 'pay_R1', 'test'), b = await finalize('order_RACE2', 'pay_R2', 'test');
   assert.ok(!(a.record.flags || []).length);
-  assert.ok(b.record.flags.some(function (f) { return /Single-use coupon RACE1 was also used on MBC-RACE1/.test(f); }));
+  assert.ok(b.record.flags.some(function (f) { return /Coupon RACE1 can be used on 1 order, and this is order number 2/.test(f); }));
 });
 
 await t('refunds: a coupon\'s discount is shared by the Resident Passes it came off', async function () {

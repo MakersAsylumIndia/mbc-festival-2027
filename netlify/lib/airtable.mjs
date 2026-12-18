@@ -49,7 +49,7 @@ var T = {
   /* "People of the Festival" cards on the home page (lib/people.mjs). No email or phone fields, on purpose. */
   people:    { id: 'tblrh5hp1eIunViVL', name: 'fldFDzAoCoP1ZzXS3', photo: 'fldstDbo8kYKLNIgK', title: 'fld2nfSKwV1Br32qM', link: 'fld6qHTZnw3DYVISP', role: 'flduRqeJ1SWiXTYJr', show: 'flds3ABXLWSjFvPyx', order: 'fldJ2d0580mjB78Uk' },
   /* "Live Partners": the partner logos on the home page (lib/partners.mjs). Name and Link fall back to the linked Partner enquiry. */
-  coupons:   { id: 'tbl1GO5kfBDOrdG0E', code: 'fldD2okjahpCFjMgf', label: 'fldNdj2LcrOFUJQcg', pct: 'fld669PyxAkfTcO4Y', active: 'fld9Z7zqlwqOBuJpQ', single: 'fldGc4YJuTE8rg6le', usedOn: 'fldPAwWRsOVax2GKQ', times: 'fld3tW5tSjOZ4G5LU' },
+  coupons:   { id: 'tbl1GO5kfBDOrdG0E', code: 'fldD2okjahpCFjMgf', label: 'fldNdj2LcrOFUJQcg', pct: 'fld669PyxAkfTcO4Y', active: 'fld9Z7zqlwqOBuJpQ', limit: 'fldrJWrdRhKQcnIzq', usedOn: 'fldPAwWRsOVax2GKQ', times: 'fld3tW5tSjOZ4G5LU' },
   partners:  { id: 'tblk6ePMdebgbn70I', view: 'viwbgZ88znl9itJ9N', name: 'flddmwKwobH5wrcR9', light: 'fldk5cTuldMVLOY9V', dark: 'fldxQiqWTnwa76gxT', link: 'fldEqanlZR8QaD0kH', category: 'fldjKUIAe5dGNSAbO',
                show: 'fldtX7497hhDr9lX8', orgApp: 'fldEb3J9IkJKAzaXr', siteApp: 'fld7T5FlnYG6p2zdb' },
   /* Studio Experiment proposals from apply.html, for the team to review */
@@ -589,12 +589,12 @@ export async function couponRows() {
   return (await allRows(C.id)).map(function (x) {
     var f = x.fields || {};
     return { rec: x.id, added: Date.parse(x.createdTime) || 0, code: text(f[C.code]).trim(), label: text(f[C.label]).trim(), pct: f[C.pct] == null ? null : +f[C.pct],
-      active: f[C.active] === true, single: f[C.single] === true, usedOn: text(f[C.usedOn]).trim(), times: f[C.times] == null ? null : +f[C.times] };
+      active: f[C.active] === true, limit: f[C.limit] >= 1 ? Math.floor(+f[C.limit]) : 0, usedOn: text(f[C.usedOn]).trim(), times: f[C.times] == null ? null : +f[C.times] };
   }).sort(function (a, b) { return a.added - b.added; });
 }
-/* fills in "Times used" (and "Used on order" for single-use codes): [{ rec, times, ref? }] */
+/* fills in "Times used" (and "Used on orders" for codes with a Use limit): [{ rec, times, refs? }] */
 export async function markCouponsUsed(list) {
-  if (list.length) await sendRows('PATCH', list.map(function (x) { var f = {}; f[T.coupons.times] = x.times; if (x.ref) f[T.coupons.usedOn] = x.ref; return { id: x.rec, fields: f }; }), T.coupons.id);
+  if (list.length) await sendRows('PATCH', list.map(function (x) { var f = {}; f[T.coupons.times] = x.times; if (x.refs != null) f[T.coupons.usedOn] = x.refs; return { id: x.rec, fields: f }; }), T.coupons.id);
 }
 export async function liveSpeakerRows() {
   var P = T.speakers, out = [];
