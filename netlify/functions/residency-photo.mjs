@@ -6,6 +6,8 @@
    served from there, so it keeps working when Airtable's own link expires. Pages ask for it
    through Netlify's image service (/.netlify/images?...&fm=webp), which shrinks it and turns
    it into WebP; the plain address is the fallback.
+   /residency-photo/<id>-c<n> is a person's photo as the team cropped it (lib/crops.mjs); if
+   that crop has since been taken away, the original is served instead.
    A short video clip (MP4, MOV or WebM, up to 25 MB) is copied and served the same way, in
    parts when the browser asks for a range (phones need that to play and skip through it). */
 import { getBytes, setBytes } from '../lib/store.mjs';
@@ -14,6 +16,7 @@ import { speakers } from '../lib/speakers.mjs';
 import { people } from '../lib/people.mjs';
 import { partners } from '../lib/partners.mjs';
 import { nominees, lineup } from '../lib/showcase.mjs';
+import { parsePhotoId, cropBytes, cropType } from '../lib/crops.mjs';
 
 export const config = { path: '/residency-photo/:id' };
 
@@ -42,8 +45,13 @@ function fromAirtable(u) {
 function notFound() { return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'public, max-age=60' } }); }
 
 export default async function (req, context) {
-  var id = (context && context.params && context.params.id) || new URL(req.url).pathname.split('/').pop();
-  if (!/^att[A-Za-z0-9]{14}$/.test(id)) return notFound();
+  var want = parsePhotoId((context && context.params && context.params.id) || new URL(req.url).pathname.split('/').pop());
+  if (!want) return notFound();
+  var id = want.id;
+  if (want.v) {
+    var cb = await cropBytes(id, want.v), ct = cb && cropType(new Uint8Array(cb));
+    if (ct) return new Response(new Uint8Array(cb), { status: 200, headers: { 'Content-Type': ct, 'Cache-Control': 'public, max-age=604800, immutable' } });
+  }
   var bytes = await getBytes('img/' + id);
   if (!bytes) {
     /* which copy knows this photo: the residencies', the speakers', the nominees', the line-up's, the people's or the partners' */

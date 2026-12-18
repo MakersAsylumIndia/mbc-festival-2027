@@ -42,7 +42,7 @@
   }
   /* our own photo copies go through Netlify's image service (smaller, WebP); the plain address is the fallback */
   function picSrc(src, w) {
-    return /^\/residency-photo\/att[A-Za-z0-9]+$/.test(src || '') ? '/.netlify/images?url=' + encodeURIComponent(src) + '&w=' + w + '&fm=webp&q=80' : src;
+    return /^\/residency-photo\/att[A-Za-z0-9]+(-c\d+)?$/.test(src || '') ? '/.netlify/images?url=' + encodeURIComponent(src) + '&w=' + w + '&fm=webp&q=80' : src;
   }
   function pic(src, w, alt, extra) {
     if (!src) return '';

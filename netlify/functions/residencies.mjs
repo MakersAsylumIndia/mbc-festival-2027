@@ -6,6 +6,7 @@
 import { expName, residentSeats } from '../lib/core.mjs';
 import { sold } from '../lib/store.mjs';
 import { residencies } from '../lib/catalog.mjs';
+import { withCrops } from '../lib/crops.mjs';
 
 export default async function (req) {
   if (req.method !== 'GET') return new Response('Use GET.', { status: 405 });
@@ -20,7 +21,7 @@ export default async function (req) {
     return { n: e.n, link: (e.show && e.show.link) || '', name: e.name, theme: e.theme || '', icon: (e.show && e.show.icon) || 'wrench', desc: String((e.show && e.show.desc) || '').slice(0, 600), slot: e.slot || '' };
   });
   var all = c.list.filter(function (e) { return e.status !== 'Draft' && e.status !== 'Removed' && e.status !== 'Upcoming'; }).map(function (e) { return { n: e.n, label: expName(e), live: e.live }; });
-  return new Response(JSON.stringify({ at: c.at, list: list, upcoming: upcoming, all: all, seats: residentSeats(s) }), {
+  return new Response(JSON.stringify(await withCrops({ at: c.at, list: list, upcoming: upcoming, all: all, seats: residentSeats(s) })), {
     status: 200,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=30', 'Netlify-CDN-Cache-Control': 'public, max-age=60, stale-while-revalidate=120' }
   });

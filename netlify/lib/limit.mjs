@@ -39,7 +39,8 @@ export var LIMITS = {
   'team-cancel':    { max: 120, min: 10 },
   'team-free':      { max: 120, min: 10 },
   'team-orders':    { max: 60,  min: 10 },
-  'team-passes':    { max: 60,  min: 10 }
+  'team-passes':    { max: 60,  min: 10 },
+  'team-photos':    { max: 400, min: 10 }
 };
 
 export function visitor(req, context) {

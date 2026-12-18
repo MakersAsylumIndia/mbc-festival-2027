@@ -198,7 +198,7 @@
     var more = !x.more ? '' :
       '<div class="f full"><label for="pp' + n + 'links">Links <span class="opt">(optional)</span> <em>LinkedIn, Instagram, a website. Put a space between links.</em></label><input class="in" id="pp' + n + 'links" data-pk="links" type="text" maxlength="900" autocomplete="off" placeholder="https://"></div>' +
       '<div class="f full"><label for="pp' + n + 'bio">A few lines about them <span class="opt">(optional)</span> <em>What they make, what they teach, where they work.</em></label><textarea class="in" id="pp' + n + 'bio" data-pk="bio" maxlength="800" rows="3"></textarea></div>' +
-      '<div class="f full"><span>Their photo <span class="opt">(optional)</span> <em>A clear photo, for the website.</em></span><div class="drop"><div class="me-pic" data-ppic aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
+      '<div class="f full"><span>Their photo <span class="opt">(optional)</span> <em>A clear photo, for the website. Next you fit their face in a circle.</em></span><div class="drop"><div class="me-pic" data-ppic aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
       '<p data-phnote>' + (v.photo ? 'Photo already sent. Choose another to replace it.' : 'No photo yet.') + '</p><label class="btn sm" data-ppick>CHOOSE PHOTO<input type="file" accept="image/*" data-pfile hidden></label></div></div>';
     c.innerHTML = '<p class="who"><b></b><button type="button" class="rmp" data-rmperson>REMOVE</button></p><div class="grid">' +
       box1('name', 'Name', 'text', 80) + box1('email', 'Email', 'email', 120) + '<div class="f"><label for="pp' + n + 'phone">Phone</label>' + telBox('pp' + n + 'phone', ' data-pk="phone"') + '</div>' + more + '</div>';
@@ -207,13 +207,14 @@
     if (x.more) { c.querySelector('[data-pk=links]').value = (v.links || []).join(' '); c.querySelector('[data-pk=bio]').value = v.bio || ''; c.dataset.photo = v.photo ? '1' : ''; }
     box.appendChild(c); renumber(k); return c;
   }
-  /* a co-host's photo: shrunk here, sent after the answers (kind = the field's kind, who = their email) */
+  /* a co-host's photo: cropped round their face here (face-crop.js), sent after the answers (kind = the field's kind, who = their email) */
   form.addEventListener('change', function (e) {
     var inp = e.target; if (!inp.hasAttribute || !inp.hasAttribute('data-pfile')) return;
     var c = inp.closest('.person'), file = inp.files && inp.files[0]; inp.value = ''; if (!file) return;
     var note = c.querySelector('[data-phnote]'), pic = c.querySelector('[data-ppic]');
-    note.classList.remove('err'); note.textContent = 'Shrinking ' + file.name + '…'; busy++;
-    window.MBC_SHRINK(file, 1200).then(function (b) {
+    note.classList.remove('err'); note.textContent = (window.MBC_FACECROP ? 'Opening ' : 'Shrinking ') + file.name + '…'; busy++;
+    (window.MBC_FACECROP ? window.MBC_FACECROP(file, { title: 'Fit their face in the circle' }).then(function (r) { return r ? r.blob : null; }) : window.MBC_SHRINK(file, 1200)).then(function (b) {
+      if (!b) { note.textContent = c._pic ? 'Kept the photo you chose before.' : c.dataset.photo === '1' ? 'Photo already sent. Choose another to replace it.' : 'No photo yet.'; return; }
       if (c._pic && c._pic.url) URL.revokeObjectURL(c._pic.url);
       c._pic = { blob: b, url: URL.createObjectURL(b) };
       pic.style.backgroundImage = 'url("' + c._pic.url + '")'; pic.innerHTML = '';
@@ -425,7 +426,7 @@
     }
     addBtn.hidden = locked || all >= x.max;
   }
-  function addPhotos(x, files) {
+  function addPhotos(x, files, ready) {
     files = [].slice.call(files || []);
     var list = photos[x.kind] = photos[x.kind] || [], note = noteOf(x.kind);
     if (x.max === 1) { files = files.slice(0, 1); if (files.length) { list.forEach(function (p) { if (p.url) URL.revokeObjectURL(p.url); }); list.length = 0; } }
@@ -440,17 +441,28 @@
         list.push({ name: file.name, blob: b, url: URL.createObjectURL(b), video: true }); drawPhotos(x); return;
       }
       var slot = { name: file.name, busy: true }; list.push(slot); busy++; drawPhotos(x);
-      window.MBC_SHRINK(file, x.edge || 2000).then(function (b) { slot.blob = b; slot.url = URL.createObjectURL(b); slot.busy = false; },
+      (ready ? Promise.resolve(file) : window.MBC_SHRINK(file, x.edge || 2000)).then(function (b) { slot.blob = b; slot.url = URL.createObjectURL(b); slot.busy = false; },
         function (e) { list.splice(list.indexOf(slot), 1); note.textContent = file.name + ': ' + e.message; note.classList.add('err'); })
         .then(function () { busy--; drawPhotos(x); });
     });
   }
+  /* a photo of a person (face: true in forms-config.js): cropped to a square with the face in
+     the middle first (face-crop.js), so every face on the website sits the same way */
+  function pickPhotos(x, files) {
+    var file = files && files[0];
+    if (!x.face || !window.MBC_FACECROP || !file || clipType(file)) return addPhotos(x, files);
+    var note = noteOf(x.kind); busy++;
+    window.MBC_FACECROP(file, { title: 'Fit your face in the circle' }).then(function (r) {
+      if (r) addPhotos(x, [new File([r.blob], (file.name || 'photo').replace(/\.[^.]*$/, '') + (r.blob.type === 'image/webp' ? '.webp' : '.jpg'), { type: r.blob.type })], true);
+    }, function (e) { note.textContent = file.name + ': ' + e.message; note.classList.add('err'); }).then(function () { busy--; });
+  }
   FIELDS.filter(function (x) { return x.t === 'photos'; }).forEach(function (x) {
-    $('[data-file=' + x.kind + ']').addEventListener('change', function () { noteOf(x.kind).classList.remove('err'); addPhotos(x, this.files); this.value = ''; });
+    $('[data-file=' + x.kind + ']').addEventListener('change', function () { noteOf(x.kind).classList.remove('err'); pickPhotos(x, this.files); this.value = ''; });
     var d = $('[data-drop=' + x.kind + ']');
     d.addEventListener('dragover', function (e) { e.preventDefault(); d.classList.add('over'); });
     d.addEventListener('dragleave', function () { d.classList.remove('over'); });
-    d.addEventListener('drop', function (e) { e.preventDefault(); d.classList.remove('over'); addPhotos(x, e.dataTransfer.files); });
+    d.addEventListener('drop', function (e) { e.preventDefault(); d.classList.remove('over'); pickPhotos(x, e.dataTransfer.files); });
+    if (x.face && window.MBC_FACECROP) d.addEventListener('pointerenter', window.MBC_FACECROP.warm, { once: true });
   });
   form.addEventListener('click', function (e) {
     var b = e.target.closest('[data-rm]'); if (!b) return;

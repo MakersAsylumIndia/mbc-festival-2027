@@ -74,7 +74,7 @@
           { k: 'phone', t: 'phone', label: 'Phone', hint: 'We’ll call or WhatsApp you about your proposal.', req: true, auto: 'tel' },
           { k: 'links', t: 'links', label: 'Links', hint: 'LinkedIn, Instagram, your website, or any link that shows your work. At least one.', req: true, err: 'Add at least one link: LinkedIn, Instagram, a website or anything that shows your work.' },
           { k: 'bio', t: 'textarea', label: 'A few lines about you', hint: 'What you make, what you teach, where you work.', req: true, min: 20, max: 800, rows: 3, err: 'Write a few lines about yourself.' },
-          { k: 'hostPhoto', t: 'photos', kind: 'host', label: 'Your photo', hint: 'A clear photo of you, for the website. Any photo format; we shrink it before sending.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' },
+          { k: 'hostPhoto', t: 'photos', kind: 'host', face: true, label: 'Your photo', hint: 'A clear photo of you, for the website. Any photo format. Next you fit your face in a circle, so it sits like everyone else’s.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' },
           { k: 'coHosts', t: 'people', more: true, kind: 'cohost', label: 'Co-hosts', hint: 'Running it with someone? Add each of them: their name, email and phone are enough to send this. Their links, a few lines and a photo can wait: we email each co-host, and they can log in on My pass with their own email and fill those in, until the form closes or we accept the proposal. Leave this empty if it’s just you.', one: 'Co-host', add: 'Add a co-host', max: 4 }
         ] },
         { h: 'The residency', sub: 'What would people build with you over five days, four hours a day (20 hours in all)? Each Studio Experiment runs either every morning or every afternoon.', fields: [
@@ -171,7 +171,7 @@
           { k: 'org', t: 'text', label: 'Organisation', hint: 'Optional. Where you work or what you run, if you’d like it shown with your name.', max: 100 },
           { k: 'links', t: 'links', label: 'Links', hint: 'LinkedIn, Instagram, your website, or any link that shows your work. At least one.', req: true, full: true },
           { k: 'bio', t: 'textarea', label: 'A few lines about you', hint: 'What you make, what you work on, where.', req: true, min: 20, max: 800, rows: 3, full: true, err: 'Write a few lines about yourself.' },
-          { k: 'photo', t: 'photos', kind: 'speaker', label: 'Your photo', hint: 'A clear photo of you, for the website.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' }
+          { k: 'photo', t: 'photos', kind: 'speaker', face: true, label: 'Your photo', hint: 'A clear photo of you, for the website. Next you fit your face in a circle, so it sits like everyone else’s.', req: true, min: 1, max: 1, edge: 1200, err: 'Add a photo of yourself.' }
         ] },
         { h: 'Your talk', sub: 'What you want to say, and why here.', fields: [
           { k: 'topic', t: 'text', label: 'What do you want to talk about?', hint: 'A working title is fine.', req: true, min: 3, max: 150, full: true, err: 'Tell us the topic of your talk.' },

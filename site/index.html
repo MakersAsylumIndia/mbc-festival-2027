@@ -1207,7 +1207,7 @@ function resNum(r, i) { var n = r.num || r.n || i + 1; return n < 10 ? '0' + n :
 /* our own photo copies go through Netlify's image service (smaller, WebP); the plain address is the fallback */
 function resPic(src, w, alt, extra) {
   if (!src) return '';
-  var fast = /^\/residency-photo\/att[A-Za-z0-9]+$/.test(src) ? '/.netlify/images?url=' + encodeURIComponent(src) + '&w=' + w + '&fm=webp&q=80' : src;
+  var fast = /^\/residency-photo\/att[A-Za-z0-9]+(-c\d+)?$/.test(src) ? '/.netlify/images?url=' + encodeURIComponent(src) + '&w=' + w + '&fm=webp&q=80' : src;
   return '<img src="' + resEsc(fast) + '"' + (fast !== src ? ' onerror="this.onerror=null;this.src=\'' + resEsc(src) + '\'"' : '') + ' alt="' + resEsc(alt || '') + '"' + (extra || '') + '>';
 }
 /* a card or a pin opens that Studio Experiment on its own page, where every one is a tap away */
