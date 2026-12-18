@@ -169,6 +169,18 @@ await t('co-hosts from the proposal: a card each with their own photo, lines and
   three = (await getList()).list.filter(function (e) { return e.n === 3; })[0];
   assert.deepEqual(three.leads.map(function (l) { return [l.name, l.role, l.photo || '', l.bio || '']; }),
     [['Neha Lead', 'Textiles', '/residency-photo/attLEADHOST00001A', ''], ['Ravi Menon', 'Electronics', '/residency-photo/attCOHOSTRAVI0001', 'Builds sensors into clothes.']]);
+  /* a photo the team added by hand (not from the form): it goes to the co-host without one */
+  rows[2].fields.fldYkPobxgFHZLqAH = 'Neha Lead — Textiles\nRavi Menon — Electronics\nSara Dias — Co-host';
+  rows[2].fields.fldXidMsWDEbUkSwt = [coPic('attCOHOSTRAVI0001', 'cohost-' + tag + '-app-0000000a.webp'), coPic('attCOHOSTSARA0001', 'WhatsApp Image.jpeg')];
+  await CAT.refreshResidencies();
+  three = (await getList()).list.filter(function (e) { return e.n === 3; })[0];
+  assert.deepEqual(three.leads.map(function (l) { return [l.name, l.photo || '']; }),
+    [['Neha Lead', '/residency-photo/attLEADHOST00001A'], ['Ravi Menon', '/residency-photo/attCOHOSTRAVI0001'], ['Sara Dias', '/residency-photo/attCOHOSTSARA0001']]);
+  /* two hand-added photos for one co-host without a photo: can't tell which, so none */
+  rows[2].fields.fldXidMsWDEbUkSwt.push(coPic('attCOHOSTXTRA0001', 'other.jpeg'));
+  await CAT.refreshResidencies();
+  three = (await getList()).list.filter(function (e) { return e.n === 3; })[0];
+  assert.equal(three.leads[2].photo, undefined);
   ['fldPeqj2FMSq2mPId', 'fldUXJEpLPcxfiDHC', 'fldmzT4aUgcytQPzQ', 'fldXidMsWDEbUkSwt', 'fldYkPobxgFHZLqAH'].forEach(function (k) { delete rows[2].fields[k]; });
   await CAT.refreshResidencies();
 });

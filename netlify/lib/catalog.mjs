@@ -67,10 +67,15 @@ function entry(r, photos) {
   if (!leads.length && r.appHost) leads = r.appHost.split(/,\s*/).filter(Boolean).slice(0, 1).map(function (n) { return { name: n, role: 'Studio Experiment Host' }; });
   if (face && leads[0]) leads[0].photo = photoUrl(face.id);
   /* the co-hosts on the proposal: name, a few lines, links and photo (never their email or phone).
-     When the team wrote the Leads, a co-host there (same name) gets their lines and photo. */
-  coHostsOf(r.coHosts || '').forEach(function (c) {
-    if (!c.name) return;
-    var tag = 'cohost-' + picTag(c.email) + '-', pic = keep((r.coHostPhotos || []).filter(function (p) { return String(p.name || '').indexOf(tag) === 0; }).slice(-1))[0];
+     When the team wrote the Leads, a co-host there (same name) gets their lines and photo.
+     A photo the form sent is matched by its file name; photos the team added to Co-host photos
+     by hand (any other name) go to the co-hosts without one, in order, when the counts match. */
+  var cos = coHostsOf(r.coHosts || '').filter(function (c) { return c.name; }), allPics = r.coHostPhotos || [];
+  var tagged = cos.map(function (c) { var tag = 'cohost-' + picTag(c.email) + '-'; return allPics.filter(function (p) { return String(p.name || '').indexOf(tag) === 0; }).slice(-1)[0]; });
+  var loose = allPics.filter(function (p) { return String(p.name || '').indexOf('cohost-') !== 0; }), bare = tagged.filter(function (x) { return !x; }).length;
+  if (loose.length && loose.length === bare) { var li = 0; tagged = tagged.map(function (x) { return x || loose[li++]; }); }
+  cos.forEach(function (c, ci) {
+    var pic = tagged[ci] ? keep([tagged[ci]])[0] : null;
     var l = leads.filter(function (x) { return x.name.toLowerCase() === c.name.toLowerCase(); })[0];
     if (!l) { if (byTeam || leads.length >= 6) return; l = { name: c.name, role: 'Co-host' }; leads.push(l); }
     if (pic && !l.photo) l.photo = photoUrl(pic.id);
