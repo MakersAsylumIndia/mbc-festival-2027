@@ -51,7 +51,10 @@ process.env.RAZORPAY_KEY_ID = 'rzp_test_FAKE';
 process.env.RAZORPAY_KEY_SECRET = 'test_secret';
 process.env.RAZORPAY_WEBHOOK_SECRET = 'hook_secret';
 process.env.AIRTABLE_TOKEN = 'pat_FAKE';
-process.env.MBC_COUPONS =JSON.stringify({ SCHOOL33: { pct: 33, label: 'Schools · 33% off' }, FREE: { pct: 100 } });
+/* coupon codes as copied from the Airtable table "Coupons" (lib/coupons.mjs; its own test is coupons.test.mjs).
+   Saved "in the future" so the copy isn't refreshed from Airtable here. */
+mem.set('config/coupons', JSON.stringify({ at: 9e15, codes: { SCHOOL33: { pct: 33, label: 'Schools · 33% off', single: false, usedOn: '' },
+  FREE: { pct: 100, label: '', single: false, usedOn: '' }, ONCE: { pct: 100, label: 'One free pass', single: true, usedOn: '' } } }));
 
 /* the Studio Experiments as copied from Airtable's Live residencies (rows recLIVE1–5) */
 mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap, live: true, status: 'Live', slot: e.slot, show: {} }; }), photos: {} }));
@@ -59,7 +62,11 @@ var createOrder = (await import('../functions/create-order.mjs')).default;
 var verify = (await import('../functions/verify-payment.mjs')).default;
 var hook = (await import('../functions/razorpay-webhook.mjs')).default;
 var coupon = (await import('../functions/check-coupon.mjs')).default;
-var { price } = await import('../lib/core.mjs');
+var { price, personValues } = await import('../lib/core.mjs');
+var { findCoupon } = await import('../lib/coupons.mjs');
+var AFTER_EARLY = new Date('2026-12-22T09:00:00+05:30').getTime(), DURING_EARLY = new Date('2026-12-20T09:00:00+05:30').getTime();
+/* runs f as if it were `when` (early bird or not) */
+async function atTime(when, f) { var was = globalThis.__MBC_NOW; globalThis.__MBC_NOW = when; try { return await f(); } finally { globalThis.__MBC_NOW = was; } }
 var { sold: soldNow } = await import('../lib/store.mjs');
 
 var post = function (body, headers) { return new Request('http://x/', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: typeof body === 'string' ? body : JSON.stringify(body) }); };
@@ -202,17 +209,74 @@ await t('full Studio Experiments and beds are not oversold', async function () {
   assert.ok(p.errors.some(function (e) { return /beds are all taken/.test(e); }));
 });
 
-await t('coupons come off the passes only, and are checked on the server', async function () {
-  var p = price({ buyer: buyer, residents: [{ name: 'Cee Pon', dob: '1990-01-01', email: 'c@example.com', phone: '+91 9866666666', experiment: 1, experiment2: 2, meal: true }], coupon: 'school33' }, {});
-  assert.equal(p.discount, Math.round(R * 0.33)); assert.equal(p.total, R + 4200 - Math.round(R * 0.33));
-  assert.equal((await call(coupon, { code: 'SCHOOL33' })).body.pct, 33);
-  assert.equal((await call(coupon, { code: 'GUESS' })).body.ok, false);
+var cee = { name: 'Cee Pon', dob: '1990-01-01', email: 'c@example.com', phone: '+91 9866666666', experiment: 1, experiment2: 2, meal: true, stay: true };
+var sat = { day: 'sat', name: 'Day Guest', email: 'dg@example.com', phone: '+91 9866666667' };
+var FULL = TICKETS_CFG.resident.full, SAT = TICKETS_CFG.festival.filter(function (f) { return f.id === 'sat'; })[0].price;
+var MEAL = TICKETS_CFG.addons[0].price, BED = TICKETS_CFG.addons[1].price;
+
+await t('a coupon comes off the Resident Passes only: not day passes, meals or beds', async function () {
+  var cp = await findCoupon('school33');
+  var p = price({ buyer: buyer, residents: [cee], dayPasses: [sat] }, {}, AFTER_EARLY, cp);
+  assert.equal(p.discount, Math.round(FULL * 0.33));
+  assert.equal(p.total, FULL + MEAL + BED + SAT - Math.round(FULL * 0.33));
+  assert.deepEqual(p.coupon, { code: 'SCHOOL33', pct: 33, label: 'Schools · 33% off', single: false, on: 'residents' });
+  /* only day passes: nothing comes off */
+  p = price({ buyer: buyer, residents: [], dayPasses: [sat] }, {}, AFTER_EARLY, cp);
+  assert.equal(p.discount, 0); assert.equal(p.coupon, null); assert.equal(p.total, SAT);
 });
 
-await t('a 100% coupon confirms without Razorpay', async function () {
+await t('coupons don\'t work during early bird; checked on the server, one code at a time', async function () {
+  var cp = await findCoupon('SCHOOL33');
+  var p = price({ buyer: buyer, residents: [cee] }, {}, DURING_EARLY, cp);
+  assert.equal(p.discount, 0); assert.equal(p.coupon, null);
+  var r = await atTime(DURING_EARLY, function () { return call(coupon, { code: 'SCHOOL33' }); });
+  assert.equal(r.body.ok, false); assert.match(r.body.message, /early bird/);
+  r = await atTime(AFTER_EARLY, function () { return call(coupon, { code: ' school33 ' }); });
+  assert.equal(r.body.ok, true); assert.equal(r.body.pct, 33); assert.equal(r.body.label, 'Schools · 33% off');
+  assert.equal((await atTime(AFTER_EARLY, function () { return call(coupon, { code: 'GUESS' }); })).body.ok, false);
+  assert.equal(await findCoupon('SCHOOL33,FREE'), null, 'one code, not a list');
+});
+
+await t('a 100% coupon confirms without Razorpay; a shared code works again and again', async function () {
   var n = made.length;
-  var r = await call(createOrder, { buyer: buyer, residents: [], dayPasses: [{ day: 'sat', name: 'Free Pass', email: 'free@example.com', phone: '+91 9877777777' }], coupon: 'FREE' });
-  assert.equal(r.status, 200); assert.equal(r.body.free, true); assert.equal(made.length, n);
+  for (var i = 0; i < 2; i++) {
+    var r = await atTime(AFTER_EARLY, function () { return call(createOrder, { buyer: buyer, residents: [Object.assign({}, cee, { name: 'Free Res ' + i, email: 'free' + i + '@example.com', phone: '+91 987777777' + i, meal: false, stay: false })], coupon: 'FREE' }); });
+    assert.equal(r.status, 200); assert.equal(r.body.free, true);
+  }
+  assert.equal(made.length, n);
+  assert.equal((await soldNow()) && [...mem.keys()].filter(function (k) { return k.indexOf('coupon-use/FREE/') === 0; }).length, 2, 'both uses recorded (for "Times used")');
+});
+
+await t('a single-use code works for one paid order, then says it has been used', async function () {
+  var one = Object.assign({}, cee, { name: 'Only Once', email: 'once@example.com', phone: '+91 9866600001', meal: false, stay: false });
+  var r = await atTime(AFTER_EARLY, function () { return call(createOrder, { buyer: buyer, residents: [one], coupon: 'ONCE' }); });
+  assert.equal(r.status, 200); assert.equal(r.body.free, true);
+  var again = Object.assign({}, one, { name: 'Twice', email: 'twice@example.com', phone: '+91 9866600002' });
+  r = await atTime(AFTER_EARLY, function () { return call(createOrder, { buyer: buyer, residents: [again], coupon: 'once' }); });
+  assert.equal(r.status, 409); assert.match(r.body.message, /already been used/);
+  assert.equal((await atTime(AFTER_EARLY, function () { return call(coupon, { code: 'ONCE' }); })).body.ok, false);
+});
+
+await t('two orders paid with the same single-use code at once: the second is flagged Needs check', async function () {
+  var { finalize } = await import('../lib/store.mjs');
+  var cp = { code: 'RACE1', pct: 10, label: 'Race', single: true, on: 'residents' };
+  for (var i = 1; i <= 2; i++) {
+    mem.set('pending/order_RACE' + i, JSON.stringify({ ref: 'MBC-RACE' + i, status: 'created', buyer: buyer, residents: [], children: [], dayPasses: [], lines: [], subtotal: 0, discount: 0, total: 0, coupon: cp, use: { beds: 0, meals: 0, exp: [], sat: 0, sun: 0, both: 0, residents: 0 } }));
+  }
+  var a = await finalize('order_RACE1', 'pay_R1', 'test'), b = await finalize('order_RACE2', 'pay_R2', 'test');
+  assert.ok(!(a.record.flags || []).length);
+  assert.ok(b.record.flags.some(function (f) { return /Single-use coupon RACE1 was also used on MBC-RACE1/.test(f); }));
+});
+
+await t('refunds: a coupon\'s discount is shared by the Resident Passes it came off', async function () {
+  var rec = { residents: [{ pass: 'P1', name: 'A', adult: true }], children: [], dayPasses: [{ pass: 'P2', name: 'B', day: 'sat' }],
+    lines: [{ label: TICKETS_CFG.resident.label, qty: 1, each: FULL }, { label: 'Festival · ' + TICKETS_CFG.festival.filter(function (f) { return f.id === 'sat'; })[0].label, qty: 1, each: SAT }],
+    discount: 1000, total: FULL + SAT - 1000, coupon: { code: 'X', pct: 10, label: 'X', on: 'residents' } };
+  var v = personValues(rec);
+  assert.equal(v[0].value, FULL - 1000); assert.equal(v[1].value, SAT);
+  /* an older order (coupon on all passes) keeps its old split */
+  delete rec.coupon.on; v = personValues(rec);
+  assert.ok(v[1].value < SAT);
 });
 
 await t('no keys in Netlify means a polite "not set up yet"', async function () {

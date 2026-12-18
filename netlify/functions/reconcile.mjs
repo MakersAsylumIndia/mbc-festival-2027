@@ -22,6 +22,7 @@ import { refreshResidencies, studioProblems } from '../lib/catalog.mjs';
 import { refreshSpeakers } from '../lib/speakers.mjs';
 import { refreshPeople } from '../lib/people.mjs';
 import { refreshPartners } from '../lib/partners.mjs';
+import { refreshCoupons } from '../lib/coupons.mjs';
 import { refreshNominees, refreshLineup } from '../lib/showcase.mjs';
 import { TICKETS, residentSeats } from '../lib/core.mjs';
 import { listKeys, getJSON, setJSON, remove, finalize, queueAlert, loadResidencies, forgetResidencies } from '../lib/store.mjs';
@@ -63,6 +64,7 @@ export default async function () {
     try { await refreshSpeakers(); } catch (e) { console.error('Live speakers refresh failed: ' + e.message); }
     try { await refreshPeople(); } catch (e) { console.error('People of the Festival refresh failed: ' + e.message); }
     try { await refreshPartners(); } catch (e) { console.error('Live Partners refresh failed: ' + e.message); }
+    try { await refreshCoupons(); } catch (e) { console.error('Coupons refresh failed: ' + e.message); }   /* "Times used" in Airtable */
     try { await refreshNominees(); } catch (e) { console.error('Nominees refresh failed: ' + e.message); }
     try { await refreshLineup(); } catch (e) { console.error('Line-up refresh failed: ' + e.message); }
   }

@@ -1,6 +1,7 @@
 /* Step 1 of paying: the tickets page sends the order, we price it ourselves,
    check seats, beds and coupons, and ask Razorpay to open a payment. */
 import { json, price, newRef, emailKey, phoneKey } from '../lib/core.mjs';
+import { findCoupon } from '../lib/coupons.mjs';
 import { getJSON, setJSON, sold, finalize, loadResidencies } from '../lib/store.mjs';
 import { keys, createOrder } from '../lib/razorpay.mjs';
 import { limited } from '../lib/limit.mjs';
@@ -17,7 +18,10 @@ export default async function (req, context) {
 
   /* a residency added in Airtable a moment ago: make sure this copy of the function knows it */
   await loadResidencies(Math.max.apply(null, [0].concat((Array.isArray(input && input.residents) ? input.residents : []).map(function (r) { return parseInt(r && r.experiment, 10) || 0; }))));
-  var p = price(input, await sold());
+  /* the coupon code, if any: from the Airtable table "Coupons" */
+  var cp = input && input.coupon ? await findCoupon(input.coupon) : null;
+  if (cp && cp.used) return json(409, { message: 'The coupon ' + cp.code + ' has already been used. Remove it to continue, or use another code.' });
+  var p = price(input, await sold(), null, cp);
   if (p.errors) return json(422, { message: p.errors[0], errors: p.errors });
 
   /* nobody can hold two passes: check emails and phones already on a paid order */

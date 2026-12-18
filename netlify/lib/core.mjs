@@ -64,14 +64,10 @@ export function newRef() {
   for (var i = 0; i < 5; i++) s += abc[b[i] % abc.length];
   return 'MBC-' + s;
 }
-export function coupons() {
-  try { return JSON.parse(process.env.MBC_COUPONS || '{}'); } catch (e) { return {}; }
-}
-export function findCoupon(code) {
-  code = String(code || '').trim().toUpperCase(); if (!code) return null;
-  var c = coupons()[code];
-  return c && c.pct > 0 && c.pct <= 100 ? { code: code, pct: +c.pct, label: c.label || code + ' · ' + c.pct + '% off' } : null;
-}
+/* early bird pricing is on until TICKETS.earlyBirdEnds (coupons only work after it) */
+/* a paid order that used a coupon (store.mjs finalize; counted by lib/coupons.mjs) */
+export function couponUseKey(code, orderId) { return 'coupon-use/' + String(code || '').trim().toUpperCase() + '/' + (orderId || ''); }
+export function earlyBird(now) { return (now || globalThis.__MBC_NOW || Date.now()) < new Date(TICKETS.earlyBirdEnds).getTime(); }
 
 /* ---------- ages, worked out on the first day ---------- */
 var AGES = Object.assign({ maxAge: 100 }, TICKETS.resident.ages);
@@ -103,9 +99,11 @@ var yes = function (v) { return v === true; };
    price(): works out the real amount from the people in the order.
    It ignores any totals the browser sent. `sold` is what's already paid
    for (beds, Studio Experiment seats), so we never oversell.
+   coupon: what lib/coupons.mjs findCoupon() found for the order's code (or null). It takes
+   its percentage off the Resident Passes only, and only once early bird has ended.
    Returns { errors: [...] } or the priced order.
    ===================================================================== */
-export function price(input, sold, now) {
+export function price(input, sold, now, coupon) {
   sold = sold || {};
   now = now || globalThis.__MBC_NOW || Date.now();   /* tests can set the time */
   var errors = [];
@@ -115,7 +113,7 @@ export function price(input, sold, now) {
   var dayPasses = Array.isArray(o.dayPasses) ? o.dayPasses : [];
   var b = o.buyer || {};
   var R = TICKETS.resident;
-  var early = now < new Date(TICKETS.earlyBirdEnds).getTime();
+  var early = earlyBird(now);
 
   /* buyer */
   var buyer = { name: clean(b.name), email: clean(b.email).toLowerCase(), phone: clean(b.phone, 24), pincode: clean(b.pincode, 6), city: clean(b.city), district: clean(b.district), state: clean(b.state), country: clean(b.country) || 'India', org: clean(b.org) };
@@ -234,10 +232,11 @@ export function price(input, sold, now) {
     if (g.length) lines.push({ label: 'Festival · ' + f.label, qty: g.length, each: f.price, names: g.map(function (d) { return d.name; }) });
   });
   var subtotal = lines.reduce(function (s, l) { return s + l.qty * l.each; }, 0);
-  /* coupons take money off the passes, not the stay or meals */
-  var passes = res.length * resPrice + dps.reduce(function (s, d) { return s + days[d.day].price; }, 0);
-  var coupon = findCoupon(o.coupon);
-  var discount = coupon ? Math.round(passes * coupon.pct / 100) : 0;
+  /* a coupon takes money off the Resident Passes only (not day passes, beds or meals), after early bird */
+  var cp = coupon && coupon.pct > 0 && coupon.pct <= 100 && !coupon.used && !early && res.length
+    ? { code: coupon.code, pct: +coupon.pct, label: coupon.label, single: !!coupon.single, on: 'residents' } : null;
+  var discount = cp ? Math.round(res.length * resPrice * cp.pct / 100) : 0;
+  coupon = cp;
   var total = subtotal - discount;
 
   return {
@@ -273,8 +272,12 @@ export function personValues(rec) {
   var out = rec.residents.map(function (x) { return { x: x, kind: 'resident', pass: resPrice, extra: extra(x) }; })
     .concat(rec.children.map(function (x) { return { x: x, kind: 'child', pass: 0, extra: extra(x) }; }))
     .concat(rec.dayPasses.map(function (x) { return { x: x, kind: 'day', pass: dayPrice[x.day] || 0, extra: 0 }; }));
-  var passes = out.reduce(function (s, o) { return s + o.pass; }, 0), disc = +rec.discount || 0;
-  out.forEach(function (o) { o.value = Math.round((o.pass + o.extra - (passes ? disc * o.pass / passes : 0)) * 100) / 100; });
+  /* the discount is shared by the passes it came off: Resident Passes for coupons from the
+     Airtable table (on: 'residents'), all passes for older orders */
+  var onRes = rec.coupon && rec.coupon.on === 'residents';
+  function shares(o) { return !onRes || o.kind === 'resident'; }
+  var passes = out.reduce(function (s, o) { return s + (shares(o) ? o.pass : 0); }, 0), disc = +rec.discount || 0;
+  out.forEach(function (o) { o.value = Math.round((o.pass + o.extra - (passes && shares(o) ? disc * o.pass / passes : 0)) * 100) / 100; });
   /* rounding: put the odd paise on the first person who paid something */
   var diff = Math.round((rec.total - out.reduce(function (s, o) { return s + o.value; }, 0)) * 100) / 100;
   var first = out.filter(function (o) { return o.value > 0; })[0];

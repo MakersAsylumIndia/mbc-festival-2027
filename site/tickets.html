@@ -349,7 +349,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
         <input class="in" id="coupon" name="coupon" placeholder="COUPON CODE" autocomplete="off">
         <button class="btn sm" type="button" id="cpBtn">APPLY</button>
       </div>
-      <p class="cp-msg" id="cpMsg" aria-live="polite">Schools and universities 33% off · community partners 25% off.</p>
+      <p class="cp-msg" id="cpMsg" aria-live="polite">Have a coupon? It takes money off Resident Passes once early bird pricing ends.</p>
       <button class="btn y pay" type="submit" id="payBtn" disabled>PAY ₹0</button>
       <p class="er form-msg" id="formMsg" role="alert"></p>
       <p class="safe"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>SECURE PAYMENT BY RAZORPAY</p>
@@ -797,9 +797,9 @@ function lines() {
 function totals() {
   var L = lines(), sub = 0, passes = 0;
   L.forEach(function (l) { sub += l[1] * l[2]; });
-  /* coupons take money off the passes, not the stay or meals */
-  passes = Q.res * resPrice + TICKETS.festival.reduce(function (s, f) { return s + Q[f.id] * f.price; }, 0);
-  var off = coupon ? Math.round(passes * coupon.pct / 100) : 0;
+  /* a coupon takes money off the Resident Passes only (not day passes, beds or meals), after early bird */
+  passes = Q.res * resPrice;
+  var off = coupon && !early ? Math.round(passes * coupon.pct / 100) : 0;
   return { L: L, sub: sub, off: off, total: sub - off };
 }
 /* names under each line; blanks show as "name to come" */
@@ -1090,7 +1090,7 @@ $('#cpBtn').addEventListener('click', function () {
       if (r.network) { msg.textContent = 'Couldn\'t check the code: no connection. Try again.'; return; }
       if (r.preview) { msg.textContent = 'Coupons are checked on the live site. Your code ' + code + ' will be applied there.'; return; }
       var d = r.body;
-      if (d && d.ok) { coupon = { code: code, pct: d.pct, label: d.label || code + ' · ' + d.pct + '% off' }; msg.textContent = 'Applied: ' + coupon.label + '.'; }
+      if (d && d.ok) { coupon = { code: code, pct: d.pct, label: d.label || code + ' · ' + d.pct + '% off' }; msg.textContent = 'Applied: ' + coupon.label + '. It comes off Resident Passes' + (Q.res ? '.' : ': add one to see it.'); }
       else { coupon = null; msg.textContent = (d && d.message) || 'That code didn\'t work.'; }
       renderSummary();
     })

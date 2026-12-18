@@ -21,7 +21,7 @@
      img/<attachment id>          a residency photo, copied from Airtable so the website can show it
    A paid order can also lose some of its people (voidPasses): each one gets
    cancelled: <date> on the order, and the order's count key is rewritten without them. */
-import { TICKETS, summary, emailKey, phoneKey, overCaps, addUse, zeroUse, expSlots, paysFor, feeOnTop } from './core.mjs';
+import { TICKETS, summary, emailKey, phoneKey, overCaps, addUse, zeroUse, expSlots, paysFor, feeOnTop, couponUseKey } from './core.mjs';
 import { configured, pushOrder } from './airtable.mjs';
 import { assignPasses, savePasses } from './passes.mjs';
 
@@ -188,6 +188,16 @@ export async function finalize(orderId, paymentId, via, pay) {
         }
       }
       rec.contactsSet = true;
+    }
+    /* a coupon: record the use (counted into "Times used" in Airtable, lib/coupons.mjs).
+       A single-use code already used on another paid order means two people paid with it at once. */
+    if (rec.coupon && rec.coupon.code && !rec.couponCounted) {
+      if (rec.coupon.single) {
+        var other = (await listKeys(couponUseKey(rec.coupon.code, ''))).filter(function (k) { return k !== couponUseKey(rec.coupon.code, orderId); })[0];
+        if (other) { var o = await getJSON(other); addFlags(rec, ['Single-use coupon ' + rec.coupon.code + ' was also used on ' + ((o && o.ref) || 'another order') + '.']); }
+      }
+      await setJSON(couponUseKey(rec.coupon.code, orderId), { ref: rec.ref, at: Date.now() });
+      rec.couponCounted = true;
     }
     if (rec.flags && rec.flags.length && !rec.alerted) {
       console.error('Order ' + rec.ref + ' needs a check (' + rec.flags.length + ' issue' + (rec.flags.length > 1 ? 's' : '') + ').');
