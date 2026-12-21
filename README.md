@@ -77,7 +77,8 @@ Two Airtable tables, kept apart on purpose:
   - **Slot** and **Seats** are the old way: they're only used on a row where Morning seats and Afternoon seats are both empty.
   - **No.** is the residency's permanent number. Bookings, seat counts and studio check-in use it. Don't delete a row someone has booked: set it to Hidden.
   - **Led by**: one person per line, `Name — role`. **What to bring**: one item per line. **Map X / Map Y** place the pin on the illustrated map (0–600 across, 0–400 down).
-  - **Seats booked** (morning residents) and **Afternoon seats booked** are counted by Airtable from the Residents linked to the row (cancelled passes left out).
+  - **Morning seats booked** and **Afternoon seats booked** are counted by Airtable from the Residents linked to the row (cancelled passes left out). **Total seats booked** adds them up.
+  - **Minimum reached?** compares Total seats booked (both groups together) with the host's Minimum sign-ups from the application: *Yes*, or *No: N more needed*. Still *No* on 15 Jan: the residency is cancelled. Team only.
   - *Team notes* is never sent to the website.
 - **How many Resident passes can be sold**: `residentPasses` in `site/tickets-config.js` (now 50) while residencies are still being added; buyers choose "Decide later" (until the early bird ends) and pick on My pass. Set it to 0 to go back to the seats of the smaller slot (mornings or afternoons) of the Live residencies.
 - The website copies Live residencies every 10 minutes (`reconcile.mjs`), and whenever a page loads and the copy is more than 3 minutes old (`residencies.mjs`). So a new or changed row shows on the homepage, the tickets page, My pass and the team scanner within a few minutes.
