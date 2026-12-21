@@ -46,6 +46,8 @@ Netlify environment variables (Site configuration → Environment variables). No
 | `MAIL_FROM` | optional sender line, e.g. `Make Break Create 2027 <info@makersasylum.com>` |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` | optional, WhatsApp Cloud API (Meta). Without them, WhatsApp is skipped |
 | `WA_TPL_CODE`, `WA_TPL_PASS`, `WA_LANG` | optional, names of the approved WhatsApp templates (default `mbc_login_code`, `mbc_pass`, `en`) |
+| `ANTHROPIC_API_KEY` | the Claude API key for the Ask MBC chat button (from console.anthropic.com → API keys). Without it the chat says it's unavailable |
+| `CHAT_MODEL` | optional, the Claude model the chat uses (default `claude-opus-5-5`; `claude-sonnet-5-5` or `claude-haiku-5-5` cost less) |
 
 ## Passes, QR codes and the team scanner
 
@@ -144,6 +146,14 @@ In Airtable you can rename columns and add new ones freely. Don't delete or chan
 - The table **Live speakers** feeds `site/speakers.html` and the homepage. Add a row (or link one from **Speaker applications** in **Application**: their name, bio, photo, links and topic fill anything left empty) and set **Status** to *Live*. *Draft* and *Hidden* rows stay off the website.
 - **Order** sets the order on the page (lowest first). **Day** and **Time** show when the talk is; leave them empty while they're not decided.
 - Copied the same way as Live residencies (`netlify/lib/speakers.mjs`, every 10 minutes and when a page loads and the copy is more than 3 minutes old). Photos go through `residency-photo.mjs`. No email or phone ever reaches the website.
+
+## Ask MBC (the chat button)
+
+- Every public page has an **ASK MBC** button at the bottom right (`site/chat.js`). Questions go to `netlify/functions/chat.mjs`, which asks Claude to answer from the website itself: the public pages (read from the live site, so a page change shows up within 15 minutes), the prices in `site/tickets-config.js`, the forms in `site/forms-config.js`, and the live Studio Experiments with seats left. What Claude is told is in `netlify/lib/chat.mjs`.
+- It can't see orders, passes, form answers or anyone's details, and can't change anything: it sends people to My pass or info@makersasylum.com. Nothing typed into the chat is stored; it stays in the visitor's browser tab.
+- Cost: each question uses Anthropic credits (the website part is cached, so repeat questions cost less). Limits: 40 questions per visitor per hour and 300 for the whole site per hour (`netlify/lib/limit.mjs`); a burst can slip a few past. **The only hard cap is a monthly spend limit set in the Anthropic Console** (Settings → Limits): set one.
+- Netlify's function log shows one line per answer with the tokens used (`chat claude-opus-5-5 in=… cached=… out=…`), never the question.
+- To turn the chat off, remove `ANTHROPIC_API_KEY` in Netlify (the button stays and says it's unavailable).
 
 ## Page not found
 

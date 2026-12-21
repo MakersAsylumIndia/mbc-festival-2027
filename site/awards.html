@@ -192,5 +192,6 @@ fetch('/.netlify/functions/awards', { headers: { Accept: 'application/json' } })
   .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
   .then(done, function () { done(null); });
 </script>
+<script src="chat.js" defer></script>
 </body>
 </html>

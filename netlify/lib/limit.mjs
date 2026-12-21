@@ -34,6 +34,10 @@ export var LIMITS = {
   'draft':          { max: 120, min: 10 },
   'feedback':       { max: 10,  min: 10 },
   'stall-pay':      { max: 30,  min: 10 },
+  /* the Ask MBC chat (each question costs Anthropic credits): per visitor per hour, and for the
+     whole site per hour (checked with one shared name, 'all') */
+  'chat':           { max: 40,  min: 60 },
+  'chat-all':       { max: 300, min: 60 },
   /* team scanner: counted per team member, not per address (the whole team shares the venue Wi-Fi) */
   'team':           { max: 1500, min: 10 },
   'team-cancel':    { max: 120, min: 10 },

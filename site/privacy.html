@@ -65,6 +65,7 @@
 <li><b>Payment:</b> Razorpay's order and payment IDs and the amount. Card, UPI and bank details go only to Razorpay. We never see them.</li>
 <li><b>At the festival:</b> when the team scans your QR code, we record the meal, activity or Festival entry, the day and time, which team member scanned it, and any meal paid for on the spot. The QR code itself holds only a pass number, not your name or contact details.</li>
 <li><b>WhatsApp:</b> whether you turned on WhatsApp updates on your My pass page, and when.</li>
+<li><b>Ask MBC chat:</b> the questions you type into the chat button go to Anthropic, whose AI (Claude) writes the answer from this website. We don't save the chat or link it to you; it stays in your browser tab until you close it. Don't type personal or payment details into it.</li>
 </ul>
 <p>If you book for other people, please tell them you're sharing their details with us and point them to this page.</p>
 
@@ -82,7 +83,7 @@
 <ul>
 <li>The MBC organising team at Maker's Asylum.</li>
 <li>The hosts of your Studio Experiments (including co-hosts) see, when they log in, the names and contact details of the residents in their Studio Experiment, and whether each is under 18, so they can get in touch before the festival. Co-hosts can also read the proposal their Studio Experiment came from.</li>
-<li>Service providers who store or process it for us: Razorpay (payments), Netlify (website and order records), Airtable (our festival database), our email provider, and Meta's WhatsApp Business service if you turn on WhatsApp updates. Some of these store data outside India under their own security terms.</li>
+<li>Service providers who store or process it for us: Razorpay (payments), Netlify (website and order records), Airtable (our festival database), our email provider, and Meta's WhatsApp Business service if you turn on WhatsApp updates, and Anthropic (the chat button's answers). Some of these store data outside India under their own security terms.</li>
 <li>Authorities, if the law requires it.</li>
 </ul>
 
@@ -117,5 +118,6 @@ document.getElementById('theme').addEventListener('click', function () {
   try { localStorage.setItem('mbc-theme', t); } catch (e) {}
 });
 </script>
+<script src="chat.js" defer></script>
 </body>
 </html>
