@@ -56,7 +56,7 @@ function num(v, lo, hi) { v = +v; return isFinite(v) && v >= lo && v <= hi ? Mat
 
 /* one Airtable row → one entry. Anything left empty falls back to the linked application. */
 function entry(r, photos) {
-  /* bookable: Live, named, with seats and a Slot (Morning or Afternoon) */
+  /* bookable: Live, named, with seats and a Slot (Morning, Afternoon or Both) */
   var live = r.status === 'Live' && !!r.name && r.cap > 0 && !!r.slot;
   /* only live residencies' photos can be served: a draft's (or its applicant's) stay private */
   function keep(list) { if (live) list.forEach(function (p) { photos[p.id] = { url: p.url, large: p.large, type: p.type, size: p.size }; }); return list; }
@@ -119,7 +119,7 @@ function pairUp(list) {
   list.forEach(function (e) { if (e.show) delete e.show.pair; });
   Object.keys(g).forEach(function (k) {
     var am = g[k].filter(function (e) { return e.slot === 'am'; }), pm = g[k].filter(function (e) { return e.slot === 'pm'; });
-    if (am.length !== 1 || pm.length !== 1) return;
+    if (am.length !== 1 || pm.length !== 1) return;   /* a "Both" residency has the studio to itself: no partner */
     am[0].show.pair = { n: pm[0].n, name: pm[0].name, slot: 'pm' };
     pm[0].show.pair = { n: am[0].n, name: am[0].name, slot: 'am' };
   });
@@ -131,12 +131,13 @@ export function studioProblems(list) {
   (list || []).forEach(function (e) { if (e.live && !e.studioRec) out.push(nm(e) + ' has no studio linked.'); });
   Object.keys(g).forEach(function (k) {
     var rows = g[k], where = rows[0].studioName || 'One studio';
-    var am = rows.filter(function (e) { return e.slot === 'am'; }), pm = rows.filter(function (e) { return e.slot === 'pm'; });
+    /* a residency in both slots (Slot "Both") counts as the studio's morning and afternoon one */
+    var am = rows.filter(function (e) { return e.slot === 'am' || e.slot === 'both'; }), pm = rows.filter(function (e) { return e.slot === 'pm' || e.slot === 'both'; });
     if (am.length > 1) out.push(where + ' has ' + am.length + ' morning Studio Experiments (' + am.map(nm).join(', ') + '). It should have one.');
     if (pm.length > 1) out.push(where + ' has ' + pm.length + ' afternoon Studio Experiments (' + pm.map(nm).join(', ') + '). It should have one.');
     if (!am.length) out.push(where + ' has no morning Studio Experiment (only ' + pm.map(nm).join(', ') + ').');
     if (!pm.length) out.push(where + ' has no afternoon Studio Experiment (only ' + am.map(nm).join(', ') + ').');
-    if (am.length === 1 && pm.length === 1 && am[0].cap !== pm[0].cap)
+    if (am.length === 1 && pm.length === 1 && am[0] !== pm[0] && am[0].cap !== pm[0].cap)
       out.push(where + ': the morning one (' + nm(am[0]) + ') has ' + am[0].cap + ' seats and the afternoon one (' + nm(pm[0]) + ') has ' + pm[0].cap + '. They should match.');
   });
   return out;

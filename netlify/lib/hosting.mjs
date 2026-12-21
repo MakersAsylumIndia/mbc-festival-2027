@@ -31,8 +31,8 @@ export async function buildHosting(until) {
     if (!p || p.void || p.kind !== 'resident') continue;
     if (!(p.expN || p.experiment)) undecided.am++;
     if (!(p.expN2 || p.experiment2)) undecided.pm++;
-    [p.expN, p.expN2].forEach(function (n) {
-      if (n) (rosters[n] = rosters[n] || []).push({ name: p.name || '', email: p.email || '', adult: p.adult !== false });
+    [p.expN, p.expN2].forEach(function (n, k) {
+      if (n) (rosters[n] = rosters[n] || []).push({ name: p.name || '', email: p.email || '', adult: p.adult !== false, slot: k ? 'pm' : 'am' });
     });
   }
   var subs = await listKeys('apply/');
@@ -66,14 +66,19 @@ export async function hostView(email) {
   await loadResidencies(Math.max.apply(null, nums));
   var c = await getJSON(KEY);
   if (!c) { await buildHosting(); c = (await getJSON(KEY)) || { rosters: {}, apps: {} }; }
-  var list = nums.map(function (n) {
-    var e = TICKETS.experiments[n - 1]; if (!e) return null;
-    /* name, email and age only: an older copy may still hold phone numbers */
-    var people = (c.rosters[n] || []).map(function (x) { return { name: x.name, email: x.email, adult: x.adult }; });
-    var waiting = (c.undecided || {})[e.slot] || 0;
-    return { n: n, name: expName(e), slot: e.slot || '', cap: +e.cap || 0, live: e.live !== false, teens: !!e.teens, residents: people, undecided: waiting, pickBy: TICKETS.residency.pickBy,
-      proposals: (e.apps || []).map(function (r) { return c.apps[r]; }).filter(Boolean) };
-  }).filter(Boolean);
+  var list = [];
+  nums.forEach(function (n) {
+    var e = TICKETS.experiments[n - 1]; if (!e) return;
+    /* a residency in both slots (Slot "Both") has two groups: a list each */
+    (e.slot === 'both' ? ['am', 'pm'] : [e.slot || '']).forEach(function (slot) {
+      /* name, email and age only: an older copy may still hold phone numbers */
+      var people = (c.rosters[n] || []).filter(function (x) { return e.slot !== 'both' || x.slot === slot; })
+        .map(function (x) { return { name: x.name, email: x.email, adult: x.adult }; });
+      list.push({ n: n, name: expName(e), slot: slot, both: e.slot === 'both', cap: +e.cap || 0, live: e.live !== false, teens: !!e.teens, residents: people,
+        undecided: (c.undecided || {})[slot] || 0, pickBy: TICKETS.residency.pickBy,
+        proposals: (e.apps || []).map(function (r) { return c.apps[r]; }).filter(Boolean) });
+    });
+  });
   return list.length ? { at: c.at || null, list: list } : null;
 }
 

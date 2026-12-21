@@ -3,7 +3,7 @@
          seats: { am, pm, total, left } (seats per slot; Resident passes left = the smaller slot minus residents sold) }
    Comes from the copy of the Airtable table "Live residencies" (lib/catalog.mjs), refreshed
    when it's more than 3 minutes old. Nothing private: no costs, no contact details. */
-import { expName, residentSeats } from '../lib/core.mjs';
+import { expName, residentSeats, seatsTaken } from '../lib/core.mjs';
 import { sold } from '../lib/store.mjs';
 import { residencies } from '../lib/catalog.mjs';
 import { withCrops } from '../lib/crops.mjs';
@@ -14,7 +14,10 @@ export default async function (req) {
   if (!c) return new Response(JSON.stringify({ list: null }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   var s = await sold();
   var list = c.list.filter(function (e) { return e.live; }).map(function (e) {
-    return Object.assign({ n: e.n, name: e.name, theme: e.theme, cap: e.cap, taken: Math.min(e.cap, (s.exp || [])[e.n - 1] || 0) }, e.show);
+    /* taken: seats taken (a "Both" residency: in its morning group; taken2 in its afternoon group) */
+    var x = { n: e.n, name: e.name, theme: e.theme, cap: e.cap, taken: Math.min(e.cap, seatsTaken(s, e.n, e.slot === 'both' ? 'am' : e.slot)) };
+    if (e.slot === 'both') x.taken2 = Math.min(e.cap, seatsTaken(s, e.n, 'pm'));
+    return Object.assign(x, e.show);
   });
   /* coming soon: not bookable, so only what the cards need (no photos, hosts or seats) */
   var upcoming = c.list.filter(function (e) { return e.upcoming; }).map(function (e) {

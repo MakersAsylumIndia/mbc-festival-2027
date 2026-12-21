@@ -25,7 +25,7 @@ import { refreshPartners } from '../lib/partners.mjs';
 import { refreshCoupons } from '../lib/coupons.mjs';
 import { refreshNominees, refreshLineup } from '../lib/showcase.mjs';
 import { TICKETS, residentSeats } from '../lib/core.mjs';
-import { listKeys, getJSON, setJSON, remove, finalize, queueAlert, loadResidencies, forgetResidencies } from '../lib/store.mjs';
+import { listKeys, getJSON, setJSON, remove, finalize, queueAlert, loadResidencies, forgetResidencies, afternoonCounts } from '../lib/store.mjs';
 import { keys, orderPayments, collect } from '../lib/razorpay.mjs';
 import { mailReady, sendAlert, sendPickReminder, sendClaimReminder } from '../lib/notify.mjs';
 import { claimLink, daysFor, linkPhone } from '../lib/passes.mjs';
@@ -117,6 +117,8 @@ export default async function () {
     try { var rows = await residentExps(); var sync = await syncFromAirtable(rows, function () { return until(20); }); done.residencies = sync.changed; }
     catch (e) { console.error('Residency sync: ' + e.message); }
   }
+  /* once per old order: count its afternoon seats too (Slot "Both" residencies need them) */
+  if (until(19)) { try { done.afternoon = await afternoonCounts(function () { return until(21); }); } catch (e) { console.error('Afternoon counts: ' + e.message); } }
   done.reminders = await residencyNotes(until);
   done.claimReminders = await claimNotes(until);
   if (!(await getJSON('meta/phone-index')) && until(24)) {   /* once: passes booked before phone logins existed */

@@ -737,4 +737,22 @@ await t('the live dates: early bird and "Decide later" until 31 Dec, picking unt
   delete globalThis.__MBC_NOW;
 });
 
+await t('orders counted before afternoon seats were: reconcile rewrites their count once, and nothing is counted twice', async function () {
+  globalThis.__MBC_NOW = Date.parse('2026-12-10T12:00:00+05:30');
+  var o = await paidOrder({ residents: [person()] }), id = o.c.orderId;
+  var keys = [...mem.keys()].filter(function (k) { return k.indexOf('count/' + id + '/') === 0; });
+  assert.equal(keys.length, 1); assert.match(keys[0], /\.y/);
+  var before = await STORE.sold();
+  /* make it look like a key from before (no y) */
+  var old = keys[0].replace(/\.y[\d-]*$/, ''); mem.set(old, mem.get(keys[0])); mem.delete(keys[0]);
+  var n = await STORE.afternoonCounts(function () { return true; });
+  assert.ok(n >= 1);
+  var now = [...mem.keys()].filter(function (k) { return k.indexOf('count/' + id + '/') === 0; });
+  assert.deepEqual(now, keys, 'the same key as a new order would get');
+  var after = await STORE.sold();
+  assert.equal(after.residents, before.residents); assert.deepEqual(after.exp, before.exp); assert.deepEqual(after.exp2.slice(0, 10), before.exp2.slice(0, 10));
+  assert.equal(await STORE.afternoonCounts(function () { return true; }), 0, 'done once');
+  delete globalThis.__MBC_NOW;
+});
+
 console.log('\n' + ok + ' checks passed');

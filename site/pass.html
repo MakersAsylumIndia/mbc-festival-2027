@@ -496,9 +496,10 @@ document.getElementById('theme').addEventListener('click', function () {
       open.map(function (s) {
         var S = SLOTS[s], list = P.studios.filter(function (x) { return x.slot === s; });   /* only this slot's residencies */
         return '<div class="pick-slot" data-pick="' + esc(id) + '" data-name="' + esc(name) + '" data-slot="' + s + '"><p class="k">' + S.label + ' · ' + S.time + '</p>' +
-          '<select data-pick-sel aria-label="' + S.word + ' Studio Experiment"><option value="">Choose a ' + S.word + ' Studio Experiment</option>' + list.map(function (x) {
-            var adultOnly = teen && !x.teens;
-            return '<option value="' + x.n + '"' + (x.left && !adultOnly ? '' : ' disabled') + '>' + esc(x.label) + (adultOnly ? ' · 18+ ONLY' : x.left ? ' · ' + x.left + ' seat' + (x.left === 1 ? '' : 's') + ' left' : ' · FULL') + '</option>'; }).join('') + '</select>' +
+          '<select data-pick-sel aria-label="' + S.word + ' Studio Experiment"><option value="">Choose ' + (s === 'am' ? 'a ' : 'an ') + S.word + ' Studio Experiment</option>' + list.map(function (x) {
+            /* one that runs in both slots and is already theirs in the other one: not again */
+            var adultOnly = teen && !x.teens, twice = x.both && x.label === (s === 'am' ? pm : am);
+            return '<option value="' + x.n + '"' + (x.left && !adultOnly && !twice ? '' : ' disabled') + '>' + esc(x.label) + (twice ? ' · ALREADY YOUR ' + (s === 'am' ? 'AFTERNOON' : 'MORNING') + ' ONE' : adultOnly ? ' · 18+ ONLY' : x.left ? ' · ' + x.left + ' seat' + (x.left === 1 ? '' : 's') + ' left' : ' · FULL') + '</option>'; }).join('') + '</select>' +
           '<div class="row"><button class="btn y sm" type="button" data-pick-review>REVIEW MY CHOICE</button></div><p class="msg" data-pick-msg aria-live="polite"></p></div>';
       }).join('') + '</div>';
   }
@@ -519,7 +520,7 @@ document.getElementById('theme').addEventListener('click', function () {
     var lockBtn = e.target.closest('[data-pick-lock]');
     if (lockBtn) {
       lockBtn.disabled = true; lockBtn.textContent = 'LOCKING IN…';
-      api('pick-residency', { pass: box.dataset.pick, exp: +box.dataset.n }).then(function (r) {
+      api('pick-residency', { pass: box.dataset.pick, exp: +box.dataset.n, slot: box.dataset.slot }).then(function (r) {
         if (r.status === 200) { show(r.body.me); return; }
         lockBtn.disabled = false; lockBtn.textContent = 'YES, LOCK IT IN';
         box.querySelector('[data-pick-msg]').textContent = (r.body && r.body.message) || 'That didn\'t work. Try again.';
@@ -528,7 +529,8 @@ document.getElementById('theme').addEventListener('click', function () {
   });
   /* a Studio Experiment they host: who signed up, and its proposal */
   function hostBlock(h) {
-    var r = h.residents || [], slot = h.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : h.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : '';
+    /* a residency in both slots shows twice: its morning group and its afternoon group */
+    var r = h.residents || [], slot = (h.both ? (h.slot === 'pm' ? 'AFTERNOON GROUP' : 'MORNING GROUP') + ' · ' : '') + (h.slot === 'am' ? (h.both ? '9 AM–1 PM' : 'MORNINGS · 9 AM–1 PM') : h.slot === 'pm' ? (h.both ? '2:30–6:30 PM' : 'AFTERNOONS · 2:30–6:30 PM') : '');
     var mails = r.map(function (x) { return x.email; }).filter(Boolean);
     return '<div class="hres"><h3>' + esc(h.name) + '</h3><p class="meta">' + [slot, r.length + ' OF ' + h.cap + ' SEATS TAKEN', h.teens ? 'AGES 13+' : 'AGES 18+'].filter(Boolean).join(' · ') + '</p>' +
       (r.length ? '<table class="roster"><thead><tr><th>NAME</th><th>EMAIL</th></tr></thead><tbody>' + r.map(function (x) {

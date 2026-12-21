@@ -12,7 +12,7 @@
 
    Store keys:
      nopick/<pass id>    a resident with a residency still to pick (for reminders) */
-import { TICKETS, overCaps, expName, expLive, expSlot, expTeens, SLOT, SLOTS } from './core.mjs';
+import { TICKETS, overCaps, expName, expLive, expSlot, expTeens, inSlot, seatsTaken, SLOT, SLOTS } from './core.mjs';
 import { getJSON, setJSON, remove, listKeys, takeLock, dropLock, sold, queueAlert, recount, loadResidencies } from './store.mjs';
 import { configured, pushResidency } from './airtable.mjs';
 import { sendResidencyEmail } from './notify.mjs';
@@ -35,17 +35,25 @@ export function passExp(p, slot) {
 /* a resident pass still missing a residency in either slot */
 export function needsPick(p) { return !!p && p.kind === 'resident' && SLOTS.some(function (s) { return !p[SLOT[s].r]; }); }
 
-/* seats left in each live Studio Experiment, for the pickers on My pass */
+/* seats left in each live Studio Experiment, for the pickers on My pass: one entry per slot it
+   runs in (a "Both" residency is in the morning picker and the afternoon picker) */
 export async function studios() {
-  var s = await sold();
-  return TICKETS.experiments.map(function (e, i) { return { n: i + 1, label: expLabel(i + 1), slot: expSlot(i + 1), live: expLive(i + 1), teens: expTeens(i + 1), left: Math.max(0, e.cap - ((s.exp || [])[i] || 0)) }; })
-    .filter(function (x) { return x.live; }).map(function (x) { return { n: x.n, label: x.label, slot: x.slot, teens: x.teens, left: x.left }; });
+  var s = await sold(), out = [];
+  TICKETS.experiments.forEach(function (e, i) {
+    var n = i + 1;
+    if (!expLive(n)) return;
+    SLOTS.forEach(function (slot) {
+      if (inSlot(n, slot)) out.push({ n: n, label: expLabel(n), slot: slot, both: expSlot(n) === 'both', teens: expTeens(n), left: Math.max(0, e.cap - seatsTaken(s, n, slot)) });
+    });
+  });
+  return out;
 }
 
 /* Set one of a resident's residencies: residency n goes into its own slot. by: 'resident' (a
    first pick, must have a seat) or 'team' (an assignment or change from Airtable; goes ahead even
-   when full, and tells the admins). Returns { ok } or { ok: false, status, message }. */
-export async function setResidency(passId, n, by, who) {
+   when full, and tells the admins). want: 'am' or 'pm', needed for a residency that runs in both
+   slots. Nobody gets the same residency in both slots. Returns { ok } or { ok: false, status, message }. */
+export async function setResidency(passId, n, by, who, want) {
   await loadResidencies(n);
   var p = await getJSON('pass/' + passId);
   if (!p || p.kind !== 'resident') return { ok: false, status: 404, message: 'No resident pass found.' };
@@ -53,7 +61,12 @@ export async function setResidency(passId, n, by, who) {
   var label = expLabel(n), slot = expSlot(n);
   if (!label) return { ok: false, status: 422, message: 'Pick a Studio Experiment.' };
   if (!slot) return { ok: false, status: 409, message: label + ' has no Morning or Afternoon slot yet. Pick another.' };
-  var S = SLOT[slot], word = S.label.toLowerCase();
+  if (slot === 'both') {
+    if (!SLOT[want]) return { ok: false, status: 422, message: label + ' runs in the mornings and the afternoons. Pick it in one of them.' };
+    slot = want;
+  } else if (SLOT[want] && want !== slot) return { ok: false, status: 409, message: label + ' runs only in the ' + SLOT[slot].label.toLowerCase() + 's.' };
+  var S = SLOT[slot], word = S.label.toLowerCase(), other = slot === 'am' ? 'pm' : 'am';
+  if (passExp(p, other) === n) return { ok: false, status: 409, same: true, message: (p.name || 'This resident') + ' already has ' + label + ' in the ' + SLOT[other].label.toLowerCase() + 's. Pick a different one for the ' + word + 's.' };
   if (by === 'resident') {
     if (!expLive(n)) return { ok: false, status: 409, message: label + ' isn\'t open any more. Pick another.' };
     if (p.adult === false && !expTeens(n)) return { ok: false, status: 409, message: label + ' is for ages 18 and up. Pick one open to ages 13–17.' };
@@ -69,7 +82,7 @@ export async function setResidency(passId, n, by, who) {
     var r = rec && rec.residents.filter(function (x) { return x.pass === passId; })[0];
     if (!r) return { ok: false, status: 404, message: 'Booking not found.' };
     if (by === 'resident') {
-      var left = TICKETS.experiments[n - 1].cap - (((await sold()).exp || [])[n - 1] || 0);
+      var left = TICKETS.experiments[n - 1].cap - seatsTaken(await sold(), n, slot);
       if (left <= 0) return { ok: false, status: 409, message: label + ' is full. Pick another one.' };
     }
     /* move the seat: the order's count key is rewritten from its residents */
@@ -129,7 +142,7 @@ export async function syncFromAirtable(rows, until) {
     for (var k = 0; k < 2; k++) {
       if (!at[k] || at[k] === cur[k]) continue;
       var want = at[k], slot = SLOTS[k];
-      if (expSlot(want) !== slot) {   /* e.g. an Afternoon residency put in the Morning column: tell the admins once */
+      if (!inSlot(want, slot)) {   /* e.g. an Afternoon residency put in the Morning column: tell the admins once */
         var told = 'wrongcol/' + p.id + '/' + slot + '/' + want;
         if (await getJSON(told)) continue;
         await setJSON(told, 1);
@@ -137,8 +150,12 @@ export async function syncFromAirtable(rows, until) {
           ' residency but is in the ' + SLOT[slot].label + ' residency column in Airtable (Residents). Move it to the right column.');
         continue;
       }
-      var r = await setResidency(p.id, want, 'team', 'Airtable');
+      var r = await setResidency(p.id, want, 'team', 'Airtable', slot);
       if (r.ok) done.changed++;
+      else if (r.same) {   /* the same residency in both columns: tell the admins once */
+        var told2 = 'samecol/' + p.id + '/' + want;
+        if (!(await getJSON(told2))) { await setJSON(told2, 1); await queueAlert('MBC residency in both columns', p.name + ' (' + p.ref + ', ' + p.id + '): ' + expLabel(want) + ' is in both their Morning and Afternoon residency columns in Airtable (Residents). A resident can be in only one group of it. Change one of them.'); }
+      }
     }
   }
   return done;

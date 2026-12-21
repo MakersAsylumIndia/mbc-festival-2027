@@ -426,7 +426,7 @@ var coupon = null;        /* {code, pct, label} once the server accepts a code *
 var qs = new URLSearchParams(location.search);
 var preExp = parseInt(qs.get('exp'), 10); var preDone = false;   /* applyPre(): done once */
 /* which picker the residency in the link goes in: its slot (Morning or Afternoon) */
-function preSlot() { var e = TICKETS.experiments[preExp - 1]; return (e && e.slot) || ''; }
+function preSlot() { var e = TICKETS.experiments[preExp - 1]; return (e && (e.slot === 'both' ? (qs.get('slot') === 'pm' ? 'pm' : 'am') : e.slot)) || ''; }   /* "Both": the group in the link (&slot=pm), else mornings */
 if (qs.get('pass') === 'resident' || preExp) Q.res = 1;
 if (qs.get('pass') === 'day') Q.both = 1;
 
@@ -567,16 +567,22 @@ var realExps = false;
 function laterFirst() { return early && !realExps; }
 /* Every resident has two Studio Experiments: one every morning (slot 'am', 9 AM to 1 PM) and one
    every afternoon ('pm', 2:30 to 6:30 PM), Mon to Fri. Each residency runs in one slot (its "Slot"
-   in Airtable), so each picker only lists that slot's residencies. */
+   in Airtable), so each picker only lists that slot's residencies. A residency with Slot "Both"
+   ('both') runs twice, a morning group and an afternoon group: it's in both pickers, and picking
+   it in one greys it out in the other (nobody takes the same one twice). */
 var SLOTS = { am: { f: 'exp', label: 'Mornings', time: '9 AM to 1 PM' }, pm: { f: 'exp2', label: 'Afternoons', time: '2:30 to 6:30 PM' } };
-function expOptions(sel, slot, teen) {
+function inSlotE(e, slot) { return !!e && (e.slot === slot || e.slot === 'both'); }
+/* seats left in a residency's slot (a "Both" one: taken = its morning group, taken2 its afternoon group) */
+function leftIn(e, slot) { return e.cap - (e.slot === 'both' && slot === 'pm' ? (e.taken2 || 0) : (e.taken || 0)); }
+function otherPick(p, slot) { return p ? p[SLOTS[slot === 'am' ? 'pm' : 'am'].f] : ''; }
+function expOptions(sel, slot, teen, other) {
   /* early bird: book now, pick the residencies on My pass by 21 Dec */
   var later = early ? '<option value="later"' + (sel === 'later' ? ' selected' : '') + '>Decide later: pick on My pass by ' + esc(fmtDay(TICKETS.residency.softBy)) + '</option>' : '';
   return (laterFirst() ? later : '<option value="">Choose a Studio Experiment</option>' + later) + TICKETS.experiments.map(function (e, i) {
-    if (e.live === false || e.slot !== slot) return '';   /* hidden in Airtable, or the other slot: not here */
-    var full = e.taken >= e.cap, left = e.cap - e.taken, adultOnly = teen && !e.teens;
-    return '<option value="' + (i + 1) + '"' + (full || adultOnly ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
-      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (adultOnly ? ' · 18+ ONLY' : full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
+    if (e.live === false || !inSlotE(e, slot)) return '';   /* hidden in Airtable, or the other slot: not here */
+    var left = leftIn(e, slot), full = left <= 0, adultOnly = teen && !e.teens, twice = String(other) === String(i + 1);
+    return '<option value="' + (i + 1) + '"' + (full || adultOnly || twice ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
+      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (twice ? ' · PICKED FOR THE ' + (slot === 'am' ? 'AFTERNOONS' : 'MORNINGS') : adultOnly ? ' · 18+ ONLY' : full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
   }).join('');
 }
 /* the live list from Airtable (residencies.js): redraw the pickers, keeping what's chosen */
@@ -597,7 +603,7 @@ MBC_RESIDENCIES(function (d) {
   people.forEach(fixPicks);
   ['am', 'pm'].forEach(function (slot) {
     var f = SLOTS[slot].f;
-    $$('select[data-f=' + f + ']').forEach(function (s) { var i = +s.closest('[data-p]').getAttribute('data-p'); s.innerHTML = expOptions(people[i] ? people[i][f] : s.value, slot, isTeen(people[i])); markPick(s); });
+    $$('select[data-f=' + f + ']').forEach(function (s) { var i = +s.closest('[data-p]').getAttribute('data-p'); s.innerHTML = expOptions(people[i] ? people[i][f] : s.value, slot, isTeen(people[i]), otherPick(people[i], slot)); markPick(s); });
   });
 });
 /* "Choose this one" on the Studio Experiments page (tickets.html?exp=N): the first resident gets it,
@@ -608,7 +614,7 @@ function applyPre() {
   var slot = preSlot(); if (!slot) return;
   preDone = true;
   var f = SLOTS[slot].f, p = people[0];
-  if (!slotOk(String(preExp), slot, isTeen(p))) return;
+  if (!slotOk(String(preExp), slot, isTeen(p)) || String(otherPick(p, slot)) === String(preExp)) return;
   p[f] = preExp; if (f === 'exp') p.autoLater = false; else p.autoLater2 = false;
 }
 /* a residency picker looks different until something is chosen, and again once it is */
@@ -624,13 +630,16 @@ function slotOk(v, slot, teen) {
   if (v === '' || v == null) return true;
   if (v === 'later') return early;
   var e = TICKETS.experiments[+v - 1];
-  return !!e && e.live !== false && e.slot === slot && !(teen && !e.teens);
+  return !!e && e.live !== false && inSlotE(e, slot) && !(teen && !e.teens);
 }
-function fixPicks(p) { ['am', 'pm'].forEach(function (slot) { var f = SLOTS[slot].f; if (!slotOk(p[f], slot, isTeen(p))) p[f] = laterFirst() ? 'later' : ''; }); }
+function fixPicks(p) {
+  ['am', 'pm'].forEach(function (slot) { var f = SLOTS[slot].f; if (!slotOk(p[f], slot, isTeen(p))) p[f] = laterFirst() ? 'later' : ''; });
+  if (+p.exp >= 1 && String(p.exp) === String(p.exp2)) p.exp2 = laterFirst() ? 'later' : '';   /* never the same one twice */
+}
 /* a resident's date of birth changed: redraw their two pickers (under-18s see the 18+ ones greyed out) */
 function redoPicks(card, p) {
   fixPicks(p);
-  ['am', 'pm'].forEach(function (slot) { var s = $('select[data-f=' + SLOTS[slot].f + ']', card); if (s) { s.innerHTML = expOptions(p[SLOTS[slot].f], slot, isTeen(p)); markPick(s); } });
+  ['am', 'pm'].forEach(function (slot) { var s = $('select[data-f=' + SLOTS[slot].f + ']', card); if (s) { s.innerHTML = expOptions(p[SLOTS[slot].f], slot, isTeen(p), otherPick(p, slot)); markPick(s); } });
 }   /* back to what the picker shows first */
 /* the two pickers on a resident's card */
 var SLOT_IC = {
@@ -642,7 +651,7 @@ function expPickers(p) {
   return '<div class="xp full"><p class="xph">YOUR STUDIO EXPERIMENTS <em>One in the mornings, one in the afternoons.</em></p><div class="xpg">' + ['am', 'pm'].map(function (slot) {
     var S = SLOTS[slot], v = p[S.f], set = v !== '' && v != null;
     return '<label class="f xpf ' + slot + (set ? ' set' : ' need') + '"><span class="xpl">' + SLOT_IC[slot] + '<span>Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small></span><b class="xpt">' + (!set ? 'PICK ONE' : v === 'later' ? 'DECIDING LATER' : 'CHOSEN') + '</b></span>' +
-      '<select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(v, slot, isTeen(p)) + '</select></label>';
+      '<select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(v, slot, isTeen(p), otherPick(p, slot)) + '</select></label>';
   }).join('') + '</div></div>';
 }
 function renderPeople() {
@@ -1028,7 +1037,12 @@ $('#people').addEventListener('input', function (e) {
   p[f] = e.target.value;
   if (f === 'exp') p.autoLater = false;   /* their own choice now */
   if (f === 'exp2') p.autoLater2 = false;
-  if (f === 'exp' || f === 'exp2') markPick(e.target);
+  if (f === 'exp' || f === 'exp2') {
+    markPick(e.target);
+    /* the other picker: a residency in both slots, now picked here, is greyed out there */
+    var os = f === 'exp' ? 'pm' : 'am', o = $('select[data-f=' + SLOTS[os].f + ']', card);
+    if (o) { o.innerHTML = expOptions(p[SLOTS[os].f], os, isTeen(p), p[f]); markPick(o); }
+  }
   if (f === 'name') renderSummary();
   if (f === 'dob') { checkKidAdult(); redoPicks(card, p); syncBeds(); }
   if (+card.dataset.p === 0 && p.me && BUY[f]) { p.me = false; $('[data-f=me]', card).checked = false; }

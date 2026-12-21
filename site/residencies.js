@@ -5,7 +5,8 @@
    d is null when the list can't be loaded (no server, e.g. a local preview); the page then
    keeps the list in tickets-config.js.
    Also updates MBC_TICKETS.experiments in place, so experiments[n - 1] is residency number n
-   (live: false for hidden ones), with seats taken and its slot ('am' Morning, 'pm' Afternoon). */
+   (live: false for hidden ones), with seats taken and its slot ('am' Morning, 'pm' Afternoon, 'both'
+   for one that runs twice: taken = its morning group, taken2 its afternoon group). */
 (function (root) {
   var waiting = [], data;
   /* What visitors see. Airtable's No. (n) never changes and stays behind the scenes (bookings,
@@ -37,7 +38,7 @@
     if (data && root.MBC_TICKETS) {
       var x = root.MBC_TICKETS.experiments, by = {}, max = 0;
       (data.all || []).forEach(function (e) { by[e.n] = { n: e.n, name: e.label, theme: '', cap: 0, taken: 0, live: false }; if (e.n > max) max = e.n; });
-      data.list.forEach(function (e) { by[e.n] = { n: e.n, name: e.name, theme: e.theme || '', cap: e.cap, taken: e.taken, live: true, slot: e.slot || '', teens: !!e.teens }; if (e.n > max) max = e.n; });
+      data.list.forEach(function (e) { by[e.n] = { n: e.n, name: e.name, theme: e.theme || '', cap: e.cap, taken: e.taken, taken2: e.taken2 || 0, live: true, slot: e.slot || '', teens: !!e.teens }; if (e.n > max) max = e.n; });
       x.length = 0;
       for (var n = 1; n <= max; n++) x.push(by[n] || { n: n, name: 'Residency ' + n, theme: '', cap: 0, taken: 0, live: false });
     }

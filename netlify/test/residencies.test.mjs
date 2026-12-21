@@ -275,4 +275,42 @@ await t('Airtable down, an empty table or a deleted row: the website keeps worki
   assert.equal(R.expLabel(6), 'Soft circuits on handloom');
 });
 
+await t('Slot "Both": one card, a morning group and an afternoon group (seats each), never both for one resident', async function () {
+  down = false;
+  rows.push(row(9, { fldChltTYF2rkIUAy: 'Skateboarder automata', fldWQtcs4WZrRgXW4: 'Both', fldsTU75laCPJ2uZ2: 2 }));
+  await CAT.refreshResidencies();
+  var b = await getList(), nine = b.list.filter(function (e) { return e.n === 9; });
+  assert.equal(nine.length, 1, 'one card, not two'); assert.equal(nine[0].slot, 'both'); assert.equal(nine[0].taken, 0); assert.equal(nine[0].taken2, 0);
+  assert.equal(CORE.inSlot(9, 'am'), true); assert.equal(CORE.inSlot(9, 'pm'), true);
+  var am = CORE.TICKETS.experiments.filter(function (e, i) { return CORE.expLive(i + 1) && CORE.expSlot(i + 1) === 'am'; })[0].n;
+  var pm = CORE.TICKETS.experiments.filter(function (e, i) { return CORE.expLive(i + 1) && CORE.expSlot(i + 1) === 'pm'; })[0].n;
+  function order(x, y, k) { return { buyer: buyer, residents: [{ name: 'Res ' + k, dob: '1990-01-01', email: 'r' + k + '@example.com', phone: '+91 98111111' + (10 + k), experiment: x, experiment2: y }] }; }
+  /* the same one in the mornings and the afternoons: refused */
+  assert.match(CORE.price(order(9, 9, 1), await STORE.sold()).errors.join(' '), /same Studio Experiment in the mornings and the afternoons/);
+  /* two people fill the morning group; the afternoon group still has its 2 seats */
+  for (var k = 1; k <= 2; k++) {
+    var q = CORE.price(order(9, pm, k), await STORE.sold()); assert.equal(q.errors, undefined);
+    var key = STORE.countKey('order_BOTH' + k, q.use); assert.match(key, /\.y/, 'the count key says which seats are afternoons');
+    await STORE.setJSON(key, { ref: 'MBC-BOTH' + k });
+  }
+  assert.match(CORE.price(order(9, pm, 3), await STORE.sold()).errors.join(' '), /\(mornings\) is full/);
+  assert.equal(CORE.price(order(am, 9, 3), await STORE.sold()).errors, undefined, 'the afternoon group is open');
+  var nine2 = (await getList()).list.filter(function (e) { return e.n === 9; })[0];
+  assert.equal(nine2.taken, 2); assert.equal(nine2.taken2, 0);
+  assert.deepEqual((await R.studios()).filter(function (s) { return s.n === 9; }).map(function (s) { return s.slot + ':' + s.left; }), ['am:0', 'pm:2'], 'in both pickers on My pass');
+  var seats = CORE.residentSeats(await STORE.sold());
+  assert.ok(seats.am >= 2 && seats.pm >= 2);
+  /* My pass: the slot must be named, and not the one already theirs */
+  await STORE.setJSON('pass/P-BOTH0001', { id: 'P-BOTH0001', kind: 'resident', name: 'Ravi', orderId: 'order_Y', experiment: R.expLabel(9), expN: 9, experiment2: '' });
+  var r1 = await R.setResidency('P-BOTH0001', 9, 'resident', 'ravi@example.com');
+  assert.equal(r1.ok, false); assert.match(r1.message, /Pick it in one of them/);
+  var r2 = await R.setResidency('P-BOTH0001', 9, 'resident', 'ravi@example.com', 'pm');
+  assert.equal(r2.ok, false); assert.equal(r2.same, true); assert.match(r2.message, /already has .* in the mornings/);
+  /* a studio with one "Both" residency is a full pair */
+  assert.deepEqual(CAT.studioProblems([{ n: 9, name: 'X', live: true, slot: 'both', cap: 2, studioRec: 'recS', studioName: 'Shed' }]), []);
+  /* a count key from before afternoon seats were counted keeps its old form (never counted twice) */
+  assert.ok(!/\.y/.test(STORE.countKey('order_OLD', { residents: 1, exp: [1, 0, 0, 1] })));
+  assert.ok(!/\.y/.test(STORE.countKey('free_x', Object.assign(CORE.zeroUse(), { beds: 1 }))), 'a free bed key is unchanged');
+});
+
 console.log('\n' + ok + ' checks passed');

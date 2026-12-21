@@ -368,7 +368,7 @@ export async function liveResidencyRows() {
   (await allRows(L.id)).forEach(function (x) {
     var f = x.fields || {}, n = +f[L.n];
     if (!(n >= 1)) return;
-    var slot = { Morning: 'am', Afternoon: 'pm' }[text(f[L.slot])] || '';
+    var slot = { Morning: 'am', Afternoon: 'pm' }[text(f[L.slot])] || (/^both\b/i.test(text(f[L.slot])) ? 'both' : '');   /* Both: a morning group and an afternoon group */
     out.push({ rec: x.id, n: n, slot: slot, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0, teens: f[L.teens] === true,
       desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
       icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]), webLink: text(f[L.webLink]),

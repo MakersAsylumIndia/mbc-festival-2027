@@ -90,4 +90,19 @@ await t('the copy is rebuilt only when it\'s 10 minutes old; a new sign-up shows
   assert.equal((await view('lead@example.com', false)).hosting.list[0].residents.length, 3);
 });
 
+await t('a residency in both slots: the host sees two lists, the morning group and the afternoon group', async function () {
+  put('config/residencies', { list: [
+    { n: 1, name: 'Clay + fire', cap: 10, live: true, slot: 'am', rec: 'recL1', apps: ['recApp1'] },
+    { n: 2, name: 'Kinetic machines', cap: 8, live: true, slot: 'pm', rec: 'recL2', apps: ['recApp2'] },
+    { n: 3, name: 'Skateboarder automata', cap: 6, live: true, slot: 'both', rec: 'recL3', apps: [] }] });
+  put('pass/R7', { id: 'R7', kind: 'resident', name: 'Morning Kid', email: 'm@example.com', adult: true, expN: 3, expN2: 2, experiment: 'x', experiment2: 'y' });
+  put('pass/R8', { id: 'R8', kind: 'resident', name: 'Afternoon Kid', email: 'a@example.com', adult: true, expN: 1, expN2: 3, experiment: 'x', experiment2: 'y' });
+  role('both@example.com', 'H4', ['Studio Experiment host'], [3]);
+  (await import('../lib/store.mjs')).forgetResidencies();
+  assert.equal(await H.buildHosting(), true);
+  var h = (await view('both@example.com', false)).hosting.list;
+  assert.deepEqual(h.map(function (x) { return x.slot + ':' + x.residents.map(function (r) { return r.name; }).join(','); }), ['am:Morning Kid', 'pm:Afternoon Kid']);
+  assert.ok(h.every(function (x) { return x.both && x.n === 3 && x.cap === 6; }));
+});
+
 console.log('\n' + ok + ' checks passed');

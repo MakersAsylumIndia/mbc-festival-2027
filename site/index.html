@@ -1214,7 +1214,10 @@ function resPic(src, w, alt, extra) {
 function resHref(r) { return 'experiments.html#' + encodeURIComponent(r.slug || r.n); }
 function openRes(i) { var r = CONTENT.residencies[i]; location.href = r.slug || r.n ? resHref(r) : 'experiments.html#' + (i + 1); }
 /* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
-function resSlotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
+function resSlotText(r) { return r.slot === 'both' ? 'MORNINGS + AFTERNOONS' : r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
+/* a residency in both slots (Slot "Both") runs twice, cap seats in each group: shown as one card with both groups' seats */
+function resTaken(r) { return (r.taken || 0) + (r.slot === 'both' ? r.taken2 || 0 : 0); }
+function resCap(r) { return r.slot === 'both' ? 2 * r.cap : r.cap; }
 function resSlot(r) { var t = resSlotText(r); return t ? '<span class="chip">' + ic('clock') + resEsc(t) + '</span>' : ''; }
 /* coming soon (Status Upcoming in Live residencies): a card each, linking to its page; not bookable */
 function soonCards() {
@@ -1230,11 +1233,11 @@ function soonCards() {
 function drawResidencies() {
   var R = CONTENT.residencies;
   $('#res').innerHTML = R.length ? R.map(function (r, i) {
-    var full = r.taken >= r.cap;
+    var full = resTaken(r) >= resCap(r);
     return '<article class="rc tilt rv' + (full ? ' full' : '') + '" style="--i:' + i + '" data-i="' + i + '" tabindex="0" role="link" aria-label="' + resEsc(r.name) + ': see details">' +
       '<div class="rc-art">' + (r.image ? resPic(r.image, 800, r.imageAlt, ' loading="lazy"') : ic(r.icon)) + '<span class="num">' + resNum(r, i) + '</span></div>' +
       '<div class="rc-b"><span class="rc-chips"><span class="chip y">' + resEsc((r.theme || 'TBA').toUpperCase()) + '</span>' + resSlot(r) + '</span><b>' + resEsc(r.name) + '</b><span class="h">' + resEsc([r.host, r.km].filter(Boolean).join(' · ')) + '</span>' +
-      '<div class="meter"><div class="bar"><i data-w="' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '"></i></div><span>' + (full ? r.cap + ' / ' + r.cap + ' · FULL' : r.taken + ' / ' + r.cap + ' SIGNED UP') + '</span></div>' +
+      '<div class="meter"><div class="bar"><i data-w="' + (r.cap ? Math.min(100, resTaken(r) / resCap(r) * 100) : 100) + '"></i></div><span>' + (full ? resCap(r) + ' / ' + resCap(r) + ' · FULL' : resTaken(r) + ' / ' + resCap(r) + ' SIGNED UP') + (r.slot === 'both' ? ' · TWO GROUPS' : '') + '</span></div>' +
       '<span class="rc-more">DETAILS ' + ic('arrow') + '</span></div></article>';
   }).join('') + soonCards() : '<p class="kick">The first Studio Experiments are being confirmed. Check back soon.</p>' + soonCards();
   document.querySelectorAll('.rc[data-i]').forEach(function (c) {
@@ -1266,9 +1269,9 @@ function drawResidencies() {
   var tip = $('#tip'), map = $('#map');
   document.querySelectorAll('.pin').forEach(function (p) {
     function show() {
-      var r = CONTENT.residencies[+p.dataset.i], full = r.taken >= r.cap;
+      var r = CONTENT.residencies[+p.dataset.i], full = resTaken(r) >= resCap(r);
       var box = map.getBoundingClientRect(), pb = p.getBoundingClientRect();
-      tip.innerHTML = '<b>' + resEsc(r.name) + '</b><small>' + resEsc([resSlotText(r), r.host, r.km].filter(Boolean).join(' · ')) + ' · ' + (full ? 'FULL' : r.taken + '/' + r.cap + ' signed up') + '</small>';
+      tip.innerHTML = '<b>' + resEsc(r.name) + '</b><small>' + resEsc([resSlotText(r), r.host, r.km].filter(Boolean).join(' · ')) + ' · ' + (full ? 'FULL' : resTaken(r) + '/' + resCap(r) + ' signed up') + '</small>';
       tip.style.left = (pb.left + pb.width / 2 - box.left) + 'px';
       tip.style.top = (pb.bottom - box.top) + 'px';
       tip.style.setProperty('--c', 'var(--' + NEON[+p.dataset.i % 3] + ')');
@@ -1460,7 +1463,7 @@ function spkCard(p, i, href) {
 }
 /* ---------- Studio Experiment hosts: one card per lead, from the live Studio Experiments ---------- */
 function hostCard(h, i) {
-  var slot = h.slot === 'pm' ? 'AFTERNOONS' : h.slot === 'am' ? 'MORNINGS' : '';
+  var slot = h.slot === 'both' ? 'MORNINGS + AFTERNOONS' : h.slot === 'pm' ? 'AFTERNOONS' : h.slot === 'am' ? 'MORNINGS' : '';
   return '<a class="rc tilt" href="' + (h.n ? resEsc(resHref(h)) : 'apply.html') + '" style="--i:' + i + '" aria-label="' + resEsc(h.name) + (h.n ? ': see their Studio Experiment' : '') + '">' +
     '<div class="rc-art' + (h.photo ? ' face' : '') + '">' + (h.photo ? resPic(h.photo, 600, 'Photo of ' + h.name, ' loading="lazy"') : '<span class="av-art">' + avatar(i + 2) + '</span>') + '</div>' +
     '<div class="rc-b"><span class="rc-chips">' + (h.role ? '<span class="chip y">' + resEsc(h.role.toUpperCase()) + '</span>' : '') + (slot ? '<span class="chip">' + ic('clock') + slot + '</span>' : '') + '</span><b>' + resEsc(h.name) + '</b>' +

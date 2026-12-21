@@ -28,7 +28,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
 <link rel="stylesheet" href="legal.css">
 <link rel="stylesheet" href="browse.css">
-<style>#detail .dt-img{height:clamp(260px,min(52vw,64vh),620px)}.hp{position:absolute;inset:0;overflow:hidden}.dt-img .hp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}.dt-img .hp img.bk{object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}.hv{background:#000}.dt-img .hv video,.dt-img .hv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}.dt-img .zoom[hidden]{display:none}.dt-img.isv .ph-c{bottom:auto;top:14px}#detail .dt-th button{position:relative;background:#1A1A20}.dt-th video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}.dt-th .pl{position:absolute;inset:0;display:grid;place-items:center}.dt-th .pl:before{content:'';border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #F2F2EC;filter:drop-shadow(0 0 3px #000);margin-left:3px}.dt-img.soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--bg) 14px 28px)}.dt-img.soon>.ic{width:96px;height:96px;opacity:.75}.soon-note{font-size:14.5px;line-height:1.55;margin:14px 0 16px}.br-nav a{grid-template-columns:40px minmax(0,1fr) 26px}.slm{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}.slm .ic{width:16px;height:16px}.slm.am{background:var(--y);color:#0D0D12}.slm.pm{background:#2A2350;color:#E9E2FF}.br-nav a[aria-current] .slm.am{background:#0D0D12;color:var(--y)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sl{white-space:nowrap}.sl:before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 0}.sl.am:before{background:var(--y)}.sl.pm:before{background:#2A2350}</style>
+<style>#detail .dt-img{height:clamp(260px,min(52vw,64vh),620px)}.hp{position:absolute;inset:0;overflow:hidden}.dt-img .hp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}.dt-img .hp img.bk{object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}.hv{background:#000}.dt-img .hv video,.dt-img .hv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}.dt-img .zoom[hidden]{display:none}.dt-img.isv .ph-c{bottom:auto;top:14px}#detail .dt-th button{position:relative;background:#1A1A20}.dt-th video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}.dt-th .pl{position:absolute;inset:0;display:grid;place-items:center}.dt-th .pl:before{content:'';border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #F2F2EC;filter:drop-shadow(0 0 3px #000);margin-left:3px}.dt-img.soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--bg) 14px 28px)}.dt-img.soon>.ic{width:96px;height:96px;opacity:.75}.soon-note{font-size:14.5px;line-height:1.55;margin:14px 0 16px}.br-nav a{grid-template-columns:40px minmax(0,1fr) 26px}.slm{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}.slm .ic{width:16px;height:16px}.slm.am{background:var(--y);color:#0D0D12}.slm.pm{background:#2A2350;color:#E9E2FF}.slm.both{width:34px;border-radius:13px;grid-auto-flow:column;gap:0;background:linear-gradient(90deg,var(--y) 50%,#2A2350 50%)}.slm.both .ic{width:13px;height:13px}.slm.both .ic:first-child{color:#0D0D12}.slm.both .ic:nth-child(2){color:#E9E2FF}.br-nav a[aria-current] .slm.am{background:#0D0D12;color:var(--y)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sl{white-space:nowrap}.sl:before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 0}.sl.am:before{background:var(--y)}.sl.pm:before{background:#2A2350}</style>
 <link rel="stylesheet" href="ma-logo.css">
 <script src="analytics.js" async></script>
 </head>
@@ -120,16 +120,21 @@ function thumbItem(m) {
 /* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
 /* a sun for the mornings, a moon for the afternoons, so the slot shows at a glance in the list */
 function slotMark(r) {
+  if (r.slot === 'both') return '<span class="slm both" title="Mornings and afternoons: two groups">' + ic('sun') + ic('moon') + '<span class="vh">Mornings and afternoons</span></span>';
   return r.slot === 'am' ? '<span class="slm am" title="Mornings, 9 AM–1 PM">' + ic('sun') + '<span class="vh">Mornings</span></span>'
     : r.slot === 'pm' ? '<span class="slm pm" title="Afternoons, 2:30–6:30 PM">' + ic('moon') + '<span class="vh">Afternoons</span></span>' : '<span class="slm"></span>';
 }
 function slotIc(r) { return ic(r.slot === 'pm' ? 'moon' : r.slot === 'am' ? 'sun' : 'clock'); }
-function slotText(r) { return r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
+function slotText(r) { return r.slot === 'both' ? 'MORNINGS + AFTERNOONS · TWO GROUPS' : r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
+/* a residency in both slots (Slot "Both") runs twice: a morning group and an afternoon group, cap seats each */
+function seatsLeft(r, slot) { return Math.max(0, r.cap - (r.slot === 'both' && slot === 'pm' ? (r.taken2 || 0) : (r.taken || 0))); }
+function isFull(r) { return r.slot === 'both' ? !seatsLeft(r, 'am') && !seatsLeft(r, 'pm') : r.taken >= r.cap; }
 /* the other Studio Experiment in the same studio (every studio hosts one in the mornings, one in the afternoons) */
 /* the number visitors see (1, 2, 3…; see residencies.js), not the Airtable No. behind it */
 function shownNo(r) { var n = r.num || r.n; return n < 10 ? '0' + n : String(n); }
 var BYN = {};   /* each residency by its Airtable No. */
 function pairNote(r) {
+  if (r.slot === 'both') return '<p class="dt-pair">' + ic('clock') + '<span>Runs twice: one group in the mornings (9 AM–1 PM) and another in the afternoons (2:30–6:30 PM), with the same host. Residents join one of the two groups and pick a different Studio Experiment for the other half of the day.</span></p>';
   var p = r.pair; if (!p || !p.n) return ''; var o = BYN[p.n];
   return '<p class="dt-pair">' + ic('home') + '<span>This studio also hosts <a href="#' + esc(o ? o.slug || o.n : p.n) + '">' + esc(p.name) + '</a> in the ' + (p.slot === 'pm' ? 'afternoons (2:30–6:30 PM)' : 'mornings (9 AM–1 PM)') + '. Residents can take it as their ' + (p.slot === 'pm' ? 'afternoon' : 'morning') + ' Studio Experiment.</span></p>';
 }
@@ -165,7 +170,7 @@ function renderSoon(r, i) {
 }
 function render(r, i) {
   if (r.upcoming) return renderSoon(r, i);
-  var full = r.taken >= r.cap, left = Math.max(0, r.cap - r.taken), num = shownNo(r);
+  var full = isFull(r), left = Math.max(0, r.cap - r.taken), num = shownNo(r), both = r.slot === 'both';
   var media = mediaOf(r);
   var studio = r.studio || null, spics = studio ? studio.photos || [] : [];
   var where = [r.host, r.km && r.km + ' from Maker\'s Asylum'].filter(Boolean).join(' · ');
@@ -181,9 +186,15 @@ function render(r, i) {
       '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2>' +
         (where ? '<span class="kick">' + ic('pin') + esc(where.toUpperCase()) + '</span>' : '') + '</div>' +
-      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li>' : '') + '<li>' + ic('users') + r.cap + ' SEATS · ' + (r.teens ? 'AGES 13+ (UNDER 18 BOOKED BY AN ADULT)' : 'AGES 18+') + '</li></ul>' +
-        '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' + (full ? 'FULL · ' + r.cap + ' / ' + r.cap : left + ' OF ' + r.cap + ' SEATS LEFT') + '</span></div>' +
-        (full ? '<a class="btn" href="index.html#involve">JOIN THE WAITLIST</a>' : '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '">CHOOSE THIS ONE ' + ic('arrow') + '</a>') + '</div>' +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li>' : '') + '<li>' + ic('users') + r.cap + (both ? ' SEATS IN EACH GROUP · ' : ' SEATS · ') + (r.teens ? 'AGES 13+ (UNDER 18 BOOKED BY AN ADULT)' : 'AGES 18+') + '</li></ul>' +
+        (both ? ['am', 'pm'].map(function (s) {
+          var l = seatsLeft(r, s), t = r.cap - l;
+          return '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, t / r.cap * 100) : 100) + '%"></i></div><span>' + (s === 'am' ? 'MORNINGS: ' : 'AFTERNOONS: ') + (l ? l + ' OF ' + r.cap + ' SEATS LEFT' : 'FULL') + '</span></div>';
+        }).join('') :
+        '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' + (full ? 'FULL · ' + r.cap + ' / ' + r.cap : left + ' OF ' + r.cap + ' SEATS LEFT') + '</span></div>') +
+        (full ? '<a class="btn" href="index.html#involve">JOIN THE WAITLIST</a>' : both ? ['am', 'pm'].filter(function (s) { return seatsLeft(r, s); }).map(function (s) {
+          return '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '&slot=' + s + '">' + (s === 'am' ? 'JOIN THE MORNING GROUP ' : 'JOIN THE AFTERNOON GROUP ') + ic('arrow') + '</a>';
+        }).join(' ') : '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '">CHOOSE THIS ONE ' + ic('arrow') + '</a>') + '</div>' +
       pairNote(r) +
       (r.desc ? '<section class="dt-sec"><h3>WHAT IT\'S ABOUT</h3>' + K.paras(r.desc) + '</section>' : '') +
       (r.outcome ? '<section class="dt-sec"><h3>WHAT YOU\'LL MAKE</h3><div class="out">' + K.paras(r.outcome) + '</div></section>' : '') +
@@ -228,8 +239,8 @@ function start(list, sample) {
     name: function (r) { return r.name; },
     navItem: function (r) {
       if (r.upcoming) return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small>' + esc(['COMING SOON', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + '</small></span>' + slotMark(r);
-      var full = r.taken >= r.cap;
-      return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'pm' ? 'AFTERNOONS' : r.slot === 'am' ? 'MORNINGS' : '', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + (full ? ' · FULL' : ' · ' + Math.max(0, r.cap - r.taken) + ' LEFT') + '</small></span>' + slotMark(r);
+      var full = isFull(r), lft = r.slot === 'both' ? seatsLeft(r, 'am') + seatsLeft(r, 'pm') : Math.max(0, r.cap - r.taken);
+      return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'both' ? 'MORNINGS + AFTERNOONS' : r.slot === 'pm' ? 'AFTERNOONS' : r.slot === 'am' ? 'MORNINGS' : '', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + (full ? ' · FULL' : ' · ' + lft + ' LEFT') + '</small></span>' + slotMark(r);
     },
     render: render,
     after: function (r) { current = r; at = 0; }

@@ -65,13 +65,18 @@ export async function listKeys(prefix) { var s = await S(); var r = await s.list
 /* ---------- what's sold: the old total plus one count key per paid order ---------- */
 function useCode(u) {
   return ['r' + (u.residents || 0), 'b' + (u.beds || 0), 'm' + (u.meals || 0), 's' + (u.sat || 0), 'u' + (u.sun || 0), 'o' + (u.both || 0),
-    'x' + Array.apply(null, Array(expSlots(u.exp))).map(function (e, i) { return (u.exp || [])[i] || 0; }).join('-')].join('.');
+    'x' + Array.apply(null, Array(expSlots(u.exp))).map(function (e, i) { return (u.exp || [])[i] || 0; }).join('-')].concat(
+    /* y: the afternoon seats among x (trailing zeros left off; "y" alone = none), only when the order
+       has Studio Experiment seats. A use worked out before y existed (no exp2) keeps its old key, so
+       an order is never counted twice; reconcile.mjs rewrites those keys (afternoonCounts). */
+    Array.isArray(u.exp2) && (u.exp || []).some(function (v) { return +v > 0; }) ? ['y' + u.exp2.map(function (v) { return +v || 0; }).join('-').replace(/(^|-)(0-)*0$/, '')] : []).join('.');
 }
 function readCode(code) {
   var u = zeroUse(), names = { r: 'residents', b: 'beds', m: 'meals', s: 'sat', u: 'sun', o: 'both' };
   String(code).split('.').forEach(function (part) {
     var k = part[0], v = part.slice(1);
     if (k === 'x') u.exp = v.split('-').map(function (n) { return +n || 0; });
+    else if (k === 'y') u.exp2 = v ? v.split('-').map(function (n) { return +n || 0; }) : [];
     else if (names[k]) u[names[k]] = +v || 0;
   });
   return u;
@@ -275,6 +280,7 @@ export function useOf(rec) {
   function n(list, f) { return list.filter(f).length; }
   return { residents: res.length, beds: n(all, function (x) { return x.stay; }), meals: n(all, function (x) { return x.meal; }),
     exp: Array.apply(null, Array(Math.max(expSlots(), maxExp(rec)))).map(function (e, i) { return n(res, function (x) { return x.experiment === i + 1; }) + n(res, function (x) { return x.experiment2 === i + 1; }); }),
+    exp2: Array.apply(null, Array(Math.max(expSlots(), maxExp(rec)))).map(function (e, i) { return n(res, function (x) { return x.experiment2 === i + 1; }); }),
     sat: n(dps, function (d) { return d.day === 'sat'; }), sun: n(dps, function (d) { return d.day === 'sun'; }), both: n(dps, function (d) { return d.day === 'both'; }) };
 }
 /* rewrite an order's count key after its people changed (one key per order) */
@@ -284,6 +290,23 @@ export async function recount(orderId, rec) {
   var olds = await listKeys('count/' + orderId + '/'), next = countKey(orderId, rec.use);
   if (rec.status !== 'cancelled' && rec.counted) await setJSON(next, { ref: rec.ref });
   for (var i = 0; i < olds.length; i++) if (olds[i] !== next) await remove(olds[i]);
+}
+
+/* reconcile.mjs: count keys from before afternoon seats were counted (no y in the key) are
+   rewritten from their order, so a residency that runs in both slots knows which group each
+   seat is in. Only keys with Studio Experiment seats; skips an order that's being updated. */
+export async function afternoonCounts(until) {
+  var done = 0, keys = (await listKeys('count/')).filter(function (k) {
+    var parts = String(k.split('/')[2] || '').split('.'), x = parts.filter(function (p) { return p[0] === 'x'; })[0] || '';
+    return !parts.some(function (p) { return p[0] === 'y'; }) && /[1-9]/.test(x);
+  });
+  for (var i = 0; i < keys.length && until(); i++) {
+    var orderId = keys[i].split('/')[1], lock = await takeLock('lock/' + orderId, LOCK_AGE);
+    if (!lock) continue;
+    try { var rec = await getJSON('paid/' + orderId); if (rec) { await recount(orderId, rec); await setJSON('paid/' + orderId, rec); done++; } }
+    finally { await dropLock(lock); }
+  }
+  return done;
 }
 
 /* ---------- cancelling some of the people on an order ----------

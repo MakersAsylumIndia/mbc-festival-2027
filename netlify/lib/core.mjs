@@ -16,17 +16,20 @@ export function expName(e) { return e ? (e.theme ? e.name + ' · ' + e.theme : e
    resident holds no studio seat yet, so this is what stops overselling. */
 export function residentSeats(sold) {
   var cap = { am: 0, pm: 0 };
-  TICKETS.experiments.forEach(function (e, i) { if (expLive(i + 1)) cap[e.slot] += +e.cap || 0; });
+  /* a residency that runs in both slots ("Both") has its seats in each: a morning group and an afternoon group */
+  TICKETS.experiments.forEach(function (e, i) { if (expLive(i + 1)) SLOTS.forEach(function (s) { if (inSlot(i + 1, s)) cap[s] += +e.cap || 0; }); });
   /* residentPasses (tickets-config.js): a set number of Resident passes, for while residencies are
      still being added; buyers choose "Decide later" and pick once more are live. 0 = the smaller slot. */
   var fixed = +TICKETS.residentPasses || 0, total = fixed > 0 ? fixed : Math.min(cap.am, cap.pm);
   return { am: cap.am, pm: cap.pm, total: total, fixed: fixed > 0, left: Math.max(0, total - ((sold && sold.residents) || 0)) };
 }
-export function expLive(n) { var e = TICKETS.experiments[n - 1]; return !!e && e.live !== false && !!SLOT[e.slot]; }
+export function expLive(n) { var e = TICKETS.experiments[n - 1]; return !!e && e.live !== false && !!expSlot(n); }
 /* Two Studio Experiments per resident. Each residency runs in one slot, every day Mon 18 to
    Fri 22 Jan (the "Slot" in Live residencies): 'am' 9 AM to 1 PM, or 'pm' 2:30 to 6:30 PM (4 hours a day, 20 in all).
    A resident has one of each: the morning one in experiment (and expN on the pass), the
-   afternoon one in experiment2 (expN2). A residency with no slot can't be booked. */
+   afternoon one in experiment2 (expN2). A residency with no slot can't be booked.
+   Slot "Both" ('both'): the same residency runs twice, a morning group and an afternoon group,
+   each with the residency's seats. A resident can't be in both of them. */
 export var SLOT = {
   am: { label: 'Morning', time: '9 AM to 1 PM', r: 'experiment', n: 'expN' },
   pm: { label: 'Afternoon', time: '2:30 to 6:30 PM', r: 'experiment2', n: 'expN2' }
@@ -34,7 +37,16 @@ export var SLOT = {
 export var SLOTS = ['am', 'pm'];
 /* open to residents aged 13–17 ("Open to 13–17" ticked in Airtable); the rest are 18+ only */
 export function expTeens(n) { var e = TICKETS.experiments[n - 1]; return !!(e && e.teens); }
-export function expSlot(n) { var e = TICKETS.experiments[n - 1]; return (e && SLOT[e.slot] && e.slot) || ''; }
+export function expSlot(n) { var e = TICKETS.experiments[n - 1]; return (e && (SLOT[e.slot] || e.slot === 'both') && e.slot) || ''; }
+/* can residency n be booked for this slot ('am' or 'pm')? */
+export function inSlot(n, slot) { var s = expSlot(n); return !!s && (s === slot || s === 'both'); }
+/* seats taken in residency n's slot. sold.exp counts every seat in n; sold.exp2 the afternoon ones,
+   so a "Both" residency's morning group is exp - exp2. */
+export function seatsTaken(s, n, slot) {
+  var all = ((s && s.exp) || [])[n - 1] || 0, pm = ((s && s.exp2) || [])[n - 1] || 0;
+  if (expSlot(n) !== 'both') return all;
+  return slot === 'pm' ? pm : Math.max(0, all - pm);
+}
 /* how many residency numbers to count: never fewer than an order already uses */
 export function expSlots(arr) { return Math.max(TICKETS.experiments.length, (arr || []).length); }
 function slots(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
@@ -137,7 +149,7 @@ export function price(input, sold, now, coupon) {
     if (!phoneKey(r.phone)) errors.push(who + ' needs a phone number.');
     SLOTS.forEach(function (slot) {
       var k = SLOT[slot].r, n = r[k], word = SLOT[slot].label.toLowerCase();
-      if (expLive(n) && expSlot(n) === slot) {
+      if (expLive(n) && inSlot(n, slot)) {
         if (teen && !expTeens(n)) errors.push(who + ' is under 18, and their ' + word + ' Studio Experiment is for ages 18 and up. Choose one open to ages 13–17' + (early ? ', or decide later' : '') + '.');
         return;
       }
@@ -145,6 +157,7 @@ export function price(input, sold, now, coupon) {
       if (early && (p[k] === 'later' || p[k] === 0)) { r[k] = 0; return; }
       errors.push(who + (n >= 1 ? '\'s ' + word + ' Studio Experiment isn\'t open any more. Choose another.' : ' needs ' + (slot === 'am' ? 'a ' : 'an ') + word + ' Studio Experiment.'));
     });
+    if (r.experiment >= 1 && r.experiment === r.experiment2) errors.push(who + ' has the same Studio Experiment in the mornings and the afternoons. Choose a different one for one of them.');
     r.adult = a !== null && a >= AGES.adultAge; r.teen = teen;
     return r;
   });
@@ -191,11 +204,17 @@ export function price(input, sold, now, coupon) {
   });
 
   /* seats and beds left */
-  var expWant = exps.map(function () { return 0; });
-  res.forEach(function (r) { SLOTS.forEach(function (slot) { var n = r[SLOT[slot].r]; if (n >= 1 && n <= expWant.length) expWant[n - 1]++; }); });
-  expWant.forEach(function (n, i) {
-    var left = exps[i].cap - ((sold.exp || [])[i] || 0);
-    if (n > left) errors.push(expName(exps[i]) + (left > 0 ? ' has only ' + left + ' seat' + (left === 1 ? '' : 's') + ' left.' : ' is full. Choose another Studio Experiment.'));
+  /* expWant: seats per residency (both slots); expWant2: the afternoon ones */
+  var expWant = exps.map(function () { return 0; }), expWant2 = exps.map(function () { return 0; });
+  res.forEach(function (r) { SLOTS.forEach(function (slot) { var n = r[SLOT[slot].r]; if (n >= 1 && n <= expWant.length) { expWant[n - 1]++; if (slot === 'pm') expWant2[n - 1]++; } }); });
+  expWant.forEach(function (all, i) {
+    var n = i + 1, both = expSlot(n) === 'both';
+    SLOTS.forEach(function (slot) {
+      var want = !both ? (slot === 'am' ? all : 0) : slot === 'pm' ? expWant2[i] : all - expWant2[i];
+      if (!want) return;
+      var left = exps[i].cap - seatsTaken(sold, n, slot);
+      if (want > left) errors.push(expName(exps[i]) + (both ? ' (' + SLOT[slot].label.toLowerCase() + 's)' : '') + (left > 0 ? ' has only ' + left + ' seat' + (left === 1 ? '' : 's') + ' left.' : ' is full. Choose another Studio Experiment.'));
+    });
   });
   if (res.length) {
     var seats = residentSeats(sold);
@@ -242,16 +261,17 @@ export function price(input, sold, now, coupon) {
   return {
     buyer: buyer, residents: res, children: kids, dayPasses: dps, updates: yes(o.updates),
     lines: lines, subtotal: subtotal, coupon: coupon, discount: discount, total: total,
-    use: { beds: beds, meals: meals, exp: expWant, sat: dps.filter(function (d) { return d.day === 'sat'; }).length,
+    use: { beds: beds, meals: meals, exp: expWant, exp2: expWant2, sat: dps.filter(function (d) { return d.day === 'sat'; }).length,
       sun: dps.filter(function (d) { return d.day === 'sun'; }).length, both: dps.filter(function (d) { return d.day === 'both'; }).length, residents: res.length }
   };
 }
 
 /* ---------- what's sold: adding up, and what's over the limit ---------- */
-export function zeroUse() { return { residents: 0, beds: 0, meals: 0, sat: 0, sun: 0, both: 0, exp: slots(expSlots()).map(function () { return 0; }) }; }
+export function zeroUse() { return { residents: 0, beds: 0, meals: 0, sat: 0, sun: 0, both: 0, exp: slots(expSlots()).map(function () { return 0; }), exp2: slots(expSlots()).map(function () { return 0; }) }; }
 export function addUse(s, u) {
   ['residents', 'beds', 'meals', 'sat', 'sun', 'both'].forEach(function (k) { s[k] = (s[k] || 0) + (+u[k] || 0); });
   s.exp = slots(Math.max(expSlots(s.exp), (u.exp || []).length)).map(function (i) { return ((s.exp || [])[i] || 0) + (+(u.exp || [])[i] || 0); });
+  s.exp2 = slots(Math.max(expSlots(s.exp2), (u.exp2 || []).length)).map(function (i) { return ((s.exp2 || [])[i] || 0) + (+(u.exp2 || [])[i] || 0); });
   return s;
 }
 /* people at the Festival on a day from day passes: that day's passes plus "both days" */
@@ -291,7 +311,9 @@ export function overCaps(total, mine) {
   var rs = residentSeats();
   if (mine.residents && total.residents > rs.total) out.push('Resident passes oversold: ' + total.residents + ' of ' + rs.total + (rs.fixed ? ' (the set limit, residentPasses in tickets-config.js).' : ' (the smaller of ' + rs.am + ' morning and ' + rs.pm + ' afternoon seats).'));
   TICKETS.experiments.forEach(function (e, i) {
-    if ((mine.exp || [])[i] && (total.exp || [])[i] > e.cap) out.push(expName(e) + ' oversold: ' + total.exp[i] + ' of ' + e.cap + '.');
+    if (!(mine.exp || [])[i]) return;
+    if (expSlot(i + 1) !== 'both') { if ((total.exp || [])[i] > e.cap) out.push(expName(e) + ' oversold: ' + total.exp[i] + ' of ' + e.cap + '.'); return; }
+    SLOTS.forEach(function (s) { var t = seatsTaken(total, i + 1, s); if (t > e.cap) out.push(expName(e) + ' (' + SLOT[s].label.toLowerCase() + 's) oversold: ' + t + ' of ' + e.cap + '.'); });
   });
   TICKETS.festival.forEach(function (f) {
     if (f.cap == null || (f.id !== 'sat' && f.id !== 'sun')) return;

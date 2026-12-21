@@ -51,7 +51,9 @@
         var want = R.expLabel(Number(exp));
         if (!want) return { error: 'Pick the studio you\'re at.' };
         /* once per morning and once per afternoon: the key carries the studio's slot */
-        var slot = (T.experiments[Number(exp) - 1] || {}).slot === 'pm' ? 'pm' : 'am';
+        var se = (T.experiments[Number(exp) - 1] || {}).slot, slot = se === 'pm' ? 'pm' : 'am';
+        /* a residency in both slots (Slot "Both"): the resident's own group, else the time of day (from 2 PM IST, afternoon) */
+        if (se === 'both') slot = p.expN2 === Number(exp) ? 'pm' : p.expN === Number(exp) ? 'am' : new Date(Date.now() + 5.5 * 3600e3).getUTCHours() >= 14 ? 'pm' : 'am';
         r.point = Object.assign({}, c, { label: c.label + ' · ' + want, slot: slot });
         r.key = day + '/' + c.id + '-' + slot;
         if (p.kind === 'day') { r.valid = false; r.reason = 'Day passes are for The Festival only.'; }
