@@ -17,10 +17,14 @@
     : ['What is Make Break Create?', 'Which pass should I get?', 'How do I propose a Studio Experiment?'];
 
   var css = [
-    '.mc-btn{position:fixed;right:18px;bottom:calc(18px + var(--mc-lift,0px));z-index:60;display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--y,#FFD60A);color:#0D0D12;border:2px solid #0D0D12;box-shadow:4px 4px 0 #0D0D12;font:700 13px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;cursor:pointer;transition:transform .15s,bottom .2s}',
-    '.mc-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #0D0D12}',
+    '.mc-btn{position:fixed;right:18px;bottom:calc(18px + var(--mc-lift,0px));z-index:60;display:flex;align-items:center;gap:8px;padding:11px 20px 11px 16px;border-radius:999px;background:var(--y,#FFD60A);color:#0D0D12;border:2px solid #0D0D12;box-shadow:4px 4px 0 #0D0D12;font:700 14px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.02em;cursor:pointer;transition:bottom .2s;transform-origin:50% 100%}',
+    /* a jiggle while the mouse is over it, and one bounce 10 seconds after the page opens (mc-hi) */
+    '.mc-btn:hover{animation:mc-jig .5s ease-in-out}',
+    '.mc-btn.mc-hi{animation:mc-bounce 1.1s cubic-bezier(.3,0,.4,1)}',
+    '@keyframes mc-jig{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}',
+    '@keyframes mc-bounce{0%,100%{transform:translateY(0)}20%{transform:translateY(-22px)}38%{transform:translateY(0) scale(1.06,.94)}52%{transform:translateY(-10px)}66%{transform:translateY(0) scale(1.03,.97)}78%{transform:translateY(-4px)}90%{transform:translateY(0)}}',
     '.mc-btn:focus-visible,.mc-x:focus-visible,.mc-send:focus-visible,.mc-chip:focus-visible{outline:3px solid var(--or,#FF7A00);outline-offset:2px}',
-    '.mc-btn svg{width:18px;height:18px;flex:none}',
+    '.mc-btn svg{width:24px;height:24px;flex:none}',
     '.mc-btn[hidden],.mc-box[hidden],.mc-chips[hidden]{display:none}',
     '.mc-box{position:fixed;right:18px;bottom:calc(18px + var(--mc-lift,0px));z-index:61;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card,#FAFAF6);color:var(--ink,#0D0D12);border:2px solid var(--line,#1A1A20);box-shadow:6px 6px 0 var(--sh,#1A1A20);font:400 14px/1.5 Inter,system-ui,sans-serif}',
     '.mc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:var(--y,#FFD60A);color:#0D0D12;border-bottom:2px solid var(--line,#1A1A20)}',
@@ -46,14 +50,14 @@
     '.mc-note{margin:8px 2px 0;font:400 11px/1.4 Inter,system-ui,sans-serif;color:var(--ink2,#50505C)}',
     '@media (max-width:560px){.mc-box{right:0;left:0;bottom:0;width:100%;height:calc(100% - 56px);max-height:none;box-shadow:none;border-width:2px 0 0}.mc-btn{right:12px;bottom:calc(12px + var(--mc-lift,0px))}}',
     '@media print{.mc-btn,.mc-box{display:none}}',
-    '@media (prefers-reduced-motion:reduce){.mc-btn{transition:none}.mc-dots::after{animation:none}}'
+    '@media (prefers-reduced-motion:reduce){.mc-btn,.mc-btn:hover,.mc-btn.mc-hi{transition:none;animation:none}.mc-dots::after{animation:none}}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'mc-btn'; btn.setAttribute('aria-haspopup', 'dialog');
-  btn.innerHTML = ICON + '<span>ASK MBC</span>';
+  btn.innerHTML = ICON + '<span>Ask anything!</span>';
   var box = document.createElement('div');
   box.className = 'mc-box'; box.hidden = true;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ask MBC: questions about passes and forms');
@@ -124,6 +128,12 @@
   function open() { box.hidden = false; btn.hidden = true; draw(); setTimeout(function () { input.focus(); }, 30); }
   function close() { box.hidden = true; btn.hidden = false; btn.focus(); }
   btn.addEventListener('click', open);
+  /* one bounce after 10 seconds on the page, to be noticed (not if the chat is open) */
+  setTimeout(function () {
+    if (btn.hidden) return;
+    btn.classList.add('mc-hi');
+    btn.addEventListener('animationend', function end(e) { if (e.animationName === 'mc-bounce') { btn.classList.remove('mc-hi'); btn.removeEventListener('animationend', end); } });
+  }, 10000);
   box.querySelector('.mc-x').addEventListener('click', close);
   box.querySelector('.mc-new').addEventListener('click', function () { if (busy) return; msgs = []; save(); draw(); input.focus(); });
   box.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
