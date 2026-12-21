@@ -1,12 +1,15 @@
 /* Studio Experiment hosts on My pass: once their residency is Live, each host (and co-host)
    logs in with their email and sees
      - who has signed up for their Studio Experiment (name, email, phone, under 18 or not), and
-     - the proposal the residency came from (read only).
+     - the proposal the residency came from (read only), and
+     - how many residents haven't picked a Studio Experiment in their slot yet ("Decide later",
+       until TICKETS.residency.pickBy): any of them may still join.
 
    Who counts as a host: anyone whose role pass (rolepasses.mjs) has the role "Studio Experiment
    host" and the residency in its Studio Experiments. The proposal's sender gets that row by
-   itself when the residency goes Live; the team adds a row by hand for each co-host (Role
-   "Studio Experiment host", the residency linked in Studio Experiments).
+   itself when the residency goes Live, and so does each co-host named on the proposal; the team
+   can add a row by hand for anyone else (Role "Studio Experiment host", the residency linked in
+   Studio Experiments).
 
    The sign-up lists come from a copy (config/hosting) that reconcile.mjs rebuilds every 10
    minutes from the passes, so a new sign-up shows within about 10 minutes. The copy also
@@ -20,11 +23,13 @@ var KEY = 'config/hosting', FRESH = 10 * 60e3;
 /* rebuild the copy. Returns false if it ran out of time (the old copy stays). */
 export async function buildHosting(until) {
   until = until || function () { return true; };
-  var rosters = {}, apps = {}, keys = await listKeys('pass/');
+  var rosters = {}, apps = {}, undecided = { am: 0, pm: 0 }, keys = await listKeys('pass/');
   for (var i = 0; i < keys.length; i++) {
     if (!until()) return false;
     var p = await getJSON(keys[i]);
     if (!p || p.void || p.kind !== 'resident') continue;
+    if (!(p.expN || p.experiment)) undecided.am++;
+    if (!(p.expN2 || p.experiment2)) undecided.pm++;
     [p.expN, p.expN2].forEach(function (n) {
       if (n) (rosters[n] = rosters[n] || []).push({ name: p.name || '', email: p.email || '', phone: p.phone || '', adult: p.adult !== false });
     });
@@ -36,7 +41,7 @@ export async function buildHosting(until) {
     if (a && a.form === 'apply' && a.recordId) apps[a.recordId] = a.id;
   }
   Object.keys(rosters).forEach(function (n) { rosters[n].sort(function (x, y) { return x.name.localeCompare(y.name); }); });
-  await setJSON(KEY, { at: new Date().toISOString(), rosters: rosters, apps: apps });
+  await setJSON(KEY, { at: new Date().toISOString(), rosters: rosters, apps: apps, undecided: undecided });
   return true;
 }
 /* rebuild if older than 10 minutes (reconcile.mjs) */
@@ -63,7 +68,8 @@ export async function hostView(email) {
   var list = nums.map(function (n) {
     var e = TICKETS.experiments[n - 1]; if (!e) return null;
     var people = (c.rosters[n] || []).slice();
-    return { n: n, name: expName(e), slot: e.slot || '', cap: +e.cap || 0, live: e.live !== false, teens: !!e.teens, residents: people,
+    var waiting = (c.undecided || {})[e.slot] || 0;
+    return { n: n, name: expName(e), slot: e.slot || '', cap: +e.cap || 0, live: e.live !== false, teens: !!e.teens, residents: people, undecided: waiting, pickBy: TICKETS.residency.pickBy,
       proposals: (e.apps || []).map(function (r) { return c.apps[r]; }).filter(Boolean) };
   }).filter(Boolean);
   return list.length ? { at: c.at || null, list: list } : null;

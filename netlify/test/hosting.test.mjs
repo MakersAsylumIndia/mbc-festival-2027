@@ -23,6 +23,7 @@ put('apply/APP-0000000B', { id: 'APP-0000000B', form: 'apply', email: 'other@exa
 put('pass/R1', { id: 'R1', kind: 'resident', name: 'Zara Ali', email: 'zara@example.com', phone: '+91 98000 00001', adult: true, expN: 1, expN2: 2 });
 put('pass/R2', { id: 'R2', kind: 'resident', name: 'Cancelled Person', email: 'gone@example.com', phone: '+91 98000 00002', adult: true, expN: 1, expN2: 2, void: { at: '2026-12-01' } });
 put('pass/R3', { id: 'R3', kind: 'resident', name: 'Amit Teen', email: 'amit@example.com', phone: '+91 98000 00003', adult: false, expN: 1, expN2: 0 });
+put('pass/R4', { id: 'R4', kind: 'resident', name: 'Later Person', email: 'later@example.com', phone: '+91 98000 00005', adult: true, expN: 0, expN2: 0, experiment: '', experiment2: '' });   /* Decide later */
 put('pass/D1', { id: 'D1', kind: 'day', name: 'Day Visitor', email: 'day@example.com', phone: '+91 98000 00004', day: 'sat' });
 function role(email, id, roles, exps) { put('rolepass/' + email, { id: id }); put('pass/' + id, { id: id, kind: 'role', email: email, name: email, roles: roles, exps: exps, days: [] }); }
 role('lead@example.com', 'H1', ['Studio Experiment host'], [1]);
@@ -51,6 +52,9 @@ await t('hosts and co-hosts see who signed up: cancelled passes and day passes l
   }
   var o = (await view('other@example.com', false)).hosting.list;
   assert.deepEqual(o[0].residents.map(function (x) { return x.name; }), ['Zara Ali']);
+  /* residents who haven't picked in that slot yet (Decide later): they may still join */
+  assert.equal(h[0].undecided, 1, 'mornings: the Decide later resident'); assert.equal(h[0].pickBy, '2027-01-04');
+  assert.equal(o[0].undecided, 2, 'afternoons: the Decide later resident and Amit, who only picked a morning one');
 });
 
 await t('no host role, or a stopped pass: no list', async function () {

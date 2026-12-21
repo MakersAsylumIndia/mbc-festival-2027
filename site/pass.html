@@ -532,8 +532,9 @@ document.getElementById('theme').addEventListener('click', function () {
     var mails = r.map(function (x) { return x.email; }).filter(Boolean);
     return '<div class="hres"><h3>' + esc(h.name) + '</h3><p class="meta">' + [slot, r.length + ' OF ' + h.cap + ' SEATS TAKEN', h.teens ? 'AGES 13+' : 'AGES 18+'].filter(Boolean).join(' · ') + '</p>' +
       (r.length ? '<table class="roster"><thead><tr><th>NAME</th><th>EMAIL</th><th>PHONE</th></tr></thead><tbody>' + r.map(function (x) {
-        return '<tr><td>' + esc(x.name) + (x.adult === false ? '<span class="u18">UNDER 18</span>' : '') + '</td><td>' + (x.email ? '<a href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + '</td><td>' + (x.phone ? '<a href="tel:' + esc(x.phone.replace(/s+/g, '')) + '">' + esc(x.phone) + '</a>' : '') + '</td></tr>';
+        return '<tr><td>' + esc(x.name) + (x.adult === false ? '<span class="u18">UNDER 18</span>' : '') + '</td><td>' + (x.email ? '<a href="mailto:' + esc(x.email) + '">' + esc(x.email) + '</a>' : '') + '</td><td>' + (x.phone ? '<a href="tel:' + esc(x.phone.replace(/\s+/g, '')) + '">' + esc(x.phone) + '</a>' : '') + '</td></tr>';
       }).join('') + '</tbody></table>' : '<p class="lockd" style="margin:12px 0 0">Nobody has signed up yet.</p>') +
+      (h.undecided ? '<p class="note" style="margin:10px 0 0">' + h.undecided + ' more resident' + (h.undecided === 1 ? ' hasn’t' : 's haven’t') + ' picked their ' + (h.slot === 'pm' ? 'afternoon' : 'morning') + ' Studio Experiment yet' + (h.pickBy ? ' (they have until ' + esc(fmtDate(h.pickBy)) + ')' : '') + ', so more may join.</p>' : '') +
       '<div class="acts">' + (mails.length ? '<a class="btn sm y" href="mailto:?bcc=' + esc(mails.map(encodeURIComponent).join(',')) + '">EMAIL EVERYONE</a>' : '') +
       (h.proposals || []).map(function (ref) { return '<a class="btn sm" href="apply.html?edit=' + encodeURIComponent(ref) + '">SEE THE PROPOSAL</a>'; }).join('') + '</div></div>';
   }
@@ -662,7 +663,7 @@ document.getElementById('theme').addEventListener('click', function () {
         { ref: 'NOM-3F9A21C0', form: 'nominate', noun: 'Maker Awards nomination', name: 'Solar dryer for fish', at: '2026-12-02T09:10:00Z', edited: '2026-12-05T17:40:00Z', closes: '2027-01-11', open: true },
         { ref: 'SPK-77B0E5D2', form: 'speak', noun: 'Talk proposal', name: 'Repair as a public service', at: '2026-11-28T11:00:00Z', edited: null, closes: '2027-01-03', open: false, locked: 'the team has added you to the speakers' },
         { ref: 'APP-0C1D2E3F', form: 'apply', noun: 'Studio Experiment proposal', name: 'Soft circuits on handloom', at: '2026-11-20T08:00:00Z', edited: null, closes: '2026-12-04', open: false }];
-      var hosting = { at: new Date().toISOString(), list: [{ n: 3, name: 'Experiment 03 · Clay + fire', slot: 'am', cap: 12, teens: true, proposals: ['APP-0C1D2E3F'], residents: [
+      var hosting = { at: new Date().toISOString(), list: [{ n: 3, name: 'Experiment 03 · Clay + fire', slot: 'am', cap: 12, teens: true, undecided: 4, pickBy: '2027-01-04', proposals: ['APP-0C1D2E3F'], residents: [
         { name: 'Asha Rao', email: 'asha.rao@example.com', phone: '+91 98200 11223', adult: true }, { name: 'Dev Rao', email: 'dev.rao@example.com', phone: '+91 98200 44556', adult: true },
         { name: 'Mira Iyer', email: 'mira@example.com', phone: '+91 98200 77889', adult: false }] }] };
       if (/host/.test(location.search)) return { email: 'nina@example.com', team: false, whatsapp: false, orders: [], pick: null, forms: forms.slice(2), hosting: hosting, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Nina Joshi', ref: 'ROLE', meal: false, stay: false, experiment: '', day: '', roles: ['Studio Experiment host'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] };
