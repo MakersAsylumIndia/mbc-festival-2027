@@ -48,6 +48,13 @@ await t('hosts and co-hosts see who signed up: cancelled passes and day passes l
     assert.deepEqual(h[0].residents.map(function (x) { return x.name; }), ['Amit Teen', 'Zara Ali']);
     assert.equal(h[0].residents[0].adult, false);
     assert.equal(h[0].residents[1].email, 'zara@example.com');
+    assert.ok(h[0].residents.every(function (x) { return !('phone' in x); }), 'hosts never get phone numbers');
+    assert.ok(JSON.stringify(me.hosting).indexOf('98000') < 0, 'no phone number anywhere in the host view');
+  }
+  /* a copy saved before this change still has phone numbers: they're left out too */
+  var old = JSON.parse(mem.get('config/hosting')); old.rosters[1][0].phone = '+91 98000 00009'; mem.set('config/hosting', JSON.stringify(old));
+  for (var email2 of ['lead@example.com']) {
+    assert.ok(JSON.stringify((await view(email2, false)).hosting).indexOf('98000') < 0, 'old copy: still no phone numbers');
     assert.deepEqual(h[0].proposals, ['APP-0000000A']);
   }
   var o = (await view('other@example.com', false)).hosting.list;

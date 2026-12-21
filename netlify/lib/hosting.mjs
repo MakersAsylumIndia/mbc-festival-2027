@@ -1,6 +1,7 @@
 /* Studio Experiment hosts on My pass: once their residency is Live, each host (and co-host)
    logs in with their email and sees
-     - who has signed up for their Studio Experiment (name, email, phone, under 18 or not), and
+     - who has signed up for their Studio Experiment (name, email, under 18 or not; never the
+       phone number, which only the team sees), and
      - the proposal the residency came from (read only), and
      - how many residents haven't picked a Studio Experiment in their slot yet ("Decide later",
        until TICKETS.residency.pickBy): any of them may still join.
@@ -31,7 +32,7 @@ export async function buildHosting(until) {
     if (!(p.expN || p.experiment)) undecided.am++;
     if (!(p.expN2 || p.experiment2)) undecided.pm++;
     [p.expN, p.expN2].forEach(function (n) {
-      if (n) (rosters[n] = rosters[n] || []).push({ name: p.name || '', email: p.email || '', phone: p.phone || '', adult: p.adult !== false });
+      if (n) (rosters[n] = rosters[n] || []).push({ name: p.name || '', email: p.email || '', adult: p.adult !== false });
     });
   }
   var subs = await listKeys('apply/');
@@ -67,7 +68,8 @@ export async function hostView(email) {
   if (!c) { await buildHosting(); c = (await getJSON(KEY)) || { rosters: {}, apps: {} }; }
   var list = nums.map(function (n) {
     var e = TICKETS.experiments[n - 1]; if (!e) return null;
-    var people = (c.rosters[n] || []).slice();
+    /* name, email and age only: an older copy may still hold phone numbers */
+    var people = (c.rosters[n] || []).map(function (x) { return { name: x.name, email: x.email, adult: x.adult }; });
     var waiting = (c.undecided || {})[e.slot] || 0;
     return { n: n, name: expName(e), slot: e.slot || '', cap: +e.cap || 0, live: e.live !== false, teens: !!e.teens, residents: people, undecided: waiting, pickBy: TICKETS.residency.pickBy,
       proposals: (e.apps || []).map(function (r) { return c.apps[r]; }).filter(Boolean) };
