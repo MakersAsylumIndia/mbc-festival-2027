@@ -56,7 +56,7 @@ function num(v, lo, hi) { v = +v; return isFinite(v) && v >= lo && v <= hi ? Mat
 
 /* one Airtable row → one entry. Anything left empty falls back to the linked application. */
 function entry(r, photos) {
-  /* bookable: Live, named, with seats and a Slot (Morning, Afternoon or Both) */
+  /* bookable: Live, named, with seats in at least one slot (Morning seats / Afternoon seats) */
   var live = r.status === 'Live' && !!r.name && r.cap > 0 && !!r.slot;
   /* only live residencies' photos can be served: a draft's (or its applicant's) stay private */
   function keep(list) { if (live) list.forEach(function (p) { photos[p.id] = { url: p.url, large: p.large, type: p.type, size: p.size }; }); return list; }
@@ -91,7 +91,7 @@ function entry(r, photos) {
       photos: keep(r.studioPhotos || []).slice(0, 10).map(function (p) { return photoUrl(p.id); }), videos: clipsOf(keep(r.studioVideos || []).slice(0, 4)) };
   }
   return {
-    n: r.n, rec: r.rec, name: name, theme: r.theme, cap: r.cap, status: r.status, live: live, slot: r.slot || '', teens: !!r.teens,
+    n: r.n, rec: r.rec, name: name, theme: r.theme, cap: r.cap, cap2: r.slot === 'both' ? (r.cap2 || r.cap) : 0, status: r.status, live: live, slot: r.slot || '', teens: !!r.teens,
     /* Upcoming: shown on the website as coming soon (name, theme, icon, a few lines), not bookable */
     upcoming: !live && r.status === 'Upcoming' && !!r.name,
     studioRec: (r.studios || [])[0] || '', studioName: r.studioName || '', apps: r.apps || [],
@@ -131,7 +131,7 @@ export function studioProblems(list) {
   (list || []).forEach(function (e) { if (e.live && !e.studioRec) out.push(nm(e) + ' has no studio linked.'); });
   Object.keys(g).forEach(function (k) {
     var rows = g[k], where = rows[0].studioName || 'One studio';
-    /* a residency in both slots (Slot "Both") counts as the studio's morning and afternoon one */
+    /* a residency in both slots (seats in both columns) counts as the studio's morning and afternoon one */
     var am = rows.filter(function (e) { return e.slot === 'am' || e.slot === 'both'; }), pm = rows.filter(function (e) { return e.slot === 'pm' || e.slot === 'both'; });
     if (am.length > 1) out.push(where + ' has ' + am.length + ' morning Studio Experiments (' + am.map(nm).join(', ') + '). It should have one.');
     if (pm.length > 1) out.push(where + ' has ' + pm.length + ' afternoon Studio Experiments (' + pm.map(nm).join(', ') + '). It should have one.');
@@ -157,7 +157,11 @@ export async function refreshResidencies() {
     else list.push({ n: n, rec: null, name: 'Residency ' + n, theme: '', cap: 0, status: 'Removed', live: false, show: {} });
   }
   pairUp(list);
-  var c = { at: Date.now(), list: list, photos: photos };
+  /* a live residency that now runs in different slots: the admins hear about it once (a stray number
+     in Morning seats or Afternoon seats quietly adds a group) */
+  var moved = list.filter(function (e) { var o = old.list[e.n - 1]; return e.live && o && o.live && o.slot && o.slot !== e.slot; })
+    .map(function (e) { return { n: e.n, name: e.name, from: old.list[e.n - 1].slot, to: e.slot, cap: e.cap, cap2: e.cap2 }; });
+  var c = { at: Date.now(), list: list, photos: photos, moved: moved };
   await setJSON(KEY, c);
   useResidencies(list);
   return c;

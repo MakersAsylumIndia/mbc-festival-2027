@@ -127,7 +127,8 @@ function slotMark(r) {
 function slotIc(r) { return ic(r.slot === 'pm' ? 'moon' : r.slot === 'am' ? 'sun' : 'clock'); }
 function slotText(r) { return r.slot === 'both' ? 'MORNINGS + AFTERNOONS · TWO GROUPS' : r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
 /* a residency in both slots (Slot "Both") runs twice: a morning group and an afternoon group, cap seats each */
-function seatsLeft(r, slot) { return Math.max(0, r.cap - (r.slot === 'both' && slot === 'pm' ? (r.taken2 || 0) : (r.taken || 0))); }
+function capOf(r, slot) { return r.slot === 'both' && slot === 'pm' ? (r.cap2 || r.cap) : r.cap; }
+function seatsLeft(r, slot) { return Math.max(0, capOf(r, slot) - (r.slot === 'both' && slot === 'pm' ? (r.taken2 || 0) : (r.taken || 0))); }
 function isFull(r) { return r.slot === 'both' ? !seatsLeft(r, 'am') && !seatsLeft(r, 'pm') : r.taken >= r.cap; }
 /* the other Studio Experiment in the same studio (every studio hosts one in the mornings, one in the afternoons) */
 /* the number visitors see (1, 2, 3…; see residencies.js), not the Airtable No. behind it */
@@ -186,10 +187,10 @@ function render(r, i) {
       '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2>' +
         (where ? '<span class="kick">' + ic('pin') + esc(where.toUpperCase()) + '</span>' : '') + '</div>' +
-      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li>' : '') + '<li>' + ic('users') + r.cap + (both ? ' SEATS IN EACH GROUP · ' : ' SEATS · ') + (r.teens ? 'AGES 13+ (UNDER 18 BOOKED BY AN ADULT)' : 'AGES 18+') + '</li></ul>' +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li>' : '') + '<li>' + ic('users') + (!both ? r.cap + ' SEATS · ' : capOf(r, 'pm') === r.cap ? r.cap + ' SEATS IN EACH GROUP · ' : r.cap + ' MORNING + ' + capOf(r, 'pm') + ' AFTERNOON SEATS · ') + (r.teens ? 'AGES 13+ (UNDER 18 BOOKED BY AN ADULT)' : 'AGES 18+') + '</li></ul>' +
         (both ? ['am', 'pm'].map(function (s) {
-          var l = seatsLeft(r, s), t = r.cap - l;
-          return '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, t / r.cap * 100) : 100) + '%"></i></div><span>' + (s === 'am' ? 'MORNINGS: ' : 'AFTERNOONS: ') + (l ? l + ' OF ' + r.cap + ' SEATS LEFT' : 'FULL') + '</span></div>';
+          var l = seatsLeft(r, s), c = capOf(r, s), t = c - l;
+          return '<div class="meter"><div class="bar"><i style="width:' + (c ? Math.min(100, t / c * 100) : 100) + '%"></i></div><span>' + (s === 'am' ? 'MORNINGS: ' : 'AFTERNOONS: ') + (l ? l + ' OF ' + c + ' SEATS LEFT' : 'FULL') + '</span></div>';
         }).join('') :
         '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' + (full ? 'FULL · ' + r.cap + ' / ' + r.cap : left + ' OF ' + r.cap + ' SEATS LEFT') + '</span></div>') +
         (full ? '<a class="btn" href="index.html#involve">JOIN THE WAITLIST</a>' : both ? ['am', 'pm'].filter(function (s) { return seatsLeft(r, s); }).map(function (s) {

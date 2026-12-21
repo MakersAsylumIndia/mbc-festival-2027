@@ -69,12 +69,12 @@ export async function hostView(email) {
   var list = [];
   nums.forEach(function (n) {
     var e = TICKETS.experiments[n - 1]; if (!e) return;
-    /* a residency in both slots (Slot "Both") has two groups: a list each */
+    /* a residency in both slots has two groups, each with its own seats: a list each */
     (e.slot === 'both' ? ['am', 'pm'] : [e.slot || '']).forEach(function (slot) {
       /* name, email and age only: an older copy may still hold phone numbers */
       var people = (c.rosters[n] || []).filter(function (x) { return e.slot !== 'both' || x.slot === slot; })
         .map(function (x) { return { name: x.name, email: x.email, adult: x.adult }; });
-      list.push({ n: n, name: expName(e), slot: slot, both: e.slot === 'both', cap: +e.cap || 0, live: e.live !== false, teens: !!e.teens, residents: people,
+      list.push({ n: n, name: expName(e), slot: slot, both: e.slot === 'both', cap: e.slot === 'both' && slot === 'pm' ? (+e.cap2 || +e.cap || 0) : (+e.cap || 0), live: e.live !== false, teens: !!e.teens, residents: people,
         undecided: (c.undecided || {})[slot] || 0, pickBy: TICKETS.residency.pickBy,
         proposals: (e.apps || []).map(function (r) { return c.apps[r]; }).filter(Boolean) });
     });

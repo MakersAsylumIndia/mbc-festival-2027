@@ -55,7 +55,7 @@ export async function loadResidencies(need) {
 }
 export function useResidencies(list) {
   TICKETS.experiments.length = 0;
-  list.forEach(function (e) { TICKETS.experiments.push({ n: e.n, name: e.name, theme: e.theme || '', cap: +e.cap || 0, live: e.live !== false, rec: e.rec || null, slot: e.slot || '', teens: !!e.teens, apps: e.apps || [] }); });
+  list.forEach(function (e) { TICKETS.experiments.push({ n: e.n, name: e.name, theme: e.theme || '', cap: +e.cap || 0, cap2: +e.cap2 || 0, live: e.live !== false, rec: e.rec || null, slot: e.slot || '', teens: !!e.teens, apps: e.apps || [] }); });
 }
 export function forgetResidencies() { residenciesSeen = 0; }
 function maxExp(rec) { return Math.max.apply(null, [0].concat((rec.residents || []).map(function (r) { return Math.max(+r.experiment || 0, +r.experiment2 || 0); }))); }

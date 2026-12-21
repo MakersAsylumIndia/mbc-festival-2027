@@ -573,7 +573,7 @@ function laterFirst() { return early && !realExps; }
 var SLOTS = { am: { f: 'exp', label: 'Mornings', time: '9 AM to 1 PM' }, pm: { f: 'exp2', label: 'Afternoons', time: '2:30 to 6:30 PM' } };
 function inSlotE(e, slot) { return !!e && (e.slot === slot || e.slot === 'both'); }
 /* seats left in a residency's slot (a "Both" one: taken = its morning group, taken2 its afternoon group) */
-function leftIn(e, slot) { return e.cap - (e.slot === 'both' && slot === 'pm' ? (e.taken2 || 0) : (e.taken || 0)); }
+function leftIn(e, slot) { return e.slot === 'both' && slot === 'pm' ? (e.cap2 || e.cap) - (e.taken2 || 0) : e.cap - (e.taken || 0); }
 function otherPick(p, slot) { return p ? p[SLOTS[slot === 'am' ? 'pm' : 'am'].f] : ''; }
 function expOptions(sel, slot, teen, other) {
   /* early bird: book now, pick the residencies on My pass by 21 Dec */

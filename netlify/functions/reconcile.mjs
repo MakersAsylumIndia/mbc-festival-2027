@@ -42,7 +42,20 @@ export default async function () {
 
   /* 0. the Studio Experiments, from Airtable */
   if (configured()) {
-    try { await refreshResidencies(); } catch (e) { console.error('Live residencies refresh failed: ' + e.message); }
+    var fresh = null;
+    try { fresh = await refreshResidencies(); } catch (e) { console.error('Live residencies refresh failed: ' + e.message); }
+    /* a live residency now runs in different slots (Morning seats / Afternoon seats changed): tell the admins once */
+    try {
+      var SL = { am: 'mornings only', pm: 'afternoons only', both: 'twice: a morning group and an afternoon group' };
+      for (var mv of (fresh && fresh.moved) || []) {
+        var mk = 'slotmove/' + mv.n + '/' + mv.from + '-' + mv.to;
+        if (await getJSON(mk)) continue;
+        await setJSON(mk, 1);
+        await queueAlert('MBC residency now runs ' + (mv.to === 'both' ? 'in both slots' : SL[mv.to]), 'No. ' + mv.n + ' ' + mv.name + ' used to run ' + SL[mv.from] + ' and now runs ' + SL[mv.to] +
+          (mv.to === 'both' ? ' (' + mv.cap + ' morning seats, ' + mv.cap2 + ' afternoon seats)' : ' (' + mv.cap + ' seats)') +
+          '. It changed in Airtable, Live residencies (Morning seats / Afternoon seats). If that was a mistake, fix the numbers there. Anyone already booked into a slot it no longer runs in is not moved automatically: check Residents.');
+      }
+    } catch (e) { console.error('Slot change check failed: ' + e.message); }
     /* morning and afternoon seats should match: every resident takes one of each */
     try {
       forgetResidencies(); await loadResidencies();
@@ -50,7 +63,7 @@ export default async function () {
       if (seats.am !== seats.pm && !(await getJSON(gap))) {
         await setJSON(gap, 1);
         await queueAlert('MBC morning and afternoon seats don\'t match', 'Live residencies have ' + seats.am + ' morning seats and ' + seats.pm + ' afternoon seats. Every resident takes one of each, so only ' + seats.total +
-          ' Resident passes can be sold. Change the Seats (or the Slot) in Airtable, Live residencies, so the two totals match.');
+          ' Resident passes can be sold. Change Morning seats / Afternoon seats in Airtable, Live residencies, so the two totals match.');
       }
       /* every studio: one morning and one afternoon Studio Experiment, same seats */
       var cat = await getJSON('config/residencies'), probs = studioProblems(cat && cat.list);
@@ -58,7 +71,7 @@ export default async function () {
       if (probs.length && !(await getJSON(said))) {
         await setJSON(said, 1);
         await queueAlert('MBC studios: morning and afternoon Studio Experiments don\'t pair up', 'Every studio should host one morning and one afternoon Studio Experiment, with the same seats. In Airtable (Live residencies):\n\n- ' +
-          probs.join('\n- ') + '\n\nFix the Slot, Seats or studio link. You get this email again only if the list changes.');
+          probs.join('\n- ') + '\n\nFix Morning seats, Afternoon seats or the studio link. You get this email again only if the list changes.');
       }
     } catch (e) { console.error('Seat check failed: ' + e.message); }
     try { await refreshSpeakers(); } catch (e) { console.error('Live speakers refresh failed: ' + e.message); }

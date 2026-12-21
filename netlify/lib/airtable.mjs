@@ -29,8 +29,9 @@ var T = {
   checkins:  { id: 'tblUoPppFfiQMsWe5', key: 'fldutecTeW7KRFB7e', pass: 'fldUkRjSDfgZG56vz', name: 'fldXkmaCWZyRL3so7', kind: 'fldZlf5iArZkNswnL', ref: 'fldXobuXqnNQLKIqm',
                point: 'fldxLDqxaXS2mWEP9', day: 'fld8S5kdzrlWoFXk4', at: 'fldCcdu9mmEd72ip9', by: 'flddTbyWsqSWoi1pB', cover: 'fldf6FL7363r3Kn85', paid: 'fldEocU9bpZ9k5wDs', method: 'fldQ7DtuHZaXpzNjF', test: 'fld6MDFT7CjCsM5Fm' },
   /* the Studio Experiments on the website; Residents → Morning residency (res) and Afternoon residency (res2)
-     link to these rows. Slot: Morning / Afternoon. */
-  live:      { id: 'tbl3tzBzNBXfmwvGW', slot: 'fldWQtcs4WZrRgXW4', name: 'fldChltTYF2rkIUAy', n: 'flddc2bKUqAHGfVod', status: 'fldgnXlT7tFrqQpNo', theme: 'fldrBJYcQOBdwXNFQ', seats: 'fldsTU75laCPJ2uZ2',
+     link to these rows. Morning seats / Afternoon seats: a number in a column = it runs in that slot
+     (both filled = twice, two groups). Rows with neither still use Slot + Seats. */
+  live:      { id: 'tbl3tzBzNBXfmwvGW', slot: 'fldWQtcs4WZrRgXW4', name: 'fldChltTYF2rkIUAy', n: 'flddc2bKUqAHGfVod', status: 'fldgnXlT7tFrqQpNo', theme: 'fldrBJYcQOBdwXNFQ', seats: 'fldsTU75laCPJ2uZ2', amSeats: 'fldJo6zkxEQX4OQZO', pmSeats: 'flditwEbn146yPenN',
                desc: 'fldlIKUgarYGGhHUZ', leads: 'fldYkPobxgFHZLqAH', photos: 'fldQVu2RWcwZnmCGN', alt: 'fldgtSQOOZBi9FC3K', venue: 'fldMVJr2Su99SRewo', km: 'fldSiaj2BpCAQZIE8',
                teens: 'fldAEnCXL3YoFWQjn', prereq: 'fldXKq9N5p4GPQ2XH', bring: 'flda7NwJW1nrRQXAx', icon: 'flda20VeAhyNKTj8E', x: 'fldbBrjBDZauzUMNN', y: 'fld1HZZ0XmfAYgOfR', hostPhoto: 'fldpF3TNIlgKtgrIo',
                appHost: 'fldPeqj2FMSq2mPId', appHostPhoto: 'fldUXJEpLPcxfiDHC', appPhotos: 'fldrh5KSUNOkEcN6u',
@@ -191,7 +192,7 @@ export var FORM_TABLES = {
   apply: { id: A.id, ref: A.appId, status: A.status, at: A.at, expected: A.photos, edited: 'fldryPtD3xdfX2lvN',
     photos: { host: A.hostPhoto, work: A.workPhotos, cohost: 'fldtfqKuGbK3EQaK8' },
     values: { ranBefore: { 'Yes': true, 'No, it’s new': false }, space: { 'No, I need one': 'No', 'Not sure yet': 'Not sure' },
-      slotPref: { 'Mornings (9 AM–1 PM)': 'Mornings', 'Afternoons (2:30–6:30 PM)': 'Afternoons', 'Either works': 'Either works' } },
+      slotPref: { 'Mornings (9 AM–1 PM)': 'Mornings', 'Afternoons (2:30–6:30 PM)': 'Afternoons', 'Either works': 'Either works', 'Both: run it twice, with a morning group and an afternoon group': 'Both' } },
     cols: { name: A.name, email: A.email, phone: A.phone, links: A.links, videoLinks: 'fldO4o0gxfsACm6p3', bio: A.bio, title: A.title, about: A.about, ranBefore: A.ranBefore, slotPref: A.slotPref,
       before: A.before, minSeats: A.minSeats, seats: A.seats, outcome: A.outcome, space: A.space, spaceNotes: A.spaceAbout },
     also: { form: 'host', when: { k: 'space', in: ['Yes'] }, link: S.application, as: { contact: 'name' }, fixed: { role: 'Studio Experiment host' } },
@@ -368,8 +369,12 @@ export async function liveResidencyRows() {
   (await allRows(L.id)).forEach(function (x) {
     var f = x.fields || {}, n = +f[L.n];
     if (!(n >= 1)) return;
-    var slot = { Morning: 'am', Afternoon: 'pm' }[text(f[L.slot])] || (/^both\b/i.test(text(f[L.slot])) ? 'both' : '');   /* Both: a morning group and an afternoon group */
-    out.push({ rec: x.id, n: n, slot: slot, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: +f[L.seats] || 0, teens: f[L.teens] === true,
+    /* Morning seats / Afternoon seats: a number above 0 = it runs in that slot; both = two groups (cap: the
+       morning group's seats, cap2 the afternoon group's). Neither filled: the old Slot + Seats columns. */
+    var am = Math.max(0, Math.floor(+f[L.amSeats] || 0)), pm = Math.max(0, Math.floor(+f[L.pmSeats] || 0)), slot, cap, cap2 = 0;
+    if (am || pm) { slot = am && pm ? 'both' : am ? 'am' : 'pm'; cap = am || pm; if (am && pm) cap2 = pm; }
+    else { slot = { Morning: 'am', Afternoon: 'pm' }[text(f[L.slot])] || (/^both\b/i.test(text(f[L.slot])) ? 'both' : ''); cap = +f[L.seats] || 0; if (slot === 'both') cap2 = cap; }
+    out.push({ rec: x.id, n: n, slot: slot, name: text(f[L.name]).trim(), status: text(f[L.status]) || 'Draft', theme: text(f[L.theme]).trim(), cap: cap, cap2: cap2, teens: f[L.teens] === true,
       desc: text(f[L.desc]), leads: text(f[L.leads]), venue: text(f[L.venue]), km: text(f[L.km]), prereq: text(f[L.prereq]), bring: text(f[L.bring]),
       icon: text(f[L.icon]), x: f[L.x], y: f[L.y], alt: text(f[L.alt]), webLink: text(f[L.webLink]),
       photos: photos(f[L.photos]), hostPhoto: photos(f[L.hostPhoto]), videos: clips(f[L.photos]), appVideos: clips(f[L.appPhotos]), studioVideos: clips(f[L.studioPhotos]),

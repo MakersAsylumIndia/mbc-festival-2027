@@ -313,4 +313,34 @@ await t('Slot "Both": one card, a morning group and an afternoon group (seats ea
   assert.ok(!/\.y/.test(STORE.countKey('free_x', Object.assign(CORE.zeroUse(), { beds: 1 }))), 'a free bed key is unchanged');
 });
 
+await t('Morning seats / Afternoon seats: a number in a column runs it in that slot, each group its own size; a slot change is reported', async function () {
+  /* No. 9 (Slot "Both", Seats 2) gets the new columns: 2 in the mornings, 1 in the afternoons. They win over Slot + Seats. */
+  rows = rows.map(function (r) { return r.id === 'recLIVE9' ? row(9, { fldChltTYF2rkIUAy: 'Skateboarder automata', fldWQtcs4WZrRgXW4: 'Both', fldsTU75laCPJ2uZ2: 2, fldJo6zkxEQX4OQZO: 2, flditwEbn146yPenN: 1 }) : r; });
+  /* No. 11: Afternoon seats only (no Slot, no Seats) */
+  rows.push(row(11, { fldWQtcs4WZrRgXW4: '', fldsTU75laCPJ2uZ2: null, flditwEbn146yPenN: 6 }));
+  var c = await CAT.refreshResidencies();
+  assert.deepEqual(c.moved, [], 'nothing changed slots yet');
+  var nine = (await getList()).list.filter(function (e) { return e.n === 9; })[0];
+  assert.equal(nine.slot, 'both'); assert.equal(nine.cap, 2); assert.equal(nine.cap2, 1);
+  assert.equal(CORE.capIn(9, 'am'), 2); assert.equal(CORE.capIn(9, 'pm'), 1);
+  assert.equal(CORE.expSlot(11), 'pm'); assert.equal(CORE.capIn(11, 'pm'), 6); assert.equal(CORE.inSlot(11, 'am'), false);
+  var am = CORE.TICKETS.experiments.filter(function (e, i) { return CORE.expLive(i + 1) && CORE.expSlot(i + 1) === 'am' && i + 1 !== 9; })[0].n;
+  function order(x, y, k) { return { buyer: buyer, residents: [{ name: 'Res ' + k, dob: '1990-01-01', email: 'r' + k + '@example.com', phone: '+91 98111111' + (10 + k), experiment: x, experiment2: y }] }; }
+  /* the afternoon group has 1 seat: one booking fits, the next is refused */
+  var q = CORE.price(order(am, 9, 5), await STORE.sold()); assert.equal(q.errors, undefined);
+  await STORE.setJSON(STORE.countKey('order_PM1', q.use), { ref: 'MBC-PM1' });
+  assert.match(CORE.price(order(am, 9, 6), await STORE.sold()).errors.join(' '), /\(afternoons\) is full/);
+  assert.deepEqual((await R.studios()).filter(function (s) { return s.n === 9; }).map(function (s) { return s.slot + ':' + s.left; }), ['am:0', 'pm:0']);
+  var nine2 = (await getList()).list.filter(function (e) { return e.n === 9; })[0];
+  assert.equal(nine2.taken2, 1); assert.equal(nine2.cap2, 1);
+  /* No. 11 gets a Morning seats number too: it now runs twice, and the change is listed for the admins */
+  rows = rows.map(function (r) { return r.id === 'recLIVE11' ? row(11, { fldWQtcs4WZrRgXW4: '', fldsTU75laCPJ2uZ2: null, fldJo6zkxEQX4OQZO: 4, flditwEbn146yPenN: 6 }) : r; });
+  c = await CAT.refreshResidencies();
+  assert.deepEqual(c.moved, [{ n: 11, name: 'Experiment 011', from: 'pm', to: 'both', cap: 4, cap2: 6 }]);
+  /* 0 in both columns, no Slot: not bookable */
+  rows = rows.map(function (r) { return r.id === 'recLIVE11' ? row(11, { fldWQtcs4WZrRgXW4: '', fldsTU75laCPJ2uZ2: null, fldJo6zkxEQX4OQZO: 0, flditwEbn146yPenN: 0 }) : r; });
+  await CAT.refreshResidencies();
+  assert.equal(CORE.expLive(11), false);
+});
+
 console.log('\n' + ok + ' checks passed');

@@ -12,7 +12,7 @@
 
    Store keys:
      nopick/<pass id>    a resident with a residency still to pick (for reminders) */
-import { TICKETS, overCaps, expName, expLive, expSlot, expTeens, inSlot, seatsTaken, SLOT, SLOTS } from './core.mjs';
+import { TICKETS, overCaps, expName, expLive, expSlot, expTeens, inSlot, capIn, seatsTaken, SLOT, SLOTS } from './core.mjs';
 import { getJSON, setJSON, remove, listKeys, takeLock, dropLock, sold, queueAlert, recount, loadResidencies } from './store.mjs';
 import { configured, pushResidency } from './airtable.mjs';
 import { sendResidencyEmail } from './notify.mjs';
@@ -43,7 +43,7 @@ export async function studios() {
     var n = i + 1;
     if (!expLive(n)) return;
     SLOTS.forEach(function (slot) {
-      if (inSlot(n, slot)) out.push({ n: n, label: expLabel(n), slot: slot, both: expSlot(n) === 'both', teens: expTeens(n), left: Math.max(0, e.cap - seatsTaken(s, n, slot)) });
+      if (inSlot(n, slot)) out.push({ n: n, label: expLabel(n), slot: slot, both: expSlot(n) === 'both', teens: expTeens(n), left: Math.max(0, capIn(n, slot) - seatsTaken(s, n, slot)) });
     });
   });
   return out;
@@ -82,7 +82,7 @@ export async function setResidency(passId, n, by, who, want) {
     var r = rec && rec.residents.filter(function (x) { return x.pass === passId; })[0];
     if (!r) return { ok: false, status: 404, message: 'Booking not found.' };
     if (by === 'resident') {
-      var left = TICKETS.experiments[n - 1].cap - seatsTaken(await sold(), n, slot);
+      var left = capIn(n, slot) - seatsTaken(await sold(), n, slot);
       if (left <= 0) return { ok: false, status: 409, message: label + ' is full. Pick another one.' };
     }
     /* move the seat: the order's count key is rewritten from its residents */

@@ -73,6 +73,8 @@ await t('a complete proposal is saved to Residency applications as New, a copy i
   assert.equal(f[c.spaceNotes], null);   /* only asked when not sure */
   assert.equal(f[c.links], 'https://instagram.com/anita.makes\nhttps://anita.example.in');
   assert.ok(mem.has('apply/' + r.body.id));
+  var both = await call(good({ slotPref: 'Both: run it twice, with a morning group and an afternoon group' }));
+  assert.equal(both.status, 200, 'a host can ask to run it in both slots'); assert.equal(rowIn('tblxCtDMU7mrKcwAq').fields[AP.cols.slotPref], 'Both');
   assert.match(mails[mails.length - 1].subject, /proposal/); assert.equal(mails[mails.length - 1].to, 'anita@example.com');
   assert.match(mails[mails.length - 1].text, /Soft circuits on handloom/);
 });

@@ -1217,7 +1217,7 @@ function openRes(i) { var r = CONTENT.residencies[i]; location.href = r.slug || 
 function resSlotText(r) { return r.slot === 'both' ? 'MORNINGS + AFTERNOONS' : r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
 /* a residency in both slots (Slot "Both") runs twice, cap seats in each group: shown as one card with both groups' seats */
 function resTaken(r) { return (r.taken || 0) + (r.slot === 'both' ? r.taken2 || 0 : 0); }
-function resCap(r) { return r.slot === 'both' ? 2 * r.cap : r.cap; }
+function resCap(r) { return r.slot === 'both' ? r.cap + (r.cap2 || r.cap) : r.cap; }
 function resSlot(r) { var t = resSlotText(r); return t ? '<span class="chip">' + ic('clock') + resEsc(t) + '</span>' : ''; }
 /* coming soon (Status Upcoming in Live residencies): a card each, linking to its page; not bookable */
 function soonCards() {

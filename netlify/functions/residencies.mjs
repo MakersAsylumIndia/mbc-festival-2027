@@ -14,9 +14,9 @@ export default async function (req) {
   if (!c) return new Response(JSON.stringify({ list: null }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   var s = await sold();
   var list = c.list.filter(function (e) { return e.live; }).map(function (e) {
-    /* taken: seats taken (a "Both" residency: in its morning group; taken2 in its afternoon group) */
+    /* taken: seats taken (a two-group residency: in its morning group of cap; taken2 in its afternoon group of cap2) */
     var x = { n: e.n, name: e.name, theme: e.theme, cap: e.cap, taken: Math.min(e.cap, seatsTaken(s, e.n, e.slot === 'both' ? 'am' : e.slot)) };
-    if (e.slot === 'both') x.taken2 = Math.min(e.cap, seatsTaken(s, e.n, 'pm'));
+    if (e.slot === 'both') { x.cap2 = e.cap2 || e.cap; x.taken2 = Math.min(x.cap2, seatsTaken(s, e.n, 'pm')); }
     return Object.assign(x, e.show);
   });
   /* coming soon: not bookable, so only what the cards need (no photos, hosts or seats) */
