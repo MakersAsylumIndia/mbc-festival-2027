@@ -8,8 +8,8 @@
    4. Clears old rate-limit markers.
    0. Copies the Airtable table Live residencies (the Studio Experiments on the website).
    5. Residencies: picks up the team's changes in Airtable (Residents → Residency),
-      reminds residents who haven't picked (7 days and 1 day before the 21 Dec deadline,
-      and the day before the grace period ends on 23 Dec), and after that tells the admins
+      reminds residents who haven't picked (7 days and 1 day before the 4 Jan deadline,
+      and the day before a grace period ends, if there is one), and after that tells the admins
       who still needs one assigned.
    6. Unclaimed passes: reminder emails 21, 14, 7 and 3 days before the pass's first day,
       then a list for the admins (the team follows up).

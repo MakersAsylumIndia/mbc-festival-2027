@@ -516,6 +516,10 @@ var NOT = CORE.TICKETS.residency.notChosen;
 function rowOf(passId) { for (var tb in at) { var x = at[tb].find(function (row) { return Object.values(row.fields).indexOf(passId) >= 0; }); if (x) return x; } return null; }
 function mailsTo(to, re) { return mails.filter(function (m) { return m.to === to && re.test(m.subject); }); }
 var early1, early2;
+/* these checks use a deadline with a grace period (21 Dec, grace until 23 Dec), so that machinery stays
+   tested; the live dates (4 Jan, no grace) are checked at the end */
+var LIVE_PICK = CORE.TICKETS.residency;
+CORE.TICKETS.residency = Object.assign({}, LIVE_PICK, { softBy: '2026-12-21', pickBy: '2026-12-23' });
 
 await t('early bird: book without residencies, then pick the afternoon one and the morning one, each locked in (only once)', async function () {
   globalThis.__MBC_NOW = IST('2026-12-10');
@@ -720,6 +724,17 @@ await t('studios that don\'t pair up (one morning + one afternoon Studio Experim
   await reconcile(); await reconcile();
   assert.equal(mailsTo('boss@makersasylum.com', /don't pair up/).length, 1, 'all paired now: nothing more');
   assert.equal(mailsTo('boss@makersasylum.com', /seats don't match/).length, 0, 'the placeholders have 32 + 32 seats');
+});
+
+await t('the live dates: early bird and "Decide later" until 31 Dec, picking until the end of 4 Jan with no grace period', async function () {
+  CORE.TICKETS.residency = LIVE_PICK;
+  var RZ = await import('../lib/residency.mjs');
+  assert.equal(CORE.TICKETS.earlyBirdEnds, '2026-12-31T23:59:59+05:30');
+  assert.equal(CORE.earlyBird(Date.parse('2026-12-31T23:59:00+05:30')), true); assert.equal(CORE.earlyBird(Date.parse('2027-01-01T00:00:30+05:30')), false);
+  assert.equal(LIVE_PICK.softBy, '2027-01-04'); assert.equal(LIVE_PICK.pickBy, '2027-01-04');
+  globalThis.__MBC_NOW = IST('2027-01-04'); assert.equal(RZ.pickOpen(), true); assert.equal(RZ.pickGrace(), false);
+  globalThis.__MBC_NOW = IST('2027-01-05'); assert.equal(RZ.pickOpen(), false);
+  delete globalThis.__MBC_NOW;
 });
 
 console.log('\n' + ok + ' checks passed');

@@ -126,7 +126,7 @@ Two Airtable tables, kept apart on purpose:
 
 - Until early bird ends, a resident can be booked with "Decide later" instead of a Studio Experiment. In Airtable, Residents → Residency is then empty.
 - On My pass, the resident (or the person who booked) picks one, checks it on a second screen, and locks it in. A locked-in residency can't be changed on the website.
-- Deadline **21 Dec** (`residency.softBy`), then a grace period until **23 Dec** (`residency.pickBy`). Reminder emails go out on 14 and 20 Dec, and a last-chance one on 22 Dec. On 24 Dec the admins get a list of who still needs one.
+- "Decide later" is offered until early bird ends (**31 Dec**). Deadline to pick: **4 Jan** (`residency.softBy` and `residency.pickBy`, the same day, so no grace period). Reminder emails go out on 28 Dec and 3 Jan. On 5 Jan the admins get a list of who still needs one.
 - **The team assigns or changes a residency in Airtable** (Residents → Residency, a link to Live residencies). Within 10 minutes the website updates the pass (so the scanner knows the studio), moves the seat, and emails the resident that their residency was updated. This works for locked-in picks too.
 - A studio that's full can't be picked on the website; the team can still assign someone to it in Airtable (the admins get a note that it's over its limit).
 

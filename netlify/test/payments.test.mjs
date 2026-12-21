@@ -64,7 +64,7 @@ var hook = (await import('../functions/razorpay-webhook.mjs')).default;
 var coupon = (await import('../functions/check-coupon.mjs')).default;
 var { price, personValues } = await import('../lib/core.mjs');
 var { findCoupon } = await import('../lib/coupons.mjs');
-var AFTER_EARLY = new Date('2026-12-22T09:00:00+05:30').getTime(), DURING_EARLY = new Date('2026-12-20T09:00:00+05:30').getTime();
+var AFTER_EARLY = new Date('2027-01-01T09:00:00+05:30').getTime(), DURING_EARLY = new Date('2026-12-20T09:00:00+05:30').getTime();
 /* runs f as if it were `when` (early bird or not) */
 async function atTime(when, f) { var was = globalThis.__MBC_NOW; globalThis.__MBC_NOW = when; try { return await f(); } finally { globalThis.__MBC_NOW = was; } }
 var { sold: soldNow } = await import('../lib/store.mjs');
@@ -88,7 +88,7 @@ var order = {
   items: { resident: 99 }, total: 1
 };
 var ok = 0, t = function (name, f) { return f().then(function () { ok++; console.log('ok  ' + name); }); };
-var early = Date.now() < new Date('2026-12-21T23:59:59+05:30').getTime();
+var early = Date.now() < new Date('2026-12-31T23:59:59+05:30').getTime();
 var R = early ? 25000 : 35000;
 
 await t('prices the order on the server, ignoring browser totals', async function () {
