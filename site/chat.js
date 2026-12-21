@@ -49,8 +49,18 @@
     '.mc-send[disabled]{opacity:.5;cursor:default}',
     '.mc-note{margin:8px 2px 0;font:400 11px/1.4 Inter,system-ui,sans-serif;color:var(--ink2,#50505C)}',
     '@media (max-width:560px){.mc-box{right:0;left:0;bottom:0;width:100%;height:calc(100% - 56px);max-height:none;box-shadow:none;border-width:2px 0 0}.mc-btn{right:12px;bottom:calc(12px + var(--mc-lift,0px))}}',
-    '@media print{.mc-btn,.mc-box{display:none}}',
-    '@media (prefers-reduced-motion:reduce){.mc-btn,.mc-btn:hover,.mc-btn.mc-hi{transition:none;animation:none}.mc-dots::after{animation:none}}'
+    /* on a computer, hovering over the button grows a small preview of the chat out of it (mc-peek) */
+    '.mc-peek{display:none}',
+    '@media (hover:hover) and (min-width:561px){.mc-peek{display:block;position:fixed;right:18px;bottom:calc(76px + var(--mc-lift,0px));z-index:59;width:290px;pointer-events:none;background:var(--card,#FAFAF6);color:var(--ink,#0D0D12);border:2px solid var(--line,#1A1A20);box-shadow:5px 5px 0 var(--sh,#1A1A20);font:400 13px/1.45 Inter,system-ui,sans-serif;opacity:0;transform:translateY(10px) scale(.85);transform-origin:100% 100%;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.25);transition-delay:0s}'
+    + '.mc-btn:hover+.mc-peek,.mc-btn:focus-visible+.mc-peek{opacity:1;transform:none;transition-delay:.12s}'
+    + '.mc-btn[hidden]+.mc-peek{display:none}'
+    + '.mc-peek .mc-hd{padding:9px 12px}.mc-peek .mc-hd b{font-size:13px}'
+    + '.mc-peek-b{padding:10px 12px;display:flex;flex-direction:column;gap:6px}'
+    + '.mc-peek-b .mc-m{max-width:100%;padding:7px 10px;font-size:13px}'
+    + '.mc-peek-b .mc-chip{font-size:11.5px;padding:5px 8px;align-self:flex-start}'
+    + '.mc-peek-in{margin:2px 12px 12px;padding:7px 10px;border:2px solid var(--line,#1A1A20);color:var(--ink2,#50505C);font-size:12px}}',
+    '@media print{.mc-btn,.mc-box,.mc-peek{display:none}}',
+    '@media (prefers-reduced-motion:reduce){.mc-peek{transform:none!important;transition:opacity .15s!important}.mc-btn,.mc-btn:hover,.mc-btn.mc-hi{transition:none;animation:none}.mc-dots::after{animation:none}}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -70,7 +80,14 @@
       '<textarea id="mc-in" class="mc-in" rows="1" maxlength="1000" placeholder="Ask a question…"></textarea>' +
       '<button type="submit" class="mc-send">SEND</button></form>' +
       '<p class="mc-note">Answers come from an AI (Claude) reading this website, and can be wrong: check the page it links to. Don\'t type payment details or passwords.</p></div>';
-  document.body.appendChild(btn); document.body.appendChild(box);
+  /* the hover preview: what the chat will look like, not clickable itself */
+  var peek = document.createElement('div');
+  peek.className = 'mc-peek'; peek.setAttribute('aria-hidden', 'true');
+  peek.innerHTML = '<div class="mc-hd"><div><b>ASK MBC</b><small>Passes, Studio Experiments, forms</small></div></div>' +
+    '<div class="mc-peek-b"><div class="mc-m mc-a">Hi! Ask me about passes, Studio Experiments, The Festival or the forms.</div>' +
+    START.slice(0, 2).map(function (q) { return '<span class="mc-chip">' + q.replace(/[&<>]/g, '') + '</span>'; }).join('') + '</div>' +
+    '<div class="mc-peek-in">Ask a question…</div>';
+  document.body.appendChild(btn); document.body.appendChild(peek); document.body.appendChild(box);
 
   var log = box.querySelector('.mc-log'), chips = box.querySelector('.mc-chips'), form = box.querySelector('.mc-f'),
     input = box.querySelector('.mc-in'), send = box.querySelector('.mc-send');
