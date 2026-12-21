@@ -46,7 +46,7 @@
        aren't shared. A host's share covers their venue fee and materials. */
     revenueShare: { eachHost: 30, community: 20, makersAsylum: 20, gst: 18 },
     /* the last day for a refund (less Razorpay's fee), as in refunds.html; after it, no refunds */
-    refundsUntil: '2026-12-21',
+    refundsUntil: '2027-01-11',
     festival: [
       /* cap: how many Festival day passes can be sold for that day in total (null = no limit).
          A "both days" pass counts on Saturday and on Sunday. */

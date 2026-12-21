@@ -343,7 +343,7 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
         passes: [{ id: 'P-TESTTEST', kind: 'day', name: 'Test Person', adult: false, label: 'Festival day pass · Sunday 24 Jan', value: 2000 }] }
     },
     view: function (ref) {
-      var o = DEMO.orders[ref], cfg = window.MBC_TICKETS || {}, until = cfg.refundsUntil || '2026-12-21';
+      var o = DEMO.orders[ref], cfg = window.MBC_TICKETS || {}, until = cfg.refundsUntil || '2027-01-11';
       var inTime = new Date().toISOString().slice(0, 10) <= until;
       return { ok: true, ref: ref, buyer: o.buyer, email: o.email, phone: o.phone, total: o.total, discount: o.discount, coupon: o.coupon, paid: o.total, fee: o.fee,
         refunded: o.refunded || 0, left: r2(o.total - (o.refunded || 0)), held: false, refundsUntil: until, inTime: inTime, free: false, test: o.test, flags: [],

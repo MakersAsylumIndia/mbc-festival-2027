@@ -307,7 +307,7 @@ await t('the team cancels an order and refunds it: the QR codes stop working, th
 });
 
 await t('after the refund deadline the suggested refund is ₹0', async function () {
-  globalThis.__MBC_NOW = Date.parse('2026-12-22T12:00:00+05:30');
+  globalThis.__MBC_NOW = Date.parse('2027-01-12T12:00:00+05:30');
   var o = await paidOrder({ dayPasses: [{ day: 'sun', name: 'Too Late', email: 'late@example.com', phone: '+91 9700000007' }] }), boss = await login('boss@makersasylum.com');
   var look = await call(cancel, { ref: o.rec.ref }, boss);
   assert.equal(look.body.inTime, false); assert.equal(policy(look.body), 0);
