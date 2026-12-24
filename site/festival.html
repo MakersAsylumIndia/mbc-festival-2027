@@ -37,6 +37,9 @@
 .fe-days p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.5}
 .act .cd-img{aspect-ratio:1/1}
 .act .cd-img img{object-position:50% 25%}
+/* a stall's logo: shown whole on white, never cropped */
+.cd-img.logo,.dt-img.logo{background:#fff}
+.cd-img.logo img,.dt-img.logo img{object-fit:contain;padding:6%;box-sizing:border-box}
 .when{font:700 11.5px 'JetBrains Mono',monospace;letter-spacing:.04em}
 </style>
 <script src="analytics.js" async></script>
@@ -125,14 +128,14 @@ var DEMO = [
 
 function card(x) {
   var w = when(x);
-  return '<span class="cd-img">' + (x.photo ? K.pic(x.photo, 640, '', ' loading="lazy"') : ic(x.type === 'act' ? 'music' : 'store')) + '</span>' +
+  return '<span class="cd-img' + (x.photo && x.logo ? ' logo' : '') + '">' + (x.photo ? K.pic(x.photo, 640, '', ' loading="lazy"') : ic(x.type === 'act' ? 'music' : 'store')) + '</span>' +
     '<span class="cd-b">' + (x.type === 'act' ? (w ? '<span class="when">' + esc(w.toUpperCase()) + '</span>' : '') : x.category ? '<span class="chip" style="background:' + kindColour(x.category) + ';color:#0D0D12">' + esc(x.category.toUpperCase()) + '</span>' : '') +
     '<b>' + esc(x.name) + '</b>' + (x.type === 'act' && x.genre ? '<small>' + esc(x.genre) + '</small>' : x.day ? '<small>' + esc(when({ day: x.day })) + '</small>' : '') +
     (x.tagline ? '<p>' + esc(x.tagline) + '</p>' : '') + '<span class="cd-more">MORE ' + ic('arrow') + '</span></span>';
 }
 function render(x) {
   var links = (x.links || []).filter(K.safeLink), w = when(x);
-  return '<div class="dt-img' + (x.type === 'act' ? ' sp' : '') + '">' + (x.photo ? K.pic(x.photo, 1400, 'Photo of ' + x.name) + '<button type="button" data-pics aria-label="See the photo larger"></button>' : ic(x.type === 'act' ? 'music' : 'store')) + '</div>' +
+  return '<div class="dt-img' + (x.type === 'act' ? ' sp' : x.photo && x.logo ? ' logo' : '') + '">' + (x.photo ? K.pic(x.photo, 1400, (x.logo ? 'Logo of ' : 'Photo of ') + x.name) + '<button type="button" data-pics aria-label="See the photo larger"></button>' : ic(x.type === 'act' ? 'music' : 'store')) + '</div>' +
     '<div class="dt-b">' +
       '<div class="dt-h">' + (x.type === 'act' ? '<span class="chip p">HEADLINER</span>' : x.category ? '<span class="chip" style="background:' + kindColour(x.category) + ';color:#0D0D12">' + esc(x.category.toUpperCase()) + '</span>' : '<span class="chip">STALL</span>') +
         '<h2 class="u" tabindex="-1">' + esc(x.name) + '</h2>' + (x.genre || x.tagline ? '<p class="talk">' + esc(x.genre || x.tagline) + '</p>' : '') + '</div>' +
@@ -143,7 +146,7 @@ function render(x) {
       (links.length ? '<section class="dt-sec"><h3>FIND THEM</h3><ul class="lk">' + links.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + ic('link') + esc(K.linkText(u)) + '</a></li>'; }).join('') + '</ul></section>' : '') +
     '</div>';
 }
-function after(x, dlg) { var b = dlg.querySelector('button[data-pics]'); if (b) b.addEventListener('click', function () { K.view([x.photo], 0, 'Photo of ' + x.name); }); }
+function after(x, dlg) { var b = dlg.querySelector('button[data-pics]'); if (b) b.addEventListener('click', function () { K.view([x.photo], 0, (x.logo ? 'Logo of ' : 'Photo of ') + x.name); }); }
 
 function start(list, sample) {
   var acts = list.filter(function (x) { return x.type === 'act'; }).sort(function (a, b) { return dayN(a) - dayN(b) || String(a.time || '').localeCompare(String(b.time || '')); });

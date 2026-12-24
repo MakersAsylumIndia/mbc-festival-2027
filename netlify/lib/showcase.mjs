@@ -55,13 +55,15 @@ var nomineesCopy = copy('config/nominees', async function () {
 });
 export var refreshNominees = nomineesCopy.refresh, nominees = nomineesCopy.get;
 
+/* a first picture whose file name says "logo" (the stall form names them logo-1-…): the page shows it whole instead of filling the frame */
+var LOGO = /(^|[^a-z])logo([^a-z]|$)/i;
 var DAYS = ['Sat 23 Jan', 'Sun 24 Jan', 'Both days'];
 var lineupCopy = copy('config/lineup', async function () {
   var photos = {};
   var list = (await lineupRows()).filter(function (r) { return r.status === 'Live' && r.name && /^(Stall|Headliner)$/.test(r.type); }).map(function (r) {
     return { n: r.n, type: r.type === 'Headliner' ? 'act' : 'stall', name: r.name, category: r.type === 'Stall' ? r.category : '', genre: r.genre.slice(0, 80),
       day: DAYS.indexOf(r.day) >= 0 ? r.day : '', time: r.time.slice(0, 20), tagline: r.tagline.slice(0, 140), about: r.about, links: links(r.links),
-      photo: photoList(r.photo, photos, 1)[0] || '', order: r.order };
+      photo: photoList(r.photo, photos, 1)[0] || '', logo: r.type === 'Stall' && !!r.photo[0] && LOGO.test(r.photo[0].name), order: r.order };
   }).sort(function (a, b) {
     var oa = a.order == null ? 1e9 : a.order, ob = b.order == null ? 1e9 : b.order;
     return oa - ob || a.n - b.n;

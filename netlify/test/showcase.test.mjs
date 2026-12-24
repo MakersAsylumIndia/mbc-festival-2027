@@ -115,6 +115,16 @@ await t('line-up: only Live stalls and headliners, in the team\'s order, never t
   assert.ok(!/@|98450|Pays late|recLU|"order"|"status"/.test(all), 'no contact details, team notes or Airtable internals');
 });
 
+await t('line-up: a stall whose first picture is named "logo" is marked, so the page shows it whole', async function () {
+  function row(n, type, files) { return { id: 'recLG' + n, fields: fields(L, { n: n, status: 'Live', type: type, name: 'S' + n, photo: files.map(function (f, i) { return Object.assign(att('attLOGOTEST' + n + i + 'XXXX'), { filename: f }); }) }) }; }
+  var before = acts;
+  acts = [row(1, 'Stall', ['logo-1-mkt-8aa875cc.webp', 'products-1.webp']), row(2, 'Stall', ['Inki logo.png']), row(3, 'Stall', ['products-1.webp', 'logo-1.webp']),
+    row(4, 'Stall', ['logotherapy.jpg']), row(5, 'Stall', []), row(6, 'Headliner', ['band logo.png'])];
+  await S.refreshLineup();
+  assert.deepEqual((await get(lineup, 'lineup')).list.map(function (x) { return x.logo; }), [true, true, false, false, false, false]);
+  acts = before; await S.refreshLineup();
+});
+
 await t('line-up photos: a Live act\'s is served, a draft\'s is not; Airtable down keeps the last list', async function () {
   assert.equal(await getPhoto('attLINEUPLIVEACT1'), 200);
   assert.equal(await getPhoto('attLINEUPDRAFTXXX'), 404);
