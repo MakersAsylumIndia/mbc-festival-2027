@@ -89,7 +89,7 @@ var order = {
 };
 var ok = 0, t = function (name, f) { return f().then(function () { ok++; console.log('ok  ' + name); }); };
 var early = Date.now() < new Date('2026-12-31T23:59:59+05:30').getTime();
-var R = early ? 25000 : 35000;
+var R = early ? 29500 : 39530;   /* ₹25,000 and ₹33,500, plus 18% GST */
 
 await t('prices the order on the server, ignoring browser totals', async function () {
   var r = await call(createOrder, order);
