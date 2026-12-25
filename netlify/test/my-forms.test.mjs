@@ -39,6 +39,7 @@ process.env.MBC_SECRET = 'test-secret-that-is-long-enough-0123456789';
 var submit = (await import('../functions/submit-form.mjs')).default, myForm = (await import('../functions/my-form.mjs')).default;
 var photo = (await import('../functions/apply-photo.mjs')).default;
 var FORMS = (await import('../../site/forms-config.js')).default;
+FORMS.forms.apply.closes = FORMS.forms.host.closes = '2099-12-31';   /* their real closing dates have passed; these checks are about open forms */
 var FT = (await import('../lib/airtable.mjs')).FORM_TABLES;
 var P = await import('../lib/passes.mjs'), SUBS = await import('../lib/submissions.mjs');
 

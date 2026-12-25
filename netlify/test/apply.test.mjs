@@ -30,6 +30,7 @@ globalThis.fetch = async function (url, opt) {
 process.env.AIRTABLE_TOKEN = 'pat_FAKE';
 process.env.MBC_SECRET = 'test-secret-that-is-long-enough-0123456789';
 
+(await import('../../site/forms-config.js')).default.forms.apply.closes = '2099-12-31';   /* its real closing date has passed; these checks are about an open form */
 var submit = (await import('../functions/submit-form.mjs')).default, photo = (await import('../functions/apply-photo.mjs')).default;
 var L = await import('../lib/forms.mjs'), FT = (await import('../lib/airtable.mjs')).FORM_TABLES;
 var AP = FT.apply, SP = FT.host;
@@ -247,6 +248,7 @@ await t('Airtable down: the applicant is told to try again, no copy kept and no 
 });
 
 await t('after the closing date the form says so', async function () {
+  (await import('../../site/forms-config.js')).default.forms.apply.closes = '2026-12-24';
   globalThis.__MBC_NOW = Date.parse('2026-12-25T10:00:00+05:30');
   try { var r = await call(good()); } finally { delete globalThis.__MBC_NOW; }
   assert.equal(r.status, 409); assert.match(r.body.message, /closed/);
