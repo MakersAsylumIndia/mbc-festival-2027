@@ -637,6 +637,7 @@ await t('a pass for one Studio Experiment: one pick finishes it, one reminder te
   globalThis.__MBC_NOW = IST('2026-12-14'); await reconcile();
   assert.equal(mailsTo(a.email, /Pick your residency by 21 Dec/).length, 1); assert.doesNotMatch(mailsTo(a.email, /Pick your/)[0].text, /both/);
   /* pick the afternoon one: done, and a morning one is refused */
+  assert.equal(rowOf(a.pass).fields.fldJztWnMhirVRWyD, 'One Studio Experiment', 'Airtable: Pass type');
   var ck = await login(a.email), m = await call(me, {}, ck);
   assert.equal(m.body.me.passes[0].studios, 1); assert.equal(m.body.me.pick.open, true);
   var before = await STORE.sold(), p = await call(pickRes, { pass: a.pass, exp: 2 }, ck);

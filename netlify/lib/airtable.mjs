@@ -10,7 +10,7 @@
    day passes are matched on their Pass ID, which is never reused, so two tickets for the
    same email (say, a test one and a real one) never land on one row. */
 import crypto from 'node:crypto';
-import { TICKETS } from './core.mjs';
+import { TICKETS, oneStudio } from './core.mjs';
 import { secret, claimLink } from './passes.mjs';
 
 var BASE = 'appluoInSWbZ7x3uS';
@@ -20,7 +20,7 @@ var T = {
                subtotal: 'fldsbMNUhD4iqVYIZ', discount: 'fldiCmVlYViWQlzti', coupon: 'fld8KsPebAfnb6AB6', total: 'fldsU5LtPXEYZlezk', items: 'fldyhVLCtuZ8pwmJA', paidAt: 'fld8T2P7o4A2Hxlbu',
                rzpOrder: 'fldeDldr5L6sFpded', rzpPay: 'fldu244hIKH73l82c', via: 'fld7m1JC7Pjtr2xMw', test: 'fldRK4148mnkQ76yW', updates: 'fldXkIjqfVtwKNCjS' },
   residents: { id: 'tblWU1a68c8wWp82Q', name: 'fldl8LY8BRK7l7AWt', order: 'flddo1y0veAXumLG9', dob: 'fldeskWHt5kRcRh3J', email: 'fldDrL2qLS1hIEy9V', phone: 'fld5kdqU9i2VrJ4kl',
-               pincode: 'fldaGznbuV3BS7iti', city: 'fldfzLkTZMThV6ZGV', district: 'fldxfAQaNnFnKzwlw', state: 'fldxMb831HVFfRLDT', country: 'fldDPpXjJl2TlYuuc',
+               pincode: 'fldaGznbuV3BS7iti', city: 'fldfzLkTZMThV6ZGV', district: 'fldxfAQaNnFnKzwlw', state: 'fldxMb831HVFfRLDT', country: 'fldDPpXjJl2TlYuuc', type: 'fldJztWnMhirVRWyD',
                res: 'fld0TYNCi3z9plL9L', res2: 'fldpCOrL2nbA5aUAa', cancelled: 'fldqM6ykTjm6zGWTx', meal: 'fld3f0byWZJ123sG7', stay: 'fldpXggub2FDdDV1S', test: 'fldLQl02AaNzJotQu',
                pass: 'fldhtxmsEWqG9SorB', claim: 'fldGurrhDvjI5RNHk', claimedAt: 'fldYqmUPm0ILxx2pS' },
   children:  { id: 'tblytutbQKIa8qDcb', name: 'fldYqkjGkoG6BsEe0', order: 'fldtxt4nzq2t3yJDj', dob: 'fldvBhM7pLGmwVRBv', meal: 'fld1rJ9ZYnaIcu3l4', stay: 'fldOUcvUrS8XUgw0O', cancelled: 'fldWyKySChkZZbzp7', test: 'fldidhbWBK0C95cfn', pass: 'fldfswJoEjFSDf46a' },
@@ -109,6 +109,7 @@ export async function pushOrder(rec) {
     f[R.name] = p.name; f[R.order] = link; f[R.dob] = p.dob; f[R.email] = p.email; f[R.phone] = p.phone;
     f[R.pincode] = p.pincode || ''; f[R.city] = p.city || ''; f[R.district] = p.district || ''; f[R.state] = p.state || ''; f[R.country] = p.country || '';
     f[R.res] = e && e.rec ? [e.rec] : []; f[R.res2] = e2 && e2.rec ? [e2.rec] : []; f[R.meal] = !!p.meal; f[R.stay] = !!p.stay; f[R.test] = test; f[R.cancelled] = off(p);
+    f[R.type] = oneStudio(p) ? 'One Studio Experiment' : 'Two Studio Experiments';
     if (p.pass) { f[R.pass] = p.pass; if (secret()) f[R.claim] = claimLink(p.pass); }
     return f;
   }));

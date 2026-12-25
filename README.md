@@ -131,7 +131,7 @@ Two Airtable tables, kept apart on purpose:
 
 - Each resident is booked with two Studio Experiments (a morning and an afternoon one) or just one, with the other half of each day free. Prices: `resident.beforeGst` (two) and `resident.one.beforeGst` (one) in `site/tickets-config.js`, before GST.
 - The order and the pass keep `studios: 1` or `2`; anything booked before this has none and counts as two. The invoice line for one reads "Resident pass · one Studio Experiment".
-- A one-studio pass counts as one Resident pass and takes one studio seat. In Airtable (Residents) only one of Morning residency / Afternoon residency is filled. To move someone to the other half of the day, clear one column and fill the other; filling both sends the admins a note and changes nothing.
+- A one-studio pass counts as one Resident pass and takes one studio seat. In Airtable, Residents → Pass type says which it is (filled in by the website), and only one of Morning residency / Afternoon residency is filled. To move someone to the other half of the day, clear one column and fill the other; filling both sends the admins a note and changes nothing.
 - `tickets.html?studios=1` opens the ticket page with one chosen.
 
 ## Residencies picked later (early bird)
