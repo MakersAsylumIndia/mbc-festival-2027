@@ -5,20 +5,20 @@ h2:focus{outline:none}
 /* the three programme pages, linked from the header */
 
 /* ===== one at a time, with a list to jump ===== */
-.br{display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:start;padding-top:32px;padding-bottom:80px;max-width:1240px}
+.br{display:grid;grid-template-columns:330px minmax(0,1fr);gap:32px;align-items:start;padding-top:32px;padding-bottom:80px;max-width:1240px}
 /* the whole side column (count, list, tip) stays in view while the page scrolls, like the Programme day strip */
 .br>*{min-width:0}   /* long text or a row of thumbnails never widens the page */
 .br-side{position:sticky;top:88px}
-.br-nav{display:flex;flex-direction:column;border:1px solid var(--rule);background:var(--card);max-height:calc(100vh - 190px);overflow:auto}
-.br-nav a{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;text-decoration:none;border-bottom:1px solid var(--rule);transition:background .15s}
+.br-nav{display:flex;flex-direction:column;border:1px solid var(--rule);background:var(--card);max-height:calc(100vh - 190px);overflow:auto;scrollbar-width:thin}
+.br-nav a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;padding:7px 10px;text-decoration:none;border-bottom:1px solid var(--rule);transition:background .15s}
 .br-nav a:last-child{border-bottom:0}
 .br-nav a[aria-current]{background:var(--y);color:#17150f}
 .br-nav a[aria-current] small{color:#17150f}
 @media (hover:hover){.br-nav a:not([aria-current]):hover{background:var(--bg2)}}
-.br-nav .no{display:grid;place-items:center;width:40px;height:40px;background:var(--bar);color:var(--bar-ink);font:700 14.5px/1 var(--sans);overflow:hidden;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.br-nav .no{display:grid;place-items:center;width:32px;height:32px;background:var(--bar);color:var(--bar-ink);font:700 12.5px/1 var(--sans);overflow:hidden;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .br-nav .no img{width:100%;height:100%;object-fit:cover}
-.br-nav b{display:block;font-size:15.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.br-nav small{display:block;font:400 13px/1.3 var(--sans);color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-nav b{display:block;font-size:15px;line-height:1.22;overflow-wrap:anywhere}   /* names always show in full */
+.br-nav small{display:block;font:400 13px/1.3 var(--sans);color:var(--ink2)}
 .br-nav small.full{color:var(--rd)}
 .br-count{font:600 13.5px var(--sans);color:var(--ink2);margin:0 0 10px}
 @media (max-width:860px){
@@ -27,7 +27,7 @@ h2:focus{outline:none}
   .br-count{display:none}
   .br-nav{position:static;flex-direction:row;overflow-x:auto;max-height:none;box-shadow:none;border:0;background:none;gap:8px;scroll-snap-type:x proximity;scrollbar-width:none}
   .br-nav::-webkit-scrollbar{display:none}
-  .br-nav a{flex:none;grid-template-columns:28px auto;gap:8px;padding:6px 10px 6px 6px;border:1px solid var(--rule);background:var(--card);scroll-snap-align:center;max-width:220px}
+  .br-nav a{flex:none;grid-template-columns:28px auto;gap:8px;padding:6px 10px 6px 6px;border:1px solid var(--rule);background:var(--card);scroll-snap-align:center;width:max-content;max-width:min(300px,78vw)}
   .br-nav a:last-child{border-bottom:1px solid var(--rule)}
   .br-nav .no{width:28px;height:28px;font-size:11.5px}
   .br-nav b{font-size:14px}
@@ -110,7 +110,7 @@ h2:focus{outline:none}
 .pn a+a{text-align:right;align-items:flex-end;border-left:1px solid var(--rule)}
 .pn small{display:inline-flex;align-items:center;gap:6px}
 .pn small .ic{width:14px;height:14px}
-.pn b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pn b{font-size:16px;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
 @media (hover:hover){.pn a:hover{background:var(--y);color:#17150f}.pn a:hover small{color:#17150f}}
 .empty{border:1px dashed var(--fld);padding:28px;text-align:center}
 .empty p{margin:0 0 16px;color:var(--ink2)}
