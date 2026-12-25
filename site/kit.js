@@ -125,8 +125,8 @@
       var it = items[i], prev = items[(i - 1 + items.length) % items.length], next = items[(i + 1) % items.length];
       o.detail.innerHTML = o.render(it, i) + (items.length > 1 ?
         '<nav class="pn" aria-label="Previous and next">' +
-          '<a href="#' + esc(o.key(prev)) + '" data-go="-1"><small class="kick">' + ic('back') + ' PREVIOUS</small><b>' + esc(o.name(prev)) + '</b></a>' +
-          '<a href="#' + esc(o.key(next)) + '" data-go="1"><small class="kick">NEXT ' + ic('arrow') + '</small><b>' + esc(o.name(next)) + '</b></a></nav>' : '');
+          '<a href="#' + esc(o.key(prev)) + '" data-go="-1"><small class="kick">' + ic('back') + ' Previous</small><b>' + esc(o.name(prev)) + '</b></a>' +
+          '<a href="#' + esc(o.key(next)) + '" data-go="1"><small class="kick">Next ' + ic('arrow') + '</small><b>' + esc(o.name(next)) + '</b></a></nav>' : '');
       o.nav.querySelectorAll('a').forEach(function (a) {
         var on = +a.dataset.i === i;
         if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
@@ -215,8 +215,8 @@
       dlg.innerHTML = '<button class="ib dd-x" type="button" aria-label="Close">' + ic('close') + '</button>' +
         '<article class="dt"' + (o.color ? ' style="--c:' + o.color(it) + '"' : '') + '>' + o.render(it) + (shown.length > 1 ?
         '<nav class="pn" aria-label="Previous and next">' +
-          '<a href="#' + esc(o.key(prev)) + '" data-go="-1"><small class="kick">' + ic('back') + ' PREVIOUS</small><b>' + esc(o.name(prev)) + '</b></a>' +
-          '<a href="#' + esc(o.key(next)) + '" data-go="1"><small class="kick">NEXT ' + ic('arrow') + '</small><b>' + esc(o.name(next)) + '</b></a></nav>' : '') +
+          '<a href="#' + esc(o.key(prev)) + '" data-go="-1"><small class="kick">' + ic('back') + ' Previous</small><b>' + esc(o.name(prev)) + '</b></a>' +
+          '<a href="#' + esc(o.key(next)) + '" data-go="1"><small class="kick">Next ' + ic('arrow') + '</small><b>' + esc(o.name(next)) + '</b></a></nav>' : '') +
         '</article>';
       if (history.replaceState) history.replaceState(null, '', '#' + o.key(it));
       document.title = o.name(it) + ' · ' + o.title;

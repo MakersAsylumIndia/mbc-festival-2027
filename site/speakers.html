@@ -24,11 +24,11 @@
 <meta name="theme-color" content="#1A1A20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="legal.css">
 <link rel="stylesheet" href="browse.css">
-<link rel="stylesheet" href="ma-logo.css">
 <script src="analytics.js" async></script>
 </head>
 <body>
@@ -36,20 +36,17 @@
      table "Live speakers" (through /.netlify/functions/speakers); only rows with Status Live show.
      A link to speakers.html#3 opens speaker No. 3. -->
 <header class="top">
-  <div class="wrap nav" style="max-width:1240px">
-    <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
-    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
-    <nav class="sub" aria-label="Programme"><a href="programme.html">PROGRAMME</a><a href="experiments.html">STUDIO EXPERIMENTS</a><a href="speakers.html" aria-current="page">SPEAKERS</a><a href="festival.html">THE FESTIVAL</a><a href="awards.html">AWARDS</a></nav>
-    <a class="back" href="index.html#people"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>HOME</span></a>
-    <button class="ib" id="theme" type="button" aria-label="Switch between light and dark">
-      <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
-      <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
-    </button>
-  </div>
+  <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"></a>
+  <a class="wm" href="index.html" aria-label="Make Break Create, home"><span style="--c:#ffd60a">MAKE</span><span style="--c:#ff2e4d">BREAK</span><span style="--c:#b14dff">CREATE</span></a>
+  <nav id="links" aria-label="Main"><a class="m" href="index.html">Home</a><a href="programme.html">Programme</a><a href="experiments.html">Studio Experiments</a><a href="speakers.html" aria-current="page">Speakers</a><a href="festival.html">The Festival</a><a href="awards.html">Maker Awards</a><a class="m" href="tickets.html">All tickets</a><button class="m" type="button" data-theme-switch><span class="wd">Dark mode</span><span class="wl">Light mode</span></button></nav>
+  <button class="ib" id="theme" type="button" aria-label="Switch between light and dark"><svg class="ic i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="ic i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button class="lg" type="button" data-login aria-label="Log in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></button>
+  <a class="btn y" href="tickets.html">Get a pass</a>
+  <button class="mb" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 <main>
   <section class="hero sm"><div class="wrap" style="max-width:1240px">
-    <span class="kick">// SPEAKERS · TALKS + PANELS · MOIRA, GOA</span>
+    <span class="kick">Speakers · talks + panels · Moira, Goa</span>
     <h1 class="u">Speakers</h1>
     <p>Makers, researchers and builders sharing what they've made, broken and learned. Talks and panels are on Sunday 24 Jan, at The Festival.</p>
   </div></section>
@@ -57,19 +54,12 @@
   <div class="wrap br" id="br">
     <div class="br-side"><p class="br-count" id="count"></p><nav class="br-nav" id="list" aria-label="All speakers"></nav>
       <p class="tip"><span class="keys">Tip: ← → keys switch. </span><a href="speak.html">Want to speak? Apply here.</a></p></div>
-    <article class="dt" id="detail" aria-live="polite"><p class="kick" style="padding:28px">LOADING…</p></article>
+    <article class="dt" id="detail" aria-live="polite"><p class="kick" style="padding:28px">Loading…</p></article>
   </div>
 </main>
-<footer data-theme="dark">
-  <div class="wrap">
-    <div class="ft">
-      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
-      <nav aria-label="Footer"><a href="programme.html">PROGRAMME</a><a href="experiments.html">STUDIO EXPERIMENTS</a><a href="tickets.html">TICKETS</a><a href="speak.html">SPEAK</a><a href="contact.html">CONTACT</a></nav>
-    </div>
-    <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
-    <p class="credits">A MAKER'S ASYLUM FESTIVAL · MOIRA, GOA · 18–24 JAN 2027</p>
-  </div>
-</footer>
+<footer><div class="in"><div><a class="wm" href="index.html" aria-label="Make Break Create, home"><span style="--c:#ffd60a">MAKE</span><span style="--c:#ff2e4d">BREAK</span><span style="--c:#b14dff">CREATE</span></a><p>A Maker's Asylum festival. Moira, Goa, 18–24 January 2027.</p><a class="malogo" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a></div>
+<div><ul><li><a href="https://www.instagram.com/makersasylum/" target="_blank" rel="noopener">Instagram</a></li><li><a href="programme.html">Programme</a></li><li><a href="festival.html">The Festival</a></li><li><a href="awards.html">Awards</a></li><li><a href="tickets.html">Tickets</a></li><li><a href="terms.html">Terms</a></li><li><a href="refunds.html">Refunds</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="contact.html">Contact</a></li></ul>
+<p class="fine">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p></div></div></footer>
 <script src="kit.js"></script>
 <script>
 var K = MBC_KIT, ic = K.ic, esc = K.esc;
@@ -90,14 +80,14 @@ function render(p, i) {
   document.getElementById('detail').style.setProperty('--c', 'var(--' + NEON[i % 3] + ')');
   return '<div class="dt-img sp">' + (p.photo ? K.pic(p.photo, 1200, 'Photo of ' + p.name) + '<button type="button" data-pics aria-label="See the photo larger"></button>' : ic('mic')) + '</div>' +
     '<div class="dt-b">' +
-      '<div class="dt-h">' + (p.role ? '<span class="chip y">' + esc(p.role.toUpperCase()) + '</span>' : '') +
+      '<div class="dt-h">' + (p.role ? '<span class="chip y">' + esc(p.role) + '</span>' : '') +
         '<h2 class="u" tabindex="-1">' + esc(p.name) + '</h2>' +
-        (p.org ? '<span class="kick">' + esc(p.org.toUpperCase()) + '</span>' : '') +
+        (p.org ? '<span class="kick">' + esc(p.org) + '</span>' : '') +
         (p.title ? '<p class="talk">' + esc(p.title) + '</p>' : '') + '</div>' +
-      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + esc((when || 'Day and time to be announced').toUpperCase()) + '</li><li>' + ic('pin') + 'MOIRA, GOA</li></ul>' +
-        '<a class="btn y" href="tickets.html">GET TICKETS ' + ic('arrow') + '</a></div>' +
-      (p.talk ? '<section class="dt-sec"><h3>THE TALK</h3>' + K.paras(p.talk) + '</section>' : '') +
-      (p.bio || links.length ? '<section class="dt-sec"><h3>ABOUT ' + esc(p.name.split(/\s+/)[0].toUpperCase()) + '</h3>' + K.paras(p.bio) +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + esc((when || 'Day and time to be announced')) + '</li><li>' + ic('pin') + 'Moira, Goa</li></ul>' +
+        '<a class="btn y" href="tickets.html">Get tickets ' + ic('arrow') + '</a></div>' +
+      (p.talk ? '<section class="dt-sec"><h3>The talk</h3>' + K.paras(p.talk) + '</section>' : '') +
+      (p.bio || links.length ? '<section class="dt-sec"><h3>About ' + esc(p.name.split(/\s+/)[0]) + '</h3>' + K.paras(p.bio) +
         (links.length ? '<ul class="lk">' + links.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + ic('link') + esc(K.linkText(u)) + '</a></li>'; }).join('') + '</ul>' : '') + '</section>' : '') +
     '</div>';
 }
@@ -105,10 +95,10 @@ function render(p, i) {
 function start(list, sample) {
   var detail = document.getElementById('detail');
   if (!list.length) {
-    document.getElementById('br').innerHTML = '<div class="empty" style="grid-column:1/-1"><p>Speakers are being confirmed. Check back soon.</p><a class="btn y" href="speak.html">APPLY TO SPEAK ' + ic('arrow') + '</a></div>';
+    document.getElementById('br').innerHTML = '<div class="empty" style="grid-column:1/-1"><p>Speakers are being confirmed. Check back soon.</p><a class="btn y" href="speak.html">Apply to speak ' + ic('arrow') + '</a></div>';
     return;
   }
-  document.getElementById('count').textContent = list.length + ' SPEAKER' + (list.length > 1 ? 'S' : '') + (sample ? ' · SAMPLE DATA (PREVIEW)' : '');
+  document.getElementById('count').textContent = list.length + ' speaker' + (list.length > 1 ? 's' : '') + (sample ? ' · sample data (preview)' : '');
   var current;
   K.browse({
     title: 'Speakers · Make Break Create 2027',
@@ -129,12 +119,14 @@ function done(d) {
   if (finished) return; finished = true; clearTimeout(timer);
   if (d && Array.isArray(d.list)) return start(d.list, false);
   if (!/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) return start(DEMO, true);   /* preview copies: sample data */
-  document.getElementById('detail').innerHTML = '<div class="empty"><p>The speakers couldn\'t load just now.</p><button class="btn" type="button" onclick="location.reload()">TRY AGAIN</button></div>';
+  document.getElementById('detail').innerHTML = '<div class="empty"><p>The speakers couldn\'t load just now.</p><button class="btn" type="button" onclick="location.reload()">Try again</button></div>';
 }
 fetch('/.netlify/functions/speakers', { headers: { Accept: 'application/json' } })
   .then(function (r) { return r.ok && (r.headers.get('content-type') || '').indexOf('json') >= 0 ? r.json() : null; })
   .then(done, function () { done(null); });
 </script>
+<script src="menu.js"></script>
+<script src="login.js"></script>
 <script src="chat.js" defer></script>
 </body>
 </html>

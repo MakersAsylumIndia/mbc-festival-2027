@@ -113,20 +113,20 @@
   }
 
   /* ---------- the crop window ---------- */
-  var CSS = '.fc-back{position:fixed;inset:0;z-index:9999;background:rgba(13,13,18,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
-    '.fc-box{background:var(--card,#FAFAF6);color:var(--ink,#0D0D12);border:2px solid var(--line,#1A1A20);box-shadow:6px 6px 0 #0D0D12;width:min(100%,440px);max-height:100%;overflow:auto;padding:18px}' +
-    '.fc-box h2{font:800 18px/1.2 Unbounded,sans-serif;margin:0 0 4px}' +
-    '.fc-sub{margin:0 0 12px;font:400 13px/1.45 Inter,system-ui,sans-serif;color:var(--ink2,#50505C)}' +
+  var CSS = '.fc-back{position:fixed;inset:0;z-index:9999;background:rgba(23,21,15,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
+    '.fc-box{background:var(--card,#FAFAF6);color:var(--ink,#17150f);border:1px solid var(--rule);width:min(100%,440px);max-height:100%;overflow:auto;padding:18px}' +
+    '.fc-box h2{font:700 20px/1.2 var(--sans);margin:0 0 4px}' +
+    '.fc-sub{margin:0 0 12px;font:400 14.5px/1.45 var(--sans);color:var(--ink2,#50505C)}' +
     '.fc-stage{position:relative;width:100%;aspect-ratio:1;overflow:hidden;background:#0D0D12;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}' +
     '.fc-stage:active{cursor:grabbing}.fc-stage:focus-visible{outline:3px solid var(--y,#FFD60A);outline-offset:2px}' +
     '.fc-stage canvas{display:block;width:100%;height:100%}' +
-    '.fc-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 9999px rgba(13,13,18,.55);border:2px solid rgba(255,255,255,.9);pointer-events:none}' +
-    '.fc-zoom{display:flex;align-items:center;gap:10px;margin:12px 0 0;font:700 16px/1 "JetBrains Mono",monospace}' +
-    '.fc-zoom input{flex:1;accent-color:#0D0D12}[data-theme=dark] .fc-zoom input{accent-color:var(--y,#FFD60A)}' +
-    '.fc-note{margin:10px 0 0;min-height:1.45em;font:400 12px/1.45 "JetBrains Mono",monospace;color:var(--ink2,#50505C)}' +
+    '.fc-ring{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 9999px rgba(23,21,15,.55);border:2px solid rgba(255,255,255,.9);pointer-events:none}' +
+    '.fc-zoom{display:flex;align-items:center;gap:10px;margin:12px 0 0;font:600 16px/1.2 var(--sans)}' +
+    '.fc-zoom input{flex:1;accent-color:var(--blue)}[data-theme=dark] .fc-zoom input{accent-color:var(--y,#FFD60A)}' +
+    '.fc-note{margin:10px 0 0;min-height:1.45em;font:400 14.5px/1.45 var(--sans);color:var(--ink2,#50505C)}' +
     '.fc-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}' +
-    '.fc-acts button{padding:12px 16px;font:700 12.5px/1 "JetBrains Mono",monospace;letter-spacing:.04em;border:2px solid var(--line,#1A1A20);background:var(--card,#FAFAF6);color:var(--ink,#0D0D12);box-shadow:3px 3px 0 var(--sh,#1A1A20);cursor:pointer;border-radius:0}' +
-    '.fc-acts .y{background:var(--y,#FFD60A);color:#0D0D12;border-color:#0D0D12;box-shadow:3px 3px 0 #0D0D12}' +
+    '.fc-acts button{padding:12px 16px;font:600 15px/1.2 var(--sans);border:1px solid var(--rule);background:var(--card,#FAFAF6);color:var(--ink,#17150f);cursor:pointer;border-radius:4px}' +
+    '.fc-acts .y{background:var(--y,#FFD60A);color:#17150f;border-color:transparent}' +
     '.fc-acts button:disabled{opacity:.5;cursor:default}';
   function styleOnce() {
     if (document.getElementById('fc-css')) return;
@@ -143,7 +143,7 @@
         '<div class="fc-stage" tabindex="0" aria-label="Photo: drag, or use the arrow keys, to move it; plus and minus to zoom"><canvas></canvas><div class="fc-ring"></div></div>' +
         '<label class="fc-zoom"><span aria-hidden="true">−</span><input type="range" min="0" max="1000" step="1" aria-label="Zoom"><span aria-hidden="true">+</span></label>' +
         '<p class="fc-note" aria-live="polite"></p>' +
-        '<div class="fc-acts"><button type="button" data-fc="no">CANCEL</button><button type="button" class="y" data-fc="ok">USE THIS</button></div></div>';
+        '<div class="fc-acts"><button type="button" data-fc="no">Cancel</button><button type="button" class="y" data-fc="ok">Use this</button></div></div>';
       back.querySelector('h2').textContent = opts.title || 'Fit the face in the circle';
       document.body.appendChild(back);
       var stage = back.querySelector('.fc-stage'), canvas = stage.querySelector('canvas'), zoom = back.querySelector('input'), note = back.querySelector('.fc-note');

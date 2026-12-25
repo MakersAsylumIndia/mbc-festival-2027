@@ -14,14 +14,14 @@
   function seen(ref) { try { return !!localStorage.getItem('mbc-fb-' + ref); } catch (e) { return false; } }
   function done(ref) { try { localStorage.setItem('mbc-fb-' + ref, '1'); } catch (e) {} }
 
-  var CSS = '.fbk{margin:24px 0 0;padding:20px;border:2px solid var(--line,#1A1A20);background:var(--card,#fff);box-shadow:4px 4px 0 var(--line,#1A1A20);max-width:620px;text-align:left}' +
-    '.fbk .kick{display:block;margin-bottom:6px}.fbk h3{margin:0 0 14px;font:800 20px/1.25 Unbounded,system-ui,sans-serif}' +
+  var CSS = '.fbk{margin:24px 0 0;padding:20px;border:1px solid var(--rule);background:var(--card,#fff);max-width:620px;text-align:left}' +
+    '.fbk .kick{display:block;margin-bottom:6px}.fbk h3{margin:0 0 14px;font:700 22.5px/1.25 var(--sans)}' +
     '.fbk input[type=range]{width:100%;accent-color:var(--y,#FFD400);height:28px;cursor:pointer}' +
     '.fbk .ticks{display:flex;justify-content:space-between;gap:4px;margin:2px 0 6px}' +
-    '.fbk .ticks button{flex:1;padding:6px 2px;border:2px solid var(--line,#1A1A20);background:transparent;color:inherit;font:700 12px/1.2 "JetBrains Mono",monospace;cursor:pointer}' +
+    '.fbk .ticks button{flex:1;padding:6px 2px;border:1px solid var(--rule);background:transparent;color:inherit;font:600 14.5px/1.2 var(--sans);cursor:pointer}' +
     '.fbk .ticks button[aria-pressed=true]{background:var(--y,#FFD400);color:#1A1A20}' +
-    '.fbk .say{font:600 14px/1.4 "JetBrains Mono",monospace;min-height:20px;margin:0 0 12px}' +
-    '.fbk label.q{display:block;font-weight:600;margin:12px 0 6px}.fbk textarea{width:100%;box-sizing:border-box;padding:10px;border:2px solid var(--line,#1A1A20);background:var(--bg,#fff);color:inherit;font:inherit;min-height:84px}' +
+    '.fbk .say{font:600 16px/1.4 var(--sans);min-height:20px;margin:0 0 12px}' +
+    '.fbk label.q{display:block;font-weight:600;margin:12px 0 6px}.fbk textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--fld);background:var(--bg,#fff);color:inherit;font:inherit;min-height:84px}' +
     '.fbk fieldset{border:0;padding:0;margin:14px 0 0}.fbk legend{font-weight:600;margin-bottom:6px;padding:0}' +
     '.fbk .opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}.fbk .opt small{display:block;opacity:.75}' +
     '.fbk .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.fbk .err{color:var(--err,#c00);margin:10px 0 0}';
@@ -34,7 +34,7 @@
     if (!document.getElementById('fbk-css')) { var st = document.createElement('style'); st.id = 'fbk-css'; st.textContent = CSS; document.head.appendChild(st); }
     var canName = !!o.email, el = document.createElement('section');
     el.className = 'fbk'; el.setAttribute('aria-label', 'Rate your experience');
-    el.innerHTML = '<span class="kick">// ONE QUICK QUESTION</span>' +
+    el.innerHTML = '<span class="kick">One quick question</span>' +
       '<h3>How was ' + esc(WHAT[o.kind] || 'it') + '?</h3>' +
       '<input type="range" min="1" max="5" step="1" value="3" aria-label="Your rating, 1 (very poor) to 5 (great)" data-r>' +
       '<div class="ticks" role="group" aria-label="Rating">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-n="' + n + '" aria-pressed="false">' + n + '</button>'; }).join('') + '</div>' +
@@ -45,10 +45,10 @@
           '<label class="opt"><input type="radio" name="fbk-who" value="anon" checked><span>Anonymously<small>No name, email or reference goes with it.</small></span></label>' +
           (canName ? '<label class="opt"><input type="radio" name="fbk-who" value="named"><span>With my name and email<small>' + esc(o.name ? o.name + ' · ' : '') + esc(o.email) + ', so we can reply.</small></span></label>' : '') +
         '</fieldset>' +
-        '<div class="row"><button type="button" class="btn y" data-send>SEND FEEDBACK</button><button type="button" class="btn" data-no>NO THANKS</button></div>' +
+        '<div class="row"><button type="button" class="btn y" data-send>Send feedback</button><button type="button" class="btn" data-no>No thanks</button></div>' +
         '<p class="err" data-err hidden></p>' +
       '</div>' +
-      '<div class="row" data-skip><button type="button" class="btn" data-no>NO THANKS</button></div>';
+      '<div class="row" data-skip><button type="button" class="btn" data-no>No thanks</button></div>';
     box.appendChild(el);
     var $ = function (s) { return el.querySelector(s); }, rating = 0, busy = false;
     function pick(n) {
@@ -62,7 +62,7 @@
     $('[data-r]').addEventListener('change', function () { pick(+this.value); });
     [].forEach.call(el.querySelectorAll('.ticks button'), function (b) { b.addEventListener('click', function () { pick(+b.getAttribute('data-n')); }); });
     [].forEach.call(el.querySelectorAll('[data-no]'), function (b) { b.addEventListener('click', function () { done(o.ref); el.remove(); }); });
-    function thanks(msg) { done(o.ref); el.innerHTML = '<span class="kick">// THANK YOU</span><h3>' + esc(msg) + '</h3>'; }
+    function thanks(msg) { done(o.ref); el.innerHTML = '<span class="kick">Thank you</span><h3>' + esc(msg) + '</h3>'; }
     $('[data-send]').addEventListener('click', function () {
       if (busy || !rating) return;
       var who = el.querySelector('input[name=fbk-who]:checked'), body = { t: o.t, rating: rating, text: $('[data-t]').value, named: !!who && who.value === 'named' };

@@ -72,7 +72,7 @@
   box.className = 'mc-box'; box.hidden = true;
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Ask MBC: questions about passes and forms');
   box.innerHTML =
-    '<div class="mc-hd"><div><b>ASK MBC</b><small>Passes, Studio Experiments, forms</small></div>' +
+    '<div class="mc-hd"><div><b>Ask MBC</b><small>Passes, Studio Experiments, forms</small></div>' +
       '<div><button type="button" class="mc-new" title="Start a new chat">NEW</button> <button type="button" class="mc-x" aria-label="Close the chat">✕</button></div></div>' +
     '<div class="mc-log" aria-live="polite"></div>' +
     '<div class="mc-chips"></div>' +
@@ -83,7 +83,7 @@
   /* the hover preview: what the chat will look like, not clickable itself */
   var peek = document.createElement('div');
   peek.className = 'mc-peek'; peek.setAttribute('aria-hidden', 'true');
-  peek.innerHTML = '<div class="mc-hd"><div><b>ASK MBC</b><small>Passes, Studio Experiments, forms</small></div></div>' +
+  peek.innerHTML = '<div class="mc-hd"><div><b>Ask MBC</b><small>Passes, Studio Experiments, forms</small></div></div>' +
     '<div class="mc-peek-b"><div class="mc-m mc-a">Hi! Ask me about passes, Studio Experiments, The Festival or the forms.</div>' +
     START.slice(0, 2).map(function (q) { return '<span class="mc-chip">' + q.replace(/[&<>]/g, '') + '</span>'; }).join('') + '</div>' +
     '<div class="mc-peek-in">Ask a question…</div>';

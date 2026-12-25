@@ -56,7 +56,7 @@ t('times read like the homepage', function () {
   assert.equal(P.span({ t: '09:30', end: '17:30' }), '9:30 AM–5:30 PM');
   assert.equal(P.span({ t: '10:00', end: '18:00' }), '10 AM–6 PM');
   assert.equal(P.span({ t: '19:00', end: 'late' }), '7 PM–late');
-  assert.equal(P.short('2027-01-23'), 'SAT 23');
+  assert.equal(P.short('2027-01-23'), 'Sat 23');
 });
 
 var FS = await import('node:fs'), BAKE = await import('../tools/bake-programme.mjs');

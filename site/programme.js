@@ -75,7 +75,7 @@
   var MEAL_DAYS = ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24'];
 
   var KIND_ICON = { move: 'walk', meal: 'food', studio: 'wrench', social: 'users', fest: 'store', music: 'music', talk: 'mic', award: 'trophy', bed: 'home' };
-  var DOW = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -89,7 +89,7 @@
     return h + (m === '00' ? '' : ':' + m) + ' ' + ap;
   }
   function span(s) {
-    if (!s.t) return 'ALL DAY';
+    if (!s.t) return 'All day';
     if (!s.end) return clock(s.t);
     var a = clock(s.t), b = clock(s.end);
     if (s.end !== 'late' && a.slice(-2) === b.slice(-2)) a = a.slice(0, -3);
@@ -143,9 +143,9 @@
   }
 
   function tag(d) {
-    return d.tag === 'fest' ? '<span class="chip y">THE FESTIVAL · DAY PASS</span>' :
-      d.tag === 'res' ? '<span class="chip">STUDIO EXPERIMENTS · RESIDENTS</span>' :
-      d.tag === 'pre' ? '<span class="chip o">RESIDENTS · ARRIVAL</span>' : '<span class="chip o">TEAM ONLY</span>';
+    return d.tag === 'fest' ? '<span class="chip y">The Festival · day pass</span>' :
+      d.tag === 'res' ? '<span class="chip">Studio Experiments · residents</span>' :
+      d.tag === 'pre' ? '<span class="chip o">Residents · arrival</span>' : '<span class="chip o">Team only</span>';
   }
   /* one day, every slot. o.publicNote: on the public page, mark residents-only slots */
   function dayHTML(d, o) {
@@ -154,8 +154,8 @@
     return '<ol class="pg-sl">' + d.slots.map(function (s, i) {
       var st = i === m.on ? ' on' : i === m.next ? ' nx' : '';
       return '<li class="k-' + s.kind + st + '"><span class="pg-t">' + esc(span(s)) + '</span><span class="pg-i">' + ic(KIND_ICON[s.kind] || 'star') + '</span>' +
-        '<span class="pg-w"><b>' + esc(s.what) + (i === m.on ? ' <em class="pg-now">NOW</em>' : i === m.next ? ' <em class="pg-nx">NEXT</em>' : '') +
-        (s.for === 'res' && o.publicNote ? ' <em class="pg-r">RESIDENTS</em>' : '') + '</b>' +
+        '<span class="pg-w"><b>' + esc(s.what) + (i === m.on ? ' <em class="pg-now">Now</em>' : i === m.next ? ' <em class="pg-nx">Next</em>' : '') +
+        (s.for === 'res' && o.publicNote ? ' <em class="pg-r">Residents</em>' : '') + '</b>' +
         (s.note ? '<small>' + esc(s.note) + '</small>' : '') + (s.where ? '<small class="pg-v">' + ic('pin') + esc(s.where) + '</small>' : '') + '</span></li>';
     }).join('') + '</ol>';
   }
@@ -179,16 +179,16 @@
      week. today: '' when baking (no TODAY marks). */
   function publicPage(today) {
     var days = view('public');
-    var strip = '<a href="#rhythm" data-id="rhythm">RHYTHM</a>' + days.map(function (d) {
-      return '<a href="#d' + d.date.slice(-2) + '" data-id="d' + d.date.slice(-2) + '" class="' + (d.tag === 'fest' ? 'fest' : '') + (d.date === today ? ' tod' : '') + '">' + d.short + (d.date === today ? ' · TODAY' : '') + '</a>';
+    var strip = '<a href="#rhythm" data-id="rhythm">Rhythm</a>' + days.map(function (d) {
+      return '<a href="#d' + d.date.slice(-2) + '" data-id="d' + d.date.slice(-2) + '" class="' + (d.tag === 'fest' ? 'fest' : '') + (d.date === today ? ' tod' : '') + '">' + d.short + (d.date === today ? ' · today' : '') + '</a>';
     }).join('');
     var all = days.map(function (d, i) {
       var id = 'd' + d.date.slice(-2), now = d.date === today;
       return '<section class="pg-day' + (d.tag === 'fest' ? ' fest' : '') + (now ? ' tod' : '') + '" id="' + id + '" aria-labelledby="' + id + 'T">' +
         '<div class="pg-dh"><span class="pg-big u">' + d.short + '</span>' +
-          '<span class="kick">' + d.long.toUpperCase() + (now ? ' · TODAY' : '') + '</span>' +
+          '<span class="kick">' + d.long + (now ? ' · today' : '') + '</span>' +
           '<h2 class="u" id="' + id + 'T">' + esc(d.title) + '</h2>' + tag(d) +
-          (d.tag === 'fest' ? '<a class="btn y sm" href="tickets.html">GET A DAY PASS ' + ic('arrow') + '</a>' : i === 0 ? '<a class="btn sm" href="experiments.html">SEE THE STUDIO EXPERIMENTS ' + ic('arrow') + '</a>' : '') + '</div>' +
+          (d.tag === 'fest' ? '<a class="btn y sm" href="tickets.html">Get a day pass ' + ic('arrow') + '</a>' : i === 0 ? '<a class="btn sm" href="experiments.html">See the Studio Experiments ' + ic('arrow') + '</a>' : '') + '</div>' +
         '<div class="pg-db">' + dayHTML(d, { publicNote: true, noMarks: !today }) +
           (d.tag === 'res' ? '<p class="pg-plus">' + ic('food') + 'Plus community breakfast from 7:30 AM and lunch at 1 PM.</p>' : '') + '</div></section>';
     }).join('');

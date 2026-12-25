@@ -24,35 +24,33 @@
 <meta name="theme-color" content="#1A1A20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="legal.css">
-<link rel="stylesheet" href="ma-logo.css">
 <script src="analytics.js" async></script>
 </head>
 <body>
 <!-- Generated page. Wording lives here; shared styles are in legal.css.
      Anything in <mark class="tbc"> is a placeholder still to be confirmed. -->
 <header class="top">
-  <div class="wrap nav">
-    <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
-    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
-    <a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>BACK TO THE FESTIVAL</span></a>
-    <button class="ib" id="theme" type="button" aria-label="Switch between light and dark">
-      <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
-      <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
-    </button>
-  </div>
+  <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"></a>
+  <a class="wm" href="index.html" aria-label="Make Break Create, home"><span style="--c:#ffd60a">MAKE</span><span style="--c:#ff2e4d">BREAK</span><span style="--c:#b14dff">CREATE</span></a>
+  <nav id="links" aria-label="Main"><a class="m" href="index.html">Home</a><a href="programme.html">Programme</a><a href="experiments.html">Studio Experiments</a><a href="speakers.html">Speakers</a><a href="festival.html">The Festival</a><a href="awards.html">Maker Awards</a><a class="m" href="tickets.html">All tickets</a><button class="m" type="button" data-theme-switch><span class="wd">Dark mode</span><span class="wl">Light mode</span></button></nav>
+  <button class="ib" id="theme" type="button" aria-label="Switch between light and dark"><svg class="ic i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="ic i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button class="lg" type="button" data-login aria-label="Log in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></button>
+  <a class="btn y" href="tickets.html">Get a pass</a>
+  <button class="mb" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 <main>
   <section class="hero"><div class="wrap">
-    <span class="kick">// MAKE BREAK CREATE 2027 · 18–24 JAN · MOIRA, GOA</span>
+    <span class="kick">Make Break Create 2027 · 18–24 Jan · Moira, Goa</span>
     <h1 class="u">Privacy Policy</h1>
     <p>What we collect when you buy a pass, why we need it, who sees it, and how to ask us to change or delete it.</p>
-    <div class="upd">LAST UPDATED 4 DECEMBER 2026</div>
+    <div class="upd">Last updated 4 December 2026</div>
   </div></section>
   <div class="wrap doc">
-    <nav class="toc" aria-label="Policies"><b>POLICIES</b><a href="terms.html">Terms & Conditions</a><a href="refunds.html">Cancellations & Refunds</a><a href="delivery.html">Shipping & Delivery</a><a href="privacy.html" aria-current="page">Privacy Policy</a><a href="contact.html">Contact us</a></nav>
+    <nav class="toc" aria-label="Policies"><b>Policies</b><a href="terms.html">Terms & Conditions</a><a href="refunds.html">Cancellations & Refunds</a><a href="delivery.html">Shipping & Delivery</a><a href="privacy.html" aria-current="page">Privacy Policy</a><a href="contact.html">Contact us</a></nav>
     <article class="prose">
 <p>This policy covers the Make Break Create 2027 website and ticket sales, run by <b>Asylum Innovation Private Limited (Maker's Asylum)</b> ("we"). We follow India's Digital Personal Data Protection Act, 2023.</p>
 
@@ -101,16 +99,9 @@
 </article>
   </div>
 </main>
-<footer data-theme="dark">
-  <div class="wrap">
-    <div class="ft">
-      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
-      <nav aria-label="Footer"><a href="tickets.html">TICKETS</a><a href="terms.html">TERMS</a><a href="refunds.html">REFUNDS</a><a href="delivery.html">DELIVERY</a><a href="privacy.html" aria-current="page">PRIVACY</a><a href="contact.html">CONTACT</a></nav>
-    </div>
-    <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
-    <p class="credits">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p>
-  </div>
-</footer>
+<footer><div class="in"><div><a class="wm" href="index.html" aria-label="Make Break Create, home"><span style="--c:#ffd60a">MAKE</span><span style="--c:#ff2e4d">BREAK</span><span style="--c:#b14dff">CREATE</span></a><p>A Maker's Asylum festival. Moira, Goa, 18–24 January 2027.</p><a class="malogo" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a></div>
+<div><ul><li><a href="https://www.instagram.com/makersasylum/" target="_blank" rel="noopener">Instagram</a></li><li><a href="programme.html">Programme</a></li><li><a href="festival.html">The Festival</a></li><li><a href="awards.html">Awards</a></li><li><a href="tickets.html">Tickets</a></li><li><a href="terms.html">Terms</a></li><li><a href="refunds.html">Refunds</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="contact.html">Contact</a></li></ul>
+<p class="fine">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p></div></div></footer>
 <script>
 document.getElementById('theme').addEventListener('click', function () {
   var h = document.documentElement, t = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -118,6 +109,8 @@ document.getElementById('theme').addEventListener('click', function () {
   try { localStorage.setItem('mbc-theme', t); } catch (e) {}
 });
 </script>
+<script src="menu.js"></script>
+<script src="login.js"></script>
 <script src="chat.js" defer></script>
 </body>
 </html>

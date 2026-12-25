@@ -63,7 +63,7 @@
   var FORMS = {
     apply: {
       ref: 'APP', closes: '2026-12-28', noun: 'Studio Experiment proposal', named: 'title',
-      page: { title: 'Propose a Studio Experiment', kick: '// APPLY · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'SEND MY PROPOSAL', back: 'index.html#experiments',
+      page: { title: 'Propose a Studio Experiment', kick: 'Apply · Studio Experiments · Moira, Goa', send: 'Send my proposal', back: 'index.html#experiments',
         intro: ['Run a five-day residency at Make Break Create, 18–22 January 2027, for people who bought a Resident pass to build with you.',
           'It must fit in 20 hours: 4 hours a day for 5 days, every morning (9 AM–1 PM) or every afternoon (2:30–6:30 PM). You can also run it twice, with a separate group in the mornings and in the afternoons. Plan it for people with beginner to intermediate skills, so someone new to the craft can keep up and someone with some experience still learns something.',
           'The team reads every proposal and talks it through with you before anything goes on the website.'] },
@@ -106,7 +106,7 @@
 
     host: {
       ref: 'SPC', closes: '2026-12-24', noun: 'Studio offer', named: 'spaceName',
-      page: { title: 'Host a studio', kick: '// HOST A STUDIO · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'OFFER THIS SPACE', back: 'index.html#experiments',
+      page: { title: 'Host a studio', kick: 'Host a studio · Studio Experiments · Moira, Goa', send: 'Offer this space', back: 'index.html#experiments',
         intro: ['Have a workshop, studio, barn, courtyard or hall in or near Moira? Lend it to two Studio Experiments: groups of makers building together, one every morning and one every afternoon, 18–22 January 2027. The space is needed from 9 AM to 6:30 PM each day, with a lunch break in between.',
           'The team looks at every space, usually with a visit, and agrees everything with you before anything goes on the website.'] },
       sections: [
@@ -124,7 +124,7 @@
 
     nominate: {
       ref: 'NOM', closes: '2027-01-11', noun: 'Maker Awards nomination', named: 'name',
-      page: { title: 'Nominate a maker', kick: '// MAKER AWARDS · SUN 24 JAN · MOIRA, GOA', send: 'SEND THE NOMINATION',
+      page: { title: 'Nominate a maker', kick: 'Maker Awards · Sun 24 Jan · Moira, Goa', send: 'Send the nomination',
         intro: ['For independent makers who build things that matter. Nominate your own project or someone else’s, in one of five categories (see the <a href="awards.html">Maker Awards</a>).',
           'Every nomination is read by the team. Nominations the team shortlists may be shown on the Maker Awards page (the project, never your name or contact details). Nominees are invited to the festival, and a jury picks the winners, announced on Sunday 24 January.'] },
       consent: 'The Make Break Create team may contact me about this nomination, and may show the project (not my name or contact details) on the Maker Awards page.',
@@ -160,7 +160,7 @@
 
     speak: {
       ref: 'SPK', closes: '2027-01-03', noun: 'Talk proposal', named: 'topic',
-      page: { title: 'Speak at Make Break Create', kick: '// TALKS · BREAKFAST TALKS + THE FESTIVAL · MOIRA, GOA', send: 'SEND MY TALK',
+      page: { title: 'Speak at Make Break Create', kick: 'Talks · breakfast talks + The Festival · Moira, Goa', send: 'Send my talk',
         intro: ['Breakfast talks every morning for residents, and talks at The Festival on 23–24 January.',
           'Tell us what you’d like to talk about. The team reads every proposal and talks it through with you before anything goes on the website.'] },
       sections: [
@@ -185,7 +185,7 @@
 
     volunteer: {
       ref: 'VOL', closes: '2027-01-11', noun: 'Volunteer sign-up', named: '',
-      page: { title: 'Volunteer', kick: '// VOLUNTEER · 18–24 JAN 2027 · MOIRA, GOA', send: 'SIGN ME UP',
+      page: { title: 'Volunteer', kick: 'Volunteer · 18–24 Jan 2027 · Moira, Goa', send: 'Sign me up',
         intro: ['Help us run seven days of making: setting up studios, welcoming people, running the market and the talks, and everything in between.',
           'Tell us a little about yourself and we’ll get in touch.'] },
       sections: [
@@ -213,7 +213,7 @@
        The Festival page. The fee per day is in tickets-config.js (stall.perDay). */
     market: {
       ref: 'MKT', closes: '2027-01-11', noun: 'Maker Market stall', named: 'stallName',
-      page: { title: 'Sell at the Maker Market', kick: '// MAKER MARKET · THE FESTIVAL · 23–24 JAN · MOIRA, GOA', send: 'SEND MY STALL',
+      page: { title: 'Sell at the Maker Market', kick: 'Maker Market · The Festival · 23–24 Jan · Moira, Goa', send: 'Send my stall',
         intro: ['A market of things people make, fix, print and cook, at The Festival on Saturday 23 and Sunday 24 January.',
           'Tell us about your stall. The team reads every application. Nothing is charged now: the stall fee is paid only once we approve your stall, and it goes on The Festival page once it’s paid.'] },
       consent: 'The Make Break Create team may contact me about this stall, and may show its name, logo, photos, description and links on the website once it’s paid for.',
@@ -256,7 +256,7 @@
 
     partner: {
       ref: 'PAR', closes: '2027-01-24', noun: 'Partner enquiry', named: 'org',
-      page: { title: 'Partner with us', kick: '// PARTNERS + SPONSORS · MAKE BREAK CREATE 2027', send: 'SEND',
+      page: { title: 'Partner with us', kick: 'Partners + sponsors · Make Break Create 2027', send: 'Send',
         intro: ['Sponsor or fund Make Break Create: seven days of making in Moira, Goa, run by Maker’s Asylum.',
           'Tell us about your organisation and what you have in mind. We’ll get in touch to talk it through.'] },
       sections: [

@@ -24,12 +24,12 @@
 <meta name="theme-color" content="#1A1A20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light')})();</script>
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="legal.css">
 <link rel="stylesheet" href="browse.css">
-<style>#detail .dt-img{height:clamp(260px,min(52vw,64vh),620px)}.hp{position:absolute;inset:0;overflow:hidden}.dt-img .hp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}.dt-img .hp img.bk{object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}.hv{background:#000}.dt-img .hv video,.dt-img .hv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}.dt-img .zoom[hidden]{display:none}.dt-img.isv .ph-c{bottom:auto;top:14px}#detail .dt-th button{position:relative;background:#1A1A20}.dt-th video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}.dt-th .pl{position:absolute;inset:0;display:grid;place-items:center}.dt-th .pl:before{content:'';border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #F2F2EC;filter:drop-shadow(0 0 3px #000);margin-left:3px}.dt-img.soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--bg) 14px 28px)}.dt-img.soon>.ic{width:96px;height:96px;opacity:.75}.soon-note{font-size:14.5px;line-height:1.55;margin:14px 0 16px}.br-nav a{grid-template-columns:40px minmax(0,1fr) 26px}.slm{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}.slm .ic{width:16px;height:16px}.slm.am{background:var(--y);color:#0D0D12}.slm.pm{background:#2A2350;color:#E9E2FF}.slm.both{width:34px;border-radius:13px;grid-auto-flow:column;gap:0;background:linear-gradient(90deg,var(--y) 50%,#2A2350 50%)}.slm.both .ic{width:13px;height:13px}.slm.both .ic:first-child{color:#0D0D12}.slm.both .ic:nth-child(2){color:#E9E2FF}.br-nav a[aria-current] .slm.am{background:#0D0D12;color:var(--y)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sl{white-space:nowrap}.sl:before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 0}.sl.am:before{background:var(--y)}.sl.pm:before{background:#2A2350}</style>
-<link rel="stylesheet" href="ma-logo.css">
+<style>#detail .dt-img{height:clamp(260px,min(52vw,64vh),620px)}.hp{position:absolute;inset:0;overflow:hidden}.dt-img .hp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}.dt-img .hp img.bk{object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}.hv{background:#000}.dt-img .hv video,.dt-img .hv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}.dt-img .zoom[hidden]{display:none}.dt-img.isv .ph-c{bottom:auto;top:14px}#detail .dt-th button{position:relative;background:#1A1A20}.dt-th video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}.dt-th .pl{position:absolute;inset:0;display:grid;place-items:center}.dt-th .pl:before{content:'';border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #F2F2EC;filter:drop-shadow(0 0 3px #000);margin-left:3px}.dt-img.soon{display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--bg2) 0 14px,var(--bg) 14px 28px)}.dt-img.soon>.ic{width:96px;height:96px;opacity:.75}.soon-note{font-size:15.5px;line-height:1.55;margin:14px 0 16px}.br-nav a{grid-template-columns:40px minmax(0,1fr) 26px}.slm{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%}.slm .ic{width:16px;height:16px}.slm.am{background:var(--y);color:#17150f}.slm.pm{background:#2A2350;color:#E9E2FF}.slm.both{width:34px;border-radius:13px;grid-auto-flow:column;gap:0;background:linear-gradient(90deg,var(--y) 50%,#2A2350 50%)}.slm.both .ic{width:13px;height:13px}.slm.both .ic:first-child{color:#17150f}.slm.both .ic:nth-child(2){color:#E9E2FF}.br-nav a[aria-current] .slm.am{background:#17150f;color:var(--y)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sl{white-space:nowrap}.sl:before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px -1px 0}.sl.am:before{background:var(--y)}.sl.pm:before{background:#2A2350}</style>
 <script src="analytics.js" async></script>
 </head>
 <body>
@@ -37,20 +37,17 @@
      Airtable table "Live residencies" (through residencies.js); only rows with Status Live show.
      A link opens one by its short name (experiments.html#skateboarder-automata, made in residencies.js); an old link with its Airtable No. (experiments.html#10) still works. -->
 <header class="top">
-  <div class="wrap nav" style="max-width:1240px">
-    <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
-    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
-    <nav class="sub" aria-label="Programme"><a href="programme.html">PROGRAMME</a><a href="experiments.html" aria-current="page">STUDIO EXPERIMENTS</a><a href="speakers.html">SPEAKERS</a><a href="festival.html">THE FESTIVAL</a><a href="awards.html">AWARDS</a></nav>
-    <a class="back" href="index.html#experiments"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>HOME</span></a>
-    <button class="ib" id="theme" type="button" aria-label="Switch between light and dark">
-      <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
-      <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
-    </button>
-  </div>
+  <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"></a>
+  <a class="wm" href="index.html" aria-label="Make Break Create, home"><span style="--c:#ffd60a">MAKE</span><span style="--c:#ff2e4d">BREAK</span><span style="--c:#b14dff">CREATE</span></a>
+  <nav id="links" aria-label="Main"><a class="m" href="index.html">Home</a><a href="programme.html">Programme</a><a href="experiments.html" aria-current="page">Studio Experiments</a><a href="speakers.html">Speakers</a><a href="festival.html">The Festival</a><a href="awards.html">Maker Awards</a><a class="m" href="tickets.html">All tickets</a><button class="m" type="button" data-theme-switch><span class="wd">Dark mode</span><span class="wl">Light mode</span></button></nav>
+  <button class="ib" id="theme" type="button" aria-label="Switch between light and dark"><svg class="ic i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="ic i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button class="lg" type="button" data-login aria-label="Log in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></button>
+  <a class="btn y" href="tickets.html">Get a pass</a>
+  <button class="mb" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 <main>
   <section class="hero sm"><div class="wrap" style="max-width:1240px">
-    <span class="kick">// STUDIO EXPERIMENTS · 18–22 JAN 2027 · AROUND MOIRA, GOA</span>
+    <span class="kick">Studio Experiments · 18–22 Jan 2027 · around Moira, Goa</span>
     <h1 class="u">Studio Experiments</h1>
     <p>Five-day residencies in maker studios around Maker's Asylum. Each one has a host, a studio and a small group of residents building something together, shown at The Festival on 23–24 Jan.</p>
   </div></section>
@@ -58,19 +55,12 @@
   <div class="wrap br" id="br">
     <div class="br-side"><p class="br-count" id="count"></p><nav class="br-nav" id="list" aria-label="All Studio Experiments"></nav>
       <p class="tip"><span class="keys">Tip: ← → keys switch. </span>A Resident pass includes two Studio Experiments: one in the <span class="sl am">mornings</span>, one in the <span class="sl pm">afternoons</span>. Want half the day free? There's a pass for just one.</p></div>
-    <article class="dt" id="detail" aria-live="polite"><p class="kick" style="padding:28px">LOADING…</p></article>
+    <article class="dt" id="detail" aria-live="polite"><p class="kick" style="padding:28px">Loading…</p></article>
   </div>
 </main>
-<footer data-theme="dark">
-  <div class="wrap">
-    <div class="ft">
-      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
-      <nav aria-label="Footer"><a href="programme.html">PROGRAMME</a><a href="speakers.html">SPEAKERS</a><a href="tickets.html">TICKETS</a><a href="apply.html">PROPOSE ONE</a><a href="contact.html">CONTACT</a></nav>
-    </div>
-    <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
-    <p class="credits">A MAKER'S ASYLUM FESTIVAL · MOIRA, GOA · 18–24 JAN 2027</p>
-  </div>
-</footer>
+<footer><div class="in"><div><a class="wm" href="index.html" aria-label="Make Break Create, home"><span style="--c:#ffd60a">MAKE</span><span style="--c:#ff2e4d">BREAK</span><span style="--c:#b14dff">CREATE</span></a><p>A Maker's Asylum festival. Moira, Goa, 18–24 January 2027.</p><a class="malogo" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a></div>
+<div><ul><li><a href="https://www.instagram.com/makersasylum/" target="_blank" rel="noopener">Instagram</a></li><li><a href="programme.html">Programme</a></li><li><a href="festival.html">The Festival</a></li><li><a href="awards.html">Awards</a></li><li><a href="tickets.html">Tickets</a></li><li><a href="terms.html">Terms</a></li><li><a href="refunds.html">Refunds</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="contact.html">Contact</a></li></ul>
+<p class="fine">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p></div></div></footer>
 <script src="kit.js"></script>
 <script src="tickets-config.js"></script>
 <script src="residencies.js"></script>
@@ -81,7 +71,7 @@ var NEON = ['y', 'rd', 'pu'];
 
 /* Shown only on a preview copy (no server): sample residencies, so the page can be checked. */
 function demoPic(n, bg) {
-  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><rect width="1200" height="675" fill="' + bg + '"/><text x="600" y="360" font-family="monospace" font-size="56" font-weight="700" fill="#0D0D12" text-anchor="middle">SAMPLE PHOTO ' + n + '</text></svg>');
+  return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><rect width="1200" height="675" fill="' + bg + '"/><text x="600" y="360" font-family="monospace" font-size="56" font-weight="700" fill="#0D0D12" text-anchor="middle">Sample photo ' + n + '</text></svg>');
 }
 var DEMO = [
   { n: 1, name: 'Light that listens', theme: 'Electronics + light', host: '', km: '~1 km', icon: 'chip', cap: 12, taken: 5, slot: 'am', pair: { n: 2, name: 'Soft circuits', slot: 'pm' },
@@ -125,7 +115,7 @@ function slotMark(r) {
     : r.slot === 'pm' ? '<span class="slm pm" title="Afternoons, 2:30–6:30 PM">' + ic('moon') + '<span class="vh">Afternoons</span></span>' : '<span class="slm"></span>';
 }
 function slotIc(r) { return ic(r.slot === 'pm' ? 'moon' : r.slot === 'am' ? 'sun' : 'clock'); }
-function slotText(r) { return r.slot === 'both' ? 'MORNINGS + AFTERNOONS · TWO GROUPS' : r.slot === 'pm' ? 'AFTERNOONS · 2:30–6:30 PM' : r.slot === 'am' ? 'MORNINGS · 9 AM–1 PM' : ''; }
+function slotText(r) { return r.slot === 'both' ? 'Mornings + afternoons · two groups' : r.slot === 'pm' ? 'Afternoons · 2:30–6:30 PM' : r.slot === 'am' ? 'Mornings · 9 AM–1 PM' : ''; }
 /* a residency in both slots (Slot "Both") runs twice: a morning group and an afternoon group, cap seats each */
 function capOf(r, slot) { return r.slot === 'both' && slot === 'pm' ? (r.cap2 || r.cap) : r.cap; }
 function seatsLeft(r, slot) { return Math.max(0, capOf(r, slot) - (r.slot === 'both' && slot === 'pm' ? (r.taken2 || 0) : (r.taken || 0))); }
@@ -161,12 +151,12 @@ function renderSoon(r, i) {
   document.getElementById('detail').style.setProperty('--c', 'var(--' + NEON[i % 3] + ')');
   return '<div class="dt-img soon" id="hero">' + ic(r.icon) + '<span class="num">' + num + '</span></div>' +
     '<div class="dt-b">' +
-      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + '<span class="chip">COMING SOON</span>' + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
+      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme) + '</span>' : '') + '<span class="chip">Coming soon</span>' + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2></div>' +
-      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li><li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li></ul>' +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 Jan · 5 days</li><li>' + ic('clock') + '4 hours a day · 20 in all</li></ul>' +
         '<p class="soon-note"><b>Not open for booking yet.</b> We’re confirming the host and the studio. ' + esc(laterText()) + '</p>' +
-        '<a class="btn y" href="tickets.html?pass=resident">GET A RESIDENT PASS ' + ic('arrow') + '</a></div>' +
-      (r.desc ? '<section class="dt-sec"><h3>WHAT TO EXPECT</h3>' + K.paras(r.desc) + '</section>' : '') +
+        '<a class="btn y" href="tickets.html?pass=resident">Get a Resident pass ' + ic('arrow') + '</a></div>' +
+      (r.desc ? '<section class="dt-sec"><h3>What to expect</h3>' + K.paras(r.desc) + '</section>' : '') +
     '</div>';
 }
 function render(r, i) {
@@ -184,23 +174,23 @@ function render(r, i) {
       return '<button type="button" data-th="' + k + '"' + (k ? '' : ' aria-current="true"') + ' aria-label="' + (m.p ? 'Photo ' : 'Video ') + (k + 1) + ' of ' + media.length + '">' + thumbItem(m) + '</button>';
     }).join('') + '</div>' : '') +
     '<div class="dt-b">' +
-      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme.toUpperCase()) + '</span>' : '') + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
+      '<div class="dt-h"><span class="dt-chips">' + (r.theme ? '<span class="chip y">' + esc(r.theme) + '</span>' : '') + (slotText(r) ? '<span class="chip slot ' + r.slot + '">' + slotIc(r) + esc(slotText(r)) + '</span>' : '') + '</span>' +
         '<h2 class="u" tabindex="-1">' + esc(r.name) + '</h2>' +
-        (where ? '<span class="kick">' + ic('pin') + esc(where.toUpperCase()) + '</span>' : '') + '</div>' +
-      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 JAN · 5 DAYS</li>' + (r.slot ? '<li>' + ic('clock') + '4 HOURS A DAY · 20 IN ALL</li>' : '') + '<li>' + ic('users') + (!both ? r.cap + ' SEATS · ' : capOf(r, 'pm') === r.cap ? r.cap + ' SEATS IN EACH GROUP · ' : r.cap + ' MORNING + ' + capOf(r, 'pm') + ' AFTERNOON SEATS · ') + (r.teens ? 'AGES 13+ (UNDER 18 BOOKED BY AN ADULT)' : 'AGES 18+') + '</li></ul>' +
+        (where ? '<span class="kick">' + ic('pin') + esc(where) + '</span>' : '') + '</div>' +
+      '<div class="dt-sum"><ul class="facts"><li>' + ic('cal') + '18–22 Jan · 5 days</li>' + (r.slot ? '<li>' + ic('clock') + '4 hours a day · 20 in all</li>' : '') + '<li>' + ic('users') + (!both ? r.cap + ' seats · ' : capOf(r, 'pm') === r.cap ? r.cap + ' seats in each group · ' : r.cap + ' Morning + ' + capOf(r, 'pm') + ' Afternoon seats · ') + (r.teens ? 'Ages 13+ (under 18 booked by an adult)' : 'Ages 18+') + '</li></ul>' +
         (both ? ['am', 'pm'].map(function (s) {
           var l = seatsLeft(r, s), c = capOf(r, s), t = c - l;
-          return '<div class="meter"><div class="bar"><i style="width:' + (c ? Math.min(100, t / c * 100) : 100) + '%"></i></div><span>' + (s === 'am' ? 'MORNINGS: ' : 'AFTERNOONS: ') + (l ? l + ' OF ' + c + ' SEATS LEFT' : 'FULL') + '</span></div>';
+          return '<div class="meter"><div class="bar"><i style="width:' + (c ? Math.min(100, t / c * 100) : 100) + '%"></i></div><span>' + (s === 'am' ? 'Mornings: ' : 'Afternoons: ') + (l ? l + ' of ' + c + ' seats left' : 'Full') + '</span></div>';
         }).join('') :
-        '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' + (full ? 'FULL · ' + r.cap + ' / ' + r.cap : left + ' OF ' + r.cap + ' SEATS LEFT') + '</span></div>') +
-        (full ? '<a class="btn" href="index.html#involve">JOIN THE WAITLIST</a>' : both ? ['am', 'pm'].filter(function (s) { return seatsLeft(r, s); }).map(function (s) {
-          return '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '&slot=' + s + '">' + (s === 'am' ? 'JOIN THE MORNING GROUP ' : 'JOIN THE AFTERNOON GROUP ') + ic('arrow') + '</a>';
-        }).join(' ') : '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '">CHOOSE THIS ONE ' + ic('arrow') + '</a>') + '</div>' +
+        '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' + (full ? 'full · ' + r.cap + ' / ' + r.cap : left + ' of ' + r.cap + ' seats left') + '</span></div>') +
+        (full ? '<a class="btn" href="index.html#involve">Join the waitlist</a>' : both ? ['am', 'pm'].filter(function (s) { return seatsLeft(r, s); }).map(function (s) {
+          return '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '&slot=' + s + '">' + (s === 'am' ? 'Join the morning group ' : 'Join the afternoon group ') + ic('arrow') + '</a>';
+        }).join(' ') : '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '">Choose this one ' + ic('arrow') + '</a>') + '</div>' +
       pairNote(r) +
-      (r.desc ? '<section class="dt-sec"><h3>WHAT IT\'S ABOUT</h3>' + K.paras(r.desc) + '</section>' : '') +
-      (r.outcome ? '<section class="dt-sec"><h3>WHAT YOU\'LL MAKE</h3><div class="out">' + K.paras(r.outcome) + '</div></section>' : '') +
+      (r.desc ? '<section class="dt-sec"><h3>What it\'s about</h3>' + K.paras(r.desc) + '</section>' : '') +
+      (r.outcome ? '<section class="dt-sec"><h3>What you\'ll make</h3><div class="out">' + K.paras(r.outcome) + '</div></section>' : '') +
       '<div class="dt-two">' +
-        (leads.length || r.bio ? '<section class="dt-sec"><h3>YOUR HOST' + (leads.length > 1 ? 'S' : '') + '</h3>' +
+        (leads.length || r.bio ? '<section class="dt-sec"><h3>Your host' + (leads.length > 1 ? 's' : '') + '</h3>' +
           /* each host: photo, name, role, then their own lines and links (the first host's are the residency's) */
           (leads.length ? leads : [{ name: '' }]).map(function (l, k) {
             var bio = k ? l.bio || '' : r.bio || '', lk = k ? (l.links || []).filter(K.safeLink) : links;
@@ -209,10 +199,10 @@ function render(r, i) {
               (lk.length ? '<ul class="lk">' + lk.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + ic('link') + esc(K.linkText(u)) + '</a></li>'; }).join('') + '</ul>' : '') + '</div>';
           }).join('') +
         '</section>' : '') +
-        '<section class="dt-sec"><h3>BEFORE YOU COME</h3><p><b>Pre-requisites:</b> ' + esc(r.prereq || 'None.') + '</p>' +
+        '<section class="dt-sec"><h3>Before you come</h3><p><b>Pre-requisites:</b> ' + esc(r.prereq || 'None.') + '</p>' +
           ((r.bring || []).length ? '<p style="margin-bottom:10px"><b>Bring:</b></p><ul class="bring">' + r.bring.map(function (b) { return '<li>' + ic('check') + esc(b) + '</li>'; }).join('') + '</ul>' : '') + '</section>' +
       '</div>' +
-      (studio ? '<section class="dt-sec"><h3>THE STUDIO</h3><div class="studio">' + (studio.name ? '<b class="nm">' + esc(studio.name) + '</b>' : '') +
+      (studio ? '<section class="dt-sec"><h3>The studio</h3><div class="studio">' + (studio.name ? '<b class="nm">' + esc(studio.name) + '</b>' : '') +
         K.paras(studio.desc) +
         ((studio.facilities || []).length ? '<ul class="tags">' + studio.facilities.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
         (spics.length ? '<div class="gal noswipe" style="margin-top:14px">' + spics.map(function (p, k) {
@@ -225,12 +215,12 @@ function render(r, i) {
 function start(list, sample) {
   var detail = document.getElementById('detail');
   if (!list.length) {
-    document.getElementById('br').innerHTML = '<div class="empty" style="grid-column:1/-1"><p>The first Studio Experiments are being confirmed. Check back soon.</p><a class="btn y" href="apply.html">PROPOSE ONE ' + ic('arrow') + '</a></div>';
+    document.getElementById('br').innerHTML = '<div class="empty" style="grid-column:1/-1"><p>The first Studio Experiments are being confirmed. Check back soon.</p><a class="btn y" href="apply.html">Propose one ' + ic('arrow') + '</a></div>';
     return;
   }
   list.forEach(function (r) { BYN[r.n] = r; });
   var open = list.filter(function (r) { return !r.upcoming; }).length, soon = list.length - open;
-  document.getElementById('count').textContent = open + ' STUDIO EXPERIMENT' + (open === 1 ? '' : 'S') + (soon ? ' · ' + soon + ' COMING SOON' : '') + (sample ? ' · SAMPLE DATA (PREVIEW)' : '');
+  document.getElementById('count').textContent = open + ' Studio Experiment' + (open === 1 ? '' : 's') + (soon ? ' · ' + soon + ' coming soon' : '') + (sample ? ' · sample data (preview)' : '');
   var current;
   K.browse({
     title: 'Studio Experiments: maker residencies in Goa · Make Break Create 2027',
@@ -239,9 +229,9 @@ function start(list, sample) {
     alias: function (r) { return r.n; },
     name: function (r) { return r.name; },
     navItem: function (r) {
-      if (r.upcoming) return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small>' + esc(['COMING SOON', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + '</small></span>' + slotMark(r);
+      if (r.upcoming) return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small>' + esc(['Coming soon', (r.theme || '')].filter(Boolean).join(' · ')) + '</small></span>' + slotMark(r);
       var full = isFull(r), lft = r.slot === 'both' ? seatsLeft(r, 'am') + seatsLeft(r, 'pm') : Math.max(0, r.cap - r.taken);
-      return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'both' ? 'MORNINGS + AFTERNOONS' : r.slot === 'pm' ? 'AFTERNOONS' : r.slot === 'am' ? 'MORNINGS' : '', (r.theme || '').toUpperCase()].filter(Boolean).join(' · ')) + (full ? ' · FULL' : ' · ' + lft + ' LEFT') + '</small></span>' + slotMark(r);
+      return '<span class="no">' + shownNo(r) + '</span><span><b>' + esc(r.name) + '</b><small class="' + (full ? 'full' : '') + '">' + esc([r.slot === 'both' ? 'Mornings + afternoons' : r.slot === 'pm' ? 'Afternoons' : r.slot === 'am' ? 'Mornings' : '', (r.theme || '')].filter(Boolean).join(' · ')) + (full ? ' · full' : ' · ' + lft + ' left') + '</small></span>' + slotMark(r);
     },
     render: render,
     after: function (r) { current = r; at = 0; }
@@ -284,9 +274,11 @@ MBC_RESIDENCIES(function (d) {
   /* the open ones first, then the ones coming soon */
   if (d) return start(d.list.slice().sort(function (a, b) { return a.n - b.n; }).concat((d.upcoming || []).map(function (r) { return Object.assign({ upcoming: true }, r); })), false);
   if (!/(^|\.)makebreakcreate\.xyz$|\.netlify\.app$/.test(location.hostname)) return start(DEMO.concat([{ upcoming: true, n: 4, name: 'Sample coming soon', theme: 'Synths + sound', icon: 'music', slot: '', desc: 'Sample text. What people can expect from this one.' }]), true);   /* preview copies: sample data */
-  document.getElementById('detail').innerHTML = '<div class="empty"><p>The Studio Experiments couldn\'t load just now.</p><button class="btn" type="button" onclick="location.reload()">TRY AGAIN</button></div>';
+  document.getElementById('detail').innerHTML = '<div class="empty"><p>The Studio Experiments couldn\'t load just now.</p><button class="btn" type="button" onclick="location.reload()">Try again</button></div>';
 });
 </script>
+<script src="menu.js"></script>
+<script src="login.js"></script>
 <script src="chat.js" defer></script>
 </body>
 </html>

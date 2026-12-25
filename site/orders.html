@@ -10,46 +10,41 @@
 <meta name="theme-color" content="#1A1A20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')})();</script>
+<link rel="stylesheet" href="theme.css">
 <style>
-:root,[data-theme=light]{--bg:#F3F3EE;--bg2:#EAEAE3;--card:#FAFAF6;--ink:#0D0D12;--ink2:#50505C;--line:#1A1A20;--sh:#1A1A20;--err:#C4102C;--soft:rgba(26,26,32,.18)}
-[data-theme=dark]{--bg:#1A1A20;--bg2:#202028;--card:#24242C;--ink:#EDEDE6;--ink2:#A9A9B4;--line:#EDEDE6;--sh:#EDEDE6;--err:#FF6B81;--soft:rgba(237,237,230,.2)}
-:root{--y:#FFD60A;--or:#FF7A00;--rd:#FF2E4D;--gr:#00C46A;--pu:#B14DFF}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit}
-[hidden]{display:none!important}
-.mono{font-family:'JetBrains Mono',monospace}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))}
+
+.mono{font-family:var(--sans)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))}
 .bar-h{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1180px;margin:0 auto}
 .brand{font:800 14px/1 Unbounded,sans-serif}
-.brand span{background:var(--y);color:#0D0D12;padding:3px 6px;margin-left:6px;font-size:11px}
-.me{font:400 11px 'JetBrains Mono',monospace;color:var(--ink2);text-align:right}
-.me a,.me button{background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);cursor:pointer;padding:0;font:inherit;margin-left:10px}
+.brand span{background:var(--y);color:#17150f;padding:3px 6px;margin-left:6px;font-size:12.5px}
+.me{font:400 13.5px var(--sans);color:var(--ink2);text-align:right}
+.me a,.me button{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;font:inherit;margin-left:10px}
 main{max-width:1180px;margin:0 auto;padding:20px}
-h1{font:800 26px/1.15 Unbounded,sans-serif;margin:0 0 4px}
-.sub{margin:0 0 16px;color:var(--ink2);font-size:14px}
+h1{font:700 29px/1.15 var(--sans);margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--ink2);font-size:15.5px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.tools input[type=search]{flex:1 1 280px;min-width:0;padding:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0}
+.tools input[type=search]{flex:1 1 280px;min-width:0;padding:12px;border:1px solid var(--fld);background:var(--card);color:var(--ink);border-radius:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{background:none;border:2px solid var(--line);color:var(--ink);font:700 10.5px/1 'JetBrains Mono',monospace;padding:7px 9px;cursor:pointer;border-radius:0;letter-spacing:.03em}
-.chip[aria-pressed=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
-.tgl{font:700 10.5px 'JetBrains Mono',monospace;color:var(--ink2);display:flex;align-items:center;gap:6px;cursor:pointer}
-.count{font:400 12px 'JetBrains Mono',monospace;color:var(--ink2);margin:0 0 8px}
-.list{border-top:2px solid var(--line)}
+.chip{background:none;border:1px solid var(--rule);color:var(--ink);font:600 13px/1.2 var(--sans);padding:7px 9px;cursor:pointer;border-radius:4px}
+.chip[aria-pressed=true]{background:var(--y);color:#17150f;border-color:transparent}
+.tgl{font:600 13px var(--sans);color:var(--ink2);display:flex;align-items:center;gap:6px;cursor:pointer}
+.count{font:400 14.5px var(--sans);color:var(--ink2);margin:0 0 8px}
+.list{border-top:1px solid var(--rule)}
 .row{display:grid;grid-template-columns:110px 1.2fr 1.6fr 110px 120px;gap:14px;align-items:start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--soft);color:var(--ink);padding:12px 6px;cursor:pointer}
 .row:hover,.row:focus-visible{background:var(--bg2);outline:none}
-.row .ref{font:700 13px 'JetBrains Mono',monospace}
+.row .ref{font:700 13px var(--code)}
 .row .who b{display:block;font-weight:600}
-.row small{display:block;color:var(--ink2);font-size:12.5px;word-break:break-word}
-.row .ppl{font-size:13.5px}
+.row small{display:block;color:var(--ink2);font-size:14px;word-break:break-word}
+.row .ppl{font-size:15px}
 .row .ppl s{color:var(--ink2)}
-.row .amt{font:700 13px 'JetBrains Mono',monospace;text-align:right}
-.st{display:inline-block;font:700 10px/1 'JetBrains Mono',monospace;padding:5px 7px;letter-spacing:.03em;white-space:nowrap}
-.st.paid{background:var(--gr);color:#0D0D12}.st.partly{background:var(--or);color:#0D0D12}.st.cancelled{background:var(--rd);color:#fff}.st.check{background:var(--pu);color:#fff}.st.test{background:none;border:1.5px solid var(--ink2);color:var(--ink2);margin-left:4px}
+.row .amt{font:600 16px var(--sans);text-align:right}
+.st{display:inline-block;font:600 12px/1.2 var(--sans);padding:5px 7px;white-space:nowrap}
+.st.paid{background:var(--gr);color:#17150f}.st.partly{background:var(--or);color:#17150f}.st.cancelled{background:var(--rd);color:#fff}.st.check{background:var(--pu);color:#fff}.st.test{background:none;border:1.5px solid var(--ink2);color:var(--ink2);margin-left:4px}
 .empty{padding:28px 6px;color:var(--ink2)}
-.head{display:grid;grid-template-columns:110px 1.2fr 1.6fr 110px 120px;gap:14px;padding:0 6px 6px;font:700 10.5px 'JetBrains Mono',monospace;color:var(--ink2);letter-spacing:.05em}
+.head{display:grid;grid-template-columns:110px 1.2fr 1.6fr 110px 120px;gap:14px;padding:0 6px 6px;font:600 13px var(--sans);color:var(--ink2)}
 .head span:nth-child(4){text-align:right}
 @media (max-width:760px){
   .head{display:none}
@@ -58,85 +53,85 @@ h1{font:800 26px/1.15 Unbounded,sans-serif;margin:0 0 4px}
   .row .amt{text-align:right}
   .row .when{grid-column:1/-1}
 }
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 16px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer;border-radius:0;text-decoration:none}
-.btn.warn{background:var(--rd);color:#fff;border-color:#0D0D12;box-shadow:3px 3px 0 #0D0D12}
-.btn:disabled{opacity:.45;cursor:default}
+
+.btn.warn{background:var(--rd);color:#fff;border-color:transparent}
+
 /* order detail */
-.ov{position:fixed;inset:0;z-index:20;background:rgba(13,13,18,.7);display:flex;justify-content:flex-end}
-.pane{width:100%;max-width:620px;height:100%;overflow:auto;background:var(--card);border-left:2px solid var(--line);padding:0 0 max(20px,env(safe-area-inset-bottom))}
-.pane-h{position:sticky;top:0;background:var(--card);border-bottom:2px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;z-index:1}
-.pane-h h2{margin:0;font:800 22px/1.1 Unbounded,sans-serif}
-.pane-h p{margin:6px 0 0;color:var(--ink2);font-size:13.5px;word-break:break-word}
-.x{background:none;border:2px solid var(--line);color:var(--ink);font:700 12px 'JetBrains Mono',monospace;padding:7px 9px;cursor:pointer}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(23,21,15,.7);display:flex;justify-content:flex-end}
+.pane{width:100%;max-width:620px;height:100%;overflow:auto;background:var(--card);border-left:1px solid var(--rule);padding:0 0 max(20px,env(safe-area-inset-bottom))}
+.pane-h{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--rule);padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;z-index:1}
+.pane-h h2{margin:0;font:700 24.5px/1.1 var(--sans)}
+.pane-h p{margin:6px 0 0;color:var(--ink2);font-size:15px;word-break:break-word}
+.x{background:none;border:1px solid var(--rule);color:var(--ink);font:600 14.5px var(--sans);padding:7px 9px;cursor:pointer}
 .sec{padding:16px 20px;border-bottom:1px solid var(--soft)}
-.sec h3{margin:0 0 10px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2)}
+.sec h3{margin:0 0 10px;font:600 13.5px var(--sans);color:var(--ink2)}
 .money{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .money div{border:2px solid var(--soft);padding:8px 10px}
-.money span{display:block;font:700 10px 'JetBrains Mono',monospace;color:var(--ink2);letter-spacing:.04em}
-.money b{font:700 14px 'JetBrains Mono',monospace}
+.money span{display:block;font:600 12px var(--sans);color:var(--ink2)}
+.money b{font:600 16px var(--sans)}
 @media (max-width:520px){.money{grid-template-columns:1fr 1fr}}
-.note{margin:10px 0 0;font-size:13px;color:var(--ink2)}
+.note{margin:10px 0 0;font-size:14.5px;color:var(--ink2)}
 .note.w{color:var(--ink);background:color-mix(in srgb,var(--or) 22%,transparent);border-left:4px solid var(--or);padding:8px 10px}
 .ppl-l{list-style:none;margin:0;padding:0}
 .p{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--soft)}
 .p:last-child{border-bottom:0}
 .p input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--rd)}
 .p b{font-weight:600}
-.p small{display:block;color:var(--ink2);font-size:12.5px}
-.p .v{text-align:right;font:400 12px/1.5 'JetBrains Mono',monospace;color:var(--ink2);white-space:nowrap}
-.p .v b{color:var(--ink);font-weight:700;font-size:13px}
+.p small{display:block;color:var(--ink2);font-size:14px}
+.p .v{text-align:right;font:400 14.5px/1.5 var(--sans);color:var(--ink2);white-space:nowrap}
+.p .v b{color:var(--ink);font-weight:700;font-size:14.5px}
 .p.off{opacity:.55}
 .p.off b{text-decoration:line-through}
 .sel{display:flex;gap:8px;margin-top:8px}
-.sel button{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);cursor:pointer;font:700 11px 'JetBrains Mono',monospace}
-.calc{width:100%;border-collapse:collapse;font:400 13px 'JetBrains Mono',monospace}
+.sel button{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font:600 13.5px var(--sans)}
+.calc{width:100%;border-collapse:collapse;font:400 16px var(--sans)}
 .calc td{padding:5px 0}
 .calc td:last-child{text-align:right;white-space:nowrap}
-.calc tr.t td{border-top:2px solid var(--line);font-weight:700;padding-top:8px}
-label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.04em}
-.in{width:100%;padding:11px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0;font:700 14px 'JetBrains Mono',monospace}
+.calc tr.t td{border-top:1px solid var(--rule);font-weight:700;padding-top:8px}
+label.f{display:block;margin:14px 0 5px;font:600 13.5px var(--sans)}
+.in{width:100%;padding:11px;border:1px solid var(--fld);background:var(--bg);color:var(--ink);border-radius:4px;font:600 16px var(--sans)}
 .go{margin-top:16px;display:grid}
-.err{color:var(--err);font-size:13px;margin:10px 0 0}
-.ok{background:color-mix(in srgb,var(--gr) 22%,transparent);border-left:4px solid var(--gr);padding:10px 12px;margin:0;font-size:14px}
-.hist li{margin:0 0 6px;font-size:13px}
+.err{color:var(--err);font-size:14.5px;margin:10px 0 0}
+.ok{background:color-mix(in srgb,var(--gr) 22%,transparent);border-left:4px solid var(--gr);padding:10px 12px;margin:0;font-size:15.5px}
+.hist li{margin:0 0 6px;font-size:14.5px}
 /* one line of page links: Agenda for everyone, the admin pages for admins */
 .tnav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto;justify-content:flex-end}
-.tnav a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:7px 9px;border:2px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
-.tnav a:hover,.tnav a:focus-visible{background:var(--y);color:#0D0D12;border-color:#0D0D12;outline:none}
+.tnav a{font:600 13.5px/1.2 var(--sans);padding:7px 9px;border:1px solid var(--rule);color:var(--ink);text-decoration:none;white-space:nowrap}
+.tnav a:hover,.tnav a:focus-visible{background:var(--y);color:#17150f;border-color:transparent;outline:none}
 .tnav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .tnav .adm{display:contents}
 @media (max-width:640px){.bar-h{flex-wrap:wrap}.tnav{order:3;flex-basis:100%;justify-content:flex-start;margin-left:0}}
-.back{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:9px 11px;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;text-decoration:none;box-shadow:2px 2px 0 var(--sh);white-space:nowrap}
+.back{display:inline-flex;align-items:center;gap:6px;font:600 13.5px/1.2 var(--sans);padding:9px 11px;border:1px solid transparent;background:var(--y);color:#17150f;text-decoration:none;white-space:nowrap}
 .gate{max-width:480px;margin:48px auto;padding:0 16px}
 .gate h1{margin-bottom:10px}
 .gate p{color:var(--ink2)}
-.demo{border:2px dashed var(--line);padding:10px 12px;margin-bottom:14px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
+.demo{border:1px dashed var(--fld);padding:10px 12px;margin-bottom:14px;font:400 14.5px/1.45 var(--sans);color:var(--ink2)}
 </style>
 </head>
-<body>
+<body class="work">
 <!-- MBC team: every paid order, searchable, and cancelling some or all of the people on one
      with a refund. Admins only (Netlify env MBC_ADMIN). Talks to team-orders and team-cancel. -->
 <div id="gate" class="gate" hidden></div>
 
 <div id="app" hidden>
-  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>ORDERS</span></div><nav class="tnav" aria-label="Pages"><a href="team.html#agenda">AGENDA</a><a href="orders.html" aria-current="page">ORDERS</a><a href="passes.html">ALL PASSES</a><a href="free-passes.html">FREE PASSES</a><a href="photos.html">PHOTOS</a></nav><a class="back" href="team.html">&larr; BACK TO THE SCANNER</a></div></div>
+  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>Orders</span></div><nav class="tnav" aria-label="Pages"><a href="team.html#agenda">Agenda</a><a href="orders.html" aria-current="page">Orders</a><a href="passes.html">All passes</a><a href="free-passes.html">Free passes</a><a href="photos.html">Photos</a></nav><a class="back" href="team.html">&larr; Back to the scanner</a></div></div>
   <main>
     <h1>Orders</h1>
     <p class="sub">Every paid booking. Search, open one, and cancel some or all of its passes with a refund.</p>
-    <p class="demo" id="demo" hidden>PREVIEW: no server here, so these are sample orders. Nothing is refunded.</p>
+    <p class="demo" id="demo" hidden>Preview: no server here, so these are sample orders. Nothing is refunded.</p>
     <div class="tools">
       <input type="search" id="q" placeholder="Search a reference, name, email or phone" aria-label="Search orders" autocomplete="off" spellcheck="false">
       <div class="chips" id="filt" role="group" aria-label="Show">
-        <button class="chip" type="button" data-f="" aria-pressed="true">ALL</button>
-        <button class="chip" type="button" data-f="paid" aria-pressed="false">PAID</button>
-        <button class="chip" type="button" data-f="partly" aria-pressed="false">PARTLY CANCELLED</button>
-        <button class="chip" type="button" data-f="cancelled" aria-pressed="false">CANCELLED</button>
-        <button class="chip" type="button" data-f="check" aria-pressed="false">NEEDS CHECK</button>
+        <button class="chip" type="button" data-f="" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-f="paid" aria-pressed="false">Paid</button>
+        <button class="chip" type="button" data-f="partly" aria-pressed="false">Partly cancelled</button>
+        <button class="chip" type="button" data-f="cancelled" aria-pressed="false">Cancelled</button>
+        <button class="chip" type="button" data-f="check" aria-pressed="false">Needs check</button>
       </div>
-      <label class="tgl"><input type="checkbox" id="tests"> SHOW TEST ORDERS</label>
+      <label class="tgl"><input type="checkbox" id="tests"> Show test orders</label>
     </div>
     <p class="count" id="count" aria-live="polite">Loading…</p>
-    <div class="head" aria-hidden="true"><span>BOOKING</span><span>BOOKED BY</span><span>PEOPLE</span><span>TOTAL</span><span>STATUS</span></div>
+    <div class="head" aria-hidden="true"><span>Booking</span><span>Booked by</span><span>People</span><span>Total</span><span>Status</span></div>
     <div class="list" id="list"></div>
     <p class="count" style="margin-top:30px">Logged in as <span id="who"></span> · <button type="button" id="logout" style="background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;cursor:pointer;font:inherit">log out</button></p>
   </main>
@@ -154,7 +149,7 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function d8(iso) { if (!iso) return ''; var d = new Date(new Date(iso).getTime() + 5.5 * 3600e3); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
   var KIND = { resident: 'Resident', child: 'Child', day: 'Day pass' };
-  var STATUS = { paid: 'PAID', partly: 'PARTLY CANCELLED', cancelled: 'CANCELLED', check: 'NEEDS CHECK' };
+  var STATUS = { paid: 'Paid', partly: 'Partly cancelled', cancelled: 'Cancelled', check: 'Needs check' };
   var demo = false, ORDERS = [], filter = '', showTests = false;
 
   function api(name, body) {
@@ -187,7 +182,7 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
         '<span class="who"><b>' + esc(o.buyer) + '</b><small>' + esc(o.email) + ' · ' + esc(o.phone) + '</small></span>' +
         '<span class="ppl">' + o.people.map(function (p) { var t = esc(p.name) + ' <small style="display:inline">(' + KIND[p.kind] + ')</small>'; return p.cancelled ? '<s>' + t + '</s>' : t; }).join(', ') + '</span>' +
         '<span class="amt">' + rs(o.total) + '</span>' +
-        '<span><span class="st ' + o.status + '">' + STATUS[o.status] + '</span>' + (o.test ? '<span class="st test">TEST</span>' : '') + '</span></button>';
+        '<span><span class="st ' + o.status + '">' + STATUS[o.status] + '</span>' + (o.test ? '<span class="st test">Test</span>' : '') + '</span></button>';
     }).join('') : '<p class="empty">' + (ORDERS.length ? 'No orders match.' : 'No paid orders yet.') + '</p>';
   }
   $('#q').addEventListener('input', draw);
@@ -213,7 +208,7 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#ov').hidden) close(); });
   function openOrder(ref) {
     lastFocus = document.activeElement;
-    $('#pane').innerHTML = '<div class="pane-h"><div><h2 id="dRef">' + esc(ref) + '</h2><p>Asking Razorpay what was paid…</p></div><button class="x" type="button" data-x>CLOSE</button></div>';
+    $('#pane').innerHTML = '<div class="pane-h"><div><h2 id="dRef">' + esc(ref) + '</h2><p>Asking Razorpay what was paid…</p></div><button class="x" type="button" data-x>Close</button></div>';
     $('#ov').hidden = false; document.body.style.overflow = 'hidden';
     $('#pane').querySelector('[data-x]').focus();
     api('team-cancel', { ref: ref }).then(function (r) {
@@ -243,26 +238,26 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
 
   function paintOrder() {
     var st = O.cancelled ? 'cancelled' : O.flags.length ? 'check' : O.history.length ? 'partly' : 'paid';
-    var h = '<div class="pane-h"><div><h2 id="dRef">' + esc(O.ref) + ' <span class="st ' + st + '">' + STATUS[st] + '</span>' + (O.test ? '<span class="st test">TEST</span>' : '') + '</h2>' +
-      '<p>' + esc(O.buyer) + ' · ' + esc(O.email) + ' · ' + esc(O.phone) + '</p></div><button class="x" type="button" data-x>CLOSE</button></div>';
-    h += '<div class="sec"><h3>MONEY</h3>' + (O.free ? '<p class="note">Nothing was paid (free with a coupon).</p>' :
-      '<div class="money"><div><span>PAID</span><b>' + rs(O.paid) + '</b></div><div><span>RAZORPAY FEE</span><b>' + rs(O.fee) + '</b></div><div><span>REFUNDED</span><b>' + rs(O.refunded) + '</b></div><div><span>LEFT TO REFUND</span><b>' + rs(O.left) + '</b></div></div>' +
+    var h = '<div class="pane-h"><div><h2 id="dRef">' + esc(O.ref) + ' <span class="st ' + st + '">' + STATUS[st] + '</span>' + (O.test ? '<span class="st test">Test</span>' : '') + '</h2>' +
+      '<p>' + esc(O.buyer) + ' · ' + esc(O.email) + ' · ' + esc(O.phone) + '</p></div><button class="x" type="button" data-x>Close</button></div>';
+    h += '<div class="sec"><h3>Money</h3>' + (O.free ? '<p class="note">Nothing was paid (free with a coupon).</p>' :
+      '<div class="money"><div><span>Paid</span><b>' + rs(O.paid) + '</b></div><div><span>Razorpay fee</span><b>' + rs(O.fee) + '</b></div><div><span>Refunded</span><b>' + rs(O.refunded) + '</b></div><div><span>Left to refund</span><b>' + rs(O.left) + '</b></div></div>' +
       (O.coupon ? '<p class="note">Coupon ' + esc(O.coupon) + ' took ' + rs(O.discount) + ' off the passes; each person’s amount below already has their share of it taken off.</p>' : '') +
       (O.held ? '<p class="note w">The bank approved this payment but it was never collected, so there’s nothing to refund. Razorpay releases it back to the buyer by itself. You can still cancel the passes.</p>' : '')) +
       (O.flags.length ? '<p class="note w"><b>Needs check:</b> ' + O.flags.map(esc).join(' ') + '</p>' : '') + '</div>';
     var canPick = !O.cancelled;
-    h += '<div class="sec"><h3>PEOPLE ON THIS BOOKING</h3><ul class="ppl-l">' + O.passes.map(function (p) {
+    h += '<div class="sec"><h3>People on this booking</h3><ul class="ppl-l">' + O.passes.map(function (p) {
       return '<li class="p' + (p.cancelled ? ' off' : '') + '"><span>' + (p.cancelled || !canPick ? '' : '<input type="checkbox" name="p" value="' + esc(p.id) + '" aria-label="Cancel ' + esc(p.name) + '">') + '</span>' +
         '<span><b>' + esc(p.name) + '</b><small>' + esc(p.label) + (p.kind === 'resident' && !p.adult ? ' · under 18' : '') + ' · ' + esc(p.id || '') + '</small>' +
         (p.cancelled ? '<small>Cancelled ' + esc(d8(p.cancelled)) + '</small>' : '') + '</span>' +
         '<span class="v">' + (p.value ? '<b>' + rs(p.value) + '</b><br>fee share ' + rs(p.fee) : 'free') + '</span></li>';
-    }).join('') + '</ul>' + (canPick && live().length > 1 ? '<div class="sel"><button type="button" data-all>SELECT EVERYONE LEFT</button><button type="button" data-none>CLEAR</button></div>' : '') + '</div>';
+    }).join('') + '</ul>' + (canPick && live().length > 1 ? '<div class="sel"><button type="button" data-all>Select everyone left</button><button type="button" data-none>Clear</button></div>' : '') + '</div>';
     if (O.history.length || O.cancelled) {
-      h += '<div class="sec"><h3>EARLIER CANCELLATIONS</h3><ul class="hist">' + O.history.map(function (c) {
+      h += '<div class="sec"><h3>Earlier cancellations</h3><ul class="hist">' + O.history.map(function (c) {
         return '<li>' + esc(d8(c.at)) + ': ' + esc(c.names.join(', ')) + ' · ' + (c.refund ? 'refunded ' + rs(c.refund) : 'no refund') + ' · ' + esc(c.reason) + (c.by ? ' (' + esc(c.by) + ')' : '') + '</li>';
       }).join('') + (O.cancelled ? '<li>' + esc(d8(O.cancelled.at)) + ': the whole order · ' + (O.cancelled.refund ? 'refunded ' + rs(O.cancelled.refund) : 'no refund') + ' · ' + esc(O.cancelled.reason) + (O.cancelled.by ? ' (' + esc(O.cancelled.by) + ')' : '') + '</li>' : '') + '</ul></div>';
     }
-    if (canPick) h += '<div class="sec" id="cx"><h3>CANCEL THE SELECTED PASSES</h3><div id="cxBody"><p class="note">Tick the people who are dropping out.</p></div></div>';
+    if (canPick) h += '<div class="sec" id="cx"><h3>Cancel the selected passes</h3><div id="cxBody"><p class="note">Tick the people who are dropping out.</p></div></div>';
     $('#pane').innerHTML = h;
     if (canPick) {
       if (live().length === 1) { var only = $('#pane input[name=p]'); if (only) { only.checked = true; onPick(); } }
@@ -283,14 +278,14 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
       '<tr class="t"><td>Policy refund</td><td>' + rs(c.refund) + '</td></tr></table><p class="note">' + policy + '</p>' +
       (whole ? '<p class="note w">That’s everyone left on the booking, so the whole order will be cancelled.</p>' : '') +
       (kids ? '<p class="note w"><b>Children and under-18 residents can’t stay without an adult resident.</b> Tick them too, or keep an adult on the booking.</p>' : '') +
-      (O.free || O.held ? '' : '<label class="f" for="amt">REFUND THROUGH RAZORPAY (₹0 TO ' + rs(O.left) + ')</label><input class="in" id="amt" type="number" inputmode="decimal" min="0" max="' + O.left + '" step="0.01" value="' + c.refund + '"><p class="note" id="amtNote"></p>') +
-      '<label class="f" for="why">REASON</label><input class="in" id="why" maxlength="200" placeholder="e.g. asked to cancel by email" style="font-family:Inter,sans-serif;font-weight:400">' +
+      (O.free || O.held ? '' : '<label class="f" for="amt">Refund through Razorpay (₹0 to ' + rs(O.left) + ')</label><input class="in" id="amt" type="number" inputmode="decimal" min="0" max="' + O.left + '" step="0.01" value="' + c.refund + '"><p class="note" id="amtNote"></p>') +
+      '<label class="f" for="why">Reason</label><input class="in" id="why" maxlength="200" placeholder="e.g. asked to cancel by email" style="font-family:Inter,sans-serif;font-weight:400">' +
       '<div class="go"><button class="btn warn" type="button" id="goBtn"' + (kids ? ' disabled' : '') + '></button></div><p class="err" id="goErr" role="alert"></p>';
     box.innerHTML = h;
     var amt = $('#amt'), go = $('#goBtn');
     function lbl() {
       var a = amt ? +amt.value || 0 : 0;
-      go.textContent = 'CANCEL ' + (whole ? 'THE WHOLE ORDER' : c.ps.length + ' PASS' + (c.ps.length === 1 ? '' : 'ES')) + (a > 0 ? ' AND REFUND ' + rs(a) : ' WITHOUT A REFUND');
+      go.textContent = 'Cancel ' + (whole ? 'the whole order' : c.ps.length + ' pass' + (c.ps.length === 1 ? '' : 'es')) + (a > 0 ? ' and refund ' + rs(a) : ' without a refund');
       if (amt) $('#amtNote').textContent = Math.abs(a - c.refund) >= 0.01 ? 'Changed from the policy amount (' + rs(c.refund) + ').' : '';
     }
     if (amt) amt.addEventListener('input', lbl); lbl();
@@ -300,7 +295,7 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
       var names = c.ps.map(function (p) { return p.name; }).join(', ');
       if (!confirm((whole ? 'Cancel the whole order ' + O.ref : 'Cancel ' + names + ' on ' + O.ref) + (a > 0 ? ' and refund ' + rs(a) + ' to the buyer' : ' without a refund') + '?\n\n' +
         (whole ? 'Every pass on it' : 'Their passes') + ' will stop working straight away. This can’t be undone.')) return;
-      go.disabled = true; go.textContent = 'CANCELLING…'; $('#goErr').textContent = '';
+      go.disabled = true; go.textContent = 'Cancelling…'; $('#goErr').textContent = '';
       api('team-cancel', { ref: O.ref, confirm: true, passes: ids, refund: a, reason: $('#why').value }).then(function (r) {
         if (r.status !== 200) { go.disabled = false; lbl(); $('#goErr').textContent = r.body.message || 'That didn’t work. Try again.'; return; }
         var msg = '<p class="ok"><b>' + (r.body.whole ? O.ref + ' is cancelled.' : r.body.cancelled + ' pass' + (r.body.cancelled === 1 ? '' : 'es') + ' cancelled.') + '</b> ' +
@@ -323,7 +318,7 @@ label.f{display:block;margin:14px 0 5px;font:700 11px 'JetBrains Mono',monospace
   });
   function start(email) {
     api('team-orders').then(function (r) {
-      if (r.status === 403) return gate('<h1>Orders</h1><p>You’re logged in as <b>' + esc(email) + '</b>. Only admins can see and cancel orders. Ask the festival lead to add you to MBC_ADMIN.</p><p><a class="btn" href="team.html">GO TO THE SCANNER</a></p>');
+      if (r.status === 403) return gate('<h1>Orders</h1><p>You’re logged in as <b>' + esc(email) + '</b>. Only admins can see and cancel orders. Ask the festival lead to add you to MBC_ADMIN.</p><p><a class="btn" href="team.html">Go to the scanner</a></p>');
       $('#who').textContent = email; $('#app').hidden = false;
       if (r.status === 200) { ORDERS = r.body.orders; draw(); } else $('#count').textContent = r.body.message || 'Couldn’t load the orders.';
     });

@@ -20,71 +20,64 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
 <script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')})();</script>
+<link rel="stylesheet" href="theme.css">
 <style>
-:root,[data-theme=light]{--bg:#F3F3EE;--bg2:#EAEAE3;--card:#FAFAF6;--ink:#0D0D12;--ink2:#50505C;--line:#1A1A20;--sh:#1A1A20;--err:#C4102C}
-[data-theme=dark]{--bg:#1A1A20;--bg2:#202028;--card:#24242C;--ink:#EDEDE6;--ink2:#A9A9B4;--line:#EDEDE6;--sh:#EDEDE6;--err:#FF6B81}
-:root{--y:#FFD60A;--or:#FF7A00;--rd:#FF2E4D;--gr:#00C46A;--pu:#B14DFF}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,select,input{font:inherit}
-[hidden]{display:none!important}
-.mono{font-family:'JetBrains Mono',monospace}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding:10px 16px calc(10px) 16px;padding-top:max(10px,env(safe-area-inset-top))}
+
+.mono{font-family:var(--sans)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px 16px calc(10px) 16px;padding-top:max(10px,env(safe-area-inset-top))}
 .bar-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font:800 14px/1 Unbounded,sans-serif;letter-spacing:.01em}
-.brand span{background:var(--y);color:#0D0D12;padding:3px 6px;margin-left:6px;font-size:11px}
-.me{font:400 11px 'JetBrains Mono',monospace;color:var(--ink2);text-align:right;word-break:break-all}
-.me button{background:none;border:0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);cursor:pointer;padding:0;font:inherit}
-.me a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--y)}
+.brand span{background:var(--y);color:#17150f;padding:3px 6px;margin-left:6px;font-size:12.5px}
+.me{font:400 13.5px var(--sans);color:var(--ink2);text-align:right;word-break:break-all}
+.me button{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;font:inherit}
+.me a{color:var(--ink);text-decoration:underline}
 /* one line of page links: Agenda for everyone, the admin pages for admins */
 .tnav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto;justify-content:flex-end}
-.tnav a{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:7px 9px;border:2px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
-.tnav a:hover,.tnav a:focus-visible{background:var(--y);color:#0D0D12;border-color:#0D0D12;outline:none}
+.tnav a{font:600 13.5px/1.2 var(--sans);padding:7px 9px;border:1px solid var(--rule);color:var(--ink);text-decoration:none;white-space:nowrap}
+.tnav a:hover,.tnav a:focus-visible{background:var(--y);color:#17150f;border-color:transparent;outline:none}
 .tnav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 @media (max-width:640px){.bar-h{flex-wrap:wrap}.tnav{order:3;flex-basis:100%;justify-content:flex-start;margin-left:0}}
-.back{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:9px 11px;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;text-decoration:none;box-shadow:2px 2px 0 var(--sh);white-space:nowrap}
+.back{display:inline-flex;align-items:center;gap:6px;font:600 13.5px/1.2 var(--sans);padding:9px 11px;border:1px solid transparent;background:var(--y);color:#17150f;text-decoration:none;white-space:nowrap}
 .bar-h{max-width:1180px;margin:0 auto}
 main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
-h1{font:800 26px/1.15 Unbounded,sans-serif;margin:0 0 4px}
-.sub{margin:0 0 16px;color:var(--ink2);font-size:14px}
-.chip{background:none;border:2px solid var(--line);color:var(--ink);font:700 10.5px/1 'JetBrains Mono',monospace;padding:7px 9px;cursor:pointer;border-radius:0;letter-spacing:.03em}
-.chip[aria-pressed=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--sh);cursor:pointer;border-radius:0;text-decoration:none}
-.btn.y{background:var(--y);color:#0D0D12;border-color:#0D0D12;box-shadow:3px 3px 0 #0D0D12}
-.btn:disabled{opacity:.5;cursor:default}
-.hint{margin:8px 0 0;font:400 12px 'JetBrains Mono',monospace;color:var(--ink2)}
+h1{font:700 29px/1.15 var(--sans);margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--ink2);font-size:15.5px}
+.chip{background:none;border:1px solid var(--rule);color:var(--ink);font:600 13px/1.2 var(--sans);padding:7px 9px;cursor:pointer;border-radius:4px}
+.chip[aria-pressed=true]{background:var(--y);color:#17150f;border-color:transparent}
+
+.hint{margin:8px 0 0;font:400 14.5px var(--sans);color:var(--ink2)}
 .err{color:var(--err)}
 .gate{max-width:480px;margin:48px auto;padding:0 16px}
 .gate h1{margin:0 0 10px}
 .gate p{color:var(--ink2)}
-.demo{border:2px dashed var(--line);padding:10px 12px;margin-bottom:14px;font:400 12px/1.45 'JetBrains Mono',monospace;color:var(--ink2)}
+.demo{border:1px dashed var(--fld);padding:10px 12px;margin-bottom:14px;font:400 14.5px/1.45 var(--sans);color:var(--ink2)}
 /* photos of people (admins) */
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 6px}
 .ph-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.ph-list li{border:2px solid var(--line);padding:12px;display:flex;gap:12px;align-items:flex-start;background:var(--card)}
+.ph-list li{border:1px solid var(--rule);padding:12px;display:flex;gap:12px;align-items:flex-start;background:var(--card)}
 .ph-list li.todo{border-style:dashed}
-.ring{flex:none;width:96px;height:96px;border-radius:50%;overflow:hidden;background:var(--bg2);border:2px solid var(--line)}
+.ring{flex:none;width:96px;height:96px;border-radius:50%;overflow:hidden;background:var(--bg2);border:1px solid var(--rule)}
 .ring img{display:block;width:100%;height:100%;object-fit:cover}
-.ph-list b{display:block;font:700 15px/1.3 Inter,sans-serif}
-.ph-list .wh{display:block;font:400 12.5px/1.4 Inter,sans-serif;color:var(--ink2)}
-.ph-list .st{display:block;margin-top:6px;font:700 10.5px/1.4 'JetBrains Mono',monospace;letter-spacing:.03em;color:var(--ink2)}
+.ph-list b{display:block;font:700 16px/1.3 var(--sans)}
+.ph-list .wh{display:block;font:400 14px/1.4 var(--sans);color:var(--ink2)}
+.ph-list .st{display:block;margin-top:6px;font:600 13px/1.4 var(--sans);color:var(--ink2)}
 .ph-list .st.warn{color:var(--err)}
 .ph-list .acts2{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 </style>
 </head>
-<body>
+<body class="work">
 <div id="gate" class="gate" hidden></div>
 
 <div id="app" hidden>
-  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>PHOTOS</span></div><nav class="tnav" aria-label="Pages"><a href="team.html#agenda">AGENDA</a><a href="orders.html">ORDERS</a><a href="passes.html">ALL PASSES</a><a href="free-passes.html">FREE PASSES</a><a href="photos.html" aria-current="page">PHOTOS</a></nav><a class="back" href="team.html">&larr; BACK TO THE SCANNER</a></div></div>
+  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>Photos</span></div><nav class="tnav" aria-label="Pages"><a href="team.html#agenda">Agenda</a><a href="orders.html">Orders</a><a href="passes.html">All passes</a><a href="free-passes.html">Free passes</a><a href="photos.html" aria-current="page">Photos</a></nav><a class="back" href="team.html">&larr; Back to the scanner</a></div></div>
   <main>
     <h1>Photos of people</h1>
     <p class="sub">Every person&rsquo;s photo the website shows: hosts and co-hosts, speakers, line-up acts and People of the Festival. Each one is cropped to a square with the face in the middle, so they all sit the same way in their circles and cards. The circle here is how it shows now.</p>
-    <p class="demo" id="demo" hidden>PREVIEW: no server here, so these are the live site&rsquo;s photos and nothing is saved.</p>
-    <div class="tools"><button class="btn y" type="button" id="auto" disabled>AUTO-CROP THE REST</button><span class="hint" id="msg" aria-live="polite" style="margin:0"></span></div>
-    <p class="hint">Auto-crop finds the face in each photo that isn&rsquo;t cropped yet and saves it. Then check them, and use ADJUST on any that look off. New photos sent through the forms are already cropped by the person who sends them. The website shows a new crop within about two minutes.</p>
+    <p class="demo" id="demo" hidden>Preview: no server here, so these are the live site&rsquo;s photos and nothing is saved.</p>
+    <div class="tools"><button class="btn y" type="button" id="auto" disabled>Auto-crop the rest</button><span class="hint" id="msg" aria-live="polite" style="margin:0"></span></div>
+    <p class="hint">Auto-crop finds the face in each photo that isn&rsquo;t cropped yet and saves it. Then check them, and use Adjust on any that look off. New photos sent through the forms are already cropped by the person who sends them. The website shows a new crop within about two minutes.</p>
     <ol class="ph-list" id="list"><li>Loading&hellip;</li></ol>
     <p class="hint" style="margin-top:30px">Logged in as <span id="who"></span> &middot; <a href="#" id="logout" style="color:var(--ink)">log out</a></p>
   </main>
@@ -107,9 +100,9 @@ window.MBC_ADMIN_BOOT = function (next, start) {
     /* 0: no server (a static preview); 503: logins aren't switched on yet */
     if (r.status === 0 || r.status === 503) { $('#who').textContent = 'preview'; $('#app').hidden = false; return start({ demo: true, gate: gate }); }
     if (r.status === 401) { location.href = 'pass.html?next=' + next; return; }
-    if (r.status !== 200) return gate('<h1>Admins</h1><p>' + esc(r.body.message || 'Couldn’t reach the server.') + '</p><p><a class="btn" href="team.html">&larr; BACK TO THE SCANNER</a></p>');
+    if (r.status !== 200) return gate('<h1>Admins</h1><p>' + esc(r.body.message || 'Couldn’t reach the server.') + '</p><p><a class="btn" href="team.html">&larr; Back to the scanner</a></p>');
     $('#who').textContent = r.body.me.email; $('#app').hidden = false;
-    start({ demo: false, gate: function (msg) { gate('<h1>Admins only</h1><p>You’re logged in as <b>' + esc(r.body.me.email) + '</b>. ' + msg + ' Ask the festival lead to add you to MBC_ADMIN.</p><p><a class="btn" href="team.html">&larr; BACK TO THE SCANNER</a></p>'); } });
+    start({ demo: false, gate: function (msg) { gate('<h1>Admins only</h1><p>You’re logged in as <b>' + esc(r.body.me.email) + '</b>. ' + msg + ' Ask the festival lead to add you to MBC_ADMIN.</p><p><a class="btn" href="team.html">&larr; Back to the scanner</a></p>'); } });
   });
 };
 </script>
@@ -129,16 +122,16 @@ MBC_ADMIN_BOOT('photos.html', function (ctx) {
   }
   function draw() {
     var todo = list.filter(function (p) { return !p.crop; }).length;
-    autoBtn.textContent = todo ? 'AUTO-CROP THE REST (' + todo + ')' : 'ALL CROPPED';
+    autoBtn.textContent = todo ? 'Auto-crop the rest (' + todo + ')' : 'All cropped';
     autoBtn.disabled = working || !todo;
     $('#list').innerHTML = !list.length ? '<li>No photos of people on the website yet.</li>' : list.map(function (p) {
-      var st = p.crop ? 'CROPPED' + (p.crop.by ? ' BY ' + esc(String(p.crop.by).toUpperCase()) : '') + (p.crop.at ? ' · ' + esc(when(p.crop.at).toUpperCase()) : '')
-        : p.noFace ? 'NO FACE FOUND: USE ADJUST' : 'NOT CROPPED: THE MIDDLE OF THE PHOTO SHOWS';
+      var st = p.crop ? 'Cropped' + (p.crop.by ? ' by ' + esc(String(p.crop.by)) : '') + (p.crop.at ? ' · ' + esc(when(p.crop.at)) : '')
+        : p.noFace ? 'No face found: use adjust' : 'Not cropped: the middle of the photo shows';
       return '<li' + (p.crop ? '' : ' class="todo"') + '><span class="ring"><img src="' + esc(shown(p)) + '" alt="" loading="lazy"></span><div><b>' + esc(p.name || 'No name') + '</b>' +
         p.where.map(function (w) { return '<span class="wh">' + esc(w) + '</span>'; }).join('') +
         '<span class="st' + (p.noFace ? ' warn' : '') + '">' + st + '</span>' +
-        '<div class="acts2"><button type="button" class="chip" data-adj="' + esc(p.id) + '"' + (working ? ' disabled' : '') + '>ADJUST</button>' +
-        (p.crop ? '<button type="button" class="chip" data-undo="' + esc(p.id) + '"' + (working ? ' disabled' : '') + '>USE THE ORIGINAL</button>' : '') + '</div></div></li>';
+        '<div class="acts2"><button type="button" class="chip" data-adj="' + esc(p.id) + '"' + (working ? ' disabled' : '') + '>Adjust</button>' +
+        (p.crop ? '<button type="button" class="chip" data-undo="' + esc(p.id) + '"' + (working ? ' disabled' : '') + '>Use the original</button>' : '') + '</div></div></li>';
     }).join('');
   }
   function call(method, id, crop, blob) {
@@ -218,7 +211,7 @@ MBC_ADMIN_BOOT('photos.html', function (ctx) {
     function next() {
       if (i >= todo.length) {
         working = false; draw();
-        msg.textContent = 'Cropped ' + done + ' of ' + todo.length + '.' + (none ? ' ' + none + ' had no face the finder could see: use ADJUST on ' + (none === 1 ? 'it.' : 'those.') : ' Check them, and use ADJUST on any that look off.') + (demo ? ' (Preview: nothing was saved.)' : '');
+        msg.textContent = 'Cropped ' + done + ' of ' + todo.length + '.' + (none ? ' ' + none + ' had no face the finder could see: use Adjust on ' + (none === 1 ? 'it.' : 'those.') : ' Check them, and use Adjust on any that look off.') + (demo ? ' (Preview: nothing was saved.)' : '');
         return;
       }
       var p = todo[i++];

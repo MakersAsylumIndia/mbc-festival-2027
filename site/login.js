@@ -1,22 +1,22 @@
 /* =====================================================================
-   The "LOG IN / MY PASS" button in the page header. Add a button with
+   The "Log in / My pass" button in the page header. Add a button with
    data-login and load this file.
 
    Logging in happens on pass.html (email + 6-digit code, no password):
    pass holders see their QR code there, buyers see their booking.
    This file only styles the button and sends people to that page.
    The session itself is an HttpOnly cookie the browser can't read, so
-   pass.html leaves a hint (mbc-user) to show "MY PASS" instead of "LOG IN".
+   pass.html leaves a hint (mbc-user) to show "My pass" instead of "Log in".
    ===================================================================== */
 (function () {
   var css = document.createElement('style');
   css.textContent =
-    '.lg{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:700 12px/1 "JetBrains Mono",monospace;letter-spacing:.05em;white-space:nowrap;text-decoration:none;transition:transform .15s,box-shadow .15s}' +
+    '.lg{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:4px;background:var(--pg,var(--card));color:var(--ink);cursor:pointer;font:600 16px/1 "Schibsted Grotesk",system-ui,sans-serif;white-space:nowrap;text-decoration:none}' +
     '.lg .ic{width:18px;height:18px}' +
-    '.lg.in{background:var(--y);color:#0D0D12;border-color:#0D0D12}' +
-    '@media (hover:hover){.lg:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--sh)}}' +
+    '.lg.in{background:var(--y);color:#17150f}' +
+    '@media (hover:hover){.lg:hover{background:var(--cream)}.lg.in:hover{background:var(--y)}}' +
     /* icon only where the header is tight: phones, and mid-size screens where the full menu still shows */
-    '@media (max-width:600px),(min-width:1001px) and (max-width:1240px){.top .lg{width:40px;padding:0;justify-content:center}.top .lg span{display:none}}';
+    '@media (max-width:760px){.top .lg{width:44px;padding:0;justify-content:center}.top .lg span{display:none}}';
   document.head.appendChild(css);
 
   var on = false;
@@ -24,7 +24,7 @@
   document.querySelectorAll('[data-login]').forEach(function (b) {
     if (!b.classList.contains('lg')) return;
     b.classList.toggle('in', on);
-    var s = b.querySelector('span'); if (s) s.textContent = on ? 'MY PASS' : 'LOG IN';
+    var s = b.querySelector('span'); if (s) s.textContent = on ? 'My pass' : 'Log in';
     b.setAttribute('aria-label', on ? 'My pass' : 'Log in');
   });
   document.addEventListener('click', function (e) {

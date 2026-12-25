@@ -24,282 +24,225 @@
 <meta name="theme-color" content="#1A1A20">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
 <script>
 (function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}
 if(t!=='dark')t='light';
 var h=document.documentElement;h.setAttribute('data-theme',t);h.classList.add('js')})();
 </script>
+<link rel="stylesheet" href="theme.css">
 <style>
 /* ===== Tokens: same as the homepage ===== */
-:root,[data-theme=light]{--bg:#F3F3EE;--bg2:#EAEAE3;--card:#FAFAF6;--ink:#0D0D12;--ink2:#50505C;--line:#1A1A20;--bar:#1A1A20;--bar-ink:#F2F2EC;--sh:#1A1A20;--grid:rgba(13,13,18,.08);
-  --y:#FFD60A;--or:#FF7A00;--rd:#FF2E4D;--pu:#B14DFF;--gr:#00C46A;--bl:#2F5BFF;
-  --mk:var(--y);--br:var(--rd);--cr:var(--pu);--br-t:#6E22C9;--err:#C4102C}
-[data-theme=dark]{--bg:#1A1A20;--bg2:#202028;--card:#24242C;--ink:#EDEDE6;--ink2:#A9A9B4;--line:#EDEDE6;--bar:#F2F2EC;--bar-ink:#1A1A20;--sh:#EDEDE6;--grid:rgba(237,237,230,.08);--br-t:#C98BFF;--err:#FF6B80}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .3s,color .3s}
-a{color:inherit;text-decoration:none}
-button,input,select{font:inherit;color:inherit}
-.u{font-family:Unbounded,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em}
-.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
-.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* wordmark */
-.wm{display:inline-flex;align-items:center;gap:.45em;font-family:Unbounded,sans-serif;font-weight:800;line-height:1;margin:0}
-.w{position:relative;isolation:isolate;display:inline-block;color:var(--bar-ink);padding:.08em .22em}
-.w::before{content:"";position:absolute;inset:0;background:var(--bar);transform:skewX(-14deg);box-shadow:.09em .09em 0 var(--c);z-index:-1}
-.w.m{--c:var(--mk)}.w.b{--c:var(--br)}.w.c{--c:var(--cr)}
+
 /* the 5th edition: CREATE to the power 5 */
-.w .pow{position:absolute;left:100%;top:-.5em;margin-left:.3em;font-size:.55em;line-height:1;padding:.1em .3em;color:var(--bar);isolation:isolate}
-.w .pow::before{content:"";position:absolute;inset:0;background:var(--bar-ink);transform:skewX(-14deg);box-shadow:inset 0 0 0 .12em var(--bar),.14em .14em 0 var(--cr);z-index:-1}
-.w:has(> .pow){margin-right:1em}
 
 /* buttons, chips */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;font:700 13px/1 'JetBrains Mono',monospace;letter-spacing:.04em;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:4px 4px 0 var(--sh);transition:transform .15s,box-shadow .15s;cursor:pointer;white-space:nowrap}
-.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
-.btn.y{background:var(--y);color:#0D0D12;border-color:#0D0D12}
-.btn.sm{padding:10px 14px;font-size:12px;box-shadow:3px 3px 0 var(--sh)}
-.btn .ic{width:16px;height:16px}
-.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--sh)}
-@media (hover:hover){.btn:not([disabled]):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}}
-.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:6px 9px;background:var(--bar);color:var(--bar-ink);box-shadow:2px 2px 0 var(--c,var(--mk))}
-.chip.y{background:var(--y);color:#0D0D12;box-shadow:none}
-.kick{font:400 12px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink2)}
 
 /* header */
-.top{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
-.nav{display:flex;align-items:center;gap:24px;height:68px}
-.logo{font-size:13px}
-.back{margin-left:auto;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
-.back .ic{width:16px;height:16px}
-.ib{width:40px;height:40px;display:grid;place-items:center;border:2px solid var(--line);background:var(--card);cursor:pointer;transition:transform .3s}
-@media (hover:hover){.ib:hover{transform:rotate(-12deg)}}
-[data-theme=light] .i-sun,[data-theme=dark] .i-moon{display:none}
 
 /* page head */
-.ph{padding:48px 0 28px;background-image:radial-gradient(var(--grid) 1.5px,transparent 1.5px);background-size:24px 24px;border-bottom:2px solid var(--line)}
-.ph h1{margin:10px 0 12px;font-size:clamp(34px,5vw,60px)}
-.ph p{margin:0;max-width:620px;color:var(--ink2)}
-.steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;padding:0;list-style:none}
-.steps li{font:700 11px/1 'JetBrains Mono',monospace;letter-spacing:.05em;padding:8px 10px;border:2px solid var(--line);background:var(--card)}
-.steps li b{color:var(--br-t);margin-right:6px}
 
 /* layout */
-.co{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start;padding:40px 0 96px}
+.co{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start;padding-top:40px;padding-bottom:96px}
 .blk{margin-bottom:44px}
 .blk>h2,.pane2>h2{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:clamp(20px,2.4vw,26px)}
-.blk>h2 .n,.pane2>h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;background:var(--y);color:#0D0D12;font:800 15px/1 Unbounded,sans-serif;transform:skewX(-10deg);flex:none}
-.blk>p.sub,.pane2>p.sub{margin:0 0 20px;color:var(--ink2);font-size:14.5px}
+.blk>h2 .n,.pane2>h2 .n{display:inline-grid;place-items:center;width:34px;height:34px;background:var(--y);color:#17150f;font:700 17px/1 var(--sans);flex:none}
+.blk>p.sub,.pane2>p.sub{margin:0 0 20px;color:var(--ink2);font-size:15.5px}
 
 /* tabs: Residency / Day passes */
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
-.tab{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:left;box-shadow:4px 4px 0 var(--sh);transition:transform .15s,box-shadow .15s,background .15s}
-.tab b{font:800 16px/1.15 Unbounded,sans-serif}
-.tab span{font:400 11px 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2)}
-.tab[aria-selected=true]{background:var(--y);color:#0D0D12;border-color:#0D0D12;box-shadow:6px 6px 0 var(--sh);transform:translate(-2px,-2px)}
-.tab[aria-selected=true] span{color:#0D0D12}
-.tab i{position:absolute;top:-10px;right:-10px;min-width:24px;height:24px;padding:0 6px;display:grid;place-items:center;font:700 12px/1 'JetBrains Mono',monospace;font-style:normal;background:var(--bar);color:var(--bar-ink);border:2px solid var(--y)}
+.tab{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px;border:1px solid var(--rule);background:var(--card);cursor:pointer;text-align:left}
+.tab b{font:700 18px/1.15 var(--sans)}
+.tab span{font:400 13.5px var(--sans);color:var(--ink2)}
+.tab[aria-selected=true]{background:var(--y);color:#17150f;border-color:transparent}
+.tab[aria-selected=true] span{color:#17150f}
+.tab i{position:absolute;top:-10px;right:-10px;min-width:24px;height:24px;padding:0 6px;display:grid;place-items:center;font:600 14.5px/1.2 var(--sans);font-style:normal;background:var(--bar);color:var(--bar-ink);border:2px solid var(--y)}
 .tab i:empty{display:none}
-.tab:focus-visible{outline:3px solid var(--pu);outline-offset:3px}
-@media (hover:hover){.tab[aria-selected=false]:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--sh)}}
+.tab:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
 /* pass options */
-.opt{position:relative;border:2px solid var(--line);background:var(--card);padding:20px;box-shadow:6px 6px 0 var(--c,var(--sh));margin-bottom:22px;transition:box-shadow .2s}
-.opt.on{box-shadow:9px 9px 0 var(--c,var(--sh))}
+.opt{position:relative;border:1px solid var(--rule);background:var(--card);padding:20px;margin-bottom:22px;transition:box-shadow .2s}
+
 .opt-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.opt h3{margin:8px 0 4px;font:800 19px/1.15 Unbounded,sans-serif}
-.opt .pr{font:800 26px/1 Unbounded,sans-serif;white-space:nowrap}
-.opt .pr s{font-size:14px;color:var(--ink2);margin-left:6px;font-weight:600}
-.opt .pr small{display:block;margin-top:6px;font:400 11px 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink2);text-align:right}
-.opt .ds{margin:8px 0 0;font-size:14px;color:var(--ink2);line-height:1.5;max-width:560px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:2px dashed color-mix(in srgb,var(--line) 30%,transparent)}
+.opt h3{margin:8px 0 4px;font:700 21.5px/1.15 var(--sans)}
+.opt .pr{font:700 29px/1 var(--sans);white-space:nowrap}
+.opt .pr s{font-size:15.5px;color:var(--ink2);margin-left:6px;font-weight:600}
+.opt .pr small{display:block;margin-top:6px;font:400 13.5px var(--sans);color:var(--ink2);text-align:right}
+.opt .ds{margin:8px 0 0;font-size:15.5px;color:var(--ink2);line-height:1.5;max-width:560px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px dashed var(--fld)}
 .ds+.row{margin-top:16px}
 .row .lb{display:flex;flex-direction:column;gap:2px;min-width:0}
-.row .lb b{font-size:15px}
-.row .lb span{font:400 12px 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--ink2)}
-.qty{display:inline-flex;align-items:stretch;border:2px solid var(--line);background:var(--card);flex:none}
-.qty button{width:40px;height:40px;border:0;background:transparent;cursor:pointer;font:700 20px/1 'JetBrains Mono',monospace;display:grid;place-items:center}
+.row .lb b{font-size:16px}
+.row .lb span{font:400 14.5px var(--sans);color:var(--ink2)}
+.qty{display:inline-flex;align-items:stretch;border:1px solid var(--fld);background:var(--card);flex:none}
+.qty button{width:40px;height:40px;border:0;background:transparent;cursor:pointer;font:600 16px/1.2 var(--sans);display:grid;place-items:center}
 .qty button:disabled{opacity:.3;cursor:not-allowed}
-.qty button:not(:disabled):active{background:var(--y);color:#0D0D12}
-.qty output{min-width:40px;display:grid;place-items:center;font:800 16px/1 Unbounded,sans-serif;border-inline:2px solid var(--line)}
-.lock{margin:14px 0 0;font:400 12px 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--ink2)}
+.qty button:not(:disabled):active{background:var(--y);color:#17150f}
+.qty output{min-width:40px;display:grid;place-items:center;font:700 18px/1 var(--sans);border-inline:1px solid var(--rule)}
+.lock{margin:14px 0 0;font:400 14.5px var(--sans);color:var(--ink2)}
 
 /* forms */
-.card{border:2px solid var(--line);background:var(--card);padding:20px;margin-bottom:18px}
-.card h3{margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:800 16px/1.2 Unbounded,sans-serif}
+.card{border:1px solid var(--rule);background:var(--card);padding:20px;margin-bottom:18px}
+.card h3{margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:700 18px/1.2 var(--sans)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .grid .full{grid-column:1/-1}
 .card:not(.abroad) .out-only,.card.abroad .in-only{display:none!important}
-.pinok{font:400 11.5px/1.35 'JetBrains Mono',monospace;letter-spacing:.02em;text-transform:none;color:var(--ink2)}
+.pinok{font:400 14px/1.35 var(--sans);text-transform:none;color:var(--ink2)}
 .pinok:empty{display:none}
-.f{display:flex;flex-direction:column;gap:6px;font:700 11px/1.2 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
-.f em{font-style:normal;font-weight:400;color:var(--ink2);text-transform:none;letter-spacing:.02em}
-.in{width:100%;padding:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:400 15px/1.3 Inter,sans-serif;border-radius:0;outline:none;transition:box-shadow .15s}
-.in:focus{box-shadow:4px 4px 0 var(--y)}
+.f{display:flex;flex-direction:column;gap:6px;font:600 13.5px/1.2 var(--sans)}
+.f em{font-style:normal;font-weight:400;color:var(--ink2);text-transform:none}
+.in{width:100%;padding:12px;border:1px solid var(--fld);background:var(--bg);color:var(--ink);font:400 16px/1.3 var(--sans);border-radius:4px;outline:none;transition:box-shadow .15s}
+.in:focus{outline:3px solid var(--blue);outline-offset:0}
 select.in{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
 .tel{display:flex}
 .dob{display:grid;grid-template-columns:.8fr 1fr 1.1fr;gap:8px}
 /* the Studio Experiment pickers: their own box; dashed and yellow-tinted until chosen, solid yellow once chosen */
-.xp{grid-column:1/-1;border-top:2px solid var(--line);padding-top:14px;margin-top:4px}
-.xph{font:800 12px/1.3 Unbounded,sans-serif;letter-spacing:.04em;margin:0 0 10px}.xph em{display:block;font:400 12px/1.4 Inter,sans-serif;letter-spacing:0;color:var(--ink2);margin-top:3px}
+.xp{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:14px;margin-top:4px}
+.xph{font:700 13.5px/1.3 var(--sans);margin:0 0 10px}.xph em{display:block;font:400 13.5px/1.4 var(--sans);letter-spacing:0;color:var(--ink2);margin-top:3px}
 .xpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .xpf{padding:12px;border:2px dashed var(--y);background:color-mix(in srgb,var(--y) 10%,var(--card));transition:background .2s,border-color .2s}
 .xpl{display:flex;align-items:flex-start;gap:8px}.xpl>span{flex:1}
 .xpi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;border-radius:50%;padding:3px;box-sizing:content-box}
-.xpf.am .xpi{background:var(--y);color:#0D0D12}.xpf.pm .xpi{background:#2A2350;color:#E9E2FF}
-.xpt{flex:none;font:700 10px/1 'JetBrains Mono',monospace;letter-spacing:.06em;padding:4px 6px;border:1.5px dashed currentColor}
+.xpf.am .xpi{background:var(--y);color:#17150f}.xpf.pm .xpi{background:#2A2350;color:#E9E2FF}
+.xpt{flex:none;font:600 12px/1.2 var(--sans);padding:4px 6px;border:1px dashed var(--fld)}
 .xpf.need .in{border-style:dashed}
-.xpf.set{border-style:solid;border-color:var(--line);background:var(--y);color:#0D0D12;box-shadow:4px 4px 0 var(--sh)}
-.xpf.set .slot{color:#0D0D12}.xpf.set .xpt{background:#0D0D12;color:var(--y);border:0}
-.xpf.set .in{background:#fff;color:#0D0D12;border-color:#0D0D12;font-weight:600}
+.xpf.set{border-style:solid;border-color:var(--line);background:var(--y);color:#17150f}
+.xpf.set .slot{color:#17150f}.xpf.set .xpt{background:#17150f;color:var(--y);border:0}
+.xpf.set .in{background:#fff;color:#17150f;border-color:transparent;font-weight:600}
 /* one Studio Experiment or two: the prices in step 1, and the choice on each resident's card */
-.tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid var(--line);margin-top:16px}
-.tiers>div{padding:14px}.tiers>div+div{border-left:2px solid var(--line)}
-.tiers b{display:block;font:800 13px/1.25 Unbounded,sans-serif}.tiers span{display:block;font-size:13px;line-height:1.4;color:var(--ink2);margin:4px 0 10px}
+.tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--rule);margin-top:16px}
+.tiers>div{padding:14px}.tiers>div+div{border-left:1px solid var(--rule)}
+.tiers b{display:block;font:700 14.5px/1.25 var(--sans)}.tiers span{display:block;font-size:14.5px;line-height:1.4;color:var(--ink2);margin:4px 0 10px}
 .opt .tiers .pr{font-size:21px;white-space:normal}.opt .tiers .pr s{white-space:nowrap}.opt .tiers .pr small{text-align:left;line-height:1.4}
 .xpk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px;padding:0;border:0}
-.xpk label{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px;border:2px solid var(--line);background:var(--card);cursor:pointer}
-.xpk input{width:20px;height:20px;margin:0;flex:none;accent-color:#0D0D12}
-.xpk b{display:block;font:800 13px/1.3 Unbounded,sans-serif}.xpk small{display:block;font-size:12.5px;line-height:1.4;margin-top:4px;color:var(--ink2)}.xpk .p{color:inherit;font-weight:700}
-.xpk label:has(input:checked){background:var(--y);color:#0D0D12;box-shadow:4px 4px 0 var(--sh)}.xpk label:has(input:checked) small{color:#0D0D12}
-.xpk label:has(input:focus-visible){outline:3px solid var(--pu);outline-offset:2px}
+.xpk label{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--rule);background:var(--card);cursor:pointer}
+.xpk input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--blue)}
+.xpk b{display:block;font:700 14.5px/1.3 var(--sans)}.xpk small{display:block;font-size:14px;line-height:1.4;margin-top:4px;color:var(--ink2)}.xpk .p{color:inherit;font-weight:700}
+.xpk label:has(input:checked){background:var(--y);color:#17150f}.xpk label:has(input:checked) small{color:#17150f}
+.xpk label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
 .xpg.one{grid-template-columns:1fr}
-@media (max-width:640px){.xpg,.xpk,.tiers{grid-template-columns:1fr}.tiers>div+div{border-left:0;border-top:2px solid var(--line)}}
+@media (max-width:640px){.xpg,.xpk,.tiers{grid-template-columns:1fr}.tiers>div+div{border-left:0;border-top:1px solid var(--rule)}}
 .dob .in{min-width:0}
 .tel .cc{width:112px;flex:none;border-right:0;padding-right:28px;background-position:calc(100% - 14px) 52%,calc(100% - 8px) 52%}
 .tel .in:not(.cc){min-width:0}
 /* errors: red border + message under the field */
-.in[aria-invalid=true]{border-color:var(--err);box-shadow:4px 4px 0 var(--err)}
+.in[aria-invalid=true]{border-color:var(--err)}
 .tel .cc[aria-invalid=true]{box-shadow:none}
-.er{display:flex;gap:6px;align-items:flex-start;font:500 12.5px/1.35 Inter,sans-serif;letter-spacing:0;text-transform:none;color:var(--err)}
-.er::before{content:"!";flex:none;display:grid;place-items:center;width:16px;height:16px;margin-top:1px;background:var(--err);color:#fff;font:800 11px/1 'JetBrains Mono',monospace}
+.er{display:flex;gap:6px;align-items:flex-start;font:500 14px/1.35 var(--sans);letter-spacing:0;text-transform:none;color:var(--err)}
+.er::before{content:"!";flex:none;display:grid;place-items:center;width:16px;height:16px;margin-top:1px;background:var(--err);color:#fff;font:700 13.5px/1.2 var(--sans)}
 .er:empty{display:none}
 .chk .er{margin-top:6px}
 .chk.bad>span:first-of-type{color:var(--err)}
 .form-msg{margin:12px 0 0;text-align:center}
 .form-msg:empty{display:none}
-.me{display:inline-flex;align-items:center;gap:8px;font:400 12px 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--ink2);cursor:pointer;text-transform:none}
-.chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer;margin-bottom:12px}
-.chk input,.me input{width:20px;height:20px;accent-color:#0D0D12;flex:none;margin:0}
+.me{display:inline-flex;align-items:center;gap:8px;font:400 14.5px var(--sans);color:var(--ink2);cursor:pointer;text-transform:none}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.45;cursor:pointer;margin-bottom:12px}
+.chk input,.me input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin:0}
 [data-theme=dark] .chk input,[data-theme=dark] .me input{accent-color:var(--y)}
-.chk a{text-decoration:underline;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:3px}
-.adds{display:flex;flex-direction:column;gap:2px;padding-top:6px;border-top:2px dashed color-mix(in srgb,var(--line) 30%,transparent)}
+.chk a{text-decoration:underline;text-underline-offset:3px}
+.adds{display:flex;flex-direction:column;gap:2px;padding-top:6px;border-top:1px dashed var(--fld)}
 .adds .kick{margin:8px 0 8px}
 .adds .chk{margin-bottom:10px}
-.adds .chk b{display:block;font-size:14.5px}
-.adds .chk small{display:block;font:400 12px/1.4 'JetBrains Mono',monospace;letter-spacing:.03em;color:var(--ink2)}
+.adds .chk b{display:block;font-size:15.5px}
+.adds .chk small{display:block;font:400 14.5px/1.4 var(--sans);color:var(--ink2)}
 .chk.off{opacity:.5;cursor:not-allowed}
-.kidbox{margin-top:30px;padding:20px;border:2px dashed var(--line);background:var(--bg2)}
+.kidbox{margin-top:30px;padding:20px;border:1px dashed var(--fld);background:var(--bg2)}
 .kidbox.bad{border-color:var(--err)}
-.kidad{margin:0 0 14px;font:600 13.5px/1.4 Inter,sans-serif;color:var(--err)}
+.kidad{margin:0 0 14px;font:600 15px/1.4 var(--sans);color:var(--err)}
 .kidad:empty{display:none}
-.kidbox>h3{margin:0 0 6px;font:800 17px/1.2 Unbounded,sans-serif}
-.kidbox>p{margin:0 0 16px;color:var(--ink2);font-size:14px}
-.kid h3 .lnk{background:none;border:0;padding:0;cursor:pointer;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.05em;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rd);text-decoration-thickness:2px;text-underline-offset:3px}
+.kidbox>h3{margin:0 0 6px;font:700 19px/1.2 var(--sans)}
+.kidbox>p{margin:0 0 16px;color:var(--ink2);font-size:15.5px}
+.kid h3 .lnk{background:none;border:0;padding:0;cursor:pointer;font:600 13.5px var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .walkin{margin:16px 0 0;padding:12px 14px;background:var(--bg2);border-left:4px solid var(--pu);color:var(--ink)}
-.empty{border:2px dashed color-mix(in srgb,var(--line) 40%,transparent);padding:18px;color:var(--ink2);font-size:14px}
+.empty{border:1px dashed var(--fld);padding:18px;color:var(--ink2);font-size:15.5px}
 
 /* summary: a ticket stub */
 #summary{align-self:stretch} /* the column runs the full height of the form, so the card below can stick */
-.sum{position:sticky;top:92px;border:2px solid var(--line);background:var(--card);box-shadow:8px 8px 0 var(--y);padding:22px 22px 24px}
-.sum h2{margin:0 0 16px;font:800 18px/1 Unbounded,sans-serif;display:flex;justify-content:space-between;align-items:center}
+.sum{position:sticky;top:92px;border:1px solid var(--rule);background:var(--card);padding:22px 22px 24px}
+.sum h2{margin:0 0 16px;font:700 20px/1 var(--sans);display:flex;justify-content:space-between;align-items:center}
 .sum ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.sum li{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.sum li{display:flex;justify-content:space-between;gap:12px;font-size:15.5px}
 .sum li span{color:var(--ink2)}
 .sum li b{white-space:nowrap}
-.sum li .nm{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.sum li .nm{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--ink)}
 .sum li .nm i{font-style:normal;color:var(--ink2)}
 .pane2{margin-top:30px}
-.gnote{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:24px;padding:12px 14px;border:2px solid #0D0D12;background:var(--y);color:#0D0D12;font-size:14px;line-height:1.45}
-.gnote button{flex:none;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.05em;padding:6px 10px;border:2px solid #0D0D12;background:transparent;color:#0D0D12;cursor:pointer}
+.gnote{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:24px;padding:12px 14px;border:1px solid transparent;background:var(--y);color:#17150f;font-size:15.5px;line-height:1.45}
+.gnote button{flex:none;font:600 13.5px var(--sans);padding:6px 10px;border:1px solid transparent;background:transparent;color:#17150f;cursor:pointer}
 #gNote:empty{display:none}
-.guestbox>h3{margin:0 0 6px;font:800 18px/1.25 Unbounded,sans-serif}
-.guestbox>p{margin:0 0 16px;color:var(--ink2);font-size:14px}
+.guestbox>h3{margin:0 0 6px;font:700 20px/1.25 var(--sans)}
+.guestbox>p{margin:0 0 16px;color:var(--ink2);font-size:15.5px}
 .sum li.disc b{color:var(--gr)}
-.sum .none{color:var(--ink2);font-size:14px}
-.perf{position:relative;margin:20px -22px;border-top:2px dashed var(--line);opacity:.4}
-.notch{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--bg);border:2px solid var(--line);top:-13px}
+.sum .none{color:var(--ink2);font-size:15.5px}
+.perf{position:relative;margin:20px -22px;border-top:1px dashed var(--fld);opacity:.4}
+.notch{position:absolute;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--rule);top:-13px}
 .notch.l{left:-14px;clip-path:inset(0 0 0 50%)}.notch.r{right:-14px;clip-path:inset(0 50% 0 0)}
 .tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.tot b{font:800 32px/1 Unbounded,sans-serif}
+.tot b{font:700 36px/1 var(--sans)}
 .cp{display:flex;gap:8px;margin:18px 0 6px}
-.cp .in{padding:10px;font:700 13px 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase}
-.cp-msg{min-height:18px;margin:0 0 14px;font:400 12px/1.4 'JetBrains Mono',monospace;color:var(--ink2)}
-.pay{width:100%;padding:17px 20px;font-size:14px}
-.safe{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0 0;font:400 11px/1.4 'JetBrains Mono',monospace;letter-spacing:.04em;color:var(--ink2);text-align:center}
+.cp .in{padding:10px;font:600 16px var(--sans);text-transform:uppercase}
+.cp-msg{min-height:18px;margin:0 0 14px;font:400 14.5px/1.4 var(--sans);color:var(--ink2)}
+.pay{width:100%;padding:17px 20px;font-size:15.5px}
+.safe{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0 0;font:400 13.5px/1.4 var(--sans);color:var(--ink2);text-align:center}
 .safe .ic{width:14px;height:14px}
-.note{margin:14px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.note{margin:14px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
 
 /* mobile bottom bar */
 .bar{display:none}
 
 /* dialog */
-.dlg{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0;max-width:min(520px,calc(100vw - 32px));box-shadow:10px 10px 0 var(--y)}
-.dlg::backdrop{background:rgba(13,13,18,.6)}
+.dlg{border:1px solid var(--rule);background:var(--card);color:var(--ink);padding:0;max-width:min(520px,calc(100vw - 32px))}
+.dlg::backdrop{background:rgba(23,21,15,.6)}
 .dlg-in{padding:26px}
-.dlg h2{margin:12px 0 10px;font:800 22px/1.15 Unbounded,sans-serif}
-.dlg p{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
-.dlg pre{margin:0 0 18px;max-height:220px;overflow:auto;padding:12px;background:var(--bg2);border:2px solid var(--line);font:400 11.5px/1.5 'JetBrains Mono',monospace;white-space:pre-wrap}
+.dlg h2{margin:12px 0 10px;font:700 24.5px/1.15 var(--sans)}
+.dlg p{margin:0 0 12px;color:var(--ink2);font-size:15.5px}
+.dlg pre{margin:0 0 18px;max-height:220px;overflow:auto;padding:12px;background:var(--bg2);border:1px solid var(--rule);font:400 14px/1.5 var(--sans);white-space:pre-wrap}
 
 /* footer */
-footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px solid var(--line)}
-.ft{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.ft .wm{font-size:20px}
-.ft nav{display:flex;gap:20px;flex-wrap:wrap;font:700 12px 'JetBrains Mono',monospace;letter-spacing:.05em}
-.fine{margin-top:30px;font:400 11px 'JetBrains Mono',monospace;color:var(--ink2);letter-spacing:.04em}
-.credits{margin:14px 0 0;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--line) 20%,transparent);text-align:center;font-size:12px;color:var(--ink2)}
-.credits a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--y);text-underline-offset:3px;text-decoration-thickness:2px}
 
 @media (max-width:980px){
   .co{grid-template-columns:1fr;padding-bottom:40px}
   .sum{position:static}
-  .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bar);color:var(--bar-ink);border-top:2px solid var(--line);transform:translateY(110%);transition:transform .25s}
+  .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bar);color:var(--bar-ink);border-top:1px solid var(--rule);transform:translateY(110%);transition:transform .25s}
   .bar.show{transform:none}
-  .bar span{font:400 11px 'JetBrains Mono',monospace;letter-spacing:.05em;opacity:.75;display:block}
-  .bar b{font:800 20px/1.1 Unbounded,sans-serif}
-  footer{padding-bottom:110px}
+  .bar span{font:400 13.5px var(--sans);opacity:.75;display:block}
+  .bar b{font:700 22.5px/1.1 var(--sans)}
+  
 }
 @media (max-width:600px){
-  .wrap{padding:0 16px}
-  .logo{font-size:10px}
-  .back span{display:none}
-  .nav{gap:14px}
-  .ph{padding:32px 0 22px}
+
   .grid{grid-template-columns:1fr}
   .opt{padding:16px}
   .opt .pr{font-size:22px}
   .opt .pr small{text-align:left}
-  .row .lb b{font-size:14px}
+  .row .lb b{font-size:15.5px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+.cp .in::placeholder{text-transform:none}
+.xpl .slot{display:block}
 </style>
-<link rel="stylesheet" href="ma-logo.css">
 <script src="analytics.js" async></script>
 </head>
-<body>
+<body class="work">
 
 <header class="top">
-  <div class="wrap nav">
-    <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img class="ma-c" src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"><img class="ma-d" src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"><img class="ms-c" src="ma-symbol.png" alt="Maker's Asylum" width="136" height="120"><img class="ms-d" src="ma-symbol-mono.png" alt="Maker's Asylum" width="136" height="120"></a>
-    <a href="index.html" class="wm logo" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
-    <a class="back" href="index.html#tickets"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>BACK TO THE FESTIVAL</span></a>
-    <button class="lg" type="button" data-login aria-label="Log in"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>LOG IN</span></button>
-    <button class="ib" id="theme" aria-label="Switch between light and dark">
-      <svg class="ic i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
-      <svg class="ic i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
-    </button>
-  </div>
+  <a class="ma" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo.png" alt="Maker's Asylum" width="339" height="144"></a>
+  <a class="wm" href="index.html" aria-label="Make Break Create, home"><span style="--c:#ffd60a">MAKE</span><span style="--c:#ff2e4d">BREAK</span><span style="--c:#b14dff">CREATE</span></a>
+  <nav id="links" aria-label="Main"><a class="m" href="index.html">Home</a><a href="programme.html">Programme</a><a href="experiments.html">Studio Experiments</a><a href="speakers.html">Speakers</a><a href="festival.html">The Festival</a><a href="awards.html">Maker Awards</a><a class="m" href="tickets.html">All tickets</a><button class="m" type="button" data-theme-switch><span class="wd">Dark mode</span><span class="wl">Light mode</span></button></nav>
+  <button class="ib" id="theme" type="button" aria-label="Switch between light and dark"><svg class="ic i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg><svg class="ic i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  <button class="lg" type="button" data-login aria-label="Log in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Log in</span></button>
+  <button class="mb" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 
 <main>
 <section class="ph">
   <div class="wrap">
-    <span class="kick">// TICKETS · 18–24 JAN 2027 · MOIRA, GOA</span>
+    <span class="kick">Tickets · 18–24 Jan 2027 · Moira, Goa</span>
     <h1 class="u">Get your pass</h1>
     <p>Buy for yourself or a group, and bring your kids along. Pay once for everyone; each resident picks two Studio Experiments, one for the mornings and one for the afternoons, or just one.</p>
-    <ol class="steps" aria-label="Steps"><li><b>01</b>PASSES</li><li><b>02</b>WHO'S COMING</li><li><b>03</b>PAY</li></ol>
+    <ol class="steps" aria-label="Steps"><li><b>01</b>Passes</li><li><b>02</b>Who's coming</li><li><b>03</b>Pay</li></ol>
   </div>
 </section>
 
@@ -316,7 +259,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
     <section class="blk" aria-labelledby="h2">
 
       <div class="card">
-        <h3>Your details <span class="kick">BUYER</span></h3>
+        <h3>Your details <span class="kick">Buyer</span></h3>
         <div class="grid">
           <label class="f">Full name<input class="in" name="buyer_name" autocomplete="name" data-v="name" required></label>
           <label class="f">Email<input class="in" type="email" name="buyer_email" autocomplete="email" data-v="email" required></label>
@@ -326,7 +269,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
           <label class="f">City<input class="in" name="buyer_city" autocomplete="address-level2" data-v="city" data-city required></label>
           <label class="f in-only">State<select class="in" name="buyer_state" data-v="state" data-state required></select></label>
           <input type="hidden" name="buyer_district" data-district><input type="hidden" name="buyer_place" data-place>
-          <label class="me full"><input type="checkbox" name="buyer_abroad" data-abroad> I LIVE OUTSIDE INDIA</label>
+          <label class="me full"><input type="checkbox" name="buyer_abroad" data-abroad> I live outside India</label>
           <label class="f full">Organisation / school <em>(optional)</em><input class="in" name="buyer_org" autocomplete="organization"></label>
         </div>
       </div>
@@ -355,16 +298,16 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
       <h2 id="sumH">Your order <span class="chip y">MBC 2027</span></h2>
       <ul id="lines"></ul>
       <div class="perf"><span class="notch l"></span><span class="notch r"></span></div>
-      <div class="tot"><span class="kick">TOTAL</span><b id="total">₹0</b></div>
+      <div class="tot"><span class="kick">Total</span><b id="total">₹0</b></div>
       <div class="cp">
         <label class="sr" for="coupon">Coupon code</label>
-        <input class="in" id="coupon" name="coupon" placeholder="COUPON CODE" autocomplete="off">
-        <button class="btn sm" type="button" id="cpBtn">APPLY</button>
+        <input class="in" id="coupon" name="coupon" placeholder="Coupon code" autocomplete="off">
+        <button class="btn sm" type="button" id="cpBtn">Apply</button>
       </div>
       <p class="cp-msg" id="cpMsg" aria-live="polite">Have a coupon? It takes money off Resident Passes once early bird pricing ends.</p>
-      <button class="btn y pay" type="submit" id="payBtn" disabled>PAY ₹0</button>
+      <button class="btn y pay" type="submit" id="payBtn" disabled>Pay ₹0</button>
       <p class="er form-msg" id="formMsg" role="alert"></p>
-      <p class="safe"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>SECURE PAYMENT BY RAZORPAY</p>
+      <p class="safe"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Razorpay</p>
       <p class="note" id="sumNote">No refunds for cancellations after 11 Jan 2027. The amount is checked again on our server before you pay. All amounts in this summary include GST.<span id="feeNote" hidden> Razorpay adds a small payment fee at checkout, shown before you pay.</span></p>
     </div>
   </aside>
@@ -372,13 +315,13 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 </main>
 
 <div class="bar" id="bar" aria-hidden="true">
-  <div><span>TOTAL</span><b id="barTotal">₹0</b></div>
-  <a class="btn y sm" href="#summary">CHECKOUT ↓</a>
+  <div><span>Total</span><b id="barTotal">₹0</b></div>
+  <a class="btn y sm" href="#summary">Checkout ↓</a>
 </div>
 
 <dialog class="dlg" id="dlg" aria-labelledby="dlgH">
   <div class="dlg-in">
-    <span class="chip y" id="dlgChip">DRAFT</span>
+    <span class="chip y" id="dlgChip">Draft</span>
     <h2 id="dlgH">Payments aren't live yet</h2>
     <p id="dlgP">This is where Razorpay's checkout opens. Once the Razorpay account is linked, this button takes the payment and sends the passes.</p>
     <pre id="dlgPre"></pre>
@@ -386,17 +329,9 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   </div>
 </dialog>
 
-<footer data-theme="dark">
-  <div class="wrap">
-    <div class="ft">
-      <a href="index.html" class="wm" aria-label="Make Break Create, home"><span class="w m">MAKE</span><span class="w b">BREAK</span><span class="w c">CREATE<sup class="pow" aria-hidden="true">5</sup></span></a>
-      <nav aria-label="Footer"><a href="index.html">FESTIVAL HOME</a><a href="terms.html">TERMS</a><a href="refunds.html">REFUNDS</a><a href="privacy.html">PRIVACY</a><a href="contact.html">CONTACT</a></nav>
-    </div>
-    <a class="ma-ft" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a>
-    <p class="fine">A MAKER'S ASYLUM FESTIVAL · MOIRA, GOA · 18–24 JAN 2027 · DESIGN DRAFT, PRICES AND TERMS TO BE CONFIRMED</p>
-    <p class="credits">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p>
-  </div>
-</footer>
+<footer><div class="in"><div><a class="wm" href="index.html" aria-label="Make Break Create, home"><span style="--c:#ffd60a">MAKE</span><span style="--c:#ff2e4d">BREAK</span><span style="--c:#b14dff">CREATE</span></a><p>A Maker's Asylum festival. Moira, Goa, 18–24 January 2027.</p><a class="malogo" href="https://www.makersasylum.com/" aria-label="Maker's Asylum website"><img src="ma-logo-mono.png" alt="Maker's Asylum" width="334" height="144"></a></div>
+<div><ul><li><a href="https://www.instagram.com/makersasylum/" target="_blank" rel="noopener">Instagram</a></li><li><a href="programme.html">Programme</a></li><li><a href="festival.html">The Festival</a></li><li><a href="awards.html">Awards</a></li><li><a href="tickets.html">Tickets</a></li><li><a href="terms.html">Terms</a></li><li><a href="refunds.html">Refunds</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="contact.html">Contact</a></li></ul>
+<p class="fine">This site is powered by <a href="https://www.netlify.com/" target="_blank" rel="noopener">Netlify</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027" target="_blank" rel="noopener">Source on GitHub</a> · Licence: <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a> · <a href="https://github.com/MakersAsylumIndia/mbc-festival-2027/blob/main/CODE_OF_CONDUCT.md" target="_blank" rel="noopener">Code of conduct</a></p></div></div></footer>
 
 <script src="tickets-config.js"></script>
 <script src="fx.js"></script>
@@ -455,7 +390,7 @@ function resMax() { return resLeft == null ? TICKETS.resident.max : Math.min(TIC
 function showResLeft() {
   var el = $('#resLeft'); if (!el || resLeft == null) return;
   el.hidden = resLeft > 10;
-  el.textContent = resLeft === 0 ? 'RESIDENT PASSES ARE SOLD OUT.' : 'ONLY ' + resLeft + ' RESIDENT PASS' + (resLeft === 1 ? '' : 'ES') + ' LEFT.';
+  el.textContent = resLeft === 0 ? 'Resident passes are sold out.' : 'Only ' + resLeft + ' Resident pass' + (resLeft === 1 ? '' : 'es') + ' left.';
 }
 function stepper(key, max, label) {
   return '<div class="qty" role="group" aria-label="' + esc(label) + '">' +
@@ -466,28 +401,28 @@ function stepper(key, max, label) {
 /* a Resident pass price, before GST, with the full price struck out while early bird is on */
 function tierPrice(n) {
   var p = n === 1 ? TICKETS.resident.one : TICKETS.resident;
-  return '<div class="pr">' + inr(p.beforeGst[early ? 'early' : 'full']) + ' + GST' + (early ? ' <s>' + inr(p.beforeGst.full) + '</s>' : '') + '<small>' + (early ? 'EARLY BIRD · ' : '') + 'EACH · ' + inr(resPriceOf(n)) + ' WITH GST</small></div>';
+  return '<div class="pr">' + inr(p.beforeGst[early ? 'early' : 'full']) + ' + GST' + (early ? ' <s>' + inr(p.beforeGst.full) + '</s>' : '') + '<small>' + (early ? 'Early bird · ' : '') + 'each · ' + inr(resPriceOf(n)) + ' with GST</small></div>';
 }
 function renderPasses() {
   var R = TICKETS.resident;
   var h = '<div class="tabs" role="tablist" aria-label="Pass type">' +
-    '<button type="button" class="tab" role="tab" id="tabRes" data-tab="res" aria-controls="tpRes"><b>Residency</b><span>RESIDENT PASS · ALL 7 DAYS</span><i data-tc="res"></i></button>' +
-    '<button type="button" class="tab" role="tab" id="tabDay" data-tab="day" aria-controls="tpDay"><b>Day passes</b><span>THE FESTIVAL · SAT / SUN</span><i data-tc="day"></i></button></div>' +
+    '<button type="button" class="tab" role="tab" id="tabRes" data-tab="res" aria-controls="tpRes"><b>Residency</b><span>Resident pass · all 7 days</span><i data-tc="res"></i></button>' +
+    '<button type="button" class="tab" role="tab" id="tabDay" data-tab="day" aria-controls="tpDay"><b>Day passes</b><span>The Festival · Sat / Sun</span><i data-tc="day"></i></button></div>' +
     '<div role="tabpanel" id="tpRes" aria-labelledby="tabRes">' +
-    '<div class="opt" id="optRes" style="--c:var(--y)"><div class="opt-h"><div><span class="chip">RESIDENT PASS · ALL 7 DAYS</span><h3>' + R.label + '</h3></div></div>' +
+    '<div class="opt" id="optRes" style="--c:var(--y)"><div class="opt-h"><div><span class="chip">Resident pass · all 7 days</span><h3>' + R.label + '</h3></div></div>' +
     '<p class="ds">' + R.text + '</p>' +
     '<div class="tiers"><div><b>Two Studio Experiments</b><span>One every morning, one every afternoon.</span>' + tierPrice(2) + '</div>' +
     '<div><b>One Studio Experiment</b><span>Mornings or afternoons. The other half of each day is yours.</span>' + tierPrice(1) + '</div></div>' +
     '<div class="row"><div class="lb"><b>Residents</b><span>In step 2, choose two Studio Experiments or one for each person, and pick them' + (early ? ', or decide later (by ' + esc(fmtDay(TICKETS.residency.softBy)) + ')' : '') + '</span></div>' + stepper('res', R.max, 'Residents') + '</div>' +
     '<p class="lock" id="resLeft" hidden></p><div id="addons"></div></div></div>';
 
-  h += '<div role="tabpanel" id="tpDay" aria-labelledby="tabDay" hidden><div class="opt" id="optFest" style="--c:var(--pu)"><div class="opt-h"><div><span class="chip" style="--c:var(--pu)">FESTIVAL DAY PASS · SAT / SUN</span><h3>The Festival</h3></div>' +
-    '<div class="pr">' + inr(TICKETS.festival[0].price) + '<small>PER DAY</small></div></div>' +
+  h += '<div role="tabpanel" id="tpDay" aria-labelledby="tabDay" hidden><div class="opt" id="optFest" style="--c:var(--pu)"><div class="opt-h"><div><span class="chip" style="--c:var(--pu)">Festival day pass · Sat / Sun</span><h3>The Festival</h3></div>' +
+    '<div class="pr">' + inr(TICKETS.festival[0].price) + '<small>per day</small></div></div>' +
     '<p class="ds">' + TICKETS.festivalText + '</p>';
   TICKETS.festival.forEach(function (f) {
-    h += '<div class="row"><div class="lb"><b>' + f.label + '</b><span>' + inr(f.price) + ' EACH</span></div>' + stepper(f.id, f.max, f.label) + '</div>';
+    h += '<div class="row"><div class="lb"><b>' + f.label + '</b><span>' + inr(f.price) + ' each</span></div>' + stepper(f.id, f.max, f.label) + '</div>';
   });
-  h += '<p class="lock walkin">KIDS UNDER 13 WALK IN FREE. NO PASS NEEDED.</p></div></div>';
+  h += '<p class="lock walkin">Kids under 13 walk in free. No pass needed.</p></div></div>';
   $('#passes').innerHTML = h;
 }
 var EB = early ? 'Early-bird Resident pass price ends <b>31 Dec</b>. After that it is ' + inr(TICKETS.resident.beforeGst.full) + ' + GST for two Studio Experiments, ' + inr(TICKETS.resident.one.beforeGst.full) + ' + GST for one.' : 'Five days of Studio Experiments, then The Festival.';
@@ -505,8 +440,8 @@ function setTab(t, focus) {
 /* step 1 note: add-ons are picked per person in step 2 */
 function renderAddons() {
   var box = $('#addons'), M = TICKETS.addons[0], S = TICKETS.addons[1];
-  box.innerHTML = '<p class="lock" style="margin-top:18px">ADD-ONS ARE PICKED PER PERSON IN STEP 2: ' + M.label.toUpperCase() + ' ' + inr(M.price) +
-    ' · ' + S.label.toUpperCase() + ' ' + inr(S.price) + ' (' + bedsFree() + ' OF ' + S.bedsLeft + ' LEFT)</p>';
+  box.innerHTML = '<p class="lock" style="margin-top:18px">Add-ons are picked per person in step 2: ' + M.label + ' ' + inr(M.price) +
+    ' · ' + S.label + ' ' + inr(S.price) + ' (' + bedsFree() + ' of ' + S.bedsLeft + ' left)</p>';
 }
 
 /* ---------- date of birth: three drop-downs in our own style (the browser's calendar can't be styled) ---------- */
@@ -560,9 +495,9 @@ function bedsFree() { return TICKETS.addons[1].bedsLeft - Q.stay; }
 function withMinors() { return (Q.res > 0 && children.length > 0) || people.slice(0, Q.res).some(isTeen); }
 function addonBoxes(x) {
   var M = TICKETS.addons[0], S = TICKETS.addons[1], minors = withMinors(), noBed = minors || (!x.stay && bedsFree() <= 0);
-  return '<div class="full adds"><span class="kick">ADD-ONS</span>' +
+  return '<div class="full adds"><span class="kick">Add-ons</span>' +
     '<label class="chk"><input type="checkbox" data-f="meal"' + (x.meal ? ' checked' : '') + '><span><b>' + M.label + ' · ' + inr(M.price) + '</b><small>' + M.per + '</small></span></label>' +
-    '<label class="chk' + (noBed ? ' off' : '') + '"><input type="checkbox" data-f="stay"' + (x.stay ? ' checked' : '') + (noBed ? ' disabled' : '') + '><span><b>' + S.label + ' · ' + inr(S.price) + '</b><small>' + S.per + ' · <span data-beds>' + (minors ? 'NOT WITH UNDER-18S' : noBed ? 'NO BEDS LEFT' : bedsFree() + ' LEFT') + '</span></small></span></label></div>';
+    '<label class="chk' + (noBed ? ' off' : '') + '"><input type="checkbox" data-f="stay"' + (x.stay ? ' checked' : '') + (noBed ? ' disabled' : '') + '><span><b>' + S.label + ' · ' + inr(S.price) + '</b><small>' + S.per + ' · <span data-beds>' + (minors ? 'Not with under-18s' : noBed ? 'No beds left' : bedsFree() + ' left') + '</span></small></span></label></div>';
 }
 /* keep the bed boxes in step with how many beds are left */
 function syncBeds() {
@@ -575,7 +510,7 @@ function syncBeds() {
     if (minors) cb.checked = false;
     var off = minors || (!cb.checked && free <= 0); cb.disabled = off;
     cb.closest('.chk').classList.toggle('off', off);
-    $('[data-beds]', cb.closest('.chk')).textContent = minors ? 'NOT WITH UNDER-18S' : off ? 'NO BEDS LEFT' : free + ' LEFT';
+    $('[data-beds]', cb.closest('.chk')).textContent = minors ? 'Not with under-18s' : off ? 'No beds left' : free + ' left';
   });
   if (dropped) renderSummary();
   if ($('#addons')) renderAddons();
@@ -604,7 +539,7 @@ function expRows(sel, slot, teen, other, pre) {
     if (e.live === false || !inSlotE(e, slot)) return '';   /* hidden in Airtable, or the other slot: not here */
     var left = leftIn(e, slot), full = left <= 0, adultOnly = teen && !e.teens, twice = String(other) === String(i + 1);
     return '<option value="' + (pre || '') + (i + 1) + '"' + (full || adultOnly || twice ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
-      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (twice ? ' · PICKED FOR THE ' + (slot === 'am' ? 'AFTERNOONS' : 'MORNINGS') : adultOnly ? ' · 18+ ONLY' : full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
+      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (twice ? ' · picked for the ' + (slot === 'am' ? 'afternoons' : 'mornings') : adultOnly ? ' · 18+ only' : full ? ' · full' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
   }).join('');
 }
 /* the picker of a pass for one Studio Experiment: mornings and afternoons in one list. Values: am:3, pm:4, later */
@@ -669,7 +604,7 @@ function markPick(sel) {
   var box = sel && sel.closest('.xpf'); if (!box) return;
   var v = sel.value, set = v !== '' && v != null;
   box.classList.toggle('set', set); box.classList.toggle('need', !set);
-  var tag = box.querySelector('.xpt'); if (tag) tag.textContent = !set ? 'PICK ONE' : v === 'later' ? 'DECIDING LATER' : 'CHOSEN';
+  var tag = box.querySelector('.xpt'); if (tag) tag.textContent = !set ? 'Pick one' : v === 'later' ? 'Deciding later' : 'Chosen';
   if (sel.dataset.f === 'one') box.querySelector('.slot').textContent = oneSlot(v);
 }
 /* the half of the day a one-studio pick runs in: 'am:3', 'pm:4', 'later' or '' */
@@ -719,16 +654,16 @@ function expPickers(p) {
     var t = n === 1 ? TICKETS.resident.one : TICKETS.resident;
     return '<label><input type="radio" name="studios' + no + '" data-f="studios" value="' + n + '"' + ((n === 1) === one ? ' checked' : '') + '><span><b>' + title + '</b><small>' + sub + '</small><small class="p">' + inr(t.beforeGst[early ? 'early' : 'full']) + ' + GST (' + inr(resPriceOf(n)) + ')</small></span></label>';
   };
-  var head = '<div class="xp full"><p class="xph">YOUR STUDIO EXPERIMENTS <em>Two fill the day. With one, the other half of each day is free.</em></p>' +
+  var head = '<div class="xp full"><p class="xph">Your Studio Experiments <em>Two fill the day. With one, the other half of each day is free.</em></p>' +
     '<div class="xpk" role="radiogroup" aria-label="How many Studio Experiments">' + tier(2, 'Two', 'One in the mornings, one in the afternoons') + tier(1, 'One', 'In the mornings or the afternoons') + '</div>';
   if (one) {
     var v1 = p.exp === 'later' ? 'later' : +p.exp >= 1 ? 'am:' : +p.exp2 >= 1 ? 'pm:' : '';
-    return head + '<div class="xpg one"><label class="f xpf' + (v1 ? ' set' : ' need') + '"><span class="xpl"><span>Studio Experiment <small class="slot">' + oneSlot(v1) + '</small></span><b class="xpt">' + (!v1 ? 'PICK ONE' : v1 === 'later' ? 'DECIDING LATER' : 'CHOSEN') + '</b></span>' +
+    return head + '<div class="xpg one"><label class="f xpf' + (v1 ? ' set' : ' need') + '"><span class="xpl"><span>Studio Experiment <small class="slot">' + oneSlot(v1) + '</small></span><b class="xpt">' + (!v1 ? 'Pick one' : v1 === 'later' ? 'Deciding later' : 'Chosen') + '</b></span>' +
       '<select class="in" data-f="one" data-v="exp" required>' + oneOptions(p) + '</select></label></div></div>';
   }
   return head + '<div class="xpg">' + ['am', 'pm'].map(function (slot) {
     var S = SLOTS[slot], v = p[S.f], set = v !== '' && v != null;
-    return '<label class="f xpf ' + slot + (set ? ' set' : ' need') + '"><span class="xpl">' + SLOT_IC[slot] + '<span>Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small></span><b class="xpt">' + (!set ? 'PICK ONE' : v === 'later' ? 'DECIDING LATER' : 'CHOSEN') + '</b></span>' +
+    return '<label class="f xpf ' + slot + (set ? ' set' : ' need') + '"><span class="xpl">' + SLOT_IC[slot] + '<span>Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small></span><b class="xpt">' + (!set ? 'Pick one' : v === 'later' ? 'Deciding later' : 'Chosen') + '</b></span>' +
       '<select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(v, slot, isTeen(p), otherPick(p, slot)) + '</select></label>';
   }).join('') + '</div></div>';
 }
@@ -747,7 +682,7 @@ function renderPeople() {
   }
   box.innerHTML = people.map(function (p, i) {
     return '<div class="card' + (p.abroad ? ' abroad' : '') + '" data-p="' + i + '"><h3>Resident ' + (i + 1) +
-      (i === 0 ? '<label class="me"><input type="checkbox" data-f="me"' + (p.me ? ' checked' : '') + '> THIS IS ME</label>' : '') + '</h3>' +
+      (i === 0 ? '<label class="me"><input type="checkbox" data-f="me"' + (p.me ? ' checked' : '') + '> This is me</label>' : '') + '</h3>' +
       '<div class="grid">' +
       '<label class="f">Full name<input class="in" data-f="name" data-v="name" value="' + esc(p.name) + '" required></label>' +
       dobField(p.dob, 'dob', '18+ on 18 Jan, or 13–17 booked with an adult', 1920, 2014) +
@@ -758,7 +693,7 @@ function renderPeople() {
       '<label class="f out-only">Country<input class="in" data-f="country" data-v="country" value="' + esc(p.country) + '"></label>' +
       '<label class="f">City<input class="in" data-f="city" data-v="city" data-city value="' + esc(p.city) + '" required></label>' +
       '<input type="hidden" data-f="district" data-district value="' + esc(p.district) + '"><input type="hidden" data-f="state" data-state value="' + esc(p.state) + '"><input type="hidden" data-f="place" data-place value="' + esc(p.place) + '">' +
-      '<label class="me full"><input type="checkbox" data-f="abroad" data-abroad' + (p.abroad ? ' checked' : '') + '> LIVES OUTSIDE INDIA</label>' +
+      '<label class="me full"><input type="checkbox" data-f="abroad" data-abroad' + (p.abroad ? ' checked' : '') + '> Lives outside India</label>' +
       expPickers(p) +
       addonBoxes(p) +
       '</div></div>';
@@ -785,14 +720,14 @@ function renderKids() {
     '<p>Children under 13 on 18 Jan come free, with an adult resident (18+) in this order. There are no Studio Experiments for them, but they can join you at The Festival and add a meal pass. Anyone 13 or older needs a Resident pass (13–17 only booked with an adult resident, and only in Studio Experiments open to 13–17).</p>' +
     '<p><b>Founder beds aren\'t available for orders with anyone under 18</b> (a child, or a resident aged 13–17). Please arrange your own stay.</p>' +
     children.map(function (k, i) {
-      return '<div class="card kid" data-k="' + i + '"><h3>Child ' + (i + 1) + '<button type="button" class="lnk" data-rmkid>REMOVE</button></h3><div class="grid">' +
+      return '<div class="card kid" data-k="' + i + '"><h3>Child ' + (i + 1) + '<button type="button" class="lnk" data-rmkid>Remove</button></h3><div class="grid">' +
         '<label class="f">Full name<input class="in" data-f="name" data-v="name" value="' + esc(k.name) + '" required></label>' +
         dobField(k.dob, 'kiddob', 'under 13 on 18 Jan', 2010, 2027) +
 
         addonBoxes(k) + '</div></div>';
     }).join('') +
     '<p class="kidad" id="kidAdult" role="alert" tabindex="-1"></p>' +
-    (children.length < TICKETS.children.max ? '<button type="button" class="btn sm" data-addkid>+ ADD A CHILD</button>' : '<p class="lock">UP TO ' + TICKETS.children.max + ' CHILDREN PER ORDER.</p>') +
+    (children.length < TICKETS.children.max ? '<button type="button" class="btn sm" data-addkid>+ Add a child</button>' : '<p class="lock">Up to ' + TICKETS.children.max + ' children per order.</p>') +
     '</div>';
   checkKidAdult();
   syncBeds();
@@ -840,7 +775,7 @@ function renderGuests() {
       var id = 'g' + f.id + i;
       if (!first) g.me = false;
       h += '<div class="card" data-g="' + f.id + '" data-gi="' + i + '"><h3>' + f.label + ' · pass ' + (i + 1) +
-        (first ? '<label class="me"><input type="checkbox" data-f="me"' + (g.me ? ' checked' : '') + '> THIS IS ME</label>' : '<span class="kick">DAY PASS</span>') + '</h3><div class="grid">' +
+        (first ? '<label class="me"><input type="checkbox" data-f="me"' + (g.me ? ' checked' : '') + '> This is me</label>' : '<span class="kick">Day pass</span>') + '</h3><div class="grid">' +
         '<label class="f full">Full name<input class="in" data-f="name" data-v="name" value="' + esc(g.name) + '" required></label>' +
         '<label class="f">Email<input class="in" type="email" data-f="email" data-v="email" value="' + esc(g.email) + '" required></label>' +
         '<div class="f"><label for="' + id + '">Phone</label><div class="tel"><select class="in cc" data-f="cc" aria-label="Country code">' + ccOptions(g.cc) + '</select>' +
@@ -905,14 +840,14 @@ function renderSummary() {
   countAddons();
   var t = totals();
   $('#lines').innerHTML = t.L.length ? t.L.map(function (l) {
-    return '<li><span>' + esc(l[0]) + ' × ' + l[1] + names(l[3]) + '</span><b>' + (l[2] ? inr(l[1] * l[2]) : 'FREE') + '</b></li>';
+    return '<li><span>' + esc(l[0]) + ' × ' + l[1] + names(l[3]) + '</span><b>' + (l[2] ? inr(l[1] * l[2]) : 'Free') + '</b></li>';
   }).join('') + (t.off ? '<li class="disc"><span>' + esc(coupon.label) + '</span><b>−' + inr(t.off) + '</b></li>' : '')
     : '<li class="none">Nothing yet. Add a pass to start.</li>';
   $('#total').textContent = inr(t.total);
   $('#barTotal').textContent = inr(t.total);
   var any = t.L.length > 0;
   $('#payBtn').disabled = !any;
-  $('#payBtn').textContent = any ? 'PAY ' + inr(t.total) : 'ADD A PASS TO PAY';
+  $('#payBtn').textContent = any ? 'Pay ' + inr(t.total) : 'Add a pass to pay';
   $('#bar').classList.toggle('show', any);
   var dayN = Q.sat + Q.sun + Q.both;
   $$('[data-tc=res]').forEach(function (x) { x.textContent = Q.res || ''; });
@@ -1247,17 +1182,17 @@ $('#order').addEventListener('submit', function (e) {
   if (bad.length) { var first = bad[0], w = fx('shake', $('#payBtn')); setTimeout(function () { first.focus({ preventScroll: true }); first.scrollIntoView({ block: 'center' }); }, w); return; }
   var data = orderData(), t = totals();
 
-  var btn = $('#payBtn'); btn.disabled = true; btn.textContent = 'OPENING RAZORPAY…';
+  var btn = $('#payBtn'); btn.disabled = true; btn.textContent = 'Opening Razorpay…';
   var done = function () { renderSummary(); };
   postJSON(PAY.createOrderUrl, data)
     .then(function (o) {
-      if (o.network) { showDlg('NO CONNECTION', 'Payment didn\'t start', 'We couldn\'t reach our server, so nothing was charged. Check your internet connection and press Pay again.'); return done(); }
+      if (o.network) { showDlg('No connection', 'Payment didn\'t start', 'We couldn\'t reach our server, so nothing was charged. Check your internet connection and press Pay again.'); return done(); }
       if (o.preview) {   /* no payment server here (the design preview): show what would be sent */
-        showDlg('PREVIEW', 'Payments aren\'t connected here',
+        showDlg('Preview', 'Payments aren\'t connected here',
           'On the live site this opens Razorpay\'s checkout for ' + inr(t.total) + '. Here is what would be sent:', JSON.stringify(data, null, 2));
         return done();
       }
-      if (!o.ok) { fx('shake', btn); showDlg('CHECK', 'Something needs fixing', o.body.message || 'Please try again.', o.body.errors && o.body.errors.length > 1 ? o.body.errors.join('\n') : ''); return done(); }
+      if (!o.ok) { fx('shake', btn); showDlg('Check', 'Something needs fixing', o.body.message || 'Please try again.', o.body.errors && o.body.errors.length > 1 ? o.body.errors.join('\n') : ''); return done(); }
       var d = o.body;
       if (d.free) return confirmed(d.ref, d.summary, d.fb);
       return loadRazorpay().then(function () {
@@ -1268,21 +1203,21 @@ $('#order').addEventListener('submit', function (e) {
           notes: { ref: d.ref },
           theme: { color: '#FFD60A' },
           handler: function (res) {
-            btn.textContent = 'CONFIRMING…';
+            btn.textContent = 'Confirming…';
             /* The money has gone through. If the connection drops now, keep trying for about half
                a minute; Razorpay also tells our server directly, so the order is safe either way. */
             confirmPayment(res, 0).then(function (v) {
               if (v.ok && v.body && v.body.ok) return confirmed(v.body.ref, v.body.summary, v.body.fb);
               if (v.status === 202 && v.body && v.body.busy) {
-                showDlg('PAID', 'Payment received, still confirming', 'Razorpay has your payment, so please don\'t pay again. We\'re finishing your booking and will email you within a few minutes. Order ' + d.ref + ', payment ID ' + res.razorpay_payment_id + '.');
+                showDlg('Paid', 'Payment received, still confirming', 'Razorpay has your payment, so please don\'t pay again. We\'re finishing your booking and will email you within a few minutes. Order ' + d.ref + ', payment ID ' + res.razorpay_payment_id + '.');
                 return done();
               }
               if (v.status === 202) {
-                showDlg('WAIT', 'Your bank approved it; collection pending', 'Your bank took longer than usual, so Razorpay is holding the payment rather than collecting it. Please don\'t pay again. We\'ll email your passes as soon as it\'s collected. If it isn\'t, Razorpay refunds it automatically within 3 days. Order ' + d.ref + ', payment ID ' + res.razorpay_payment_id + '.');
+                showDlg('Wait', 'Your bank approved it; collection pending', 'Your bank took longer than usual, so Razorpay is holding the payment rather than collecting it. Please don\'t pay again. We\'ll email your passes as soon as it\'s collected. If it isn\'t, Razorpay refunds it automatically within 3 days. Order ' + d.ref + ', payment ID ' + res.razorpay_payment_id + '.');
                 return done();
               }
-              if (v.status === 402) { showDlg('CHECK', 'Payment didn\'t go through', v.body.message + ' Press Pay to try again.'); return done(); }
-              showDlg('PAID', 'Payment received, still confirming', 'Razorpay has your payment, so please don\'t pay again. ' + (v.network ? 'Your connection dropped before we could show the confirmation. ' : '') + 'We\'re confirming it and will email you within a few minutes. If nothing arrives in 30 minutes, write to us with order ' + d.ref + ' and payment ID ' + res.razorpay_payment_id + '.');
+              if (v.status === 402) { showDlg('Check', 'Payment didn\'t go through', v.body.message + ' Press Pay to try again.'); return done(); }
+              showDlg('Paid', 'Payment received, still confirming', 'Razorpay has your payment, so please don\'t pay again. ' + (v.network ? 'Your connection dropped before we could show the confirmation. ' : '') + 'We\'re confirming it and will email you within a few minutes. If nothing arrives in 30 minutes, write to us with order ' + d.ref + ' and payment ID ' + res.razorpay_payment_id + '.');
               done();
             });
           },
@@ -1291,7 +1226,7 @@ $('#order').addEventListener('submit', function (e) {
         rz.open();
       });
     })
-    .catch(function () { showDlg('ERROR', 'Payment didn\'t start', 'Razorpay\'s checkout didn\'t load. Check your connection and try again.'); done(); });
+    .catch(function () { showDlg('Error', 'Payment didn\'t start', 'Razorpay\'s checkout didn\'t load. Check your connection and try again.'); done(); });
 });
 
 /* Ask our server to confirm a payment, retrying after a dropped connection or a server hiccup
@@ -1336,6 +1271,7 @@ $('#theme').addEventListener('click', function () {
 renderPasses(); setTab(qs.get('pass') === 'day' ? 'day' : 'res'); renderAddons(); renderPeople(); renderGuests(); syncSteppers(); renderSummary();
 </script>
 <script src="login.js"></script>
+<script src="menu.js"></script>
 <script src="chat.js" defer></script>
 </body>
 </html>
