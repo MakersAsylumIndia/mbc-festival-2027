@@ -17,6 +17,7 @@
    Without them, WhatsApp is simply skipped. Messages only go to people who opted in. */
 import QRCode from 'qrcode';
 import { qrText, siteUrl } from './passes.mjs';
+import { oneStudio, slotsToPick } from './core.mjs';
 
 export function mailReady() { return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS); }
 export function whatsappReady() { return !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID); }
@@ -36,19 +37,22 @@ async function sendMail(msg) {
 /* one of the resident's two Studio Experiments (residencies): locked in by them, or changed by the
    team. exp: 'Morning: <name>' or 'Afternoon: <name>'. pass: to say what's still to pick. */
 export async function sendResidencyEmail(to, name, exp, byTeam, pass) {
-  var line = byTeam ? 'The MBC team has updated one of your Studio Experiments (residencies).' : 'One of your Studio Experiments (residencies) is locked in.';
-  if (pass && (!pass.experiment || !pass.experiment2)) line += ' Your ' + (!pass.experiment ? 'morning' : 'afternoon') + ' one is still to pick: do it on My pass.';
+  var line = oneStudio(pass) ? (byTeam ? 'The MBC team has updated your Studio Experiment (residency).' : 'Your Studio Experiment (residency) is locked in.') + ' The other half of each day is yours.'
+    : byTeam ? 'The MBC team has updated one of your Studio Experiments (residencies).' : 'One of your Studio Experiments (residencies) is locked in.';
+  if (pass && slotsToPick(pass).length) line += ' Your ' + (!pass.experiment ? 'morning' : 'afternoon') + ' one is still to pick: do it on My pass.';
   return sendMail({ to: to, subject: (byTeam ? 'Your residency was updated' : 'Your residency is locked in') + ' · Make Break Create 2027',
     text: 'Hi ' + name + ',\n\n' + line + '\n\nStudio Experiment: ' + exp + '\n\nYou can see it on My pass: ' + siteUrl() + '/pass.html\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
     html: frame('Your residency', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + '</p><p><b>Studio Experiment:</b> ' + esc(exp) + '</p><p><a href="' + siteUrl() + '/pass.html">Open My pass</a></p><p>Questions? Reply to this email.</p>') });
 }
 /* a reminder to pick a residency before the deadline */
-export async function sendPickReminder(to, name, by, grace) {
-  var line = grace ? 'The deadline to pick your Studio Experiments (residencies) has passed, but you still have until ' + by + ' to pick them on My pass: one for the mornings, one for the afternoons.'
+export async function sendPickReminder(to, name, by, grace, one) {
+  var line = one ? (grace ? 'The deadline to pick your Studio Experiment (residency) has passed, but you still have until ' + by + ' to pick it on My pass: one, in the mornings or the afternoons.'
+      : 'You haven\'t picked your Studio Experiment (residency) yet: one, in the mornings or the afternoons. Pick it on My pass by ' + by + '.')
+    : grace ? 'The deadline to pick your Studio Experiments (residencies) has passed, but you still have until ' + by + ' to pick them on My pass: one for the mornings, one for the afternoons.'
     : 'You haven\'t picked both your Studio Experiments (residencies) yet: one for the mornings, one for the afternoons. Pick them on My pass by ' + by + '.';
-  return sendMail({ to: to, subject: (grace ? 'Last chance: pick your residencies by ' : 'Pick your residencies by ') + by + ' · Make Break Create 2027',
+  return sendMail({ to: to, subject: (grace ? 'Last chance: pick your ' : 'Pick your ') + (one ? 'residency' : 'residencies') + ' by ' + by + ' · Make Break Create 2027',
     text: 'Hi ' + name + ',\n\n' + line + ' ' + siteUrl() + '/pass.html\nAfter ' + (grace ? 'that' : 'the deadline') + ', the team will choose for you.\n\nThe Make Break Create team, Maker\'s Asylum',
-    html: frame('Pick your residencies', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + ' After ' + (grace ? 'that' : 'the deadline') + ', the team will choose for you.</p><p><a href="' + siteUrl() + '/pass.html" style="display:inline-block;padding:12px 20px;background:#FFD400;color:#1C1C1C;font-weight:700;text-decoration:none;border:2px solid #1C1C1C">Pick my residencies</a></p>') });
+    html: frame(one ? 'Pick your residency' : 'Pick your residencies', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + ' After ' + (grace ? 'that' : 'the deadline') + ', the team will choose for you.</p><p><a href="' + siteUrl() + '/pass.html" style="display:inline-block;padding:12px 20px;background:#FFD400;color:#1C1C1C;font-weight:700;text-decoration:none;border:2px solid #1C1C1C">Pick my ' + (one ? 'residency' : 'residencies') + '</a></p>') });
 }
 
 /* a note to the admins (Netlify env MBC_ADMIN): orders that need a check, cancellations,
@@ -195,7 +199,7 @@ export function label(p) {
   if (p.kind === 'role') return (p.roles || []).join(' + ') + ' · ' + niceDays(p.days) + (p.meal ? ' · meal pass' : '') + (p.stay ? ' · founder bed' : '');
   if (p.kind === 'child') return 'Child · free' + (p.meal ? ' · meal pass' : '');
   if (p.kind === 'day') return 'Festival day pass · ' + ({ sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday + Sunday' }[p.day] || p.day);
-  return 'Resident pass' + (p.experiment ? ' · Mornings: ' + p.experiment : '') + (p.experiment2 ? ' · Afternoons: ' + p.experiment2 : '') + (p.meal ? ' · meal pass' : '');
+  return 'Resident pass' + (oneStudio(p) ? ' · one Studio Experiment' : '') + (p.experiment ? ' · Mornings: ' + p.experiment : '') + (p.experiment2 ? ' · Afternoons: ' + p.experiment2 : '') + (p.meal ? ' · meal pass' : '');
 }
 
 /* ---------- WhatsApp (Meta Cloud API) ---------- */

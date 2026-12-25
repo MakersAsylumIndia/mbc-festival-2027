@@ -57,7 +57,7 @@
 
   <div class="wrap br" id="br">
     <div class="br-side"><p class="br-count" id="count"></p><nav class="br-nav" id="list" aria-label="All Studio Experiments"></nav>
-      <p class="tip"><span class="keys">Tip: ← → keys switch. </span>A Resident pass includes two Studio Experiments: one in the <span class="sl am">mornings</span>, one in the <span class="sl pm">afternoons</span>.</p></div>
+      <p class="tip"><span class="keys">Tip: ← → keys switch. </span>A Resident pass includes two Studio Experiments: one in the <span class="sl am">mornings</span>, one in the <span class="sl pm">afternoons</span>. Want half the day free? There's a pass for just one.</p></div>
     <article class="dt" id="detail" aria-live="polite"><p class="kick" style="padding:28px">LOADING…</p></article>
   </div>
 </main>
@@ -117,7 +117,7 @@ function thumbItem(m) {
   if (m.p) return K.pic(m.p, 200, '', ' loading="lazy"');
   return (m.v ? '<video muted playsinline preload="metadata" src="' + esc(m.v.src) + '#t=0.5" aria-hidden="true" tabindex="-1"></video>' : '') + '<span class="pl" aria-hidden="true"></span>';
 }
-/* which half of the day it runs in: every resident takes one morning and one afternoon Studio Experiment */
+/* which half of the day it runs in: a resident takes one morning and one afternoon Studio Experiment, or just one of them */
 /* a sun for the mornings, a moon for the afternoons, so the slot shows at a glance in the list */
 function slotMark(r) {
   if (r.slot === 'both') return '<span class="slm both" title="Mornings and afternoons: two groups">' + ic('sun') + ic('moon') + '<span class="vh">Mornings and afternoons</span></span>';

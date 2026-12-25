@@ -24,7 +24,7 @@ import { refreshPeople } from '../lib/people.mjs';
 import { refreshPartners } from '../lib/partners.mjs';
 import { refreshCoupons } from '../lib/coupons.mjs';
 import { refreshNominees, refreshLineup } from '../lib/showcase.mjs';
-import { TICKETS, residentSeats } from '../lib/core.mjs';
+import { TICKETS, residentSeats, oneStudio, slotsToPick } from '../lib/core.mjs';
 import { listKeys, getJSON, setJSON, remove, finalize, queueAlert, loadResidencies, forgetResidencies, afternoonCounts } from '../lib/store.mjs';
 import { keys, orderPayments, collect } from '../lib/razorpay.mjs';
 import { mailReady, sendAlert, sendPickReminder, sendClaimReminder } from '../lib/notify.mjs';
@@ -56,14 +56,14 @@ export default async function () {
           '. It changed in Airtable, Live residencies (Morning seats / Afternoon seats). If that was a mistake, fix the numbers there. Anyone already booked into a slot it no longer runs in is not moved automatically: check Residents.');
       }
     } catch (e) { console.error('Slot change check failed: ' + e.message); }
-    /* morning and afternoon seats should match: every resident takes one of each */
+    /* morning and afternoon seats should match: a resident with two Studio Experiments takes one of each */
     try {
       forgetResidencies(); await loadResidencies();
       var seats = residentSeats(), gap = 'seatgap/' + seats.am + '-' + seats.pm;
       if (seats.am !== seats.pm && !(await getJSON(gap))) {
         await setJSON(gap, 1);
-        await queueAlert('MBC morning and afternoon seats don\'t match', 'Live residencies have ' + seats.am + ' morning seats and ' + seats.pm + ' afternoon seats. Every resident takes one of each, so only ' + seats.total +
-          ' Resident passes can be sold. Change Morning seats / Afternoon seats in Airtable, Live residencies, so the two totals match.');
+        await queueAlert('MBC morning and afternoon seats don\'t match', 'Live residencies have ' + seats.am + ' morning seats and ' + seats.pm + ' afternoon seats. A Resident pass with two Studio Experiments takes one of each, so uneven seats can leave some empty. Resident passes that can be sold: ' + seats.total +
+          '. Change Morning seats / Afternoon seats in Airtable, Live residencies, so the two totals match.');
       }
       /* every studio: one morning and one afternoon Studio Experiment, same seats */
       var cat = await getJSON('config/residencies'), probs = studioProblems(cat && cat.list);
@@ -177,18 +177,18 @@ async function residencyNotes(until) {
       var id = waiting[i].slice(7), key = 'reminded/' + today + '/' + id;
       if (await getJSON(key)) continue;
       var p = await getJSON('pass/' + id);
-      if (!p || p.void || (p.experiment && p.experiment2)) { await remove(waiting[i]); continue; }
-      try { if (p.email) await sendPickReminder(p.email, p.name, niceDay(grace ? by : soft), grace); await setJSON(key, 1); sent++; }
+      if (!p || p.void || !slotsToPick(p).length) { await remove(waiting[i]); continue; }
+      try { if (p.email) await sendPickReminder(p.email, p.name, niceDay(grace ? by : soft), grace, oneStudio(p)); await setJSON(key, 1); sent++; }
       catch (e) { console.error('Reminder failed: ' + (e && (e.code || e.name))); break; }
     }
   } else if (today > by && !(await getJSON('reminded/admins/' + by))) {
     var names = [];
     for (var j = 0; j < waiting.length && j < 200; j++) {
       var q = await getJSON('pass/' + waiting[j].slice(7));
-      if (q && !q.void && (!q.experiment || !q.experiment2)) names.push(q.name + ' (' + q.ref + ', ' + q.id + ')' + (!q.experiment && !q.experiment2 ? '' : !q.experiment ? ': morning missing' : ': afternoon missing'));
+      if (q && !q.void && slotsToPick(q).length) names.push(q.name + ' (' + q.ref + ', ' + q.id + ')' + (oneStudio(q) ? ': one Studio Experiment only, morning or afternoon' : !q.experiment && !q.experiment2 ? '' : !q.experiment ? ': morning missing' : ': afternoon missing'));
     }
     if (names.length) await queueAlert('MBC: ' + names.length + ' resident' + (names.length === 1 ? '' : 's') + ' need a residency',
-      'Picking closed on ' + niceDay(by) + ' (deadline ' + niceDay(soft) + ', plus the grace period). These residents haven\'t picked both Studio Experiments:\n- ' + names.join('\n- ') +
+      'Picking closed on ' + niceDay(by) + ' (deadline ' + niceDay(soft) + ', plus the grace period). These residents haven\'t picked all their Studio Experiments:\n- ' + names.join('\n- ') +
       '\n\nAssign them in Airtable (Residents → Morning residency / Afternoon residency). The website picks it up within 10 minutes and emails each resident.');
     await setJSON('reminded/admins/' + by, 1);
   }

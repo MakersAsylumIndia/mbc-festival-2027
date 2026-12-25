@@ -190,13 +190,19 @@ function ics(o) {
 
 function render(o) {
   var res = o.residents.length > 0, day = o.dayPasses.length > 0;
+  /* a resident's Studio Experiments: two, or one with the other half of each day free */
+  function studiosOf(r) {
+    if (r.studios !== 1) return 'Mornings: ' + esc(r.experiment) + ' · Afternoons: ' + esc(r.experiment2 || '');
+    if (r.experiment && r.experiment2) return 'One Studio Experiment: ' + esc(r.experiment);   /* both say "Not chosen yet" */
+    return r.experiment ? 'Mornings: ' + esc(r.experiment) + ' · Afternoons: free' : 'Mornings: free · Afternoons: ' + esc(r.experiment2);
+  }
   var steps = [];
   steps.push(['Check your email',
     '<p>Razorpay has emailed the payment receipt to <b>' + esc(o.buyer.email) + '</b>. Your passes and a GST invoice come from us at the same address, from the Make Break Create team.</p>' +
     '<p>Nothing there in an hour? Look in spam or promotions, then write to us with order <b>' + esc(o.ref) + '</b>.</p>']);
   if (res) steps.push(['Residents hear from us in early January',
-    '<p>Each resident gets their own email with the briefs for their two Studio Experiments (one every morning, one every afternoon), who leads them, what to bring, and arrival and check-in details.</p>' +
-    '<p>' + list(o.residents, function (r) { return '<b>' + esc(r.name) + '</b> · Mornings: ' + esc(r.experiment) + ' · Afternoons: ' + esc(r.experiment2 || '') + '<br>'; }) + '</p>']);
+    '<p>Each resident gets their own email with the brief for each of their Studio Experiments, who leads it, what to bring, and arrival and check-in details.</p>' +
+    '<p>' + list(o.residents, function (r) { return '<b>' + esc(r.name) + '</b> · ' + studiosOf(r) + '<br>'; }) + '</p>']);
   steps.push(['Each pass holder claims their QR code',
     '<p>Every resident and day-pass holder gets an email with a personal link. They open it, enter the 6-digit code we send them, and their QR code appears on <a href="pass.html">My pass</a>' + (o.children.length ? ' (children\'s QR codes show for the adult residents and for you)' : '') + '. The team scans it at meals, activities and The Festival.</p>' +
     '<p>You can log in too, with your email: see everyone\'s tickets and fix a typo in an email or phone number. Names and dates of birth are locked, and passes can\'t be transferred to someone else.</p>']);
@@ -213,7 +219,7 @@ function render(o) {
   var who = '';
   if (res) who += '<div class="who"><h3>RESIDENTS</h3>' + list(o.residents, function (r) {
     var add = [r.meal ? 'Meal pass' : '', r.stay ? 'Founder bed' : ''].filter(Boolean).join(' · ');
-    return '<p>' + esc(r.name) + '<span>Mornings: ' + esc(r.experiment) + ' · Afternoons: ' + esc(r.experiment2 || '') + (add ? ' · ' + add : '') + '</span></p>'; }) + '</div>';
+    return '<p>' + esc(r.name) + '<span>' + studiosOf(r) + (add ? ' · ' + add : '') + '</span></p>'; }) + '</div>';
   if (o.children.length) who += '<div class="who"><h3>CHILDREN UNDER 13</h3>' + list(o.children, function (k) {
     var add = [k.meal ? 'Meal pass' : '', k.stay ? 'Founder bed' : ''].filter(Boolean).join(' · ');
     return '<p>' + esc(k.name) + (add ? '<span>' + add + '</span>' : '') + '</p>'; }) + '</div>';

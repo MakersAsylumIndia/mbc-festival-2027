@@ -459,7 +459,7 @@ document.getElementById('theme').addEventListener('click', function () {
     var kind = p.kind === 'resident' ? 'RESIDENT PASS' : p.kind === 'child' ? 'CHILD · FREE' : role ? ((p.roles || []).length === 1 ? p.roles[0].toUpperCase() + ' PASS' : 'ROLE PASS') + ' · FREE' : 'FESTIVAL DAY PASS';
     var rows = '';
     if (role) rows += '<dt>ROLE</dt><dd>' + esc((p.roles || []).join(' + ')) + '</dd>';
-    if (p.kind === 'resident') rows += studioRows(p.experiment, p.experiment2, ' · locked');
+    if (p.kind === 'resident') rows += studioRows(p.experiment, p.experiment2, ' · locked', p.studios === 1);
     if (p.day) rows += '<dt>DAY</dt><dd>' + esc(p.day) + '</dd>';
     else if (role) rows += '<dt>DAYS</dt><dd>' + esc(p.daysText) + '</dd>';
     else rows += '<dt>DAYS</dt><dd>18–24 Jan 2027, The Festival included</dd>';
@@ -473,29 +473,31 @@ document.getElementById('theme').addEventListener('click', function () {
     }
     var today = p.today ? '<div class="today" aria-label="Used today">' + POINTS.map(function (x) { return '<span class="' + (p.today[x[0]] ? 'on' : '') + '">' + (p.today[x[0]] ? '✓ ' : '') + x[1] + '</span>'; }).join('') + '</div>' : '';
     return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span>' + (p.test ? ' <span class="chip o">TEST</span>' : '') +
-      '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + (p.kind === 'resident' ? pickBlock(p.id, '', p.experiment, p.experiment2, p.adult === false) : '') + today + '</div>' +
+      '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + (p.kind === 'resident' ? pickBlock(p.id, '', p.experiment, p.experiment2, p.adult === false, p.studios === 1) : '') + today + '</div>' +
       '<div class="qr" role="img" aria-label="QR code for pass ' + esc(p.id) + '">' + p.qr + '<code>' + esc(p.id) + '</code><small>Show this at meals, activities<br>and The Festival</small></div></article>';
   }
-  /* ---------- residencies: every resident has two, one for the mornings, one for the afternoons ---------- */
+  /* ---------- residencies: a resident has two, one for the mornings, one for the afternoons; or just one of them (one) ---------- */
   var SLOTS = { am: { label: 'MORNINGS', word: 'morning', time: '9 AM–1 PM' }, pm: { label: 'AFTERNOONS', word: 'afternoon', time: '2:30–6:30 PM' } };
-  function studioRows(am, pm, done) {
+  function studioRows(am, pm, done, one) {
+    if (one && !am && !pm) return '<dt>STUDIO EXPERIMENT</dt><dd>One, not chosen yet</dd>';
+    if (one) return '<dt>' + (am ? 'MORNINGS' : 'AFTERNOONS') + '</dt><dd>' + esc(am || pm) + (done || '') + '</dd><dt>' + (am ? 'AFTERNOONS' : 'MORNINGS') + '</dt><dd>Free: do what you like</dd>';
     return '<dt>MORNINGS</dt><dd>' + (am ? esc(am) + (done || '') : 'Not chosen yet') + '</dd><dt>AFTERNOONS</dt><dd>' + (pm ? esc(pm) + (done || '') : 'Not chosen yet') + '</dd>';
   }
   /* Pick one, check it, lock it in: for residents booked with "Decide later" (early bird), one box
      per slot still open. Two steps, so nobody locks one in by accident: once locked, only the team can change it. */
-  function pickBlock(id, name, am, pm, teen) {
+  function pickBlock(id, name, am, pm, teen, one) {
     var P = ME && ME.pick; if (!P) return '';
     var open = ['am', 'pm'].filter(function (s) { return !(s === 'am' ? am : pm); });
-    if (!open.length) return '';
-    var whose = name ? esc(name) + '\'s' : 'your', what = open.length === 2 ? 'Studio Experiments' : SLOTS[open[0]].word + ' Studio Experiment';
+    if (!open.length || (one && open.length < 2)) return '';   /* a one-studio pass is done once either is picked */
+    var whose = name ? esc(name) + '\'s' : 'your', what = one ? 'Studio Experiment' : open.length === 2 ? 'Studio Experiments' : SLOTS[open[0]].word + ' Studio Experiment';
     if (!P.open) return '<div class="pick"><p>Picking closed on ' + fmtDate(P.by) + '. The team will assign ' + whose + ' ' + what + ' and email ' + (name ? 'them' : 'you') + '.</p></div>';
     return '<div class="pick">' + (P.grace
         ? '<p><b>Grace period: pick ' + whose + ' ' + what + ' by ' + fmtDate(P.by) + '.</b> The deadline was ' + fmtDate(P.soft) + '. After ' + fmtDate(P.by) + ' the team chooses. Once you lock one in, it can\'t be changed.</p>'
-        : '<p><b>Pick ' + whose + ' ' + what + ' by ' + fmtDate(P.soft) + '.</b> One for the mornings, one for the afternoons. Once you lock one in, it can\'t be changed. If you don\'t pick, the team will choose for you.</p>') +
+        : '<p><b>Pick ' + whose + ' ' + what + ' by ' + fmtDate(P.soft) + '.</b> ' + (one ? 'Just one: in the mornings or in the afternoons. The other half of each day is free.' : 'One for the mornings, one for the afternoons.') + ' Once you lock one in, it can\'t be changed. If you don\'t pick, the team will choose for you.</p>') +
       (teen ? '<p>Under 18 on 18 Jan: only the Studio Experiments open to ages 13–17 can be picked.</p>' : '') +
-      open.map(function (s) {
+      open.map(function (s, i) {
         var S = SLOTS[s], list = P.studios.filter(function (x) { return x.slot === s; });   /* only this slot's residencies */
-        return '<div class="pick-slot" data-pick="' + esc(id) + '" data-name="' + esc(name) + '" data-slot="' + s + '"><p class="k">' + S.label + ' · ' + S.time + '</p>' +
+        return (one && i ? '<p class="k">OR</p>' : '') + '<div class="pick-slot" data-pick="' + esc(id) + '" data-name="' + esc(name) + '" data-slot="' + s + '"><p class="k">' + S.label + ' · ' + S.time + '</p>' +
           '<select data-pick-sel aria-label="' + S.word + ' Studio Experiment"><option value="">Choose ' + (s === 'am' ? 'a ' : 'an ') + S.word + ' Studio Experiment</option>' + list.map(function (x) {
             /* one that runs in both slots and is already theirs in the other one: not again */
             var adultOnly = teen && !x.teens, twice = x.both && x.label === (s === 'am' ? pm : am);
@@ -584,9 +586,9 @@ document.getElementById('theme').addEventListener('click', function () {
       return '<li class="tkt" data-o="' + oi + '" data-t="' + ti + '"><div class="tkt-h"><b>' + esc(t.name) + '</b><span class="chip' + (t.kind === 'resident' ? '' : ' y') + '">' + chip + '</span></div>' + (t.cancelled && !o.cancelled ? '<p class="note" style="margin:10px 0 0"><b>Cancelled ' + fmtDate(String(t.cancelled).slice(0, 10)) + '.</b> This pass no longer works.</p>' : '') + '<dl>' +
         (t.dob ? '<dt>BORN</dt><dd class="lockd">' + fmtDate(t.dob) + ' · locked</dd>' : '') +
         (editable ? '<dt>EMAIL</dt><dd>' + esc(t.email) + '</dd><dt>PHONE</dt><dd>' + esc(t.phone) + '</dd>' : '') +
-        (t.kind === 'resident' ? studioRows(t.exp, t.exp2) : '') + (t.day ? '<dt>DAY</dt><dd>' + esc(t.day) + '</dd>' : '') +
+        (t.kind === 'resident' ? studioRows(t.exp, t.exp2, '', t.studios === 1) : '') + (t.day ? '<dt>DAY</dt><dd>' + esc(t.day) + '</dd>' : '') +
         (t.kind !== 'day' ? '<dt>ADD-ONS</dt><dd>' + ([t.meal ? 'Meal pass' : '', t.stay ? 'Founder bed' : ''].filter(Boolean).join(' + ') || 'None') + '</dd>' : '') +
-        '</dl>' + (t.kind === 'resident' && !off && t.pass ? pickBlock(t.pass, t.name, t.exp, t.exp2, t.adult === false) : '') + (editable ? '<div class="acts"><button class="btn sm" type="button" data-edit>EDIT EMAIL / PHONE</button><span class="done" aria-live="polite"></span></div>' : '') + '</li>';
+        '</dl>' + (t.kind === 'resident' && !off && t.pass ? pickBlock(t.pass, t.name, t.exp, t.exp2, t.adult === false, t.studios === 1) : '') + (editable ? '<div class="acts"><button class="btn sm" type="button" data-edit>EDIT EMAIL / PHONE</button><span class="done" aria-live="polite"></span></div>' : '') + '</li>';
     }).join('') + '</ul>';
   }
   $('#orderList').addEventListener('click', function (e) {
@@ -653,10 +655,11 @@ document.getElementById('theme').addEventListener('click', function () {
     studios: [['Experiment 01 · Electronics + light', 9, 'am'], ['Experiment 02 · Textiles + soft circuits', 4, 'pm'], ['Experiment 03 · Clay + fire', 0, 'am'], ['Experiment 04 · Kinetic machines', 15, 'pm'], ['Experiment 05 · Repair + rebuild', 1, 'am']],
     picked: { am: '', pm: '' },
     me: function () {
-      var asha = { id: 'P-DEMO2027', kind: 'resident', name: 'Asha Rao', ref: 'MBC-7K2QF', meal: true, stay: false, experiment: DEMO.picked.am, experiment2: DEMO.picked.pm, day: '', qr: QR, today: { breakfast: '2027-01-19T08:12:00Z' } };
+      var one = /onestudio/.test(location.search) ? 1 : 2;   /* preview only: a pass for one Studio Experiment */
+      var asha = { studios: one, id: 'P-DEMO2027', kind: 'resident', name: 'Asha Rao', ref: 'MBC-7K2QF', meal: true, stay: false, experiment: DEMO.picked.am, experiment2: DEMO.picked.pm, day: '', qr: QR, today: { breakfast: '2027-01-19T08:12:00Z' } };
       var kabir = { id: 'P-H4WN3TQE', kind: 'child', name: 'Kabir Rao', ref: 'MBC-7K2QF', meal: true, stay: true, experiment: '', day: '', qr: QR, today: {} };
       var order = { ref: 'MBC-7K2QF', id: 'order_demo', tickets: [
-        { i: 0, kind: 'resident', pass: 'P-DEMO2027', name: 'Asha Rao', dob: '1991-08-14', email: 'asha.rao@example.com', phone: '+91 98200 11223', exp: DEMO.picked.am, exp2: DEMO.picked.pm, meal: true, stay: false },
+        { i: 0, kind: 'resident', pass: 'P-DEMO2027', name: 'Asha Rao', dob: '1991-08-14', email: 'asha.rao@example.com', phone: '+91 98200 11223', exp: DEMO.picked.am, exp2: DEMO.picked.pm, studios: one, meal: true, stay: false },
         { i: 1, kind: 'resident', name: 'Dev Rao', dob: '1988-02-02', email: 'dev.rao@example.com', phone: '+91 98200 44556', exp: 'Experiment 03 · Clay + fire', exp2: 'Experiment 04 · Kinetic machines', meal: false, stay: true },
         { kind: 'child', name: 'Kabir Rao', dob: '2017-05-20', meal: true, stay: true },
         { i: 0, kind: 'day', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 98200 99887', day: 'Saturday 23 Jan' }] };

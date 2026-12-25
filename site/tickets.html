@@ -154,7 +154,19 @@ select.in{appearance:none;-webkit-appearance:none;background-image:linear-gradie
 .xpf.set{border-style:solid;border-color:var(--line);background:var(--y);color:#0D0D12;box-shadow:4px 4px 0 var(--sh)}
 .xpf.set .slot{color:#0D0D12}.xpf.set .xpt{background:#0D0D12;color:var(--y);border:0}
 .xpf.set .in{background:#fff;color:#0D0D12;border-color:#0D0D12;font-weight:600}
-@media (max-width:640px){.xpg{grid-template-columns:1fr}}
+/* one Studio Experiment or two: the prices in step 1, and the choice on each resident's card */
+.tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:2px solid var(--line);margin-top:16px}
+.tiers>div{padding:14px}.tiers>div+div{border-left:2px solid var(--line)}
+.tiers b{display:block;font:800 13px/1.25 Unbounded,sans-serif}.tiers span{display:block;font-size:13px;line-height:1.4;color:var(--ink2);margin:4px 0 10px}
+.opt .tiers .pr{font-size:21px;white-space:normal}.opt .tiers .pr s{white-space:nowrap}.opt .tiers .pr small{text-align:left;line-height:1.4}
+.xpk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px;padding:0;border:0}
+.xpk label{position:relative;display:flex;gap:10px;align-items:flex-start;padding:12px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.xpk input{width:20px;height:20px;margin:0;flex:none;accent-color:#0D0D12}
+.xpk b{display:block;font:800 13px/1.3 Unbounded,sans-serif}.xpk small{display:block;font-size:12.5px;line-height:1.4;margin-top:4px;color:var(--ink2)}.xpk .p{color:inherit;font-weight:700}
+.xpk label:has(input:checked){background:var(--y);color:#0D0D12;box-shadow:4px 4px 0 var(--sh)}.xpk label:has(input:checked) small{color:#0D0D12}
+.xpk label:has(input:focus-visible){outline:3px solid var(--pu);outline-offset:2px}
+.xpg.one{grid-template-columns:1fr}
+@media (max-width:640px){.xpg,.xpk,.tiers{grid-template-columns:1fr}.tiers>div+div{border-left:0;border-top:2px solid var(--line)}}
 .dob .in{min-width:0}
 .tel .cc{width:112px;flex:none;border-right:0;padding-right:28px;background-position:calc(100% - 14px) 52%,calc(100% - 8px) 52%}
 .tel .in:not(.cc){min-width:0}
@@ -286,7 +298,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
   <div class="wrap">
     <span class="kick">// TICKETS · 18–24 JAN 2027 · MOIRA, GOA</span>
     <h1 class="u">Get your pass</h1>
-    <p>Buy for yourself or a group, and bring your kids along. Pay once for everyone; each resident picks two Studio Experiments: one for the mornings, one for the afternoons.</p>
+    <p>Buy for yourself or a group, and bring your kids along. Pay once for everyone; each resident picks two Studio Experiments, one for the mornings and one for the afternoons, or just one.</p>
     <ol class="steps" aria-label="Steps"><li><b>01</b>PASSES</li><li><b>02</b>WHO'S COMING</li><li><b>03</b>PAY</li></ol>
   </div>
 </section>
@@ -415,19 +427,21 @@ var inr = function (n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
 var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
 var early = Date.now() < new Date(TICKETS.earlyBirdEnds).getTime();
-var resPrice = early ? TICKETS.resident.early : TICKETS.resident.full;
+/* what a resident's pass costs, GST included: for one Studio Experiment or two */
+function resPriceOf(n) { var p = n === 1 ? TICKETS.resident.one : TICKETS.resident; return early ? p.early : p.full; }
 var Q = { res: 0, sat: 0, sun: 0, both: 0, stay: 0, meal: 0 };
-var people = [];          /* one entry per resident: {name,dob,email,cc,phone,exp,meal,stay,me} */
+var people = [];          /* one entry per resident: {name,dob,email,cc,phone,studios,exp,exp2,meal,stay,me}; studios: 1 or 2 Studio Experiments */
 var children = [];        /* under-13s coming along for free: {name,dob,meal,stay} */
 var guests = { sat: [], sun: [], both: [] };   /* one named holder per day pass: {name,email,cc,phone} */
 var coupon = null;        /* {code, pct, label} once the server accepts a code */
 
 /* ---------- read ?pass=resident|day and ?exp=<residency number> from the link ---------- */
 var qs = new URLSearchParams(location.search);
+var preOne = qs.get('studios') === '1';   /* ?studios=1: the first resident starts with one Studio Experiment */
 var preExp = parseInt(qs.get('exp'), 10); var preDone = false;   /* applyPre(): done once */
 /* which picker the residency in the link goes in: its slot (Morning or Afternoon) */
 function preSlot() { var e = TICKETS.experiments[preExp - 1]; return (e && (e.slot === 'both' ? (qs.get('slot') === 'pm' ? 'pm' : 'am') : e.slot)) || ''; }   /* "Both": the group in the link (&slot=pm), else mornings */
-if (qs.get('pass') === 'resident' || preExp) Q.res = 1;
+if (qs.get('pass') === 'resident' || preExp || preOne) Q.res = 1;
 if (qs.get('pass') === 'day') Q.both = 1;
 
 
@@ -446,16 +460,22 @@ function stepper(key, max, label) {
     '<output data-o="' + key + '" aria-live="polite">' + Q[key] + '</output>' +
     '<button type="button" data-k="' + key + '" data-d="1" data-max="' + max + '" aria-label="One more">+</button></div>';
 }
+/* a Resident pass price, before GST, with the full price struck out while early bird is on */
+function tierPrice(n) {
+  var p = n === 1 ? TICKETS.resident.one : TICKETS.resident;
+  return '<div class="pr">' + inr(p.beforeGst[early ? 'early' : 'full']) + ' + GST' + (early ? ' <s>' + inr(p.beforeGst.full) + '</s>' : '') + '<small>' + (early ? 'EARLY BIRD · ' : '') + 'EACH · ' + inr(resPriceOf(n)) + ' WITH GST</small></div>';
+}
 function renderPasses() {
   var R = TICKETS.resident;
   var h = '<div class="tabs" role="tablist" aria-label="Pass type">' +
     '<button type="button" class="tab" role="tab" id="tabRes" data-tab="res" aria-controls="tpRes"><b>Residency</b><span>RESIDENT PASS · ALL 7 DAYS</span><i data-tc="res"></i></button>' +
     '<button type="button" class="tab" role="tab" id="tabDay" data-tab="day" aria-controls="tpDay"><b>Day passes</b><span>THE FESTIVAL · SAT / SUN</span><i data-tc="day"></i></button></div>' +
     '<div role="tabpanel" id="tpRes" aria-labelledby="tabRes">' +
-    '<div class="opt" id="optRes" style="--c:var(--y)"><div class="opt-h"><div><span class="chip">RESIDENT PASS · ALL 7 DAYS</span><h3>' + R.label + '</h3></div>' +
-    '<div class="pr">' + inr(R.beforeGst[early ? 'early' : 'full']) + ' + GST' + (early ? '<s>' + inr(R.beforeGst.full) + '</s>' : '') + '<small>' + (early ? 'EARLY BIRD · ' : '') + 'EACH · ' + inr(resPrice) + ' WITH GST</small>' + '</div></div>' +
+    '<div class="opt" id="optRes" style="--c:var(--y)"><div class="opt-h"><div><span class="chip">RESIDENT PASS · ALL 7 DAYS</span><h3>' + R.label + '</h3></div></div>' +
     '<p class="ds">' + R.text + '</p>' +
-    '<div class="row"><div class="lb"><b>Residents</b><span>Pick two Studio Experiments for each in step 2, one for the mornings and one for the afternoons' + (early ? ', or decide later (by ' + esc(fmtDay(TICKETS.residency.softBy)) + ')' : '') + '</span></div>' + stepper('res', R.max, 'Residents') + '</div>' +
+    '<div class="tiers"><div><b>Two Studio Experiments</b><span>One every morning, one every afternoon.</span>' + tierPrice(2) + '</div>' +
+    '<div><b>One Studio Experiment</b><span>Mornings or afternoons. The other half of each day is yours.</span>' + tierPrice(1) + '</div></div>' +
+    '<div class="row"><div class="lb"><b>Residents</b><span>In step 2, choose two Studio Experiments or one for each person, and pick them' + (early ? ', or decide later (by ' + esc(fmtDay(TICKETS.residency.softBy)) + ')' : '') + '</span></div>' + stepper('res', R.max, 'Residents') + '</div>' +
     '<p class="lock" id="resLeft" hidden></p><div id="addons"></div></div></div>';
 
   h += '<div role="tabpanel" id="tpDay" aria-labelledby="tabDay" hidden><div class="opt" id="optFest" style="--c:var(--pu)"><div class="opt-h"><div><span class="chip" style="--c:var(--pu)">FESTIVAL DAY PASS · SAT / SUN</span><h3>The Festival</h3></div>' +
@@ -467,7 +487,7 @@ function renderPasses() {
   h += '<p class="lock walkin">KIDS UNDER 13 WALK IN FREE. NO PASS NEEDED.</p></div></div>';
   $('#passes').innerHTML = h;
 }
-var EB = early ? 'Early-bird Resident pass price ends <b>31 Dec</b>. After that it is ' + inr(TICKETS.resident.beforeGst.full) + ' + GST.' : 'Five days of Studio Experiments, then The Festival.';
+var EB = early ? 'Early-bird Resident pass price ends <b>31 Dec</b>. After that it is ' + inr(TICKETS.resident.beforeGst.full) + ' + GST for two Studio Experiments, ' + inr(TICKETS.resident.one.beforeGst.full) + ' + GST for one.' : 'Five days of Studio Experiments, then The Festival.';
 function setTab(t, focus) {
   ['res', 'day'].forEach(function (k) {
     var on = k === t, tab = $('[data-tab=' + k + ']');
@@ -565,7 +585,7 @@ function fmtDay(d) { var p = d.split('-'); return +p[2] + ' ' + ['Jan', 'Feb', '
    early birds get "Decide later" first and already chosen. */
 var realExps = false;
 function laterFirst() { return early && !realExps; }
-/* Every resident has two Studio Experiments: one every morning (slot 'am', 9 AM to 1 PM) and one
+/* A resident has two Studio Experiments (or just one of these: "one" below): one every morning (slot 'am', 9 AM to 1 PM) and one
    every afternoon ('pm', 2:30 to 6:30 PM), Mon to Fri. Each residency runs in one slot (its "Slot"
    in Airtable), so each picker only lists that slot's residencies. A residency with Slot "Both"
    ('both') runs twice, a morning group and an afternoon group: it's in both pickers, and picking
@@ -575,15 +595,27 @@ function inSlotE(e, slot) { return !!e && (e.slot === slot || e.slot === 'both')
 /* seats left in a residency's slot (a "Both" one: taken = its morning group, taken2 its afternoon group) */
 function leftIn(e, slot) { return e.slot === 'both' && slot === 'pm' ? (e.cap2 || e.cap) - (e.taken2 || 0) : e.cap - (e.taken || 0); }
 function otherPick(p, slot) { return p ? p[SLOTS[slot === 'am' ? 'pm' : 'am'].f] : ''; }
+/* the residencies of one slot, as options. pre: put before each value (the one-studio picker lists both slots) */
+function expRows(sel, slot, teen, other, pre) {
+  return TICKETS.experiments.map(function (e, i) {
+    if (e.live === false || !inSlotE(e, slot)) return '';   /* hidden in Airtable, or the other slot: not here */
+    var left = leftIn(e, slot), full = left <= 0, adultOnly = teen && !e.teens, twice = String(other) === String(i + 1);
+    return '<option value="' + (pre || '') + (i + 1) + '"' + (full || adultOnly || twice ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
+      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (twice ? ' · PICKED FOR THE ' + (slot === 'am' ? 'AFTERNOONS' : 'MORNINGS') : adultOnly ? ' · 18+ ONLY' : full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
+  }).join('');
+}
+/* the picker of a pass for one Studio Experiment: mornings and afternoons in one list. Values: am:3, pm:4, later */
+function oneOptions(p) {
+  var teen = isTeen(p), isLater = p.exp === 'later';
+  var later = early ? '<option value="later"' + (isLater ? ' selected' : '') + '>Decide later: pick on My pass by ' + esc(fmtDay(TICKETS.residency.softBy)) + '</option>' : '';
+  return (laterFirst() ? later : '<option value="">Choose a Studio Experiment</option>' + later) + ['am', 'pm'].map(function (slot) {
+    return '<optgroup label="' + SLOTS[slot].label + ' · ' + SLOTS[slot].time + '">' + expRows(p[SLOTS[slot].f], slot, teen, '', slot + ':') + '</optgroup>';
+  }).join('');
+}
 function expOptions(sel, slot, teen, other) {
   /* early bird: book now, pick the residencies on My pass by 21 Dec */
   var later = early ? '<option value="later"' + (sel === 'later' ? ' selected' : '') + '>Decide later: pick on My pass by ' + esc(fmtDay(TICKETS.residency.softBy)) + '</option>' : '';
-  return (laterFirst() ? later : '<option value="">Choose a Studio Experiment</option>' + later) + TICKETS.experiments.map(function (e, i) {
-    if (e.live === false || !inSlotE(e, slot)) return '';   /* hidden in Airtable, or the other slot: not here */
-    var left = leftIn(e, slot), full = left <= 0, adultOnly = teen && !e.teens, twice = String(other) === String(i + 1);
-    return '<option value="' + (i + 1) + '"' + (full || adultOnly || twice ? ' disabled' : '') + (String(sel) === String(i + 1) ? ' selected' : '') + '>' +
-      esc(e.theme ? e.name + ' · ' + e.theme : e.name) + (twice ? ' · PICKED FOR THE ' + (slot === 'am' ? 'AFTERNOONS' : 'MORNINGS') : adultOnly ? ' · 18+ ONLY' : full ? ' · FULL' : ' · ' + left + ' seat' + (left === 1 ? '' : 's') + ' left') + '</option>';
-  }).join('');
+  return (laterFirst() ? later : '<option value="">Choose a Studio Experiment</option>' + later) + expRows(sel, slot, teen, other);
 }
 /* the live list from Airtable (residencies.js): redraw the pickers, keeping what's chosen */
 MBC_RESIDENCIES(function (d) {
@@ -601,10 +633,7 @@ MBC_RESIDENCIES(function (d) {
   });
   applyPre();
   people.forEach(fixPicks);
-  ['am', 'pm'].forEach(function (slot) {
-    var f = SLOTS[slot].f;
-    $$('select[data-f=' + f + ']').forEach(function (s) { var i = +s.closest('[data-p]').getAttribute('data-p'); s.innerHTML = expOptions(people[i] ? people[i][f] : s.value, slot, isTeen(people[i]), otherPick(people[i], slot)); markPick(s); });
-  });
+  $$('#people [data-p]').forEach(function (card) { var p = people[+card.getAttribute('data-p')]; if (p) drawPicks(card, p); });
 });
 /* "Choose this one" on the Studio Experiments page (tickets.html?exp=N): the first resident gets it,
    in its own slot. Done again when the live list arrives, since only then is the slot of a new
@@ -623,7 +652,10 @@ function markPick(sel) {
   var v = sel.value, set = v !== '' && v != null;
   box.classList.toggle('set', set); box.classList.toggle('need', !set);
   var tag = box.querySelector('.xpt'); if (tag) tag.textContent = !set ? 'PICK ONE' : v === 'later' ? 'DECIDING LATER' : 'CHOSEN';
+  if (sel.dataset.f === 'one') box.querySelector('.slot').textContent = oneSlot(v);
 }
+/* the half of the day a one-studio pick runs in: 'am:3', 'pm:4', 'later' or '' */
+function oneSlot(v) { var S = SLOTS[String(v).split(':')[0]]; return S ? S.label + ' · ' + S.time : 'Mornings or afternoons'; }
 /* A pick kept from before (a link, or the list changed since) that isn't a bookable residency of
    this slot any more is cleared, so the form never holds a choice its picker doesn't show. */
 function slotOk(v, slot, teen) {
@@ -633,14 +665,30 @@ function slotOk(v, slot, teen) {
   return !!e && e.live !== false && inSlotE(e, slot) && !(teen && !e.teens);
 }
 function fixPicks(p) {
+  if (p.studios === 1) {   /* one: at most one of the two is filled */
+    ['am', 'pm'].forEach(function (slot) { var f = SLOTS[slot].f; if (!slotOk(p[f], slot, isTeen(p))) p[f] = ''; });
+    if (+p.exp >= 1) p.exp2 = ''; else if (+p.exp2 >= 1) p.exp = '';
+    else p.exp = p.exp2 = p.exp === 'later' || p.exp2 === 'later' || laterFirst() ? 'later' : '';
+    return;
+  }
   ['am', 'pm'].forEach(function (slot) { var f = SLOTS[slot].f; if (!slotOk(p[f], slot, isTeen(p))) p[f] = laterFirst() ? 'later' : ''; });
   if (+p.exp >= 1 && String(p.exp) === String(p.exp2)) p.exp2 = laterFirst() ? 'later' : '';   /* never the same one twice */
 }
 /* a resident's date of birth changed: redraw their two pickers (under-18s see the 18+ ones greyed out) */
 function redoPicks(card, p) {
-  fixPicks(p);
+  fixPicks(p); drawPicks(card, p);
+}
+/* fill a card's picker (one Studio Experiment) or two pickers again, keeping what's chosen */
+function drawPicks(card, p) {
+  var o = $('select[data-f=one]', card); if (o) { o.innerHTML = oneOptions(p); markPick(o); }
   ['am', 'pm'].forEach(function (slot) { var s = $('select[data-f=' + SLOTS[slot].f + ']', card); if (s) { s.innerHTML = expOptions(p[SLOTS[slot].f], slot, isTeen(p), otherPick(p, slot)); markPick(s); } });
-}   /* back to what the picker shows first */
+}
+/* one Studio Experiment or two: keep what's already picked (going down to one, the morning one first) */
+function setStudios(p, n) {
+  p.studios = n;
+  if (n === 1) { if (+p.exp >= 1) p.exp2 = ''; else if (+p.exp2 >= 1) p.exp = ''; }
+  else if (+p.exp >= 1 || +p.exp2 >= 1) { var f = +p.exp >= 1 ? 'exp2' : 'exp'; p[f] = laterFirst() ? 'later' : ''; }
+}
 /* the two pickers on a resident's card */
 var SLOT_IC = {
   am: '<svg class="xpi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>',
@@ -648,7 +696,19 @@ var SLOT_IC = {
 };
 function expPickers(p) {
   applyPre(); fixPicks(p);
-  return '<div class="xp full"><p class="xph">YOUR STUDIO EXPERIMENTS <em>One in the mornings, one in the afternoons.</em></p><div class="xpg">' + ['am', 'pm'].map(function (slot) {
+  var one = p.studios === 1, no = people.indexOf(p);
+  var tier = function (n, title, sub) {
+    var t = n === 1 ? TICKETS.resident.one : TICKETS.resident;
+    return '<label><input type="radio" name="studios' + no + '" data-f="studios" value="' + n + '"' + ((n === 1) === one ? ' checked' : '') + '><span><b>' + title + '</b><small>' + sub + '</small><small class="p">' + inr(t.beforeGst[early ? 'early' : 'full']) + ' + GST (' + inr(resPriceOf(n)) + ')</small></span></label>';
+  };
+  var head = '<div class="xp full"><p class="xph">YOUR STUDIO EXPERIMENTS <em>Two fill the day. With one, the other half of each day is free.</em></p>' +
+    '<div class="xpk" role="radiogroup" aria-label="How many Studio Experiments">' + tier(2, 'Two', 'One in the mornings, one in the afternoons') + tier(1, 'One', 'In the mornings or the afternoons') + '</div>';
+  if (one) {
+    var v1 = p.exp === 'later' ? 'later' : +p.exp >= 1 ? 'am:' : +p.exp2 >= 1 ? 'pm:' : '';
+    return head + '<div class="xpg one"><label class="f xpf' + (v1 ? ' set' : ' need') + '"><span class="xpl"><span>Studio Experiment <small class="slot">' + oneSlot(v1) + '</small></span><b class="xpt">' + (!v1 ? 'PICK ONE' : v1 === 'later' ? 'DECIDING LATER' : 'CHOSEN') + '</b></span>' +
+      '<select class="in" data-f="one" data-v="exp" required>' + oneOptions(p) + '</select></label></div></div>';
+  }
+  return head + '<div class="xpg">' + ['am', 'pm'].map(function (slot) {
     var S = SLOTS[slot], v = p[S.f], set = v !== '' && v != null;
     return '<label class="f xpf ' + slot + (set ? ' set' : ' need') + '"><span class="xpl">' + SLOT_IC[slot] + '<span>Studio Experiment · ' + S.label + ' <small class="slot">' + S.time + '</small></span><b class="xpt">' + (!set ? 'PICK ONE' : v === 'later' ? 'DECIDING LATER' : 'CHOSEN') + '</b></span>' +
       '<select class="in" data-f="' + S.f + '" data-v="exp" required>' + expOptions(v, slot, isTeen(p), otherPick(p, slot)) + '</select></label>';
@@ -656,7 +716,7 @@ function expPickers(p) {
 }
 function renderPeople() {
   while (people.length < Q.res) people.push({ name: '', dob: '', email: '', cc: '+91 IN', phone: '', pin: '', city: '', district: '', state: '', place: '', country: '', abroad: false, exp: people.length === 0 && preExp && preSlot() === 'am' ? preExp : laterFirst() ? 'later' : '', autoLater: !(people.length === 0 && preExp && preSlot() === 'am') && laterFirst(),
-    exp2: people.length === 0 && preExp && preSlot() === 'pm' ? preExp : laterFirst() ? 'later' : '', autoLater2: !(people.length === 0 && preExp && preSlot() === 'pm') && laterFirst(), meal: false, stay: false, me: false });
+    exp2: people.length === 0 && preExp && preSlot() === 'pm' ? preExp : laterFirst() ? 'later' : '', autoLater2: !(people.length === 0 && preExp && preSlot() === 'pm') && laterFirst(), studios: people.length === 0 && preOne ? 1 : 2, meal: false, stay: false, me: false });
   people.length = Q.res;
   if (!Q.res) children = [];
   countAddons();
@@ -797,7 +857,10 @@ function copyBuyer() {
 function lines() {
   var L = [];
   var kids = Q.res ? children : [];
-  if (Q.res) L.push(['Resident pass' + (early ? ' (early bird)' : ''), Q.res, resPrice, people]);
+  [2, 1].forEach(function (n) {   /* the same lines and prices as core.mjs price() */
+    var who = people.filter(function (p) { return p.studios === n; });
+    if (Q.res && who.length) L.push([(n === 1 ? TICKETS.resident.one : TICKETS.resident).label + (early ? ' (early bird)' : ''), who.length, resPriceOf(n), who]);
+  });
   if (kids.length) L.push(['Children under 13 · free', kids.length, 0, kids]);
   TICKETS.addons.forEach(function (a) { if (Q[a.id]) L.push([a.label, Q[a.id], a.price, everyone().filter(function (x) { return x[a.id]; })]); });
   TICKETS.festival.forEach(function (f) { if (Q[f.id]) L.push(['Festival · ' + f.label, Q[f.id], f.price, guests[f.id]]); });
@@ -807,7 +870,7 @@ function totals() {
   var L = lines(), sub = 0, passes = 0;
   L.forEach(function (l) { sub += l[1] * l[2]; });
   /* a coupon takes money off the Resident Passes only (not day passes, beds or meals), after early bird */
-  passes = Q.res * resPrice;
+  passes = Q.res ? people.reduce(function (s, p) { return s + resPriceOf(p.studios); }, 0) : 0;
   var off = coupon && !early ? Math.round(passes * coupon.pct / 100) : 0;
   return { L: L, sub: sub, off: off, total: sub - off };
 }
@@ -1034,6 +1097,17 @@ $('#people').addEventListener('input', function (e) {
   if (f === 'me') { p.me = e.target.checked; copyBuyer(); return; }
   if (f === 'abroad') { p.abroad = e.target.checked; if (+card.dataset.p === 0 && p.me) { p.me = false; $('[data-f=me]', card).checked = false; } return; }
   if (f === 'meal' || f === 'stay') { p[f] = e.target.checked; renderSummary(); syncBeds(); return; }
+  if (f === 'studios') {
+    setStudios(p, +e.target.value);
+    e.target.closest('.xp').outerHTML = expPickers(p);
+    $('input[data-f=studios]:checked', card).focus();
+    renderSummary(); return;
+  }
+  if (f === 'one') {
+    var pick = e.target.value.split(':');
+    p.exp = pick[0] === 'am' ? pick[1] : pick[0] === 'later' ? 'later' : ''; p.exp2 = pick[0] === 'pm' ? pick[1] : pick[0] === 'later' ? 'later' : '';
+    p.autoLater = p.autoLater2 = false; markPick(e.target); return;
+  }
   p[f] = e.target.value;
   if (f === 'exp') p.autoLater = false;   /* their own choice now */
   if (f === 'exp2') p.autoLater2 = false;
@@ -1047,7 +1121,7 @@ $('#people').addEventListener('input', function (e) {
   if (f === 'dob') { checkKidAdult(); redoPicks(card, p); syncBeds(); }
   if (+card.dataset.p === 0 && p.me && BUY[f]) { p.me = false; $('[data-f=me]', card).checked = false; }
 });
-$('#people').addEventListener('change', function (e) { var f = e.target.dataset.f, c = e.target.closest('[data-p]'); if (f && f !== 'me' && f !== 'meal' && f !== 'stay' && f !== 'abroad' && c) people[+c.dataset.p][f] = e.target.value; });
+$('#people').addEventListener('change', function (e) { var f = e.target.dataset.f, c = e.target.closest('[data-p]'); if (f && f !== 'me' && f !== 'meal' && f !== 'stay' && f !== 'abroad' && f !== 'studios' && f !== 'one' && c) people[+c.dataset.p][f] = e.target.value; });
 $('#kids').addEventListener('click', function (e) {
   if (e.target.closest('[data-addkid]')) {
     children.push({ name: '', dob: '', meal: false, stay: false });
@@ -1117,7 +1191,7 @@ function orderData() {
   return {
     items: { resident: Q.res, children: Q.res ? children.length : 0, sat: Q.sat, sun: Q.sun, both: Q.both, meal: Q.meal, stay: Q.stay },
     buyer: { name: fd.get('buyer_name'), email: fd.get('buyer_email'), phone: fullPhone(fd.get('buyer_cc'), fd.get('buyer_phone')), pincode: fd.get('buyer_abroad') ? '' : fd.get('buyer_pin'), city: fd.get('buyer_city'), district: fd.get('buyer_abroad') ? '' : fd.get('buyer_district'), state: fd.get('buyer_abroad') ? '' : fd.get('buyer_state'), country: fd.get('buyer_abroad') ? fd.get('buyer_country') : 'India', org: fd.get('buyer_org') },
-    residents: people.map(function (p) { return { name: p.name, dob: p.dob, email: p.email, phone: fullPhone(p.cc, p.phone), pincode: p.abroad ? '' : p.pin, city: p.city, district: p.abroad ? '' : p.district, state: p.abroad ? '' : p.state, country: p.abroad ? p.country : 'India', experiment: p.exp === 'later' ? 'later' : +p.exp, experiment2: p.exp2 === 'later' ? 'later' : +p.exp2, meal: p.meal, stay: p.stay }; }),
+    residents: people.map(function (p) { return { name: p.name, dob: p.dob, email: p.email, phone: fullPhone(p.cc, p.phone), pincode: p.abroad ? '' : p.pin, city: p.city, district: p.abroad ? '' : p.district, state: p.abroad ? '' : p.state, country: p.abroad ? p.country : 'India', studios: p.studios, experiment: p.exp === 'later' ? 'later' : +p.exp, experiment2: p.exp2 === 'later' ? 'later' : +p.exp2, meal: p.meal, stay: p.stay }; }),
     children: (Q.res ? children : []).map(function (k) { return { name: k.name, dob: k.dob, meal: k.meal, stay: k.stay }; }),
     dayPasses: TICKETS.festival.reduce(function (a, f) { return a.concat(guests[f.id].map(function (g) { return { day: f.id, name: g.name, email: g.email, phone: fullPhone(g.cc, g.phone) }; })); }, []),
     coupon: coupon ? coupon.code : ($('#coupon').value.trim().toUpperCase() || null),

@@ -401,6 +401,34 @@ await t('Test-mode and Live-mode orders live in separate stores', async function
   process.env.RAZORPAY_KEY_ID = id;
 });
 
+await t('one Studio Experiment: its own price, one seat, morning or afternoon; never two', async function () {
+  var C = await import('../lib/core.mjs'), base = order.residents[0], alone = function (x) { return { buyer: buyer, residents: [].concat(x).map(function (y, i) { return Object.assign({}, base, { meal: false, email: 'one' + i + '@example.com', phone: '+91 98200220' + (10 + i), experiment: 0, experiment2: 0 }, y); }) }; };
+  assert.deepEqual([TICKETS_CFG.resident.one.early, TICKETS_CFG.resident.one.full, TICKETS_CFG.resident.early, TICKETS_CFG.resident.full], [17700, 27730, 29500, 39530]);
+  var am = price(alone({ studios: 1, experiment: 1 }), {}, DURING_EARLY), pm = price(alone({ studios: 1, experiment: '', experiment2: 2 }), {}, AFTER_EARLY);
+  assert.equal(am.total, 17700); assert.equal(am.use.exp[0], 1); assert.equal(am.use.residents, 1); assert.equal(am.use.exp2[1], 0);
+  assert.equal(pm.total, 27730); assert.equal(pm.use.exp[1], 1); assert.equal(pm.use.exp2[1], 1); assert.equal(pm.residents[0].experiment, 0);
+  /* two studios at the price of one, however it's asked for */
+  assert.match(price(alone({ studios: 1, experiment: 1, experiment2: 2 }), {}, DURING_EARLY).errors.join(' '), /pass for one Studio Experiment/);
+  [undefined, 0, 2, '2', 'one', true, [2], null].forEach(function (v) {
+    var o = price(alone({ studios: v, experiment: 1, experiment2: 2 }), {}, DURING_EARLY);
+    if (v === true) assert.ok(o.errors); else assert.equal(o.total, 29500, String(v));
+  });
+  assert.ok(price(alone({ experiment: 1, experiment2: '' }), {}, DURING_EARLY).errors, 'two studios still needs both');
+  /* decide later only while early bird is on */
+  var l = price(alone({ studios: 1, experiment: 'later', experiment2: 'later' }), {}, DURING_EARLY);
+  assert.equal(l.total, 17700); assert.deepEqual([l.residents[0].experiment, l.residents[0].experiment2], [0, 0]);
+  assert.match(price(alone({ studios: 1, experiment: 'later', experiment2: 'later' }), {}, AFTER_EARLY).errors.join(' '), /needs a Studio Experiment/);
+  assert.match(price(alone({ studios: 1, experiment: '', experiment2: '' }), {}, DURING_EARLY).errors.join(' '), /needs a Studio Experiment/);
+  assert.ok(price(alone({ studios: 1, experiment: 2 }), {}, DURING_EARLY).errors, 'an afternoon one in the mornings');
+  /* one order with both kinds: a line each, the coupon off both, and each person's value */
+  var mix = price(alone([{ experiment: 1, experiment2: 2 }, { studios: 1, experiment: 3 }]), {}, AFTER_EARLY, { code: 'TEN', pct: 10, label: 'Ten' });
+  assert.deepEqual(mix.lines.map(function (x) { return [x.label, x.qty, x.each]; }), [['Resident pass', 1, 39530], ['Resident pass · one Studio Experiment', 1, 27730]]);
+  assert.equal(mix.discount, 6726); assert.equal(mix.total, 39530 + 27730 - 6726);
+  var v = personValues(mix); assert.equal(v[0].value, 35577); assert.equal(v[1].value, 24957);
+  var s = C.summary(Object.assign({ ref: 'X' }, am)).residents[0];
+  assert.equal(s.studios, 1); assert.match(s.experiment, /Experiment 01/); assert.equal(s.experiment2, '');
+});
+
 await t('the home page event data (for Google event listings) has the prices in tickets-config.js', async function () {
   var fs = await import('node:fs'), { TICKETS } = await import('../lib/core.mjs');
   var html = fs.readFileSync(new URL('../../site/index.html', import.meta.url), 'utf8');
@@ -409,7 +437,9 @@ await t('the home page event data (for Google event listings) has the prices in 
   var fd = function (id) { return TICKETS.festival.filter(function (f) { return f.id === id; })[0].price; };
   assert.equal(fd('sat'), fd('sun'));
   assert.equal(+price(/day pass/).price, fd('sat')); assert.equal(+price(/both days/).price, fd('both'));
-  assert.equal(+price(/early bird/).price, TICKETS.resident.early); assert.equal(price(/early bird/).validThrough, TICKETS.earlyBirdEnds);
+  assert.equal(+price(/^Resident pass, early bird/).price, TICKETS.resident.early); assert.equal(price(/^Resident pass, early bird/).validThrough, TICKETS.earlyBirdEnds);
+  assert.equal(+price(/one Studio Experiment, early bird/).price, TICKETS.resident.one.early); assert.equal(price(/one Studio Experiment, early bird/).validThrough, TICKETS.earlyBirdEnds);
+  assert.equal(+price(/one Studio Experiment \(/).price, TICKETS.resident.one.full);
   assert.equal(+price(/^Resident pass \(/).price, TICKETS.resident.full);
   ev.offers.forEach(function (o) { assert.equal(o.priceCurrency, 'INR'); });
 });

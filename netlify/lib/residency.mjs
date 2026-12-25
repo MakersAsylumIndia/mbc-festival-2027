@@ -1,6 +1,7 @@
 /* Studio Experiments (residencies) picked after booking.
 
-   Every resident has two: a Morning one and an Afternoon one (core.mjs SLOT). Each residency
+   Every resident has two: a Morning one and an Afternoon one (core.mjs SLOT), or just one of them
+   with a one-studio pass (core.mjs oneStudio): once that's picked, there's nothing left to pick. Each residency
    runs in one slot (Live residencies → Slot), so the residency number says which slot a pick fills.
 
    Early-bird residents can book without residencies and pick them on My pass by
@@ -12,7 +13,7 @@
 
    Store keys:
      nopick/<pass id>    a resident with a residency still to pick (for reminders) */
-import { TICKETS, overCaps, expName, expLive, expSlot, expTeens, inSlot, capIn, seatsTaken, SLOT, SLOTS } from './core.mjs';
+import { TICKETS, overCaps, expName, expLive, expSlot, expTeens, inSlot, capIn, seatsTaken, oneStudio, slotsToPick, SLOT, SLOTS } from './core.mjs';
 import { getJSON, setJSON, remove, listKeys, takeLock, dropLock, sold, queueAlert, recount, loadResidencies } from './store.mjs';
 import { configured, pushResidency } from './airtable.mjs';
 import { sendResidencyEmail } from './notify.mjs';
@@ -32,8 +33,8 @@ export function passExp(p, slot) {
   var S = SLOT[slot || 'am'];
   return (p && (p[S.n] || expNumber(p[S.r]))) || 0;
 }
-/* a resident pass still missing a residency in either slot */
-export function needsPick(p) { return !!p && p.kind === 'resident' && SLOTS.some(function (s) { return !p[SLOT[s].r]; }); }
+/* a resident pass with a residency still to pick */
+export function needsPick(p) { return !!p && p.kind === 'resident' && slotsToPick(p).length > 0; }
 
 /* seats left in each live Studio Experiment, for the pickers on My pass: one entry per slot it
    runs in (a "Both" residency is in the morning picker and the afternoon picker) */
@@ -66,10 +67,13 @@ export async function setResidency(passId, n, by, who, want) {
     slot = want;
   } else if (SLOT[want] && want !== slot) return { ok: false, status: 409, message: label + ' runs only in the ' + SLOT[slot].label.toLowerCase() + 's.' };
   var S = SLOT[slot], word = S.label.toLowerCase(), other = slot === 'am' ? 'pm' : 'am';
-  if (passExp(p, other) === n) return { ok: false, status: 409, same: true, message: (p.name || 'This resident') + ' already has ' + label + ' in the ' + SLOT[other].label.toLowerCase() + 's. Pick a different one for the ' + word + 's.' };
+  /* a one-studio pass: the team can move it to the other half of the day (which frees the first seat) */
+  var one = oneStudio(p), O = SLOT[other];
+  if (!one && passExp(p, other) === n) return { ok: false, status: 409, same: true, message: (p.name || 'This resident') + ' already has ' + label + ' in the ' + SLOT[other].label.toLowerCase() + 's. Pick a different one for the ' + word + 's.' };
   if (by === 'resident') {
     if (!expLive(n)) return { ok: false, status: 409, message: label + ' isn\'t open any more. Pick another.' };
     if (p.adult === false && !expTeens(n)) return { ok: false, status: 409, message: label + ' is for ages 18 and up. Pick one open to ages 13–17.' };
+    if (one && p[O.r]) return { ok: false, status: 409, message: 'This pass is for one Studio Experiment, and it\'s already locked in: ' + p[O.r] + '. To change it, write to the team.' };
     if (p[S.r]) return { ok: false, status: 409, message: 'Your ' + word + ' residency is already locked in: ' + p[S.r] + '. To change it, write to the team.' };
     if (!pickOpen()) return { ok: false, status: 409, message: 'Picking closed on ' + TICKETS.residency.pickBy + '. The team will assign your residencies and email you.' };
   }
@@ -81,18 +85,24 @@ export async function setResidency(passId, n, by, who, want) {
     var rec = await getJSON('paid/' + p.orderId);
     var r = rec && rec.residents.filter(function (x) { return x.pass === passId; })[0];
     if (!r) return { ok: false, status: 404, message: 'Booking not found.' };
+    /* the pass as it is now: another pick may have been saved while we waited */
+    p = (await getJSON('pass/' + passId)) || p;
+    if (by === 'resident' && (p[S.r] || (one && p[O.r]))) return { ok: false, status: 409, message: 'A Studio Experiment was just locked in for this pass. Reload the page to see it.' };
     if (by === 'resident') {
       var left = capIn(n, slot) - seatsTaken(await sold(), n, slot);
       if (left <= 0) return { ok: false, status: 409, message: label + ' is full. Pick another one.' };
     }
     /* move the seat: the order's count key is rewritten from its residents */
     r[S.r] = n;
+    if (one) r[O.r] = 0;
     await recount(p.orderId, rec);
     var over = rec.status === 'cancelled' ? [] : overCaps(await sold(), { exp: rec.use.exp.map(function (x, i) { return i === n - 1 ? 1 : 0; }) });
     await setJSON('paid/' + p.orderId, rec);
 
     var before = p[S.r];
-    p[S.r] = label; p[S.n] = n; p.expBy = by; p.expAt = new Date().toISOString(); p.expPending = true;
+    p[S.r] = label; p[S.n] = n;
+    if (one) { p[O.r] = ''; p[O.n] = 0; }
+    p.expBy = by; p.expAt = new Date().toISOString(); p.expPending = true;
     await setJSON('pass/' + passId, p);
     if (!needsPick(p)) await remove('nopick/' + passId);
     try { await pushResidency(p); p.expPending = false; p.expAirtable = [passExp(p, 'am'), passExp(p, 'pm')]; await setJSON('pass/' + passId, p); }
@@ -128,6 +138,21 @@ export async function syncFromAirtable(rows, until) {
     if (at[0] === cur[0] && at[1] === cur[1]) {
       if (air[0] !== cur[0] || air[1] !== cur[1] || p.expPending) { p.expAirtable = cur; p.expPending = false; await setJSON('pass/' + p.id, p); }
       continue;
+    }
+    if (oneStudio(p)) {
+      /* both columns filled for a one-studio pass: the team has to choose; tell the admins once */
+      if (at[0] && at[1]) {
+        var told3 = 'onestudio/' + p.id + '/' + at.join('-');
+        if (!(await getJSON(told3))) { await setJSON(told3, 1); await queueAlert('MBC one-studio pass with two residencies', p.name + ' (' + p.ref + ', ' + p.id + ') paid for one Studio Experiment, but has both a Morning and an Afternoon residency in Airtable (Residents): ' + at.map(expLabel).join(' and ') + '. Clear one of the two. The website keeps what it has until then.'); }
+        continue;
+      }
+      /* moved to the other half of the day: one column cleared, the other filled */
+      var to = at[0] ? 0 : 1;
+      if (at[to] && !cur[to] && cur[1 - to] && !p.expPending && inSlot(at[to], SLOTS[to])) {
+        var mv = await setResidency(p.id, at[to], 'team', 'Airtable', SLOTS[to]);
+        if (mv.ok) done.changed++;
+        continue;
+      }
     }
     /* Airtable is behind (our update didn't reach it, or it's empty where we have one): send ours again */
     var behind = p.expPending || [0, 1].some(function (k) { return cur[k] && !at[k]; });
