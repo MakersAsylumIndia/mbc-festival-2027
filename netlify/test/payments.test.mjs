@@ -130,6 +130,7 @@ await t('the paid order lands in Airtable: order, residents, child, day pass', a
   assert.equal(f.fldu244hIKH73l82c, 'pay_1'); assert.match(f.fldyhVLCtuZ8pwmJA, /Asha Rao, Dev Rao/);
   assert.deepEqual(rs[1].fields.fld0TYNCi3z9plL9L, ['recLIVE3']);   /* Morning residency: linked to Live residencies row No. 3 */
   assert.deepEqual(rs[1].fields.fldpCOrL2nbA5aUAa, ['recLIVE4']);   /* Afternoon residency: No. 4 */
+  assert.equal(rs[1].fields.fldJztWnMhirVRWyD, 'Two Studio Experiments');   /* Pass type */
   assert.equal(rs[1].fields.fldeskWHt5kRcRh3J, '1988-02-02');
   assert.deepEqual(rs[0].fields.flddo1y0veAXumLG9, [o[0].id]);
   assert.equal(dp[0].fields.fldfVVq174T4Fze0J, 'Saturday 23 Jan');
