@@ -62,7 +62,7 @@
   ];
   var FORMS = {
     apply: {
-      ref: 'APP', closes: '2026-12-24', noun: 'Studio Experiment proposal', named: 'title',
+      ref: 'APP', closes: '2026-12-28', noun: 'Studio Experiment proposal', named: 'title',
       page: { title: 'Propose a Studio Experiment', kick: '// APPLY · STUDIO EXPERIMENTS · MOIRA, GOA', send: 'SEND MY PROPOSAL', back: 'index.html#experiments',
         intro: ['Run a five-day residency at Make Break Create, 18–22 January 2027, for people who bought a Resident pass to build with you.',
           'It must fit in 20 hours: 4 hours a day for 5 days, every morning (9 AM–1 PM) or every afternoon (2:30–6:30 PM). You can also run it twice, with a separate group in the mornings and in the afternoons. Plan it for people with beginner to intermediate skills, so someone new to the craft can keep up and someone with some experience still learns something.',
