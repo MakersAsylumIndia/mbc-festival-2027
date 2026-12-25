@@ -11,7 +11,7 @@ export { TICKETS };
    only has the starting list. live: false = not shown or bookable (Draft or Hidden), but people
    already in it keep their seat. */
 export function expName(e) { return e ? (e.theme ? e.name + ' · ' + e.theme : e.name) : ''; }
-/* Every resident takes one morning seat and one afternoon seat, so the number of Resident passes
+/* Every resident takes at most one morning seat and one afternoon seat, so the number of Resident passes
    that can be sold is the seats in the smaller slot (live residencies only). A "Decide later"
    resident holds no studio seat yet, so this is what stops overselling. */
 export function residentSeats(sold) {
@@ -24,7 +24,7 @@ export function residentSeats(sold) {
   return { am: cap.am, pm: cap.pm, total: total, fixed: fixed > 0, left: Math.max(0, total - ((sold && sold.residents) || 0)) };
 }
 export function expLive(n) { var e = TICKETS.experiments[n - 1]; return !!e && e.live !== false && !!expSlot(n); }
-/* Two Studio Experiments per resident. Each residency runs in one slot, every day Mon 18 to
+/* Two Studio Experiments per resident (or one: oneStudio() below). Each residency runs in one slot, every day Mon 18 to
    Fri 22 Jan (the "Slot" in Live residencies): 'am' 9 AM to 1 PM, or 'pm' 2:30 to 6:30 PM (4 hours a day, 20 in all).
    A resident has one of each: the morning one in experiment (and expN on the pass), the
    afternoon one in experiment2 (expN2). A residency with no slot can't be booked.
@@ -35,6 +35,17 @@ export var SLOT = {
   pm: { label: 'Afternoon', time: '2:30 to 6:30 PM', r: 'experiment2', n: 'expN2' }
 };
 export var SLOTS = ['am', 'pm'];
+/* A Resident pass for just one Studio Experiment (studios: 1): it fills one slot, morning or
+   afternoon, and the other half of each day is free. Everyone else has two (passes booked before
+   this existed have no studios at all). x: a resident on an order, or a pass. */
+export function oneStudio(x) { return !!x && +x.studios === 1; }
+/* the slots a resident can still pick in: a one-studio pass is done once either is filled */
+export function slotsToPick(x) {
+  var open = SLOTS.filter(function (s) { return !x[SLOT[s].r]; });
+  return oneStudio(x) && open.length < SLOTS.length ? [] : open;
+}
+/* a Resident pass's price now, GST included */
+export function residentPrice(one, early) { var p = one ? TICKETS.resident.one : TICKETS.resident; return early ? p.early : p.full; }
 /* open to residents aged 13–17 ("Open to 13–17" ticked in Airtable); the rest are 18+ only */
 export function expTeens(n) { var e = TICKETS.experiments[n - 1]; return !!(e && e.teens); }
 export function expSlot(n) { var e = TICKETS.experiments[n - 1]; return (e && (SLOT[e.slot] || e.slot === 'both') && e.slot) || ''; }
@@ -142,14 +153,22 @@ export function price(input, sold, now, coupon) {
   var res = residents.slice(0, R.max).map(function (p, i) {
     var r = { name: clean(p.name), dob: clean(p.dob, 10), email: clean(p.email).toLowerCase(), phone: clean(p.phone, 24),
       pincode: clean(p.pincode, 6), city: clean(p.city), district: clean(p.district), state: clean(p.state), country: clean(p.country) || 'India',
-      experiment: parseInt(p.experiment, 10), experiment2: parseInt(p.experiment2, 10), meal: yes(p.meal), stay: yes(p.stay) };
+      experiment: parseInt(p.experiment, 10), experiment2: parseInt(p.experiment2, 10), studios: +p.studios === 1 ? 1 : 2, meal: yes(p.meal), stay: yes(p.stay) };
     var a = ageOf(r.dob), who = 'Resident ' + (i + 1), teen = a !== null && a >= AGES.minResident && a < AGES.adultAge;
     if (r.name.length < 2) errors.push(who + ' needs a name.');
     if (a === null) errors.push(who + ' needs a real date of birth.');
     else if (a < AGES.minResident) errors.push(who + ' is under 13. Add them as a child instead; children come free.');
     if (!EMAIL.test(r.email)) errors.push(who + ' needs a valid email.');
     if (!phoneKey(r.phone)) errors.push(who + ' needs a phone number.');
-    SLOTS.forEach(function (slot) {
+    /* one Studio Experiment: only the slot they picked is checked; the other half of the day stays free */
+    var mine = SLOTS;
+    if (oneStudio(r)) {
+      mine = SLOTS.filter(function (slot) { return r[SLOT[slot].r] >= 1; });
+      if (mine.length > 1) { errors.push(who + ' has a pass for one Studio Experiment. Choose a morning one or an afternoon one, or switch to two Studio Experiments.'); mine = []; }
+      else if (!mine.length && !(early && SLOTS.some(function (slot) { var v = p[SLOT[slot].r]; return v === 'later' || v === 0; }))) errors.push(who + ' needs a Studio Experiment.');
+      SLOTS.forEach(function (slot) { if (mine.indexOf(slot) < 0) r[SLOT[slot].r] = 0; });
+    }
+    mine.forEach(function (slot) {
       var k = SLOT[slot].r, n = r[k], word = SLOT[slot].label.toLowerCase();
       if (expLive(n) && inSlot(n, slot)) {
         if (teen && !expTeens(n)) errors.push(who + ' is under 18, and their ' + word + ' Studio Experiment is for ages 18 and up. Choose one open to ages 13–17' + (early ? ', or decide later' : '') + '.');
@@ -241,10 +260,12 @@ export function price(input, sold, now, coupon) {
   if (errors.length) return { errors: errors.filter(function (e, i, a) { return a.indexOf(e) === i; }) };
 
   /* the money, in rupees */
-  var resPrice = early ? R.early : R.full;
+  var ones = res.filter(oneStudio), twos = res.filter(function (r) { return !oneStudio(r); });
   var M = TICKETS.addons[0], S = TICKETS.addons[1];
   var lines = [];
-  if (res.length) lines.push({ label: R.label + (early ? ' (early bird)' : ''), qty: res.length, each: resPrice, names: res.map(function (r) { return r.name; }) });
+  [[R.label, twos, false], [R.one.label, ones, true]].forEach(function (g) {
+    if (g[1].length) lines.push({ label: g[0] + (early ? ' (early bird)' : ''), qty: g[1].length, each: residentPrice(g[2], early), names: g[1].map(function (r) { return r.name; }) });
+  });
   if (kids.length) lines.push({ label: 'Children under 13 · free', qty: kids.length, each: 0, names: kids.map(function (k) { return k.name; }) });
   if (meals) lines.push({ label: M.label, qty: meals, each: M.price, names: everyone.filter(function (x) { return x.meal; }).map(function (x) { return x.name; }) });
   if (beds) lines.push({ label: S.label, qty: beds, each: S.price, names: everyone.filter(function (x) { return x.stay; }).map(function (x) { return x.name; }) });
@@ -256,7 +277,7 @@ export function price(input, sold, now, coupon) {
   /* a coupon takes money off the Resident Passes only (not day passes, beds or meals), after early bird */
   var cp = coupon && coupon.pct > 0 && coupon.pct <= 100 && !coupon.used && !early && res.length
     ? { code: coupon.code, pct: +coupon.pct, label: coupon.label, limit: coupon.limit || 0, on: 'residents' } : null;
-  var discount = cp ? Math.round(res.length * resPrice * cp.pct / 100) : 0;
+  var discount = cp ? Math.round((twos.length * residentPrice(false, early) + ones.length * residentPrice(true, early)) * cp.pct / 100) : 0;
   coupon = cp;
   var total = subtotal - discount;
 
@@ -286,12 +307,13 @@ export function dayUsed(s, id) { return (s[id] || 0) + (id === 'sat' || id === '
 export function personValues(rec) {
   var R = TICKETS.resident, M = TICKETS.addons[0], S = TICKETS.addons[1], lines = rec.lines || [];
   function each(test, fallback) { var l = lines.filter(test)[0]; return l ? +l.each : fallback; }
-  var resPrice = each(function (l) { return l.label.indexOf(R.label) === 0; }, R.early);
+  function isOne(l) { return l.label.indexOf(R.one.label) === 0; }   /* its label starts with R.label too */
+  var twoPrice = each(function (l) { return l.label.indexOf(R.label) === 0 && !isOne(l); }, R.early), onePrice = each(isOne, R.one.early);
   var meal = each(function (l) { return l.label === M.label; }, M.price), bed = each(function (l) { return l.label === S.label; }, S.price);
   var dayPrice = {};
   TICKETS.festival.forEach(function (f) { dayPrice[f.id] = each(function (l) { return l.label === 'Festival · ' + f.label; }, f.price); });
   function extra(x) { return (x.meal ? meal : 0) + (x.stay ? bed : 0); }
-  var out = rec.residents.map(function (x) { return { x: x, kind: 'resident', pass: resPrice, extra: extra(x) }; })
+  var out = rec.residents.map(function (x) { return { x: x, kind: 'resident', pass: oneStudio(x) ? onePrice : twoPrice, extra: extra(x) }; })
     .concat(rec.children.map(function (x) { return { x: x, kind: 'child', pass: 0, extra: extra(x) }; }))
     .concat(rec.dayPasses.map(function (x) { return { x: x, kind: 'day', pass: dayPrice[x.day] || 0, extra: 0 }; }));
   /* the discount is shared by the passes it came off: Resident Passes for coupons from the
@@ -333,7 +355,8 @@ export function summary(rec) {
     buyer: { name: rec.buyer.name, email: rec.buyer.email },
     lines: rec.lines, discount: rec.discount, coupon: rec.coupon ? rec.coupon.label : null, total: rec.total,
     residents: rec.residents.map(function (r) { var e = exps[r.experiment - 1], e2 = exps[r.experiment2 - 1];
-      return { name: r.name, email: r.email, experiment: e ? expName(e) : TICKETS.residency.notChosen, experiment2: e2 ? expName(e2) : TICKETS.residency.notChosen, meal: r.meal, stay: r.stay }; }),
+      var no = TICKETS.residency.notChosen, free = oneStudio(r) && (e || e2) ? '' : no;   /* '' = the free half of a one-studio pass */
+      return { name: r.name, email: r.email, studios: oneStudio(r) ? 1 : 2, experiment: e ? expName(e) : free, experiment2: e2 ? expName(e2) : free, meal: r.meal, stay: r.stay }; }),
     children: rec.children.map(function (k) { return { name: k.name, meal: k.meal, stay: k.stay }; }),
     dayPasses: rec.dayPasses.map(function (d) { return { day: d.day, dayLabel: days[d.day] || d.day, name: d.name, email: d.email }; })
   };

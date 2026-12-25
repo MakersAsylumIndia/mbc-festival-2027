@@ -17,7 +17,7 @@ export default async function (req, context) {
   try { input = await req.json(); } catch (e) { return json(400, { message: 'That order didn\'t come through. Please try again.' }); }
 
   /* a residency added in Airtable a moment ago: make sure this copy of the function knows it */
-  await loadResidencies(Math.max.apply(null, [0].concat((Array.isArray(input && input.residents) ? input.residents : []).map(function (r) { return parseInt(r && r.experiment, 10) || 0; }))));
+  await loadResidencies(Math.max.apply(null, [0].concat((Array.isArray(input && input.residents) ? input.residents : []).map(function (r) { return Math.max(parseInt(r && r.experiment, 10) || 0, parseInt(r && r.experiment2, 10) || 0); }))));
   /* the coupon code, if any: from the Airtable table "Coupons" */
   var cp = input && input.coupon ? await findCoupon(input.coupon) : null;
   if (cp && cp.used) return json(409, { message: 'The coupon ' + cp.code + (cp.limit > 1 ? ' has been used as many times as it can be.' : ' has already been used.') + ' Remove it to continue, or use another code.' });

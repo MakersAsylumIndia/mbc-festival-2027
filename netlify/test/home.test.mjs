@@ -9,14 +9,17 @@ var html = read('index.html'), tickets = read('tickets.html'), ok = 0;
 function t(name, fn) { fn(); ok++; console.log('ok  ' + name); }
 
 t('the week a visitor chose survives the trip to the tickets page', function () {
-  [{ am: 8, pm: 14, meal: true, bed: true }, { am: 'later', pm: 9, meal: false, bed: false }, { am: '', pm: '', meal: true, bed: false }].forEach(function (w) {
+  [{ studios: 2, am: 8, pm: 14, meal: true, bed: true }, { studios: 2, am: 'later', pm: 9, meal: false, bed: false }, { studios: 2, am: '', pm: '', meal: true, bed: false },
+    { studios: 1, am: 8, pm: '', meal: false, bed: true }, { studios: 1, am: '', pm: 14, meal: false, bed: false }, { studios: 1, am: '', pm: 'later', meal: true, bed: false }].forEach(function (w) {
     assert.deepEqual(W.read(W.link(w).split('?')[1]), w);
   });
   assert.equal(W.link({}), 'tickets.html?pass=resident');
+  assert.equal(W.link({ studios: 1, am: 8, pm: 14 }), 'tickets.html?pass=resident&studios=1&am=8', 'one studio never carries two');
+  assert.equal(W.read('?studios=1&am=8&pm=14').pm, '');
 });
 t('nonsense in the link is ignored', function () {
-  assert.deepEqual(W.read('?am=<b>&pm=-3&meal=yes&bed=0'), { am: '', pm: '', meal: false, bed: false });
-  assert.deepEqual(W.read('?am=0&pm=99999'), { am: '', pm: '', meal: false, bed: false });
+  assert.deepEqual(W.read('?am=<b>&pm=-3&meal=yes&bed=0&studios=9'), { studios: 2, am: '', pm: '', meal: false, bed: false });
+  assert.deepEqual(W.read('?am=0&pm=99999'), { studios: 2, am: '', pm: '', meal: false, bed: false });
   assert.equal(W.link({ am: '"><script>', pm: '8&x=1' }), 'tickets.html?pass=resident');
 });
 t('both pages use the shared link file, before the script that needs it', function () {
@@ -63,6 +66,10 @@ t('the pass price is shown before GST, and the total with it, as in tickets-conf
   (html.match(/data-p="early">[^<]+/g) || []).forEach(function (m) { assert.equal(m.split('>')[1], inr(R.beforeGst.early) + ' + GST'); });
   (html.match(/data-p="full">[^<]+/g) || []).forEach(function (m) { assert.equal(m.split('>')[1], inr(R.beforeGst.full) + ' + GST'); });
   assert.ok(html.indexOf('aria-live="polite">' + inr(R.early)) > 0);
+  [['early1', R.one.beforeGst.early], ['full1', R.one.beforeGst.full], ['now1', R.one.beforeGst.early], ['now2', R.beforeGst.early]].forEach(function (x) {
+    var L = html.match(new RegExp('data-p="' + x[0] + '">[^<]+', 'g')) || []; assert.ok(L.length, x[0]);
+    L.forEach(function (m) { assert.equal(m.split('>')[1], inr(x[1]) + ' + GST'); });
+  });
 });
 t('each switch on the circuit board says what its word means', function () {
   var board = html.slice(html.indexOf('id="solder"'), html.indexOf('</section>', html.indexOf('id="solder"')));

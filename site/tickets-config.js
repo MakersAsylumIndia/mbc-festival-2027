@@ -23,15 +23,18 @@
     claimReminders: { daysBefore: [21, 14, 7, 3] },
     /* The forms (Studio Experiment proposals, studio offers, nominations, speakers, volunteers,
        partners) and their closing dates are in forms-config.js. */
-    /* Resident passes are priced plus GST: change the price in beforeGst. What the buyer pays (early
+    /* Two kinds of Resident pass, chosen per person: two Studio Experiments (mornings and afternoons;
+       beforeGst) or just one, with the other half of each day free (one.beforeGst).
+       Resident passes are priced plus GST: change the price in beforeGst. What the buyer pays (early
        and full, GST included) is worked out from it at the end of this file, with the GST % in
        revenueShare. Every other price here already includes GST. */
     resident: { label: 'Resident pass', beforeGst: { early: 25000, full: 33500 }, max: 10,
+      one: { label: 'Resident pass · one Studio Experiment', beforeGst: { early: 15000, full: 23500 } },
       /* ages are worked out on the first day. Residents are 18+. Residents aged 13–17 need an adult
          resident (18+) in the same order, and can only join Studio Experiments ticked "Open to 13–17"
          in Airtable (Live residencies). Under-13s come free as children. */
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },
-      text: 'All 7 days, 18–24 Jan. Five days in two Studio Experiments (one every morning, one every afternoon), then The Festival. Add a meal pass or a founder bed for each person in step 2.' },
+      text: 'All 7 days, 18–24 Jan. Five days in two Studio Experiments (one every morning, one every afternoon), or in just one with the other half of each day free, then The Festival. Add a meal pass or a founder bed for each person in step 2.' },
     children: { max: 6 },
     /* a Maker Market stall at The Festival (23-24 Jan), per day. Paid only once the team approves
        the stall (the form is market.html; the pay page is stall.html). */
@@ -114,9 +117,10 @@
     /* Coupon codes are NOT here: they live in Netlify's environment settings
        (MBC_COUPONS), so nobody can read them from the website. */
   };
-  /* early: 25,000 + 18% = 29,500; full: 33,500 + 18% = 39,530. This is what Razorpay charges. */
+  /* early: 25,000 + 18% = 29,500; full: 33,500 + 18% = 39,530. One Studio Experiment: early
+     15,000 + 18% = 17,700; full 23,500 + 18% = 27,730. This is what Razorpay charges. */
   ['early', 'full'].forEach(function (k) {
-    TICKETS.resident[k] = Math.round(TICKETS.resident.beforeGst[k] * (100 + TICKETS.revenueShare.gst) / 100);
+    [TICKETS.resident, TICKETS.resident.one].forEach(function (p) { p[k] = Math.round(p.beforeGst[k] * (100 + TICKETS.revenueShare.gst) / 100); });
   });
   if (typeof module === 'object' && module.exports) module.exports = TICKETS;
   else root.MBC_TICKETS = TICKETS;

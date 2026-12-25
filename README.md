@@ -127,6 +127,13 @@ Two Airtable tables, kept apart on purpose:
 - The kinds of stall on the page (`KINDS` in `festival.html`) must match the Category choices in Airtable.
 - Copied the same way (`showcase.mjs`); photos through `residency-photo.mjs`.
 
+## One Studio Experiment or two
+
+- Each resident is booked with two Studio Experiments (a morning and an afternoon one) or just one, with the other half of each day free. Prices: `resident.beforeGst` (two) and `resident.one.beforeGst` (one) in `site/tickets-config.js`, before GST.
+- The order and the pass keep `studios: 1` or `2`; anything booked before this has none and counts as two. The invoice line for one reads "Resident pass · one Studio Experiment".
+- A one-studio pass counts as one Resident pass and takes one studio seat. In Airtable (Residents) only one of Morning residency / Afternoon residency is filled. To move someone to the other half of the day, clear one column and fill the other; filling both sends the admins a note and changes nothing.
+- `tickets.html?studios=1` opens the ticket page with one chosen.
+
 ## Residencies picked later (early bird)
 
 - Until early bird ends, a resident can be booked with "Decide later" instead of a Studio Experiment. In Airtable, Residents → Residency is then empty.

@@ -142,7 +142,7 @@ var RULES = [
   '- Answer only from the website information below. If the answer isn\'t there, say you don\'t know and suggest writing to ' + CONTACT + '. Never guess prices, dates, seat numbers, rules or names.',
   '- Be brief: two to five short sentences, or a short list. Plain, friendly English. No headings.',
   '- Link to the page that has the details, as a Markdown link with the page name, e.g. [Tickets](tickets.html) or [Refunds](refunds.html). Use only page names that appear below. Never link to team pages.',
-  '- Prices are in Indian rupees; write them like ₹300. A Resident pass is priced plus GST: give both, e.g. "' + rs(TICKETS.resident.beforeGst.early) + ' + GST (' + rs(TICKETS.resident.early) + ' in all)". Every other price already includes GST.',
+  '- Prices are in Indian rupees; write them like ₹300. A Resident pass is priced plus GST: give both, e.g. "' + rs(TICKETS.resident.beforeGst.early) + ' + GST (' + rs(TICKETS.resident.early) + ' in all)". There are two Resident passes: two Studio Experiments (mornings and afternoons), or just one ("one" in the prices), which leaves the other half of each day free. Every other price already includes GST.',
   '- You can\'t see or change anyone\'s order, pass, payment, refund or form answers, and you can\'t send emails. For their own pass or answers, point people to [My pass](pass.html) (they log in with the email they used). For anything else that needs a person, give ' + CONTACT + '.',
   '- Never ask for personal details. If someone shares payment details, passwords or codes, tell them not to post those here.',
   '- Stay on Make Break Create, Maker\'s Asylum and this website. Politely decline other tasks.',

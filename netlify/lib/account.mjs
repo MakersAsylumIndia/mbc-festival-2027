@@ -7,7 +7,7 @@
      resident claims their own), the children's QR codes, and can fix a
      ticket's email or phone. */
 import QRCode from 'qrcode';
-import { TICKETS, expName } from './core.mjs';
+import { TICKETS, expName, oneStudio, slotsToPick } from './core.mjs';
 import { getJSON, setJSON, remove, loadResidencies } from './store.mjs';
 import { qrText, getPerson, setPerson, point, daysFor, todayIST, imageLink } from './passes.mjs';
 import { label, niceDays, sendPassEmail, sendPassWhatsApp } from './notify.mjs';
@@ -46,7 +46,7 @@ async function todayUse(p) {
   return out;
 }
 async function card(p, withQr) {
-  var c = { id: p.id, kind: p.kind, name: p.name, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay, adult: p.adult !== false,
+  var c = { id: p.id, kind: p.kind, name: p.name, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay, adult: p.adult !== false, studios: oneStudio(p) ? 1 : 2,
     experiment: (p.expN && expName(TICKETS.experiments[p.expN - 1])) || p.experiment || '',
     experiment2: (p.expN2 && expName(TICKETS.experiments[p.expN2 - 1])) || p.experiment2 || '', day: p.day ? DAY[p.day] : '', test: !!p.test, claimedAt: p.claimedAt };
   if (p.kind === 'role') { c.roles = p.roles || []; c.daysText = niceDays(p.days); c.experiment = ''; c.experiment2 = ''; }
@@ -72,13 +72,13 @@ export async function view(email, team) {
     var r = o.rec;
     out.orders.push({ ref: r.ref, id: o.id, cancelled: r.status === 'cancelled' ? r.cancelled.at : null, tickets:
       r.residents.map(function (x, i) { var e = exps[x.experiment - 1], e2 = exps[x.experiment2 - 1];
-        return { i: i, kind: 'resident', pass: x.pass, name: x.name, adult: x.adult !== false, dob: x.dob, email: x.email, phone: x.phone, exp: expName(e), exp2: expName(e2), meal: x.meal, stay: x.stay, cancelled: x.cancelled || null }; })
+        return { i: i, kind: 'resident', pass: x.pass, name: x.name, adult: x.adult !== false, dob: x.dob, email: x.email, phone: x.phone, exp: expName(e), exp2: expName(e2), studios: oneStudio(x) ? 1 : 2, meal: x.meal, stay: x.stay, cancelled: x.cancelled || null }; })
       .concat(r.children.map(function (x) { return { kind: 'child', pass: x.pass, name: x.name, dob: x.dob, meal: x.meal, stay: x.stay, cancelled: x.cancelled || null }; }))
       .concat(r.dayPasses.map(function (x, i) { return { i: i, kind: 'day', pass: x.pass, name: x.name, email: x.email, phone: x.phone, day: DAY[x.day] || x.day, cancelled: x.cancelled || null }; })) });
   });
   /* residents booked without a residency: what they can pick, and until when */
-  var needs = out.passes.some(function (p) { return p.kind === 'resident' && (!p.experiment || !p.experiment2) && !p.cancelled; }) ||
-    out.orders.some(function (o) { return !o.cancelled && o.tickets.some(function (t) { return t.kind === 'resident' && (!t.exp || !t.exp2) && !t.cancelled; }); });
+  var needs = out.passes.some(function (p) { return p.kind === 'resident' && slotsToPick(p).length && !p.cancelled; }) ||
+    out.orders.some(function (o) { return !o.cancelled && o.tickets.some(function (t) { return t.kind === 'resident' && slotsToPick({ studios: t.studios, experiment: t.exp, experiment2: t.exp2 }).length && !t.cancelled; }); });
   if (needs) out.pick = { soft: TICKETS.residency.softBy, by: TICKETS.residency.pickBy, open: pickOpen(), grace: pickGrace(), studios: await studios() };
   return out;
 }

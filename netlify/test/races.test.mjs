@@ -627,6 +627,47 @@ await t('the team assigns or changes a residency in Airtable: the pass follows, 
   rowOf(a.pass).fields.fld0TYNCi3z9plL9L = ['recLIVE3'];
 });
 
+await t('a pass for one Studio Experiment: one pick finishes it, one reminder text, and the team can move it to the other half of the day', async function () {
+  globalThis.__MBC_NOW = IST('2026-12-10');
+  var one = function () { return Object.assign(later(), { studios: 1 }); };
+  var o = await paidOrder({ residents: [one(), one(), one()] }), a = o.rec.residents[0], b = o.rec.residents[1], c = o.rec.residents[2];
+  assert.equal(o.rec.total, 3 * CORE.TICKETS.resident.one.early); assert.equal(a.studios, 1);
+  assert.ok(mem.has('nopick/' + a.pass)); assert.equal(JSON.parse(mem.get('pass/' + a.pass)).studios, 1);
+  mails.length = 0;
+  globalThis.__MBC_NOW = IST('2026-12-14'); await reconcile();
+  assert.equal(mailsTo(a.email, /Pick your residency by 21 Dec/).length, 1); assert.doesNotMatch(mailsTo(a.email, /Pick your/)[0].text, /both/);
+  /* pick the afternoon one: done, and a morning one is refused */
+  var ck = await login(a.email), m = await call(me, {}, ck);
+  assert.equal(m.body.me.passes[0].studios, 1); assert.equal(m.body.me.pick.open, true);
+  var before = await STORE.sold(), p = await call(pickRes, { pass: a.pass, exp: 2 }, ck);
+  assert.equal(p.status, 200, JSON.stringify(p.body)); assert.equal(p.body.me.pick, undefined, 'nothing left to pick');
+  assert.equal(mem.has('nopick/' + a.pass), false);
+  assert.match(mailsTo(a.email, /locked in/)[0].text, /other half of each day is yours/); assert.doesNotMatch(mailsTo(a.email, /locked in/)[0].text, /still to pick/);
+  var no = await call(pickRes, { pass: a.pass, exp: 1 }, ck);
+  assert.equal(no.status, 409); assert.match(no.body.message, /for one Studio Experiment/);
+  /* both halves picked at the same moment (two tabs): only one is saved */
+  ck = await login(b.email); slow = 6;
+  var two = await Promise.all([call(pickRes, { pass: b.pass, exp: 1 }, ck), call(pickRes, { pass: b.pass, exp: 2 }, ck)]); slow = 0;
+  assert.equal(two.filter(function (x) { return x.status === 200; }).length, 1, JSON.stringify(two.map(function (x) { return x.body.message; })));
+  var pb = JSON.parse(mem.get('pass/' + b.pass)); assert.equal(!!pb.expN + !!pb.expN2, 1);
+  var after = await STORE.sold(), sum = function (x) { return x.exp.reduce(function (s, v) { return s + v; }, 0); };
+  assert.equal(sum(after) - sum(before), 2, 'one seat each');
+  /* the team moves a to the mornings: clears one column, fills the other */
+  var f = rowOf(a.pass).fields; f.fldpCOrL2nbA5aUAa = []; f.fld0TYNCi3z9plL9L = ['recLIVE1'];
+  var s0 = await STORE.sold(); await reconcile(); var s1 = await STORE.sold(), pa = JSON.parse(mem.get('pass/' + a.pass));
+  assert.equal(pa.expN, 1); assert.equal(pa.expN2, 0); assert.equal(pa.experiment2, '');
+  assert.equal(s1.exp[0] - s0.exp[0], 1); assert.equal(s0.exp[1] - s1.exp[1], 1);
+  assert.equal(mailsTo(a.email, /residency was updated/).length, 1);
+  /* both columns filled: nothing changes, the admins are told once */
+  f = rowOf(a.pass).fields; f.fldpCOrL2nbA5aUAa = ['recLIVE4'];
+  await reconcile(); await reconcile();
+  assert.equal(JSON.parse(mem.get('pass/' + a.pass)).expN2, 0); assert.equal(mailsTo('boss@makersasylum.com', /one-studio pass with two/).length, 1);
+  f.fldpCOrL2nbA5aUAa = [];
+  /* the team picks for c, who never did */
+  rowOf(c.pass).fields.fldpCOrL2nbA5aUAa = ['recLIVE4']; await reconcile();
+  assert.equal(JSON.parse(mem.get('pass/' + c.pass)).expN2, 4); assert.equal(mem.has('nopick/' + c.pass), false);
+});
+
 await t('unclaimed passes: reminders 21, 14, 7 and 3 days before, then the admins; claimed passes are left alone', async function () {
   var o = await paidOrder({ residents: [person()], dayPasses: [{ day: 'sun', name: 'Sunday Guest', email: 'sunday@example.com', phone: '+91 9733300011' }] });
   var res = o.rec.residents[0];

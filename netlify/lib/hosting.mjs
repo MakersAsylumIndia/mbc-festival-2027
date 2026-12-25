@@ -15,7 +15,7 @@
    The sign-up lists come from a copy (config/hosting) that reconcile.mjs rebuilds every 10
    minutes from the passes, so a new sign-up shows within about 10 minutes. The copy also
    maps each proposal's Airtable row to its reference, so the page can link to it. */
-import { TICKETS, expName } from './core.mjs';
+import { TICKETS, expName, slotsToPick } from './core.mjs';
 import { getJSON, setJSON, listKeys, loadResidencies } from './store.mjs';
 import { ROLES } from './airtable.mjs';
 
@@ -29,8 +29,8 @@ export async function buildHosting(until) {
     if (!until()) return false;
     var p = await getJSON(keys[i]);
     if (!p || p.void || p.kind !== 'resident') continue;
-    if (!(p.expN || p.experiment)) undecided.am++;
-    if (!(p.expN2 || p.experiment2)) undecided.pm++;
+    /* a one-studio pass that hasn't picked could still join either half of the day */
+    slotsToPick({ studios: p.studios, experiment: p.expN || p.experiment, experiment2: p.expN2 || p.experiment2 }).forEach(function (s) { undecided[s]++; });
     [p.expN, p.expN2].forEach(function (n, k) {
       if (n) (rosters[n] = rosters[n] || []).push({ name: p.name || '', email: p.email || '', adult: p.adult !== false, slot: k ? 'pm' : 'am' });
     });

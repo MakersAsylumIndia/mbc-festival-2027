@@ -34,7 +34,7 @@
 :root{color-scheme:light;--card:#fff;--bg:#f4f1e6;--line:#17150f;--sh:#17150f;--bar:#17150f;--bar-ink:#fff;--ink2:#5b574c;--y:#ffd60a;--or:#ff7a00;--rd:#ff2e4d;--pu:#b14dff;--gr:#00c46a;--bl:#2f5bff;--ink:#17150f;--soft:#5b574c;--rule:#d9d6cc;--rule2:#cfcab9;--pg:#fff;--cream:#f4f1e6;--blue:#174a9c;--hb:#174a9c;--hc:#fff;--foot:#17150f;--g:max(5vw,18px)}
 [data-theme=dark]{color-scheme:dark;--card:#24242c;--bg:#1a1a20;--line:#ededE6;--sh:#ededE6;--bar:#f2f2ec;--bar-ink:#1a1a20;--ink2:#a9a9b4;--ink:#ededE6;--soft:#a9a9b4;--rule:#3a3a44;--rule2:#3a3a44;--pg:#1a1a20;--cream:#202028;--blue:#ffd60a;--hb:#ffd60a;--hc:#17150f;--foot:#101014}
 /* coloured surfaces keep dark words in both modes */
-.hero,.join,.safeb,.day li.big,.opt:has(:checked){--ink:#17150f;--soft:#17150f;--pg:#fff;--blue:#17150f;--hb:#fff;--hc:#17150f;color:var(--ink)}
+.hero,.join,.safeb,.day li.big,.opt:has(:checked),.how label:has(:checked){--ink:#17150f;--soft:#17150f;--pg:#fff;--blue:#17150f;--hb:#fff;--hc:#17150f;color:var(--ink)}
 /* the awards and the footer are dark in both modes */
 .awds{--ink:#f2f2ec;--soft:#b9b6ac;--rule:#45433c;--pg:#17150f;--hb:#fff;--hc:#17150f;--blue:#ffd60a;color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
@@ -89,6 +89,13 @@ fieldset+fieldset{margin-top:44px}
 .opt:has(:checked){background:var(--y);box-shadow:-14px 0 var(--y),14px 0 var(--y)}
 .opt:has(:checked) .by{color:var(--ink)}
 .soon{border-top:1px solid var(--rule2);padding-top:14px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.how label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;padding:16px;border:1px solid var(--rule2);background:var(--card);cursor:pointer;align-content:start}
+.how input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--blue)}
+.how b{display:block;font-size:19px;line-height:1.3}.how small{display:block;font-size:15px;line-height:1.45;color:var(--soft)}.how .p{color:var(--ink);font-weight:600;margin-top:4px}
+.how label:has(:checked){background:var(--y);border-color:var(--y)}
+.how label:has(:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+@media(max-width:560px){.how{grid-template-columns:1fr}}
 .sum{position:sticky;top:92px;background:var(--card);padding:26px;display:grid;gap:16px}
 .sum .row{display:flex;justify-content:space-between;gap:16px;font-size:16px}
 .sum .row b{white-space:nowrap;flex:none}
@@ -336,7 +343,9 @@ body .mc-box,body .mc-peek,body .mc-in,body .mc-note{font-family:"Schibsted Grot
   { "@type": "Offer", "name": "The Festival day pass (Saturday 23 or Sunday 24 Jan)", "price": "300", "priceCurrency": "INR", "url": "https://makebreakcreate.xyz/tickets.html", "availability": "https://schema.org/InStock" },
   { "@type": "Offer", "name": "The Festival, both days", "price": "500", "priceCurrency": "INR", "url": "https://makebreakcreate.xyz/tickets.html", "availability": "https://schema.org/InStock" },
   { "@type": "Offer", "name": "Resident pass, early bird (all 7 days)", "price": "29500", "priceCurrency": "INR", "url": "https://makebreakcreate.xyz/tickets.html?pass=resident", "availability": "https://schema.org/LimitedAvailability", "validThrough": "2026-12-31T23:59:59+05:30" },
-  { "@type": "Offer", "name": "Resident pass (all 7 days)", "price": "39530", "priceCurrency": "INR", "url": "https://makebreakcreate.xyz/tickets.html?pass=resident", "availability": "https://schema.org/LimitedAvailability", "validFrom": "2026-12-22T00:00:00+05:30" }
+  { "@type": "Offer", "name": "Resident pass, one Studio Experiment, early bird (all 7 days)", "price": "17700", "priceCurrency": "INR", "url": "https://makebreakcreate.xyz/tickets.html?studios=1", "availability": "https://schema.org/LimitedAvailability", "validThrough": "2026-12-31T23:59:59+05:30" },
+  { "@type": "Offer", "name": "Resident pass, one Studio Experiment (all 7 days)", "price": "27730", "priceCurrency": "INR", "url": "https://makebreakcreate.xyz/tickets.html?studios=1", "availability": "https://schema.org/LimitedAvailability", "validFrom": "2027-01-01T00:00:00+05:30" },
+  { "@type": "Offer", "name": "Resident pass (all 7 days)", "price": "39530", "priceCurrency": "INR", "url": "https://makebreakcreate.xyz/tickets.html?pass=resident", "availability": "https://schema.org/LimitedAvailability", "validFrom": "2027-01-01T00:00:00+05:30" }
  ]
 }
 </script>
@@ -359,9 +368,9 @@ body .mc-box,body .mc-peek,body .mc-in,body .mc-note{font-family:"Schibsted Grot
  <div>
   <p class="when">18–24 January 2027, Moira, Goa</p>
   <h1>Spend a week in Goa making things with makers, in their own studios</h1>
-  <p class="lead">Pick one studio for your mornings and another for your afternoons. On the weekend, show what you made at The Festival.</p>
-  <div class="acts"><a class="btn" href="#experiments">Choose your two studios</a><a href="#open">Just coming for the weekend?</a></div>
-  <p class="safe"><span data-if="early"><b>Resident Pass <span data-p="early">₹25,000 + GST</span></b> until 31 December, then <span data-p="full">₹33,500 + GST</span>.</span><span data-if="late" hidden><b>Resident Pass <span data-p="full">₹33,500 + GST</span></b>.</span> <span data-if="refund">Cancel by <span data-d="refund">11 January</span> and we refund you, less the payment fee.</span></p>
+  <p class="lead">Pick one studio for your mornings and another for your afternoons, or just one and keep half of each day free. On the weekend, show what you made at The Festival.</p>
+  <div class="acts"><a class="btn" href="#experiments">Choose your studios</a><a href="#open">Just coming for the weekend?</a></div>
+  <p class="safe"><span data-if="early"><b>Resident Pass <span data-p="early">₹25,000 + GST</span></b> until 31 December, then <span data-p="full">₹33,500 + GST</span>. With just one studio: <span data-p="early1">₹15,000 + GST</span>, then <span data-p="full1">₹23,500 + GST</span>.</span><span data-if="late" hidden><b>Resident Pass <span data-p="full">₹33,500 + GST</span></b>, or <span data-p="full1">₹23,500 + GST</span> with just one studio.</span> <span data-if="refund">Cancel by <span data-d="refund">11 January</span> and we refund you, less the payment fee.</span></p>
  </div>
  <picture><source media="(max-width:760px)" srcset="home/hero-800.webp"><img src="home/hero-1400.webp" alt="Two people carving a clay pot together at a long table" style="object-position:50% 62%" fetchpriority="high"></picture>
 </section>
@@ -371,7 +380,7 @@ body .mc-box,body .mc-peek,body .mc-in,body .mc-note{font-family:"Schibsted Grot
  <div><h2>What a Resident Pass gets you</h2>
   <div class="vid" id="vid"><button type="button" id="vidPlay"><img src="home/talk-700.webp" alt="" loading="lazy"><span><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="#ffd60a"/><path d="M21 16v20l16-10z" fill="#17150f"/></svg>Watch how the week works</span></button></div></div>
  <dl>
-  <div><dt>40 hours in two studios</dt><dd>Two Studio Experiments: four hours every morning in one, four every afternoon in the other, Monday to Friday, in a small group with the maker who runs it.</dd></div>
+  <div><dt>40 hours in two studios</dt><dd>Two Studio Experiments: four hours every morning in one, four every afternoon in the other, Monday to Friday, in a small group with the maker who runs it. Or take just one, 20 hours, at a lower price and keep the other half of each day free.</dd></div>
   <div><dt>The things you make</dt><dd>What you make in your studios is yours.</dd></div>
   <div><dt>Both days of The Festival</dt><dd>Market, talks, live music and the Maker Awards. You don't need a day pass.</dd></div>
   <div><dt>Opening night</dt><dd>A ceremony and welcome dinner on Sunday 17 January, the evening before studios open.</dd></div>
@@ -382,18 +391,22 @@ body .mc-box,body .mc-peek,body .mc-in,body .mc-note{font-family:"Schibsted Grot
 
 <!-- ============ CHOOSE YOUR WEEK ============  The lists come live from Airtable ("Live residencies"), through residencies.js. -->
 <section class="band pick" id="experiments"><span class="anc" id="tickets"></span><span class="anc" id="studios"></span><div class="in">
- <div class="top"><h2>Choose your two Studio Experiments</h2><p class="lead">Try a combination and see the full cost.<span data-if="early"> You can also buy now and decide by <span data-d="pick">4 January</span>.</span> Buying for a group or bringing children? Start with your own week here, then add everyone on the next page.</p></div>
+ <div class="top"><h2>Choose your Studio Experiments</h2><p class="lead">Try a combination and see the full cost.<span data-if="early"> You can also buy now and decide by <span data-d="pick">4 January</span>.</span> Buying for a group or bringing children? Start with your own week here, then add everyone on the next page.</p></div>
  <div class="build">
   <div>
+   <fieldset><legend>How many studios?</legend><div class="how" id="how">
+    <label><input type="radio" name="studios" value="2" checked><span><b>Two</b><small>One in the mornings, one in the afternoons</small><small class="p" data-p="now2">₹25,000 + GST</small></span></label>
+    <label><input type="radio" name="studios" value="1"><span><b>One</b><small>Mornings or afternoons. The other half of each day is free</small><small class="p" data-p="now1">₹15,000 + GST</small></span></label>
+   </div></fieldset>
    <fieldset><legend>Mornings, 9 am to 1 pm</legend><div id="am"><p class="small">Loading the Studio Experiments…</p></div><p class="soon small" id="am-soon" hidden></p></fieldset>
    <fieldset><legend>Afternoons, 2:30 to 6:30 pm</legend><div id="pm"><p class="small">Loading the Studio Experiments…</p></div><p class="soon small" id="pm-soon" hidden></p></fieldset>
    <p style="margin-top:24px"><a href="experiments.html">See every Studio Experiment in full</a></p>
   </div>
   <aside class="sum" id="sum" aria-label="Your week">
    <h3>Your week</h3>
-   <div aria-live="polite"><p><b>Mornings:</b> <span id="s-am">not chosen yet</span></p><p style="margin-top:8px"><b>Afternoons:</b> <span id="s-pm">not chosen yet</span></p><p style="margin-top:8px" id="s-take" hidden><b>You take home:</b> <span id="s-out"></span></p></div>
-   <div class="row" style="border-top:1px solid var(--rule);padding-top:16px"><span>Resident Pass<span data-if="early">, early bird</span></span><b data-p="net">₹25,000</b></div>
-   <div class="row"><span>GST, <span data-p="pct">18%</span></span><b data-p="gst">₹4,500</b></div>
+   <div aria-live="polite"><p id="s-one" hidden><b>One studio:</b> <span id="s-onet"></span></p><p id="l-am"><b>Mornings:</b> <span id="s-am">not chosen yet</span></p><p id="l-pm" style="margin-top:8px"><b>Afternoons:</b> <span id="s-pm">not chosen yet</span></p><p style="margin-top:8px" id="s-take" hidden><b>You take home:</b> <span id="s-out"></span></p></div>
+   <div class="row" style="border-top:1px solid var(--rule);padding-top:16px"><span>Resident Pass, <span id="s-n">two studios</span><span data-if="early">, early bird</span></span><b id="s-net">₹25,000</b></div>
+   <div class="row"><span>GST, <span data-p="pct">18%</span></span><b id="s-gst">₹4,500</b></div>
    <label class="row"><input type="checkbox" id="meal"><span>Breakfast and lunch, 7 days</span><b data-p="meal">₹4,200</b></label>
    <label class="row"><input type="checkbox" id="bed"><span>Bed with the founders, 7 nights</span><b data-p="bed">₹35,000</b></label>
    <div class="row tot"><span>Total, GST included</span><b id="tot" aria-live="polite">₹29,500</b></div>
@@ -458,8 +471,8 @@ body .mc-box,body .mc-peek,body .mc-in,body .mc-note{font-family:"Schibsted Grot
 <section class="band safeb" id="plans"><div class="in">
  <h2>If you're not sure yet, here are the dates that matter</h2>
  <ol class="dates">
-  <li data-until="early"><strong>31 December</strong>Last day at <span data-p="early">₹25,000 + GST</span>. The price is <span data-p="full">₹33,500 + GST</span> after that.</li>
-  <li data-until="pick"><strong data-d="pick">4 January</strong>Last day to choose your two studios.</li>
+  <li data-until="early"><strong>31 December</strong>Last day at <span data-p="early">₹25,000 + GST</span>, or <span data-p="early1">₹15,000 + GST</span> with one studio. After that it is <span data-p="full">₹33,500 + GST</span>, or <span data-p="full1">₹23,500 + GST</span>.</li>
+  <li data-until="pick"><strong data-d="pick">4 January</strong>Last day to choose your studios.</li>
   <li class="key" data-until="refund"><strong data-d="refund">11 January</strong>Last day to cancel and get your money back, less Razorpay's fee of about 2% plus GST.</li>
   <li><strong>18 January</strong>Studios open.</li>
  </ol>
@@ -557,8 +570,9 @@ var today = F.todayIST();
 var early = Date.now() < new Date(T.earlyBirdEnds).getTime(), refund = today <= T.refundsUntil;
 var meal = T.addons.filter(function (a) { return a.id === 'meal'; })[0], bed = T.addons.filter(function (a) { return a.id === 'stay'; })[0];
 function fest(id) { return T.festival.filter(function (f) { return f.id === id; })[0].price; }
-var now = early ? T.resident.early : T.resident.full, net = T.resident.beforeGst[early ? 'early' : 'full'];   /* now: with GST, what they pay */
-var P = { early: inr(T.resident.beforeGst.early) + ' + GST', full: inr(T.resident.beforeGst.full) + ' + GST', net: inr(net), gst: inr(now - net), pct: T.revenueShare.gst + '%', meal: inr(meal.price), bed: inr(bed.price), beds: bed.bedsLeft, day: inr(fest('sat')), both: inr(fest('both')) };
+var when = early ? 'early' : 'full', ONE = T.resident.one;
+function passOf(n) { return n === 1 ? ONE : T.resident; }   /* n: one Studio Experiment or two. [when]: with GST, what they pay; beforeGst[when]: without */
+var P = { early: inr(T.resident.beforeGst.early) + ' + GST', full: inr(T.resident.beforeGst.full) + ' + GST', early1: inr(ONE.beforeGst.early) + ' + GST', full1: inr(ONE.beforeGst.full) + ' + GST', now2: inr(T.resident.beforeGst[when]) + ' + GST', now1: inr(ONE.beforeGst[when]) + ' + GST', pct: T.revenueShare.gst + '%', meal: inr(meal.price), bed: inr(bed.price), beds: bed.bedsLeft, day: inr(fest('sat')), both: inr(fest('both')) };
 all('[data-p]').forEach(function (e) { e.textContent = P[e.getAttribute('data-p')]; });
 var D = { refund: T.refundsUntil, pick: T.residency.pickBy };
 all('[data-d]').forEach(function (e) { e.textContent = day(D[e.getAttribute('data-d')]); });
@@ -591,9 +605,10 @@ var TAKE = {
   13: 'your own mixed-media work', 14: 'a carved spoon, a fork and an object you designed', 15: 'an instrument of your own', 16: 'a game prototype about Moira'
 };
 var WAVE = '<svg viewBox="0 0 132 104" aria-hidden="true"><path d="M0 52h18l8-26 12 58 13-72 13 74 12-52 10 32 8-14h38" fill="none" stroke="#ffd60a" stroke-width="5" stroke-linejoin="round"/></svg>';
-var list = [], left = null, KEY = 'mbc-week', pick = { am: '', pm: '', meal: false, bed: false };
+var list = [], left = null, KEY = 'mbc-week', pick = { studios: 2, am: '', pm: '', meal: false, bed: false };
 try { var old = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (old) pick = MBC_WEEK.read(MBC_WEEK.link(old).split('?')[1]); } catch (e) {}
 if (!early) ['am', 'pm'].forEach(function (s) { if (pick[s] === 'later') pick[s] = ''; });
+all('#how input').forEach(function (i) { i.checked = +i.value === pick.studios; });
 function other(s) { return s === 'am' ? 'pm' : 'am'; }
 function by(n) { return list.filter(function (r) { return r.n === n; })[0]; }
 function inSlot(r, s) { return r.slot === s || r.slot === 'both'; }
@@ -602,7 +617,7 @@ function short(r) { return String(r.name || '').split(': ')[0]; }
 function who(r) { return (r.leads || []).map(function (l) { return l && l.name; }).filter(Boolean).join(' and '); }
 function up1(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 function row(r, s) {
-  var n = seats(r, s), full = n < 1, twice = pick[other(s)] === r.n, off = full || twice, w = who(r);
+  var n = seats(r, s), full = n < 1, twice = pick.studios === 2 && pick[other(s)] === r.n, off = full || twice, w = who(r);
   var ph = r.image || ((r.leads || [])[0] || {}).photo;
   return '<label class="opt' + (off ? ' off' : '') + '"><span class="ph">' + (pic(ph, 400) || WAVE) + '</span><span><h3>' + esc(short(r)) +
     (full ? '<span class="tagx">Full</span>' : '<span class="tagx' + (n <= 5 ? '' : ' t') + '">' + n + ' seat' + (n === 1 ? '' : 's') + ' left</span>') + (r.teens ? '<span class="tagx t">Ages 13+ welcome</span>' : '') + '</h3>' +
@@ -613,20 +628,32 @@ function row(r, s) {
 }
 function draw(s) {
   $(s).innerHTML = list.filter(function (r) { return inSlot(r, s); }).map(function (r) { return row(r, s); }).join('') +
-    (early ? '<label class="opt later"><span><h3>Decide later</h3><p>Buy now, then choose on My Pass by ' + day(D.pick) + '.</p></span><input type="radio" name="' + s + '" value="later" aria-label="Decide later"' + (pick[s] === 'later' ? ' checked' : '') + '></label>' : '');
+    (early && !(pick.studios === 1 && s === 'am') ? '<label class="opt later"><span><h3>Decide later</h3><p>Buy now, then choose on My Pass by ' + day(D.pick) + '.</p></span><input type="radio" name="' + s + '" value="later" aria-label="Decide later"' + (pick[s] === 'later' ? ' checked' : '') + '></label>' : '');
 }
 function soon(d, s) {
   var L = (d.upcoming || []).filter(function (r) { return s === 'pm' ? r.slot !== 'am' : r.slot === 'am' || r.slot === 'both'; });
   $(s + '-soon').hidden = !L.length;
   $(s + '-soon').textContent = L.map(function (r) { return short(r) + ' is coming soon.' + (r.slot ? '' : ' Its time isn\'t set yet.'); }).join(' ');
 }
+/* with one studio, only one of the two lists has a choice, and "Decide later" is at the end of the second */
+function oneOnly(last) {
+  if (pick.studios !== 1) return;
+  if (last) pick[other(last)] = '';
+  else if (+pick.am) pick.pm = '';
+  else if (+pick.pm) pick.am = '';
+  else { pick.pm = pick.am || pick.pm; pick.am = ''; }
+}
 function sum() {
-  var out = [], total = now + (pick.meal ? meal.price : 0) + (pick.bed ? bed.price : 0), any = pick.am || pick.pm || pick.meal || pick.bed, gone = left === 0;
+  var one = pick.studios === 1, pass = passOf(pick.studios), net = pass.beforeGst[when], now = pass[when], real = +pick.am || +pick.pm;
+  var out = [], total = now + (pick.meal ? meal.price : 0) + (pick.bed ? bed.price : 0), any = one || pick.am || pick.pm || pick.meal || pick.bed, gone = left === 0;
   ['am', 'pm'].forEach(function (s) {
     var r = by(pick[s]), w = r && who(r);
-    $('s-' + s).textContent = r ? short(r) + (w ? ' with ' + w : '') : pick[s] === 'later' ? 'deciding later' : 'not chosen yet';
+    $('s-' + s).textContent = r ? short(r) + (w ? ' with ' + w : '') : pick[s] === 'later' ? 'deciding later' : one && real ? 'free' : 'not chosen yet';
+    $('l-' + s).hidden = one && !real;
     if (r && TAKE[r.n]) out.push(TAKE[r.n]);
   });
+  $('s-one').hidden = !one || !!real; $('s-onet').textContent = pick.pm === 'later' ? 'deciding later' : 'not chosen yet';
+  $('s-n').textContent = one ? 'one studio' : 'two studios'; $('s-net').textContent = inr(net); $('s-gst').textContent = inr(now - net);
   $('s-take').hidden = !out.length; $('s-out').textContent = out.join(', and ');
   $('meal').checked = pick.meal; $('bed').checked = pick.bed;
   $('tot').textContent = inr(total); $('barTot').textContent = any ? inr(total) : inr(net) + ' + GST';
@@ -643,9 +670,11 @@ function save() { try { sessionStorage.setItem(KEY, JSON.stringify(pick)); } cat
 $('experiments').addEventListener('change', function (e) {
   var i = e.target, s = i.name;
   if (i.id === 'meal' || i.id === 'bed') pick[i.id] = i.checked;
+  else if (s === 'studios') { pick.studios = +i.value; oneOnly(); if (list.length) { draw('am'); draw('pm'); } }
   else if (s === 'am' || s === 'pm') {
     pick[s] = i.value === 'later' ? 'later' : +i.value;
-    if (list.some(function (r) { return r.slot === 'both'; })) draw(other(s));   /* the same one can't be taken twice */
+    oneOnly(s);
+    if (pick.studios === 1 || list.some(function (r) { return r.slot === 'both'; })) draw(other(s));   /* the same one can't be taken twice */
   } else return;
   save(); sum();
 });
@@ -658,6 +687,7 @@ MBC_RESIDENCIES(function (d) {
   /* a choice kept from before that has since filled up or gone */
   ['am', 'pm'].forEach(function (s) { var r = by(pick[s]); if (pick[s] && pick[s] !== 'later' && !(r && inSlot(r, s) && seats(r, s))) pick[s] = ''; });
   if (pick.am && pick.am === pick.pm && pick.am !== 'later') pick.pm = '';
+  oneOnly();
   draw('am'); draw('pm'); soon(d, 'am'); soon(d, 'pm'); sum();
 });
 sum();
