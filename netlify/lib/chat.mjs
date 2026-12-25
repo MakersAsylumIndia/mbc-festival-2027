@@ -96,20 +96,6 @@ export function pageText(html) {
   return { title: decode(title).trim(), text: s };
 }
 
-/* the home page draws most of itself from a data block in a script (CONTENT). Keep only the parts
-   that are real (the festival's shape, the week, the open days, ways to take part); the rest are
-   placeholders the page swaps for live data (Studio Experiments, studios, hosts, speakers, counts). */
-export var HOME_KEEP = ['phases', 'week', 'openDays', 'involve'];
-export function homeData(html) {
-  var m = /var CONTENT = \{([\s\S]*?)\n\};/.exec(String(html));
-  if (!m) return '';
-  var body = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s\/\/ .*$/gm, '');
-  return HOME_KEEP.map(function (k) {
-    var b = new RegExp('\\n  ' + k + ': (\\[[\\s\\S]*?\\n  \\])').exec(body);
-    return b ? k + ': ' + b[1] : '';
-  }).filter(Boolean).join('\n');
-}
-
 /* the forms, from forms-config.js: what each asks and when it closes */
 function fill(t) {
   var st = TICKETS.stall, rs = TICKETS.revenueShare, R = TICKETS.resident;
@@ -176,7 +162,6 @@ export async function knowledge(get) {
     var t = pageText(p.h);
     parts.push('## Page: ' + p.f + (t.title ? ' — ' + t.title : ''));
     parts.push(t.text);
-    if (p.f === 'index.html') { var d = homeData(p.h); if (d) parts.push('Home page data:\n' + d); }
     parts.push('');
   });
   return parts.join('\n');

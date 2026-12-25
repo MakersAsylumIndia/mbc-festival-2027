@@ -31,6 +31,7 @@ process.env.MBC_SECRET = 'test-secret-that-is-long-enough-0123456789';
 
 var offer = (await import('../functions/submit-form.mjs')).default, photo = (await import('../functions/apply-photo.mjs')).default;
 var A = await import('../lib/forms.mjs'), S = (await import('../../site/forms-config.js')).default;
+S.forms.host.closes = '2099-12-31';   /* its real closing date has passed; these checks are about an open form */
 
 var ok = 0;
 async function t(name, f) { await f(); ok++; console.log('ok  ' + name); }
@@ -125,6 +126,7 @@ await t('Airtable down: the host is told to try again, nothing half-saved', asyn
 });
 
 await t('after the closing date the form says so', async function () {
+  S.forms.host.closes = '2026-12-24';
   globalThis.__MBC_NOW = Date.parse('2026-12-25T10:00:00+05:30');
   try { var r = await call(good()); } finally { delete globalThis.__MBC_NOW; }
   assert.equal(r.status, 409); assert.match(r.body.message, /closed/);

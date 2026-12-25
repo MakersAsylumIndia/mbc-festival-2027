@@ -100,7 +100,8 @@ await t('what Claude knows: prices, forms, public pages; no placeholders, team p
   assert.ok(k.indexOf('"early": ' + T.resident.early) >= 0, 'the Resident pass price');
   assert.ok(k.indexOf('Closes: ' + (await import('../../site/forms-config.js')).default.forms.apply.closes) >= 0, 'the proposal form\'s closing date');
   assert.ok(/## Page: refunds\.html/.test(k) && /## Page: tickets\.html/.test(k) && /## Page: pass\.html/.test(k));
-  assert.ok(/week: \[/.test(k), 'the home page\'s week');
+  var home = k.slice(k.indexOf('## Page: index.html'), k.indexOf('## Page: festival.html'));
+  assert.ok(/Pub quiz/.test(home) && /welcome dinner on Sunday 17 January/.test(home) && /Live gig/.test(home) && /Not included/.test(home), 'the home page\'s week');
   assert.ok(!/Placeholder|HOST · VENUE|Studio name/.test(k), 'home page placeholders left out');
   C.TEAM_PAGES.forEach(function (f) { assert.ok(k.indexOf('## Page: ' + f) < 0 && k.indexOf('(' + f) < 0, f); });
   assert.ok(k.indexOf(process.env.MBC_SECRET) < 0 && k.indexOf('pat_FAKE') < 0);

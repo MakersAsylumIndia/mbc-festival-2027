@@ -388,6 +388,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
 
 <script src="tickets-config.js"></script>
 <script src="fx.js"></script>
+<script src="week-link.js"></script>
 <script src="residencies.js"></script>
 <script>
 /* Prices and passes come from tickets-config.js (the payment server charges from the same file). */
@@ -427,7 +428,9 @@ var qs = new URLSearchParams(location.search);
 var preExp = parseInt(qs.get('exp'), 10); var preDone = false;   /* applyPre(): done once */
 /* which picker the residency in the link goes in: its slot (Morning or Afternoon) */
 function preSlot() { var e = TICKETS.experiments[preExp - 1]; return (e && (e.slot === 'both' ? (qs.get('slot') === 'pm' ? 'pm' : 'am') : e.slot)) || ''; }   /* "Both": the group in the link (&slot=pm), else mornings */
-if (qs.get('pass') === 'resident' || preExp) Q.res = 1;
+/* the week put together on the home page: ?am=8&pm=14&meal=1&bed=1 (week-link.js). For the first resident, once */
+var week = MBC_WEEK.read(location.search), weekLive = false;
+if (qs.get('pass') === 'resident' || preExp || week.am || week.pm) Q.res = 1;
 if (qs.get('pass') === 'day') Q.both = 1;
 
 
@@ -599,6 +602,7 @@ MBC_RESIDENCIES(function (d) {
     if (p.autoLater2 && p.exp2 === 'later') p.exp2 = '';
     p.autoLater = p.autoLater2 = false;
   });
+  weekLive = true;
   applyPre();
   people.forEach(fixPicks);
   ['am', 'pm'].forEach(function (slot) {
@@ -610,12 +614,26 @@ MBC_RESIDENCIES(function (d) {
    in its own slot. Done again when the live list arrives, since only then is the slot of a new
    residency known. Once only, so it never undoes a pick made on this page. */
 function applyPre() {
+  applyWeek();
   if (preDone || !preExp || !people[0]) return;
   var slot = preSlot(); if (!slot) return;
   preDone = true;
   var f = SLOTS[slot].f, p = people[0];
   if (!slotOk(String(preExp), slot, isTeen(p)) || String(otherPick(p, slot)) === String(preExp)) return;
   p[f] = preExp; if (f === 'exp') p.autoLater = false; else p.autoLater2 = false;
+}
+/* The choices from the home page, once the live list is here (seats and slots are only known then).
+   Never over something already chosen on this page; one that has filled up is left to pick again. */
+function applyWeek() {
+  var p = people[0]; if (!p) return;
+  ['am', 'pm'].forEach(function (slot) {
+    var v = week[slot], f = SLOTS[slot].f, auto = f === 'exp' ? 'autoLater' : 'autoLater2'; if (!v) return;
+    if (v !== 'later' && !weekLive) return;
+    week[slot] = '';
+    if (p[f] !== '' && !p[auto]) return;
+    if (!slotOk(String(v), slot, isTeen(p)) || (v !== 'later' && (leftIn(TICKETS.experiments[v - 1], slot) <= 0 || String(otherPick(p, slot)) === String(v)))) return;
+    p[f] = v; p[auto] = false;
+  });
 }
 /* a residency picker looks different until something is chosen, and again once it is */
 function markPick(sel) {
@@ -658,6 +676,7 @@ function renderPeople() {
   while (people.length < Q.res) people.push({ name: '', dob: '', email: '', cc: '+91 IN', phone: '', pin: '', city: '', district: '', state: '', place: '', country: '', abroad: false, exp: people.length === 0 && preExp && preSlot() === 'am' ? preExp : laterFirst() ? 'later' : '', autoLater: !(people.length === 0 && preExp && preSlot() === 'am') && laterFirst(),
     exp2: people.length === 0 && preExp && preSlot() === 'pm' ? preExp : laterFirst() ? 'later' : '', autoLater2: !(people.length === 0 && preExp && preSlot() === 'pm') && laterFirst(), meal: false, stay: false, me: false });
   people.length = Q.res;
+  if (people[0] && (week.meal || week.bed)) { people[0].meal = week.meal; people[0].stay = week.bed; week.meal = week.bed = false; }   /* add-ons ticked on the home page */
   if (!Q.res) children = [];
   countAddons();
   var box = $('#people');

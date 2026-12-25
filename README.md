@@ -4,9 +4,9 @@ Website for **Make Break Create 2027**, a Maker's Asylum festival in Moira, Goa 
 
 ## What's here
 
-- `site/index.html` is the homepage: one self-contained file with its styles and scripts. Open it in a browser to preview.
+- `site/index.html` is the homepage, with its styles and scripts inside it. Its photos are in `site/home/`. Visitors choose their two Studio Experiments and add-ons there, and `site/week-link.js` carries those choices to the tickets page.
 - The Maker's Asylum logo sits top left on every page and in the footer (`site/ma-logo.css`, files `site/ma-logo*.png` and `site/ma-symbol*.png`, from the Maker's Asylum style guide on Frontify). Phones show the symbol only. In the dark theme the header shows the plain white logo.
-- Page content (numbers, the week, Studio Experiments, speakers and so on) sits in the `CONTENT` object near the bottom of the file. The Studio Experiments and speakers come from Airtable when they load; `CONTENT` holds the placeholders.
+- Studio Experiments, seats, people, speakers, nominees and partners on the homepage come from Airtable; prices and dates from `site/tickets-config.js`; a form leaves the list when its closing date in `site/forms-config.js` passes. The "you take home" lines are typed by hand in `TAKE` near the bottom of the file, by residency number.
 - `site/experiments.html` and `site/speakers.html` show one Studio Experiment (or speaker) at a time, with a list to jump straight to any other (a side list on wide screens, a strip on phones), previous/next, arrow keys and swipe. A link like `experiments.html#3` opens No. 3; the homepage cards and map pins link there. Shared bits: `site/kit.js` and `site/browse.css`.
 - `site/festival.html` (The Festival line-up) and `site/awards.html` (Maker Awards) are described below. The pages for the programme, Studio Experiments, speakers, The Festival and the awards share a menu across the top on wide screens.
 - `site/programme.html` is the whole week on one scrolling page (no tapping through days), with the daily rhythm of a Studio Experiment day at the top and a strip of days that jumps to a day and follows the reading. During the festival it opens on today.
@@ -161,7 +161,7 @@ In Airtable you can rename columns and add new ones freely. Don't delete or chan
 
 ## The programme (agenda)
 
-- One file, `site/programme.js`, holds the agenda (from Richa's Festival Agenda) and the daily rhythm. Change a time there and every page follows: the Programme page, My pass and the team scanner. The homepage hexagons (`CONTENT.week` in `index.html`) are a short copy: change them too.
+- One file, `site/programme.js`, holds the agenda (from Richa's Festival Agenda) and the daily rhythm. Change a time there and every page follows: the Programme page, My pass and the team scanner. "What a day looks like" on the homepage is a short copy: change it too (`npm test` compares the times).
 - Who sees what: the public page shows 18–24 Jan. My pass shows a resident (or child) 17–24 Jan, the Sunday welcome evening and meals included; a Festival day-pass holder sees only 23–24 Jan, without the residents-only mornings. Before their first day My pass shows a countdown and each day in one line (tap for times); during the festival, today in full with what's on now and next. The team scanner has every day, 17–25 Jan, with venues and the scanner checkpoints open that day.
 - Venues are still being confirmed, so only the team sees them (`VENUES_FOR` in `programme.js`; add `'resident'` when they're final).
 - To try the festival views early, add `?today=2027-01-19&now=10:15` to the address of any of these pages.
