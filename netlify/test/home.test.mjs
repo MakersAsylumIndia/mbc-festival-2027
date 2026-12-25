@@ -57,4 +57,21 @@ t('forms in the list are real ones, so closed ones can leave by themselves', fun
   var F = need('../../site/forms-config.js');
   (html.match(/data-form="(\w+)"/g) || []).forEach(function (m) { assert.ok(F.forms[m.split('"')[1]], m); });
 });
+t('the pass price is shown before GST, and the total with it, as in tickets-config.js', function () {
+  var R = need('../../site/tickets-config.js').resident, inr = function (n) { return '₹' + n.toLocaleString('en-IN'); };
+  assert.equal(R.early, Math.round(R.beforeGst.early * 1.18)); assert.equal(R.full, Math.round(R.beforeGst.full * 1.18));
+  (html.match(/data-p="early">[^<]+/g) || []).forEach(function (m) { assert.equal(m.split('>')[1], inr(R.beforeGst.early) + ' + GST'); });
+  (html.match(/data-p="full">[^<]+/g) || []).forEach(function (m) { assert.equal(m.split('>')[1], inr(R.beforeGst.full) + ' + GST'); });
+  assert.ok(html.indexOf('aria-live="polite">' + inr(R.early)) > 0);
+});
+t('each switch on the circuit board says what its word means', function () {
+  var board = html.slice(html.indexOf('id="solder"'), html.indexOf('</section>', html.indexOf('id="solder"')));
+  assert.equal((board.match(/class="dsw"/g) || []).length, 3);
+  [0, 1, 2].forEach(function (i) { assert.ok(board.indexOf('aria-describedby="t' + i + '"') > 0); assert.match(board, new RegExp('<p id="t' + i + '"[^>]*>[^<]{20,}')); });
+});
+t('seats left, the awards section and dark mode are there', function () {
+  assert.match(html, /seats?' \+ |' seat'/); assert.match(html, /<section class="band awds" id="awards">/); assert.match(html, /<a href="#awards">Maker Awards<\/a>/);
+  assert.equal((html.match(/data-theme-switch[ >]/g) || []).length, 2);
+  assert.ok(html.indexOf("getItem('mbc-theme')") < html.indexOf('<style>'), 'the colour mode is set before anything is drawn');
+});
 console.log('\n' + ok + ' checks passed');

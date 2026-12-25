@@ -353,7 +353,7 @@ footer{background:var(--bg);color:var(--ink);padding:44px 0 36px;border-top:2px 
       <button class="btn y pay" type="submit" id="payBtn" disabled>PAY ₹0</button>
       <p class="er form-msg" id="formMsg" role="alert"></p>
       <p class="safe"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>SECURE PAYMENT BY RAZORPAY</p>
-      <p class="note" id="sumNote">No refunds for cancellations after 11 Jan 2027. The amount is checked again on our server before you pay.<span id="feeNote" hidden> Prices include GST. Razorpay adds a small payment fee at checkout, shown before you pay.</span></p>
+      <p class="note" id="sumNote">No refunds for cancellations after 11 Jan 2027. The amount is checked again on our server before you pay. All amounts in this summary include GST.<span id="feeNote" hidden> Razorpay adds a small payment fee at checkout, shown before you pay.</span></p>
     </div>
   </aside>
 </form>
@@ -456,7 +456,7 @@ function renderPasses() {
     '<button type="button" class="tab" role="tab" id="tabDay" data-tab="day" aria-controls="tpDay"><b>Day passes</b><span>THE FESTIVAL · SAT / SUN</span><i data-tc="day"></i></button></div>' +
     '<div role="tabpanel" id="tpRes" aria-labelledby="tabRes">' +
     '<div class="opt" id="optRes" style="--c:var(--y)"><div class="opt-h"><div><span class="chip">RESIDENT PASS · ALL 7 DAYS</span><h3>' + R.label + '</h3></div>' +
-    '<div class="pr">' + inr(resPrice) + (early ? '<s>' + inr(R.full) + '</s><small>EARLY BIRD · EACH</small>' : '<small>EACH</small>') + '</div></div>' +
+    '<div class="pr">' + inr(R.beforeGst[early ? 'early' : 'full']) + ' + GST' + (early ? '<s>' + inr(R.beforeGst.full) + '</s>' : '') + '<small>' + (early ? 'EARLY BIRD · ' : '') + 'EACH · ' + inr(resPrice) + ' WITH GST</small>' + '</div></div>' +
     '<p class="ds">' + R.text + '</p>' +
     '<div class="row"><div class="lb"><b>Residents</b><span>Pick two Studio Experiments for each in step 2, one for the mornings and one for the afternoons' + (early ? ', or decide later (by ' + esc(fmtDay(TICKETS.residency.softBy)) + ')' : '') + '</span></div>' + stepper('res', R.max, 'Residents') + '</div>' +
     '<p class="lock" id="resLeft" hidden></p><div id="addons"></div></div></div>';
@@ -470,7 +470,7 @@ function renderPasses() {
   h += '<p class="lock walkin">KIDS UNDER 13 WALK IN FREE. NO PASS NEEDED.</p></div></div>';
   $('#passes').innerHTML = h;
 }
-var EB = early ? 'Early-bird Resident pass price ends <b>31 Dec</b>. After that it is ' + inr(TICKETS.resident.full) + '.' : 'Five days of Studio Experiments, then The Festival.';
+var EB = early ? 'Early-bird Resident pass price ends <b>31 Dec</b>. After that it is ' + inr(TICKETS.resident.beforeGst.full) + ' + GST.' : 'Five days of Studio Experiments, then The Festival.';
 function setTab(t, focus) {
   ['res', 'day'].forEach(function (k) {
     var on = k === t, tab = $('[data-tab=' + k + ']');

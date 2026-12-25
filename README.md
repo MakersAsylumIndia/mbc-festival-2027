@@ -4,7 +4,7 @@ Website for **Make Break Create 2027**, a Maker's Asylum festival in Moira, Goa 
 
 ## What's here
 
-- `site/index.html` is the homepage, with its styles and scripts inside it. Its photos are in `site/home/`. Visitors choose their two Studio Experiments and add-ons there, and `site/week-link.js` carries those choices to the tickets page.
+- `site/index.html` is the homepage, with its styles and scripts inside it. Its photos are in `site/home/`. Visitors choose their two Studio Experiments and add-ons there, and `site/week-link.js` carries those choices to the tickets page. It has a dark mode (shared with the other pages) and a circuit board whose switches light Make, Break and Create.
 - The Maker's Asylum logo sits top left on every page and in the footer (`site/ma-logo.css`, files `site/ma-logo*.png` and `site/ma-symbol*.png`, from the Maker's Asylum style guide on Frontify). Phones show the symbol only. In the dark theme the header shows the plain white logo.
 - Studio Experiments, seats, people, speakers, nominees and partners on the homepage come from Airtable; prices and dates from `site/tickets-config.js`; a form leaves the list when its closing date in `site/forms-config.js` passes. The "you take home" lines are typed by hand in `TAKE` near the bottom of the file, by residency number.
 - `site/experiments.html` and `site/speakers.html` show one Studio Experiment (or speaker) at a time, with a list to jump straight to any other (a side list on wide screens, a strip on phones), previous/next, arrow keys and swipe. A link like `experiments.html#3` opens No. 3; the homepage cards and map pins link there. Shared bits: `site/kit.js` and `site/browse.css`.

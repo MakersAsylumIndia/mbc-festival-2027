@@ -23,7 +23,10 @@
     claimReminders: { daysBefore: [21, 14, 7, 3] },
     /* The forms (Studio Experiment proposals, studio offers, nominations, speakers, volunteers,
        partners) and their closing dates are in forms-config.js. */
-    resident: { label: 'Resident pass', early: 25000, full: 35000, max: 10,
+    /* Resident passes are priced plus GST: change the price in beforeGst. What the buyer pays (early
+       and full, GST included) is worked out from it at the end of this file, with the GST % in
+       revenueShare. Every other price here already includes GST. */
+    resident: { label: 'Resident pass', beforeGst: { early: 25000, full: 33500 }, max: 10,
       /* ages are worked out on the first day. Residents are 18+. Residents aged 13–17 need an adult
          resident (18+) in the same order, and can only join Studio Experiments ticked "Open to 13–17"
          in Airtable (Live residencies). Under-13s come free as children. */
@@ -111,6 +114,10 @@
     /* Coupon codes are NOT here: they live in Netlify's environment settings
        (MBC_COUPONS), so nobody can read them from the website. */
   };
+  /* early: 25,000 + 18% = 29,500; full: 33,500 + 18% = 39,530. This is what Razorpay charges. */
+  ['early', 'full'].forEach(function (k) {
+    TICKETS.resident[k] = Math.round(TICKETS.resident.beforeGst[k] * (100 + TICKETS.revenueShare.gst) / 100);
+  });
   if (typeof module === 'object' && module.exports) module.exports = TICKETS;
   else root.MBC_TICKETS = TICKETS;
 })(this);

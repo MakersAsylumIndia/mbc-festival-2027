@@ -125,7 +125,7 @@ await t('no API key: the chat says it\'s unavailable, nothing is sent', async fu
 
 await t('a question: streams the answer; cached rules, low effort, fallbacks, no secrets sent', async function () {
   process.env.ANTHROPIC_API_KEY = 'sk-ant-test-key';
-  answer = 'A Resident pass is ₹25,000 at the early bird price.';
+  answer = 'A Resident pass is ₹25,000 + GST at the early bird price.';
   var r = await post(Q);
   assert.equal(r.status, 200);
   assert.equal(r.text, answer);
