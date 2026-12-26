@@ -29,4 +29,9 @@
   s.async = true;
   s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
   document.head.appendChild(s);
+
+  var m = document.createElement('script');
+  m.async = true;
+  m.src = 'metapixel.js';
+  document.head.appendChild(m);
 })();
