@@ -183,7 +183,7 @@ function render(r, i) {
           return '<div class="meter"><div class="bar"><i style="width:' + (c ? Math.min(100, t / c * 100) : 100) + '%"></i></div><span>' + (s === 'am' ? 'Mornings: ' : 'Afternoons: ') + (l ? l + ' of ' + c + ' seats left' : 'Full') + '</span></div>';
         }).join('') :
         '<div class="meter"><div class="bar"><i style="width:' + (r.cap ? Math.min(100, r.taken / r.cap * 100) : 100) + '%"></i></div><span>' + (full ? 'full · ' + r.cap + ' / ' + r.cap : left + ' of ' + r.cap + ' seats left') + '</span></div>') +
-        (full ? '<a class="btn" href="index.html#involve">Join the waitlist</a>' : both ? ['am', 'pm'].filter(function (s) { return seatsLeft(r, s); }).map(function (s) {
+        (full ? '<a class="btn" href="mailto:info@makersasylum.com?subject=' + esc(encodeURIComponent('Waitlist: ' + r.name)) + '">Email us to join the waitlist</a>' : both ? ['am', 'pm'].filter(function (s) { return seatsLeft(r, s); }).map(function (s) {
           return '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '&slot=' + s + '">' + (s === 'am' ? 'Join the morning group ' : 'Join the afternoon group ') + ic('arrow') + '</a>';
         }).join(' ') : '<a class="btn y" href="tickets.html?pass=resident&exp=' + r.n + '">Choose this one ' + ic('arrow') + '</a>') + '</div>' +
       pairNote(r) +
