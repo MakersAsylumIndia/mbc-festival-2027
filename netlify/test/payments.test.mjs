@@ -7,6 +7,8 @@ import TICKETS_CFG from '../../site/tickets-config.js';
 
 /* in-memory stand-in for Netlify Blobs */
 var mem = new Map(), slowLocks = false;   /* slowLocks: slow reads, so two calls overlap like on a real network */
+/* meal passes and founder beds are off sale (addonsOnSale); on here, so their checks keep running */
+TICKETS_CFG.addonsOnSale = true;
 globalThis.__MBC_LOCK_WAIT = 5;   /* the order lock waits 0.5 s on Netlify; no need here */
 globalThis.__MBC_STORE = {
   get: async function (k) { var v = mem.has(k) ? JSON.parse(mem.get(k)) : null;
@@ -202,6 +204,16 @@ await t('rules: 13–17 only with an adult, and only in Studio Experiments open 
   } finally { TICKETS.experiments[0].teens = false; TICKETS.experiments[1].teens = false; }
   p = price({ buyer: buyer, residents: [adult] });
   assert.equal(p.errors, undefined, 'an adult can join any residency');
+});
+
+await t('off sale, meal passes and founder beds are refused; the same order without them goes through', async function () {
+  var one = { name: 'Old Page', dob: '1990-01-01', email: 'old@example.com', phone: '+91 9855555556', experiment: 1, experiment2: 2 };
+  var ask = function (x) { return price({ buyer: buyer, residents: [Object.assign({}, one, x)] }); };
+  TICKETS_CFG.addonsOnSale = false;
+  try {
+    [{ meal: true }, { stay: true }].forEach(function (x) { assert.deepEqual(ask(x).errors, ['Meal passes and founder beds aren\'t on sale any more. Reload this page and try again.']); });
+    assert.equal(ask({}).errors, undefined);
+  } finally { TICKETS_CFG.addonsOnSale = true; }
 });
 
 await t('full Studio Experiments and beds are not oversold', async function () {

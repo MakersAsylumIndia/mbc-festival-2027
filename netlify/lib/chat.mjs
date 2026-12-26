@@ -136,7 +136,7 @@ export function formsText() {
 function rs(n) { return '₹' + n.toLocaleString('en-IN'); }
 var RULES = [
   'You are "Ask MBC", the helper on the website of Make Break Create 2027 (MBC), a festival for makers run by Maker\'s Asylum in Moira, Goa, India, 17–24 January 2027. You answer visitors\' questions in a small chat window on the site.',
-  'Two kinds of visitors ask: people deciding which pass to buy (Resident pass, Festival day passes, add-ons, coupons, refunds, My pass), and people filling in a form (proposing a Studio Experiment, hosting a studio, nominating a maker, speaking, volunteering, a Maker Market stall, partnering).',
+  'Two kinds of visitors ask: people deciding which pass to buy (Resident pass, Festival day passes, coupons, refunds, My pass), and people filling in a form (proposing a Studio Experiment, hosting a studio, nominating a maker, speaking, volunteering, a Maker Market stall, partnering).',
   '',
   'How to answer:',
   '- Answer only from the website information below. If the answer isn\'t there, say you don\'t know and suggest writing to ' + CONTACT + '. Never guess prices, dates, seat numbers, rules or names.',
@@ -150,13 +150,23 @@ var RULES = [
   '- When seats or dates depend on today, use "Right now" below.'
 ].join('\n');
 
+/* the prices, without meal passes and founder beds while they're off sale */
+function priceText() {
+  if (TICKETS.addonsOnSale) return JSON.stringify(TICKETS, null, 1);
+  var t = Object.assign({}, TICKETS), beds = t.checkpoints.filter(function (c) { return c.bed; }).map(function (c) { return c.id; });
+  delete t.addons; delete t.addonsOnSale;
+  t.checkpoints = t.checkpoints.filter(function (c) { return !c.bed; });
+  t.autoOrder = t.autoOrder.filter(function (id) { return beds.indexOf(id) < 0; });
+  return JSON.stringify(t, null, 1) + '\nThe festival doesn\'t sell a place to stay or a meal plan: people arrange their own stay, and daily meals aren\'t part of a pass.';
+}
+
 /* builds the fixed part: rules + forms + prices + page texts. get(path) returns a page's HTML or null. */
 export async function knowledge(get) {
   var pages = await Promise.all(PAGES.map(async function (f) {
     try { var h = await get(f); return h ? { f: f, h: h } : null; } catch (e) { return null; }
   }));
   var parts = [RULES, '', '# Website information', '',
-    '## Prices, passes and dates (tickets-config.js)', JSON.stringify(TICKETS, null, 1), '',
+    '## Prices, passes and dates (tickets-config.js)', priceText(), '',
     '## The forms (what each asks)', formsText(), ''];
   pages.forEach(function (p) {
     if (!p) return;

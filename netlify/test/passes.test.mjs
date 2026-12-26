@@ -40,6 +40,8 @@ var fn = async function (name) { return (await import('../functions/' + name + '
 var createOrder = await fn('create-order'), verify = await fn('verify-payment'), sendCode = await fn('send-code'), verifyCode = await fn('verify-code'),
   me = await fn('me'), update = await fn('update-ticket'), scan = await fn('team-scan'), mark = await fn('team-mark'), optin = await fn('whatsapp-optin'), qrImage = await fn('qr-image');
 var P = await import('../lib/passes.mjs');
+/* meal passes and founder beds are off sale (addonsOnSale); on here, so their checks keep running */
+(await import('../lib/core.mjs')).TICKETS.addonsOnSale = true;
 
 var cookie = '';
 var call = async function (f, body, ck) {

@@ -250,6 +250,9 @@ export function price(input, sold, now, coupon) {
     if (want && want > left) errors.push(left > 0 ? 'Only ' + left + ' Festival pass' + (left === 1 ? '' : 'es') + ' left for ' + f.label + '.' : 'Festival passes for ' + f.label + ' are sold out.');
   });
   var everyone = res.concat(kids);
+  /* off sale (tickets-config.js): someone with the page still open from before */
+  if (!TICKETS.addonsOnSale && everyone.some(function (x) { return x.meal || x.stay; }))
+    errors.push('Meal passes and founder beds aren\'t on sale any more. Reload this page and try again.');
   /* founder beds aren't for orders with anyone under 18: they arrange their own stay */
   if ((kids.length || res.some(function (r) { return r.teen; })) && everyone.some(function (x) { return x.stay; }))
     errors.push('Founder beds aren\'t available for orders with anyone under 18. Untick the founder beds and arrange your own stay.');

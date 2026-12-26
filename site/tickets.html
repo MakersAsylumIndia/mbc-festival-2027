@@ -379,6 +379,7 @@ var preExp = parseInt(qs.get('exp'), 10); var preDone = false;   /* applyPre(): 
 function preSlot() { var e = TICKETS.experiments[preExp - 1]; return (e && (e.slot === 'both' ? (qs.get('slot') === 'pm' ? 'pm' : 'am') : e.slot)) || ''; }   /* "Both": the group in the link (&slot=pm), else mornings */
 /* the week put together on the home page: ?am=8&pm=14&meal=1&bed=1 (week-link.js). For the first resident, once */
 var week = MBC_WEEK.read(location.search), weekLive = false;
+if (!TICKETS.addonsOnSale) week.meal = week.bed = false;
 if (qs.get('pass') === 'resident' || preExp || preOne || week.am || week.pm) Q.res = 1;
 if (qs.get('pass') === 'day') Q.both = 1;
 
@@ -439,6 +440,7 @@ function setTab(t, focus) {
 }
 /* step 1 note: add-ons are picked per person in step 2 */
 function renderAddons() {
+  if (!TICKETS.addonsOnSale) return;
   var box = $('#addons'), M = TICKETS.addons[0], S = TICKETS.addons[1];
   box.innerHTML = '<p class="lock" style="margin-top:18px">Add-ons are picked per person in step 2: ' + M.label + ' ' + inr(M.price) +
     ' · ' + S.label + ' ' + inr(S.price) + ' (' + bedsFree() + ' of ' + S.bedsLeft + ' left)</p>';
@@ -494,6 +496,7 @@ function bedsFree() { return TICKETS.addons[1].bedsLeft - Q.stay; }
 /* anyone under 18 in the order (a child, or a resident aged 13–17): no founder beds, they arrange their own stay */
 function withMinors() { return (Q.res > 0 && children.length > 0) || people.slice(0, Q.res).some(isTeen); }
 function addonBoxes(x) {
+  if (!TICKETS.addonsOnSale) return '';   /* tickets-config.js */
   var M = TICKETS.addons[0], S = TICKETS.addons[1], minors = withMinors(), noBed = minors || (!x.stay && bedsFree() <= 0);
   return '<div class="full adds"><span class="kick">Add-ons</span>' +
     '<label class="chk"><input type="checkbox" data-f="meal"' + (x.meal ? ' checked' : '') + '><span><b>' + M.label + ' · ' + inr(M.price) + '</b><small>' + M.per + '</small></span></label>' +
@@ -717,8 +720,8 @@ function renderKids() {
   var box = $('#kids');
   if (!Q.res) { box.innerHTML = ''; return; }
   box.innerHTML = '<div class="kidbox"><h3>Bringing a child under 13? Let us know.</h3>' +
-    '<p>Children under 13 on 18 Jan come free, with an adult resident (18+) in this order. There are no Studio Experiments for them, but they can join you at The Festival and add a meal pass. Anyone 13 or older needs a Resident pass (13–17 only booked with an adult resident, and only in Studio Experiments open to 13–17).</p>' +
-    '<p><b>Founder beds aren\'t available for orders with anyone under 18</b> (a child, or a resident aged 13–17). Please arrange your own stay.</p>' +
+    '<p>Children under 13 on 18 Jan come free, with an adult resident (18+) in this order. There are no Studio Experiments for them, but they can join you at The Festival' + (TICKETS.addonsOnSale ? ' and add a meal pass' : '') + '. Anyone 13 or older needs a Resident pass (13–17 only booked with an adult resident, and only in Studio Experiments open to 13–17).</p>' +
+    (TICKETS.addonsOnSale ? '<p><b>Founder beds aren\'t available for orders with anyone under 18</b> (a child, or a resident aged 13–17). Please arrange your own stay.</p>' : '') +
     children.map(function (k, i) {
       return '<div class="card kid" data-k="' + i + '"><h3>Child ' + (i + 1) + '<button type="button" class="lnk" data-rmkid>Remove</button></h3><div class="grid">' +
         '<label class="f">Full name<input class="in" data-f="name" data-v="name" value="' + esc(k.name) + '" required></label>' +

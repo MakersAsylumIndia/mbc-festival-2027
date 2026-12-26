@@ -445,7 +445,7 @@ document.getElementById('theme').addEventListener('click', function () {
     if (p.day) rows += '<dt>Day</dt><dd>' + esc(p.day) + '</dd>';
     else if (role) rows += '<dt>Days</dt><dd>' + esc(p.daysText) + '</dd>';
     else rows += '<dt>Days</dt><dd>18–24 Jan 2027, The Festival included</dd>';
-    rows += '<dt>Meals</dt><dd>' + (role && p.meal ? 'Meal pass: breakfast + lunch on these days' : p.meal ? 'Meal pass: breakfast + lunch, every day' : 'No meal pass (pay at the counter)') + '</dd>';
+    rows += '<dt>Meals</dt><dd>' + (role && p.meal ? 'Meal pass: breakfast + lunch on these days' : p.meal ? 'Meal pass: breakfast + lunch, every day' : 'Not included (pay at the counter)') + '</dd>';
     if (p.stay) rows += '<dt>Stay</dt><dd>Founder bed, 7 nights</dd>';
     if (!role) rows += '<dt>Booking</dt><dd>' + esc(p.ref) + '</dd>';
     if (p.cancelled) {   /* cancelled and refunded: no QR code */
@@ -569,7 +569,7 @@ document.getElementById('theme').addEventListener('click', function () {
         (t.dob ? '<dt>Born</dt><dd class="lockd">' + fmtDate(t.dob) + ' · locked</dd>' : '') +
         (editable ? '<dt>Email</dt><dd>' + esc(t.email) + '</dd><dt>Phone</dt><dd>' + esc(t.phone) + '</dd>' : '') +
         (t.kind === 'resident' ? studioRows(t.exp, t.exp2, '', t.studios === 1) : '') + (t.day ? '<dt>Day</dt><dd>' + esc(t.day) + '</dd>' : '') +
-        (t.kind !== 'day' ? '<dt>Add-ons</dt><dd>' + ([t.meal ? 'Meal pass' : '', t.stay ? 'Founder bed' : ''].filter(Boolean).join(' + ') || 'None') + '</dd>' : '') +
+        (t.kind !== 'day' && (t.meal || t.stay) ? '<dt>Add-ons</dt><dd>' + ([t.meal ? 'Meal pass' : '', t.stay ? 'Founder bed' : ''].filter(Boolean).join(' + ')) + '</dd>' : '') +
         '</dl>' + (t.kind === 'resident' && !off && t.pass ? pickBlock(t.pass, t.name, t.exp, t.exp2, t.adult === false, t.studios === 1) : '') + (editable ? '<div class="acts"><button class="btn sm" type="button" data-edit>Edit email / phone</button><span class="done" aria-live="polite"></span></div>' : '') + '</li>';
     }).join('') + '</ul>';
   }
@@ -638,12 +638,12 @@ document.getElementById('theme').addEventListener('click', function () {
     picked: { am: '', pm: '' },
     me: function () {
       var one = /onestudio/.test(location.search) ? 1 : 2;   /* preview only: a pass for one Studio Experiment */
-      var asha = { studios: one, id: 'P-DEMO2027', kind: 'resident', name: 'Asha Rao', ref: 'MBC-7K2QF', meal: true, stay: false, experiment: DEMO.picked.am, experiment2: DEMO.picked.pm, day: '', qr: QR, today: { breakfast: '2027-01-19T08:12:00Z' } };
-      var kabir = { id: 'P-H4WN3TQE', kind: 'child', name: 'Kabir Rao', ref: 'MBC-7K2QF', meal: true, stay: true, experiment: '', day: '', qr: QR, today: {} };
+      var asha = { studios: one, id: 'P-DEMO2027', kind: 'resident', name: 'Asha Rao', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: DEMO.picked.am, experiment2: DEMO.picked.pm, day: '', qr: QR, today: { breakfast: '2027-01-19T08:12:00Z' } };
+      var kabir = { id: 'P-H4WN3TQE', kind: 'child', name: 'Kabir Rao', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: '', day: '', qr: QR, today: {} };
       var order = { ref: 'MBC-7K2QF', id: 'order_demo', tickets: [
-        { i: 0, kind: 'resident', pass: 'P-DEMO2027', name: 'Asha Rao', dob: '1991-08-14', email: 'asha.rao@example.com', phone: '+91 98200 11223', exp: DEMO.picked.am, exp2: DEMO.picked.pm, studios: one, meal: true, stay: false },
-        { i: 1, kind: 'resident', name: 'Dev Rao', dob: '1988-02-02', email: 'dev.rao@example.com', phone: '+91 98200 44556', exp: 'Experiment 03 · Clay + fire', exp2: 'Experiment 04 · Kinetic machines', meal: false, stay: true },
-        { kind: 'child', name: 'Kabir Rao', dob: '2017-05-20', meal: true, stay: true },
+        { i: 0, kind: 'resident', pass: 'P-DEMO2027', name: 'Asha Rao', dob: '1991-08-14', email: 'asha.rao@example.com', phone: '+91 98200 11223', exp: DEMO.picked.am, exp2: DEMO.picked.pm, studios: one, meal: false, stay: false },
+        { i: 1, kind: 'resident', name: 'Dev Rao', dob: '1988-02-02', email: 'dev.rao@example.com', phone: '+91 98200 44556', exp: 'Experiment 03 · Clay + fire', exp2: 'Experiment 04 · Kinetic machines', meal: false, stay: false },
+        { kind: 'child', name: 'Kabir Rao', dob: '2017-05-20', meal: false, stay: false },
         { i: 0, kind: 'day', name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 98200 99887', day: 'Saturday 23 Jan' }] };
       var pick = DEMO.picked.am && DEMO.picked.pm ? null : { soft: '2027-01-04', by: '2027-01-04', open: !/closed/.test(location.search), grace: /grace/.test(location.search), studios: DEMO.studios.map(function (x, i) { return { n: i + 1, label: x[0], left: x[1], slot: x[2] }; }) };
       var forms = [

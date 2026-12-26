@@ -105,6 +105,7 @@ await t('what Claude knows: prices, forms, public pages; no placeholders, team p
   assert.ok(!/Placeholder|HOST · VENUE|Studio name/.test(k), 'home page placeholders left out');
   C.TEAM_PAGES.forEach(function (f) { assert.ok(k.indexOf('## Page: ' + f) < 0 && k.indexOf('(' + f) < 0, f); });
   assert.ok(k.indexOf(process.env.MBC_SECRET) < 0 && k.indexOf('pat_FAKE') < 0);
+  if (!T.addonsOnSale) assert.doesNotMatch(k.replace(/## Page: (tickets|pass)\.html[\s\S]*?(?=## Page:)/g, ''), /meal pass|founder.?bed|bed with the founders|35,?000|4,?200/i, 'meal passes and founder beds: off sale, so never offered');
   assert.ok(k.length < 200000, 'stays a sensible size: ' + k.length);
 });
 

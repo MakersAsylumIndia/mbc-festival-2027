@@ -26,6 +26,8 @@ globalThis.__MBC_BACKUPS = {
 
 /* pretend Airtable; Live residencies starts with the five rows in tickets-config.js */
 import TICKETS_CFG from '../../site/tickets-config.js';
+/* meal passes and founder beds are off sale (addonsOnSale); on here, so their checks keep running */
+TICKETS_CFG.addonsOnSale = true;
 /* seats x4: every resident takes a morning and an afternoon seat, and these tests sell more residents than the placeholder studios hold */
 var at = { tbl3tzBzNBXfmwvGW: TICKETS_CFG.experiments.map(function (e, i) { var n = i + 1; return { id: 'recLIVE' + n, fields: { fldChltTYF2rkIUAy: e.name, flddc2bKUqAHGfVod: n, fldgnXlT7tFrqQpNo: 'Live', fldrBJYcQOBdwXNFQ: e.theme, fldsTU75laCPJ2uZ2: e.cap * 4, fldWQtcs4WZrRgXW4: e.slot === 'pm' ? 'Afternoon' : 'Morning' } }; }) };
 function airtable(url, opt) {

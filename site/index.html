@@ -384,8 +384,8 @@ body .mc-box,body .mc-peek,body .mc-in,body .mc-note{font-family:"Schibsted Grot
   <div><dt>The things you make</dt><dd>What you make in your studios is yours.</dd></div>
   <div><dt>Both days of The Festival</dt><dd>Market, talks, live music and the Maker Awards. You don't need a day pass.</dd></div>
   <div><dt>Opening night</dt><dd>A ceremony and welcome dinner on Sunday 17 January, the evening before studios open.</dd></div>
-  <div class="no"><dt>Not included: somewhere to stay</dt><dd>Book your own, or add a bed with the founders for seven nights at <span data-p="bed">₹35,000</span>. There are <span data-p="beds">20</span>, for bookings where everyone is 18 or over.</dd></div>
-  <div class="no"><dt>Not included: daily meals</dt><dd>Add breakfast and lunch for all seven days at <span data-p="meal">₹4,200</span>.</dd></div>
+  <div class="no"><dt>Not included: somewhere to stay</dt><dd>Book your own place for the week.<template data-addons> Or add a bed with the founders for seven nights at <span data-p="bed">₹35,000</span>. There are <span data-p="beds">20</span>, for bookings where everyone is 18 or over.</template></dd></div>
+  <div class="no"><dt>Not included: daily meals</dt><dd>Breakfast and lunch aren't part of the pass.<template data-addons> Add both for all seven days at <span data-p="meal">₹4,200</span>.</template></dd></div>
  </dl>
 </div></section>
 
@@ -407,8 +407,8 @@ body .mc-box,body .mc-peek,body .mc-in,body .mc-note{font-family:"Schibsted Grot
    <div aria-live="polite"><p id="s-one" hidden><b>One studio:</b> <span id="s-onet"></span></p><p id="l-am"><b>Mornings:</b> <span id="s-am">not chosen yet</span></p><p id="l-pm" style="margin-top:8px"><b>Afternoons:</b> <span id="s-pm">not chosen yet</span></p><p style="margin-top:8px" id="s-take" hidden><b>You take home:</b> <span id="s-out"></span></p></div>
    <div class="row" style="border-top:1px solid var(--rule);padding-top:16px"><span>Resident Pass, <span id="s-n">two studios</span><span data-if="early">, early bird</span></span><b id="s-net">₹25,000</b></div>
    <div class="row"><span>GST, <span data-p="pct">18%</span></span><b id="s-gst">₹4,500</b></div>
-   <label class="row"><input type="checkbox" id="meal"><span>Breakfast and lunch, 7 days</span><b data-p="meal">₹4,200</b></label>
-   <label class="row"><input type="checkbox" id="bed"><span>Bed with the founders, 7 nights</span><b data-p="bed">₹35,000</b></label>
+   <template data-addons><label class="row"><input type="checkbox" id="meal"><span>Breakfast and lunch, 7 days</span><b data-p="meal">₹4,200</b></label>
+   <label class="row"><input type="checkbox" id="bed"><span>Bed with the founders, 7 nights</span><b data-p="bed">₹35,000</b></label></template>
    <div class="row tot"><span>Total, GST included</span><b id="tot" aria-live="polite">₹29,500</b></div>
    <p class="small" id="s-left" hidden></p>
    <a class="btn" id="go" href="tickets.html?pass=resident">Continue to tickets</a>
@@ -567,6 +567,8 @@ function day(d) { var p = d.split('-'); return +p[2] + ' ' + MON[+p[1] - 1]; }
 var today = F.todayIST();
 
 /* ---------- prices and dates ---------- */
+/* meal passes and founder beds: only while they're on sale (addonsOnSale in tickets-config.js) */
+if (T.addonsOnSale) all('template[data-addons]').forEach(function (e) { e.replaceWith(e.content); });
 var early = Date.now() < new Date(T.earlyBirdEnds).getTime(), refund = today <= T.refundsUntil;
 var meal = T.addons.filter(function (a) { return a.id === 'meal'; })[0], bed = T.addons.filter(function (a) { return a.id === 'stay'; })[0];
 function fest(id) { return T.festival.filter(function (f) { return f.id === id; })[0].price; }
@@ -608,6 +610,7 @@ var WAVE = '<svg viewBox="0 0 132 104" aria-hidden="true"><path d="M0 52h18l8-26
 var list = [], left = null, KEY = 'mbc-week', pick = { studios: 2, am: '', pm: '', meal: false, bed: false };
 try { var old = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (old) pick = MBC_WEEK.read(MBC_WEEK.link(old).split('?')[1]); } catch (e) {}
 if (!early) ['am', 'pm'].forEach(function (s) { if (pick[s] === 'later') pick[s] = ''; });
+if (!T.addonsOnSale) pick.meal = pick.bed = false;
 all('#how input').forEach(function (i) { i.checked = +i.value === pick.studios; });
 function other(s) { return s === 'am' ? 'pm' : 'am'; }
 function by(n) { return list.filter(function (r) { return r.n === n; })[0]; }
@@ -655,7 +658,7 @@ function sum() {
   $('s-one').hidden = !one || !!real; $('s-onet').textContent = pick.pm === 'later' ? 'deciding later' : 'not chosen yet';
   $('s-n').textContent = one ? 'one studio' : 'two studios'; $('s-net').textContent = inr(net); $('s-gst').textContent = inr(now - net);
   $('s-take').hidden = !out.length; $('s-out').textContent = out.join(', and ');
-  $('meal').checked = pick.meal; $('bed').checked = pick.bed;
+  if (T.addonsOnSale) { $('meal').checked = pick.meal; $('bed').checked = pick.bed; }
   $('tot').textContent = inr(total); $('barTot').textContent = any ? inr(total) : inr(net) + ' + GST';
   $('go').href = MBC_WEEK.link(pick);
   $('go').textContent = gone ? 'Resident Passes are sold out' : 'Continue to tickets';

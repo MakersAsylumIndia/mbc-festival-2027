@@ -34,7 +34,7 @@
          resident (18+) in the same order, and can only join Studio Experiments ticked "Open to 13–17"
          in Airtable (Live residencies). Under-13s come free as children. */
       ages: { minResident: 13, adultAge: 18, ageOn: '2027-01-18' },
-      text: 'All 7 days, 18–24 Jan. Five days in two Studio Experiments (one every morning, one every afternoon), or in just one with the other half of each day free, then The Festival. Add a meal pass or a founder bed for each person in step 2.' },
+      text: 'All 7 days, 18–24 Jan. Five days in two Studio Experiments (one every morning, one every afternoon), or in just one with the other half of each day free, then The Festival.' },
     children: { max: 6 },
     /* a Maker Market stall at The Festival (23-24 Jan), per day. Paid only once the team approves
        the stall (the form is market.html; the pay page is stall.html). */
@@ -61,6 +61,11 @@
       { id: 'both', label: 'Both days',       price: 500, max: 20 }
     ],
     festivalText: 'Maker Market, showcases, workshops, music and the Maker Awards, plus a free LED badge kit. Also sold at the gate.',
+    /* Meal passes and founder beds: false hides them on the home page, the tickets page and in Ask MBC,
+       and the payment server refuses them. true puts them back on sale there. The wording in terms.html,
+       refunds.html, delivery.html, privacy.html and forms-config.js was taken out by hand (26 Dec 2026):
+       bring it back from git if they return. Free passes from the team page can still include them. */
+    addonsOnSale: false,
     addons: [
       { id: 'meal', label: 'Meal pass', price: 4200, per: 'Breakfast + lunch, all 7 days' },
       { id: 'stay', label: 'Founder bed', price: 35000, per: 'Stay with the founders, 7 nights', bedsLeft: 20 }   /* 20 beds in total. Not for orders with anyone under 18 (a child, or a resident aged 13–17): they arrange their own stay */
