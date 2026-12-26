@@ -119,7 +119,7 @@ Two Airtable tables, kept apart on purpose:
 
 ## Maker Awards (awards.html)
 
-- `site/awards.html` describes the awards and the five categories, and shows the nominees as cards, filterable by category; tapping one shows the project. The categories, and the short text about each, are `AWARDS` in `site/forms-config.js`; the nomination form asks for one. A changed or new category must also be a choice in the Airtable **Category** field of **Award nominations**, spelled the same. The text about what winners get is placeholder (marked SAMPLE TEXT on the page) until the awards are announced.
+- `site/awards.html` describes the awards and the five categories, and shows the nominees as cards, filterable by category; tapping one shows the project. The categories, and the short text about each, are `AWARDS` in `site/forms-config.js`; the nomination form asks for one. A changed or new category must also be a choice in the Airtable **Category** field of **Award nominations**, spelled the same. What the winners get is written in `site/awards.html` and in the Maker Awards section of `site/index.html`: change both together.
 - A nomination appears on the page only when the team ticks **Show on website**. The page shows the project, makers, category, stage, open-source answer, description, problem, impact, photos and the project link; the source link only if the project is open (Yes or Partly). Never the nominator's name, email or phone, and any email address or phone number typed into the answers is removed. Copied like the speakers (`netlify/lib/showcase.mjs`, every 10 minutes and when the page loads and the copy is more than 3 minutes old).
 
 ## The Festival line-up (festival.html)

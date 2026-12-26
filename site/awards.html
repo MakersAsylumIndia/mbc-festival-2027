@@ -32,7 +32,9 @@
 <style>
 .aw-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
 .aw-cta small{font:400 14.5px var(--sans);color:var(--ink2)}
-.prize{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.prize{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0;padding:0;list-style:none}
+@media (max-width:1000px){.prize{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.prize{grid-template-columns:1fr}}
 .prize li{display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid var(--rule);background:var(--bg2)}
 .prize .ic{flex:none;width:26px;height:26px;padding:4px;background:var(--y);color:#17150f}
 .prize b{display:block;margin-bottom:4px}
@@ -41,7 +43,7 @@
 <script src="analytics.js" async></script>
 </head>
 <body>
-<!-- The Maker Awards: what the awards are (placeholder wording until they're announced), the
+<!-- The Maker Awards: what the winners get, the
      categories (from forms-config.js, the same list the nomination form uses) and the nominees.
      Nominees come from the Airtable table "Award nominations" (through /.netlify/functions/awards):
      only rows the team ticks "Show on website", and never the nominator. awards.html#<id> opens one. -->
@@ -62,16 +64,15 @@
     <div class="aw-cta"><a class="btn y" href="nominate.html" id="nomBtn">Nominate a maker <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><small id="nomBy"></small></div>
   </div></section>
 
-  <!-- PLACEHOLDER: the awards haven't been announced yet. Replace this section's wording once they are. -->
   <section class="wrap sec" aria-labelledby="awH">
     <span class="kick">The awards</span>
     <h2 class="u" id="awH">What the winners get</h2>
-    <p class="note-dummy">Sample text: the awards are still being finalised and will be announced soon.</p>
     <p class="lead">One winner in each category, picked by a jury of makers, engineers and designers. Every nominee the jury shortlists is invited to show their work at The Festival.</p>
     <ul class="prize">
-      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 21h8M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/></svg><div><b>A cash prize</b><p>Sample text. A grant for each winner to take the project further.</p></div></li>
-      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg><div><b>Time at Maker's Asylum</b><p>Sample text. Workshop access and mentoring from the Maker's Asylum community.</p></div></li>
-      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l2-5h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/></svg><div><b>A stall at The Festival</b><p>Sample text. Shortlisted nominees show their work to everyone who comes on 23–24 January.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 12h.01M17.5 12h.01"/></svg><div><b>A cash reward</b><p>For your next project.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M12 13v4M8 21h8M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/></svg><div><b>A certificate and a trophy</b><p>To show off.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l8 5V5l-8 5z"/><path d="M18.5 9a4 4 0 0 1 0 6"/></svg><div><b>Bragging rights</b><p>Tell everyone you won.</p></div></li>
+      <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/></svg><div><b>A swag bag</b><p>Full of assorted goodies.</p></div></li>
     </ul>
   </section>
 
