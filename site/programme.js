@@ -18,9 +18,9 @@
 
   var FLOW = [
     { t: '06:30', what: 'Move', note: 'Hike, yoga or meditation', kind: 'move' },
-    { t: '07:30', what: 'Community breakfast', note: 'Shared tables, no assigned seats', kind: 'meal' },
+    { t: '07:30', what: 'Community breakfast', note: 'We name a spot, everyone meets there and buys their own', kind: 'meal' },
     { t: '09:00', what: 'Morning Studio Experiment', note: 'Your first Studio Experiment, 4 hours', kind: 'studio' },
-    { t: '13:00', what: 'Community lunch', note: 'Three-minute show-and-tell per studio', kind: 'meal' },
+    { t: '13:00', what: 'Community lunch', note: 'Meet at the day\'s spot and buy your own. Three-minute show-and-tell per studio', kind: 'meal' },
     { t: '14:30', what: 'Afternoon Studio Experiment', note: 'Your second Studio Experiment, 4 hours', kind: 'studio' },
     { t: '18:30', what: 'Free time', note: 'Wander, rest, or keep building', kind: 'move' },
     { t: '19:00', what: 'Evening social', note: 'One shared plan, every studio invited', kind: 'social' },
@@ -67,10 +67,11 @@
     { date: '2027-01-25', title: 'Check-out', icon: 'home', tag: 'post', for: ['team'], slots: [
       { t: '', what: 'Founder bed check-out', note: 'Founder-bed guests check out (scanner: BED OUT)', kind: 'bed' }] }
   ];
-  /* meals on the days residents have them (the daily rhythm): shown to residents and the team */
+  /* community breakfast and lunch: the team names a place and everyone meets there. Not part of any pass:
+     people pay for their own food, and the festival sells none. Shown to residents and the team */
   var MEALS = [
-    { t: '07:30', what: 'Community breakfast', note: 'Shared tables, no assigned seats', kind: 'meal', meal: true },
-    { t: '13:00', what: 'Community lunch', note: 'Three-minute show-and-tell per studio', kind: 'meal', meal: true }
+    { t: '07:30', what: 'Community breakfast', note: 'We name a spot, everyone meets there and buys their own', kind: 'meal', meal: true },
+    { t: '13:00', what: 'Community lunch', note: 'Meet at the day\'s spot and buy your own. Three-minute show-and-tell per studio', kind: 'meal', meal: true }
   ];
   var MEAL_DAYS = ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24'];
 
@@ -190,7 +191,7 @@
           '<h2 class="u" id="' + id + 'T">' + esc(d.title) + '</h2>' + tag(d) +
           (d.tag === 'fest' ? '<a class="btn y sm" href="tickets.html">Get a day pass ' + ic('arrow') + '</a>' : i === 0 ? '<a class="btn sm" href="experiments.html">See the Studio Experiments ' + ic('arrow') + '</a>' : '') + '</div>' +
         '<div class="pg-db">' + dayHTML(d, { publicNote: true, noMarks: !today }) +
-          (d.tag === 'res' ? '<p class="pg-plus">' + ic('food') + 'Plus community breakfast from 7:30 AM and lunch at 1 PM.</p>' : '') + '</div></section>';
+          (d.tag === 'res' ? '<p class="pg-plus">' + ic('food') + 'Plus community breakfast from 7:30 AM and lunch at 1 PM: we name a spot, everyone meets there and buys their own.</p>' : '') + '</div></section>';
     }).join('');
     return { days: days, flow: flowHTML(), strip: strip, all: all };
   }

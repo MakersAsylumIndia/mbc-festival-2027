@@ -204,7 +204,7 @@ await t('20 code requests at once send at most one email', async function () {
 await t('two scanners marking the same pass at once: only one mark counts', async function () {
   var o = await paidOrder({ residents: [Object.assign(person(), { meal: true })] }), id = o.rec.residents[0].pass, crew = await login('crew@makersasylum.com');
   slow = 15; globalThis.__MBC_LOCK_WAIT = 40;
-  var rs = await Promise.all(Array.from({ length: 8 }, function () { return call(mark, { id: id, point: 'breakfast', day: '2027-01-20' }, crew); }));
+  var rs = await Promise.all(Array.from({ length: 8 }, function () { return call(mark, { id: id, point: 'am', day: '2027-01-20' }, crew); }));
   slow = 0; globalThis.__MBC_LOCK_WAIT = 5;
   assert.equal(rs.filter(function (r) { return r.status === 200; }).length, 1, JSON.stringify(rs.map(function (r) { return r.status; })));
   assert.ok(rs.every(function (r) { return r.status === 200 || r.status === 409; }));
@@ -292,9 +292,9 @@ await t('the team cancels an order and refunds it: the QR codes stop working, th
   assert.equal(refunds.length, 1);
   /* passes: refused at the scanner, no QR code on My pass, no QR picture */
   var crew = await login('crew@makersasylum.com');
-  var sc = await call(scan, { code: id, point: 'breakfast', day: '2027-01-20' }, crew);
+  var sc = await call(scan, { code: id, point: 'am', day: '2027-01-20' }, crew);
   assert.equal(sc.status, 200); assert.equal(sc.body.valid, false); assert.equal(sc.body.cancelled, true); assert.match(sc.body.reason, /cancelled/);
-  assert.equal((await call(mark, { id: id, point: 'breakfast', day: '2027-01-20' }, crew)).status, 422);
+  assert.equal((await call(mark, { id: id, point: 'am', day: '2027-01-20' }, crew)).status, 422);
   assert.equal((await call(scan, { code: kid, point: 'bedin', day: '2027-01-17' }, crew)).body.valid, false);
   var mine = await call(me, {}, await login(res.email));
   assert.equal(mine.body.me.passes[0].cancelled !== undefined, true); assert.equal(mine.body.me.passes[0].qr, undefined);

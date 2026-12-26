@@ -155,34 +155,34 @@ export async function sendPassEmail(to, passes) {
       '<p style="margin:8px 0 0;font:700 13px monospace;letter-spacing:.1em">' + esc(p.id) + '</p></div>';
   }
   return sendMail({ to: to, subject: 'Your MBC 2027 pass' + (passes.length > 1 ? 'es' : '') + ' (QR code)',
-    text: 'Your QR code is attached and always on ' + siteUrl() + '/pass.html. Show it at meals, activities and The Festival. Pass ID: ' + passes.map(function (p) { return p.id; }).join(', '),
+    text: 'Your QR code is attached and always on ' + siteUrl() + '/pass.html. Show it at activities and The Festival. Pass ID: ' + passes.map(function (p) { return p.id; }).join(', '),
     attachments: att,
-    html: frame('Your pass', '<p style="font-size:15px;line-height:1.5">Show this QR code to the MBC team at meals, activities and The Festival. It\'s also always on <a href="' + siteUrl() + '/pass.html">your My pass page</a>. Passes are personal and can\'t be transferred.</p>' + blocks) });
+    html: frame('Your pass', '<p style="font-size:15px;line-height:1.5">Show this QR code to the MBC team at activities and The Festival. It\'s also always on <a href="' + siteUrl() + '/pass.html">your My pass page</a>. Passes are personal and can\'t be transferred.</p>' + blocks) });
 }
 export async function sendChangeEmail(to, what) {
   return sendMail({ to: to, subject: 'Your MBC 2027 ticket details changed',
     text: what + '\n\nIf this wasn\'t expected, reply to this email.',
     html: frame('Ticket details changed', '<p style="font-size:15px;line-height:1.5">' + esc(what) + '</p><p style="font-size:13px;color:#50505C">If this wasn\'t expected, reply to this email.</p>') });
 }
-/* role passes (hosts, speakers, volunteers, award nominees): the team gives these, free; only volunteers' include meals */
+/* role passes (hosts, speakers, volunteers, award nominees): the team gives these, free; none includes meals */
 export async function sendRolePassEmail(to, p, more) {
   var qr = await QRCode.toBuffer(qrText(p.id), { width: 480, margin: 2, errorCorrectionLevel: 'M' });
   var roles = (p.roles || []).join(' + '), first = String(p.name || '').split(' ')[0];
   var intro = more ? 'Your pass now also covers your role as ' + roles.split(' + ').filter(function (r) { return more.indexOf(r) >= 0; }).join(' + ') + '.'
-    : 'You\'re at Make Break Create 2027 as ' + roles + '. Here is your pass: it\'s free' + (p.meal ? ', and it includes a meal pass.' : '. Meals aren\'t included: you can pay for them at the meal counter.');
+    : 'You\'re at Make Break Create 2027 as ' + roles + '. Here is your pass: it\'s free. Meals aren\'t included: everyone buys their own food, also at the community breakfasts and lunches, where we name a spot and meet.';
   var days = niceDays(p.days || []);
   return sendMail({ to: to, subject: (more ? 'Your MBC 2027 pass is updated' : 'Your MBC 2027 pass: ' + roles) + ' (QR code)',
     attachments: [{ filename: p.id + '.png', content: qr, cid: 'qr0@mbc' }],
-    text: 'Hi ' + first + ',\n\n' + intro + '\n\nRole: ' + roles + '\nDays: ' + days + (p.meal ? '\nMeals: breakfast + lunch on those days' : '\nMeals: not included (pay at the meal counter)') + (p.stay ? '\nFounder bed: included (show this pass at bed check-in)' : '') + '\nPass ID: ' + p.id +
-      '\n\nShow the QR code (attached) to the MBC team at meals, activities and The Festival. It\'s also always on ' + siteUrl() + '/pass.html (log in with this email). The pass is personal and can\'t be transferred.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    text: 'Hi ' + first + ',\n\n' + intro + '\n\nRole: ' + roles + '\nDays: ' + days + '\nMeals: not included (you buy your own)' + (p.stay ? '\nFounder bed: included (show this pass at bed check-in)' : '') + '\nPass ID: ' + p.id +
+      '\n\nShow the QR code (attached) to the MBC team at activities and The Festival. It\'s also always on ' + siteUrl() + '/pass.html (log in with this email). The pass is personal and can\'t be transferred.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
     html: frame('Your pass', '<p>Hi ' + esc(first) + ',</p><p style="font-size:15px;line-height:1.5">' + esc(intro) + '</p>' +
       '<div style="border:2px solid #1A1A20;padding:16px;margin:16px 0;text-align:center">' +
       '<p style="margin:0 0 4px;font-weight:800;font-size:17px">' + esc(p.name) + '</p>' +
       '<p style="margin:0 0 4px;font-size:13px;color:#50505C">' + esc(roles) + '</p>' +
-      '<p style="margin:0 0 10px;font-size:13px;color:#50505C">' + esc(days) + (p.meal ? ' · meal pass: breakfast + lunch' : '') + (p.stay ? ' · founder bed' : '') + '</p>' +
+      '<p style="margin:0 0 10px;font-size:13px;color:#50505C">' + esc(days) + (p.stay ? ' · founder bed' : '') + '</p>' +
       '<img src="cid:qr0@mbc" width="240" height="240" alt="QR code for pass ' + esc(p.id) + '" style="display:block;margin:0 auto">' +
       '<p style="margin:8px 0 0;font:700 13px monospace;letter-spacing:.1em">' + esc(p.id) + '</p></div>' +
-      '<p style="font-size:15px;line-height:1.5">Show it to the MBC team at meals, activities and The Festival. It\'s also always on <a href="' + siteUrl() + '/pass.html">your My pass page</a> (log in with this email). The pass is personal and can\'t be transferred.</p><p>Questions? Reply to this email.</p>') });
+      '<p style="font-size:15px;line-height:1.5">Show it to the MBC team at activities and The Festival. It\'s also always on <a href="' + siteUrl() + '/pass.html">your My pass page</a> (log in with this email). The pass is personal and can\'t be transferred.</p><p>Questions? Reply to this email.</p>') });
 }
 /* ['2027-01-20', '2027-01-23', '2027-01-24'] → 'Wed 20, Sat 23, Sun 24 Jan'; a run of days → 'Mon 18 to Sun 24 Jan' */
 export function niceDays(days) {

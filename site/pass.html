@@ -135,7 +135,7 @@ label.k{display:block;margin-bottom:6px;font:600 13.5px/1.2 var(--sans)}
   <section class="hero"><div class="wrap">
     <span class="kick">Make Break Create 2027 · 18–24 Jan · Moira, Goa</span>
     <h1 class="u" id="title">My pass</h1>
-    <p id="lede">Your pass and its QR code. Show the QR code to the MBC team at meals, activities and The Festival.</p>
+    <p id="lede">Your pass and its QR code. Show the QR code to the MBC team at activities and The Festival.</p>
   </div></section>
 
   <div class="wrap page">
@@ -175,7 +175,7 @@ label.k{display:block;margin-bottom:6px;font:600 13.5px/1.2 var(--sans)}
 
     <!-- logged in -->
     <section id="me" hidden>
-      <div class="team" id="teamBar" hidden><p><b>You're on the MBC team.</b> Scan passes at meals, activities and The Festival.</p><a class="btn sm" href="team.html">Open the team scanner</a></div>
+      <div class="team" id="teamBar" hidden><p><b>You're on the MBC team.</b> Scan passes at activities and The Festival.</p><a class="btn sm" href="team.html">Open the team scanner</a></div>
       <div class="who"><p>Logged in as <b data-email></b></p><button class="btn sm" type="button" id="logout">Log out</button></div>
       <div class="passes" id="passes"></div>
       <p class="tip" id="tip" hidden>Tip: turn your screen brightness up when you show the code. A screenshot works too.</p>
@@ -185,7 +185,7 @@ label.k{display:block;margin-bottom:6px;font:600 13.5px/1.2 var(--sans)}
 
       <div class="mod" id="waMod" hidden>
         <h2>Get it on WhatsApp</h2>
-        <p>We'll send your pass to WhatsApp, along with login codes and live updates during the festival (schedule changes, meal times, where things are). Turn it off any time.</p>
+        <p>We'll send your pass to WhatsApp, along with login codes and live updates during the festival (schedule changes, the day's breakfast and lunch spots, where things are). Turn it off any time.</p>
         <div class="wa"><p><b>WhatsApp updates</b><br><span data-phone>To the phone number on your pass.</span></p>
           <button class="sw" type="button" role="switch" aria-checked="false" id="waSw" aria-label="WhatsApp updates"></button>
           <span class="st" id="waSt" aria-live="polite"></span></div>
@@ -346,7 +346,7 @@ document.getElementById('theme').addEventListener('click', function () {
   }
 
   /* ---------- logged in ---------- */
-  var POINTS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['am', 'Morning'], ['pm', 'Evening'], ['entry', 'Festival']];
+  var POINTS = [['am', 'Morning'], ['pm', 'Evening'], ['entry', 'Festival']];
   function show(me) {
     ME = me;
     $('#loading').hidden = true; $('#login').hidden = true; $('#me').hidden = false;
@@ -359,7 +359,7 @@ document.getElementById('theme').addEventListener('click', function () {
     }
     var forms = me.forms || [], drafts = me.drafts || [], formsOnly = !me.passes.length && !me.orders.length && (forms.length || drafts.length);
     $('#title').textContent = formsOnly ? 'My forms' : me.passes.length > 1 ? 'My passes' : 'My pass';
-    $('#lede').textContent = formsOnly ? (forms.length ? 'What you\'ve sent us from the website. Change your answers until each form closes, or until the team takes it forward.' : '') + (drafts.length ? (forms.length ? ' ' : '') + 'Your drafts are below: open one to finish it and send it.' : '') : 'Your pass and its QR code. Show the QR code to the MBC team at meals, activities and The Festival.';
+    $('#lede').textContent = formsOnly ? (forms.length ? 'What you\'ve sent us from the website. Change your answers until each form closes, or until the team takes it forward.' : '') + (drafts.length ? (forms.length ? ' ' : '') + 'Your drafts are below: open one to finish it and send it.' : '') : 'Your pass and its QR code. Show the QR code to the MBC team at activities and The Festival.';
     $('#passes').innerHTML = me.passes.length ? me.passes.map(passCard).join('') : formsOnly ? '' :
       '<div class="empty">' + (me.orders.length ? 'There\'s no pass on this email: you booked for other people. Each of them gets a pass email and claims their own QR code.' : 'There\'s no pass on this email.') + ' <a href="tickets.html" style="text-decoration:underline">Get tickets</a></div>';
     $('#forms').hidden = !forms.length;
@@ -445,7 +445,7 @@ document.getElementById('theme').addEventListener('click', function () {
     if (p.day) rows += '<dt>Day</dt><dd>' + esc(p.day) + '</dd>';
     else if (role) rows += '<dt>Days</dt><dd>' + esc(p.daysText) + '</dd>';
     else rows += '<dt>Days</dt><dd>18–24 Jan 2027, The Festival included</dd>';
-    rows += '<dt>Meals</dt><dd>' + (role && p.meal ? 'Meal pass: breakfast + lunch on these days' : p.meal ? 'Meal pass: breakfast + lunch, every day' : 'Not included (pay at the counter)') + '</dd>';
+    rows += '<dt>Meals</dt><dd>' + 'Not included. You buy your own' + (p.kind === 'day' ? '' : ', also at the community breakfasts and lunches') + '</dd>';
     if (p.stay) rows += '<dt>Stay</dt><dd>Founder bed, 7 nights</dd>';
     if (!role) rows += '<dt>Booking</dt><dd>' + esc(p.ref) + '</dd>';
     if (p.cancelled) {   /* cancelled and refunded: no QR code */
@@ -456,7 +456,7 @@ document.getElementById('theme').addEventListener('click', function () {
     var today = p.today ? '<div class="today" aria-label="Used today">' + POINTS.map(function (x) { return '<span class="' + (p.today[x[0]] ? 'on' : '') + '">' + (p.today[x[0]] ? '✓ ' : '') + x[1] + '</span>'; }).join('') + '</div>' : '';
     return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span>' + (p.test ? ' <span class="chip o">Test</span>' : '') +
       '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + (p.kind === 'resident' ? pickBlock(p.id, '', p.experiment, p.experiment2, p.adult === false, p.studios === 1) : '') + today + '</div>' +
-      '<div class="qr" role="img" aria-label="QR code for pass ' + esc(p.id) + '">' + p.qr + '<code>' + esc(p.id) + '</code><small>Show this at meals, activities<br>and The Festival</small></div></article>';
+      '<div class="qr" role="img" aria-label="QR code for pass ' + esc(p.id) + '">' + p.qr + '<code>' + esc(p.id) + '</code><small>Show this at activities<br>and The Festival</small></div></article>';
   }
   /* ---------- residencies: a resident has two, one for the mornings, one for the afternoons; or just one of them (one) ---------- */
   var SLOTS = { am: { label: 'Mornings', word: 'morning', time: '9 AM–1 PM' }, pm: { label: 'Afternoons', word: 'afternoon', time: '2:30–6:30 PM' } };
@@ -638,7 +638,7 @@ document.getElementById('theme').addEventListener('click', function () {
     picked: { am: '', pm: '' },
     me: function () {
       var one = /onestudio/.test(location.search) ? 1 : 2;   /* preview only: a pass for one Studio Experiment */
-      var asha = { studios: one, id: 'P-DEMO2027', kind: 'resident', name: 'Asha Rao', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: DEMO.picked.am, experiment2: DEMO.picked.pm, day: '', qr: QR, today: { breakfast: '2027-01-19T08:12:00Z' } };
+      var asha = { studios: one, id: 'P-DEMO2027', kind: 'resident', name: 'Asha Rao', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: DEMO.picked.am, experiment2: DEMO.picked.pm, day: '', qr: QR, today: { am: '2027-01-19T01:12:00Z' } };
       var kabir = { id: 'P-H4WN3TQE', kind: 'child', name: 'Kabir Rao', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: '', day: '', qr: QR, today: {} };
       var order = { ref: 'MBC-7K2QF', id: 'order_demo', tickets: [
         { i: 0, kind: 'resident', pass: 'P-DEMO2027', name: 'Asha Rao', dob: '1991-08-14', email: 'asha.rao@example.com', phone: '+91 98200 11223', exp: DEMO.picked.am, exp2: DEMO.picked.pm, studios: one, meal: false, stay: false },
@@ -658,7 +658,7 @@ document.getElementById('theme').addEventListener('click', function () {
       if (/forms/.test(location.search)) return { email: DEMO.email || 'nina@example.com', team: false, whatsapp: false, passes: [], orders: [], pick: null, forms: forms, drafts: drafts };
       return DEMO.role === 'buyer'
         ? { email: DEMO.email || 'meera.k@example.com', team: false, whatsapp: true, passes: [kabir], orders: [order], pick: pick }
-        : /rolepass/.test(location.search) ? { email: 'zoya@example.com', team: false, whatsapp: false, orders: [], pick: null, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Zoya Khan', ref: 'ROLE', meal: true, stay: false, experiment: '', day: '', roles: ['Speaker', 'Volunteer'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] }
+        : /rolepass/.test(location.search) ? { email: 'zoya@example.com', team: false, whatsapp: false, orders: [], pick: null, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Zoya Khan', ref: 'ROLE', meal: false, stay: false, experiment: '', day: '', roles: ['Speaker', 'Volunteer'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] }
         : /daypass/.test(location.search) ? { email: 'ravi@example.com', team: false, whatsapp: false, orders: [], pick: null, passes: [{ id: 'P-DAY2027X', kind: 'day', name: 'Ravi Shah', ref: 'MBC-7K2QF', meal: false, stay: false, experiment: '', day: 'Saturday 23 Jan', qr: QR, today: {} }] }
         : { email: DEMO.email || 'asha.rao@example.com', team: false, whatsapp: false, passes: [asha, kabir], orders: [], pick: pick, forms: forms.slice(0, 1) };
     },

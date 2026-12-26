@@ -161,32 +161,32 @@ await t('only the buyer can fix a ticket\'s email; the pass moves to the new add
 
 await t('the team app needs a team email', async function () {
   var ash = await login('asha@example.com');
-  assert.equal((await call(scan, { qr: P.qrText(asha), point: 'breakfast', day: '2027-01-19' }, ash)).status, 403);
-  assert.equal((await call(scan, { qr: P.qrText(asha), point: 'breakfast', day: '2027-01-19' })).status, 401);
+  assert.equal((await call(scan, { qr: P.qrText(asha), point: 'am', day: '2027-01-19' }, ash)).status, 403);
+  assert.equal((await call(scan, { qr: P.qrText(asha), point: 'am', day: '2027-01-19' })).status, 401);
 });
 
-await t('breakfast with a meal pass: allowed once a day', async function () {
+await t('an activity: allowed once a day', async function () {
   var crew = await login('crew@makersasylum.com');
-  var s = await call(scan, { qr: P.qrText(asha), point: 'breakfast', day: '2027-01-19' }, crew);
-  assert.equal(s.status, 200); assert.equal(s.body.covered, true); assert.equal(s.body.valid, true); assert.equal(s.body.used, null);
-  assert.equal((await call(mark, { id: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
-  var again = await call(scan, { qr: P.qrText(asha), point: 'breakfast', day: '2027-01-19' }, crew);
+  var s = await call(scan, { qr: P.qrText(asha), point: 'am', day: '2027-01-19' }, crew);
+  assert.equal(s.status, 200); assert.equal(s.body.valid, true); assert.equal(s.body.used, null);
+  assert.equal((await call(mark, { id: asha, point: 'am', day: '2027-01-19' }, crew)).status, 200);
+  var again = await call(scan, { qr: P.qrText(asha), point: 'am', day: '2027-01-19' }, crew);
   assert.equal(again.body.used.by, 'crew@makersasylum.com');
-  assert.equal((await call(mark, { id: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 409);
-  assert.equal((await call(mark, { id: asha, point: 'breakfast', day: '2027-01-20' }, crew)).status, 200);   /* next day is fine */
-  var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === asha + ' · 2027-01-19 · breakfast'; });
-  assert.equal(row.fields.fldf6FL7363r3Kn85, 'Meal pass'); assert.equal(row.fields.fldxLDqxaXS2mWEP9, 'Breakfast');
+  assert.equal((await call(mark, { id: asha, point: 'am', day: '2027-01-19' }, crew)).status, 409);
+  assert.equal((await call(mark, { id: asha, point: 'am', day: '2027-01-20' }, crew)).status, 200);   /* next day is fine */
+  var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === asha + ' · 2027-01-19 · am'; });
+  assert.equal(row.fields.fldf6FL7363r3Kn85, 'Pass'); assert.equal(row.fields.fldxLDqxaXS2mWEP9, 'Morning activity');
 });
 
-await t('no meal pass: pay on the spot, then it\'s marked', async function () {
-  var crew = await login('crew@makersasylum.com');
-  var s = await call(scan, { code: ravi.toLowerCase().replace('-', ' '), point: 'lunch', day: '2027-01-23' }, crew);   /* typed by hand */
-  assert.equal(s.status, 200); assert.equal(s.body.covered, false); assert.equal(s.body.price, 350);
-  assert.equal((await call(mark, { id: ravi, point: 'lunch', day: '2027-01-23' }, crew)).status, 402);
-  var m = await call(mark, { id: ravi, point: 'lunch', day: '2027-01-23', paid: 'upi' }, crew);
-  assert.equal(m.status, 200); assert.deepEqual(m.body.used.paid, { amount: 350, method: 'upi' });
-  var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === ravi + ' · 2027-01-23 · lunch'; });
-  assert.equal(row.fields.fldEocU9bpZ9k5wDs, 350); assert.equal(row.fields.fldQ7DtuHZaXpzNjF, 'UPI');
+await t('no food is sold: no meal checkpoints, nothing to pay at the scanner, even with an old meal pass', async function () {
+  var crew = await login('crew@makersasylum.com'), { RULES } = await import('../lib/checkin.mjs');
+  assert.equal(RULES.point('breakfast'), null); assert.equal(RULES.point('lunch'), null);
+  for (var pt of ['breakfast', 'lunch']) for (var id of [asha, ravi]) {
+    assert.equal((await call(scan, { code: id, point: pt, day: '2027-01-23' }, crew)).status, 422);
+    assert.equal((await call(mark, { id: id, point: pt, day: '2027-01-23', paid: 'upi' }, crew)).status, 422);
+  }
+  var s = await call(scan, { code: ravi.toLowerCase().replace('-', ' '), point: 'entry', day: '2027-01-23' }, crew);   /* typed by hand */
+  assert.equal(s.status, 200); assert.equal(s.body.valid, true); assert.equal('price' in s.body, false); assert.equal('covered' in s.body, false);
 });
 
 await t('a Saturday day pass doesn\'t work on Sunday or in the week', async function () {
@@ -242,15 +242,16 @@ await t('The Festival only on 23–24 Jan; the scanner picks the checkpoint from
   var crew = await login('crew@makersasylum.com');
   assert.equal((await call(scan, { code: asha, point: 'entry', day: '2027-01-19' }, crew)).status, 422);
   var { RULES } = await import('../lib/checkin.mjs');
-  assert.deepEqual(RULES.pointsOn('2027-01-19').map(function (c) { return c.id; }), ['bedin', 'breakfast', 'am', 'studio', 'lunch', 'pm', 'bedout']);
+  assert.deepEqual(RULES.pointsOn('2027-01-19').map(function (c) { return c.id; }), ['bedin', 'am', 'studio', 'pm', 'bedout']);
   assert.deepEqual(RULES.pointsOn('2027-01-17').map(function (c) { return c.id; }), ['bedin', 'bedout']);
   assert.equal(RULES.pointsOn('2027-01-23').some(function (c) { return c.id === 'studio'; }), false);
   var at = function (d, t) { var c = RULES.autoPoint(d, t); return c && c.id; };
-  assert.equal(at('2027-01-19', '06:40'), 'am'); assert.equal(at('2027-01-19', '08:15'), 'breakfast'); assert.equal(at('2027-01-19', '08:50'), 'studio');
-  assert.equal(at('2027-01-19', '11:00'), 'studio'); assert.equal(at('2027-01-19', '13:30'), 'lunch');
+  assert.equal(at('2027-01-19', '06:40'), 'am'); assert.equal(at('2027-01-19', '08:15'), null);   /* community breakfast: nothing to scan */
+  assert.equal(at('2027-01-19', '08:50'), 'studio');
+  assert.equal(at('2027-01-19', '11:00'), 'studio'); assert.equal(at('2027-01-19', '13:30'), 'studio');
   assert.equal(at('2027-01-19', '16:00'), 'studio'); assert.equal(at('2027-01-19', '19:30'), 'pm');
   assert.equal(at('2027-01-23', '13:30'), 'entry');   /* on Festival days the gate wins */
-  assert.equal(at('2027-01-23', '08:00'), 'breakfast'); assert.equal(at('2027-01-19', '03:00'), null);
+  assert.equal(at('2027-01-23', '08:00'), null); assert.equal(at('2027-01-19', '03:00'), null);
   assert.equal(at('2027-01-19', '17:45'), 'studio'); assert.equal(at('2027-01-19', '18:40'), 'pm'); assert.equal(at('2027-01-23', '19:00'), 'pm');
   assert.equal(at('2027-01-17', '15:00'), 'bedin'); assert.equal(at('2027-01-25', '10:00'), 'bedout'); assert.equal(at('2027-01-20', '02:00'), null);
   assert.deepEqual(RULES.allDays(), ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25']);
@@ -260,32 +261,32 @@ await t('test mode: practice marks until 17 Jan or until an admin switches it of
   var mode = await fn('team-mode'), crew = await login('crew@makersasylum.com'), dev = rec.residents[1].pass;
   var g = await get(mode, '', crew); assert.equal(g.body.test, true); assert.equal(g.body.admin, false);
   /* everything marked so far (in December) was practice: kept apart, ticked Test in Airtable */
-  assert.ok(mem.has('try/' + asha + '/2027-01-19/breakfast')); assert.equal(mem.has('use/' + asha + '/2027-01-19/breakfast'), false);
-  var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === asha + ' · 2027-01-19 · breakfast'; });
+  assert.ok(mem.has('try/' + asha + '/2027-01-19/am')); assert.equal(mem.has('use/' + asha + '/2027-01-19/am'), false);
+  var row = at.tblUoPppFfiQMsWe5.find(function (x) { return x.fields.fldutecTeW7KRFB7e === asha + ' · 2027-01-19 · am'; });
   assert.equal(row.fields.fld6MDFT7CjCsM5Fm, true);
   assert.equal((await call(mode, { test: false }, crew)).status, 403);   /* not an admin */
   process.env.MBC_ADMIN = 'lead@makersasylum.com'; var lead = await login('lead@makersasylum.com');
   var off = await call(mode, { test: false }, lead); assert.equal(off.status, 200); assert.equal(off.body.test, false); assert.equal(off.body.offBy, 'lead@makersasylum.com');
-  var s = await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew);
+  var s = await call(scan, { code: asha, point: 'am', day: '2027-01-19' }, crew);
   assert.equal(s.status, 422); assert.match(s.body.message, /opens on Sun 17 Jan/);
   assert.equal((await call(mode, { test: true }, lead)).body.test, true);
-  assert.equal((await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
-  /* Tue 19 Jan, 8:15 am: live, whatever the switch says */
-  globalThis.__MBC_NOW = Date.parse('2027-01-19T08:15:00+05:30');
+  assert.equal((await call(scan, { code: asha, point: 'am', day: '2027-01-19' }, crew)).status, 200);
+  /* Tue 19 Jan, 7 am: live, whatever the switch says */
+  globalThis.__MBC_NOW = Date.parse('2027-01-19T07:00:00+05:30');
   g = await get(mode, '', lead); assert.equal(g.body.test, false); assert.equal(g.body.started, true); assert.equal(g.body.admin, false);
   assert.equal((await call(mode, { test: true }, lead)).status, 403);
-  s = await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew);
+  s = await call(scan, { code: asha, point: 'am', day: '2027-01-19' }, crew);
   assert.equal(s.status, 200); assert.equal(s.body.practice, false); assert.equal(s.body.used, null);   /* the practice mark doesn't count */
-  assert.equal((await call(mark, { id: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
-  assert.ok(mem.has('use/' + asha + '/2027-01-19/breakfast'));
-  s = await call(scan, { code: asha, point: 'lunch', day: '2027-01-19' }, crew); assert.equal(s.status, 422); assert.match(s.body.message, /breakfast time/);
-  s = await call(scan, { code: asha, point: 'breakfast', day: '2027-01-20' }, crew); assert.equal(s.status, 422); assert.match(s.body.message, /today/);
+  assert.equal((await call(mark, { id: asha, point: 'am', day: '2027-01-19' }, crew)).status, 200);
+  assert.ok(mem.has('use/' + asha + '/2027-01-19/am'));
+  s = await call(scan, { code: asha, point: 'pm', day: '2027-01-19' }, crew); assert.equal(s.status, 422); assert.match(s.body.message, /morning activity time/);
+  s = await call(scan, { code: asha, point: 'am', day: '2027-01-20' }, crew); assert.equal(s.status, 422); assert.match(s.body.message, /today/);
   var b = await call(scan, { code: dev, point: 'bedin', day: '2027-01-19' }, crew);   /* a late arrival: beds any time */
   assert.equal(b.status, 200); assert.equal(b.body.used, null);
-  globalThis.__MBC_NOW = Date.parse('2027-01-19T08:55:00+05:30');   /* a few minutes after breakfast ends: still OK */
-  assert.equal((await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 200);
-  globalThis.__MBC_NOW = Date.parse('2027-01-19T09:05:00+05:30');
-  assert.equal((await call(scan, { code: asha, point: 'breakfast', day: '2027-01-19' }, crew)).status, 422);
+  globalThis.__MBC_NOW = Date.parse('2027-01-19T07:25:00+05:30');   /* a few minutes after it ends: still OK */
+  assert.equal((await call(scan, { code: asha, point: 'am', day: '2027-01-19' }, crew)).status, 200);
+  globalThis.__MBC_NOW = Date.parse('2027-01-19T07:35:00+05:30');
+  assert.equal((await call(scan, { code: asha, point: 'am', day: '2027-01-19' }, crew)).status, 422);
   delete globalThis.__MBC_NOW;
 });
 

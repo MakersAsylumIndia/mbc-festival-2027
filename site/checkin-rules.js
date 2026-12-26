@@ -3,7 +3,7 @@
    - the team scanner page (team.html) uses it to show only the checkpoints
      open on a day, and to pick the day and checkpoint by itself during the event,
    - the server (netlify/lib/checkin.mjs) uses it to decide whether a scan is valid.
-   The checkpoints themselves (days, times, prices) are in tickets-config.js.
+   The checkpoints themselves (days, times) are in tickets-config.js.
    ===================================================================== */
 (function (root) {
   function make(T) {
@@ -30,21 +30,21 @@
 
     R.expLabel = function (n) { var e = T.experiments[n - 1]; return e ? (e.theme ? e.name + ' · ' + e.theme : e.name) : ''; };
 
-    /* the days a pass is good for (meals, activities, The Festival) */
+    /* the days a pass is good for (activities, The Festival) */
     R.passDays = function (p) { return p.kind === 'day' ? (T.festivalDays[p.day] || []) : p.kind === 'role' ? (p.days || []).slice() : T.days.slice(); };
 
     /* Is this pass OK at this checkpoint on this day? Doesn't look at what's been marked.
-       p: { kind: resident|child|day|role, day (day passes: sat|sun|both), meal, stay, experiment, expN (the morning residency's
+       p: { kind: resident|child|day|role, day (day passes: sat|sun|both), stay, experiment, expN (the morning residency's
             number), experiment2, expN2 (the afternoon one),
             days and exps (role passes: the dates it covers, the Studio Experiments they host) }
        exp: for studio attendance, the number of the studio the team member is at.
-       Returns { error } or { valid, reason, note, covered, price, point, key } where
+       Returns { error } or { valid, reason, note, point, key } where
        key says what "already marked" means: per day (studios: per morning or afternoon), or once in the whole event. */
     R.judge = function (p, pointId, day, exp) {
       var c = R.point(pointId);
       if (!c) return { error: 'Pick what you\'re scanning for.' };
       if (R.daysOf(c).indexOf(day) < 0) return { error: c.label + ' isn\'t open on this day.' };
-      var r = { point: c, valid: true, covered: true, key: (c.once ? 'event' : day) + '/' + c.id };
+      var r = { point: c, valid: true, key: (c.once ? 'event' : day) + '/' + c.id };
       if (c.bed) {
         if (!p.stay) { r.valid = false; r.reason = 'No founder bed on this pass.'; }
       } else if (c.studio) {
@@ -71,7 +71,6 @@
         else if (c.id === 'entry' && p.kind === 'role') r.note = (p.roles || []).join(' + ') + ': free pass.';
         else if (c.id === 'entry' && p.kind !== 'day') r.note = 'Residents\' passes cover The Festival.';
       }
-      if (c.meal) { r.covered = !!p.meal; r.price = c.walkIn; }
       return r;
     };
     return R;

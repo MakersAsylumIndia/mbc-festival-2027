@@ -64,7 +64,8 @@
     /* Meal passes and founder beds: false hides them on the home page, the tickets page and in Ask MBC,
        and the payment server refuses them. true puts them back on sale there. The wording in terms.html,
        refunds.html, delivery.html, privacy.html and forms-config.js was taken out by hand (26 Dec 2026):
-       bring it back from git if they return. Free passes from the team page can still include them. */
+       bring it back from git if they return. The scanner has no meal checkpoints any more, so meal passes
+       would need those back too. Free passes from the team page can still include a founder bed. */
     addonsOnSale: false,
     addons: [
       { id: 'meal', label: 'Meal pass', price: 4200, per: 'Breakfast + lunch, all 7 days' },
@@ -96,19 +97,17 @@
        at       the time window, India time, used to pick the checkpoint by itself during
                 the event: the first one in autoOrder whose window covers the time now
        once     scanned once in the whole event, not once a day (founder beds)
-       Meals: a meal pass covers them, otherwise the person pays `walkIn` rupees on the
-       spot (confirmed 4 Dec 2026). Resident passes (and children) are valid every day,
+       No meals: the festival sells no food, and people pay for their own at the community
+       breakfasts and lunches (decided 26 Dec 2026). Resident passes (and children) are valid every day,
        The Festival included; day passes only on their day. */
     days: ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24'],
     festivalDays: { sat: ['2027-01-23'], sun: ['2027-01-24'], both: ['2027-01-23', '2027-01-24'] },
     checkpoints: [
       { id: 'bedin',     label: 'Founder bed check-in',  short: 'Bed|in',      bed: true, once: true, at: ['00:00', '24:00'], autoDays: ['2027-01-17'],
         days: ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25'] },
-      { id: 'breakfast', label: 'Breakfast',             short: 'Break-|fast', meal: true, walkIn: 250, at: ['07:15', '08:45'] },
       { id: 'am',        label: 'Morning activity',      short: 'Morn-|ing',   at: ['06:00', '07:15'] },
       { id: 'studio',    label: 'Studio attendance',     short: 'Stu-|dio',    studio: true, at: ['08:45', '18:30'],
         days: ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22'] },
-      { id: 'lunch',     label: 'Lunch',                 short: 'Lunch',        meal: true, walkIn: 350, at: ['13:00', '14:30'] },
       { id: 'pm',        label: 'Evening activity',      short: 'Even-|ing',   at: ['18:30', '24:00'] },
       { id: 'entry',     label: 'Festival entry',        short: 'Festi-|val',  at: ['09:30', '18:00'],
         days: ['2027-01-23', '2027-01-24'] },
@@ -116,9 +115,9 @@
         days: ['2027-01-17', '2027-01-18', '2027-01-19', '2027-01-20', '2027-01-21', '2027-01-22', '2027-01-23', '2027-01-24', '2027-01-25'] }
     ],
     /* Times follow the agenda (Festival agenda artifact, 4 Dec 2026), India time.
-       Earlier in this list wins when windows overlap: on Festival days the gate comes before lunch.
+       Earlier in this list wins when windows overlap: so keep 'entry' (the gate, Festival days) first.
        Bed check-in is picked by itself only on the 17th, check-out only on the 25th (autoDays). */
-    autoOrder: ['entry', 'breakfast', 'lunch', 'studio', 'am', 'pm', 'bedin', 'bedout']
+    autoOrder: ['entry', 'studio', 'am', 'pm', 'bedin', 'bedout']
     /* Coupon codes are NOT here: they live in Netlify's environment settings
        (MBC_COUPONS), so nobody can read them from the website. */
   };

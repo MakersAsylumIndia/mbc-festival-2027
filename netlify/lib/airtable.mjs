@@ -175,8 +175,7 @@ export async function pushCheckin(pass, day, point, use) {
   f[K.key] = pass.id + ' · ' + (point.once ? 'event' : day) + ' · ' + point.id + (point.slot ? '-' + point.slot : ''); f[K.pass] = pass.id; f[K.name] = pass.name;
   f[K.kind] = { resident: 'Resident', child: 'Child', day: 'Day pass', role: 'Role pass' }[pass.kind]; f[K.ref] = pass.ref;
   f[K.point] = point.label; f[K.day] = day; f[K.at] = use.at; f[K.by] = use.by;
-  f[K.cover] = use.paid ? 'Paid on the spot' : point.meal ? 'Meal pass' : 'Pass';
-  if (use.paid) { f[K.paid] = use.paid.amount; f[K.method] = use.paid.method === 'cash' ? 'Cash' : 'UPI'; }
+  f[K.cover] = 'Pass';
   f[K.test] = !!pass.test || !!use.practice;   /* a practice scan in test mode; a real one later overwrites it */
   await upsert(K.id, [K.key], [f]);
 }

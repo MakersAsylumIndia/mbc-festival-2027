@@ -1,9 +1,8 @@
-/* Team app: mark a pass as used at a checkpoint for a day (breakfast claimed,
-   attended the evening activity, came in to The Festival). Once per pass per
-   checkpoint per day. A meal without a meal pass needs { paid: 'cash' | 'upi' }:
-   the team member confirms the person paid the walk-in price on the spot.
+/* Team app: mark a pass as used at a checkpoint for a day (attended the
+   evening activity, came in to The Festival). Once per pass per
+   checkpoint per day.
    Founder beds: check-in and check-out once each in the whole event.
-   Body: { id, point, day, exp?, paid? } */
+   Body: { id, point, day, exp? } */
 import crypto from 'node:crypto';
 import { json } from '../lib/core.mjs';
 import { readSession, normId } from '../lib/passes.mjs';
@@ -23,12 +22,7 @@ export default async function (req) {
   if (r.error) return json(r.notFound ? 404 : 422, { ok: false, message: r.error });
   if (!r.valid) return json(422, Object.assign({ ok: false, message: r.reason }, r.cancelled ? { cancelled: true } : {}));
   if (r.used) return json(409, Object.assign({ ok: false, message: 'Already marked.' }, r));
-  var paid = null;
-  if (!r.covered) {
-    if (b.paid !== 'cash' && b.paid !== 'upi') return json(402, { ok: false, message: 'No meal pass. Take ₹' + r.price + ' first, then mark it paid.' });
-    paid = { amount: r.price, method: b.paid };
-  }
-  var use = { at: new Date().toISOString(), by: s.email, paid: paid, day: r.day, n: crypto.randomBytes(6).toString('base64url') };
+  var use = { at: new Date().toISOString(), by: s.email, day: r.day, n: crypto.randomBytes(6).toString('base64url') };
   if (r.practice) use.practice = true;
   var key = r.key;
   if (await getJSON(key)) return json(409, Object.assign({ ok: false, message: 'Already marked.' }, r));   /* someone else just did */

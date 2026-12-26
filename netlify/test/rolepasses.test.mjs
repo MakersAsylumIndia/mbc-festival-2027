@@ -1,5 +1,5 @@
 /* Role passes (rolepasses.mjs): hosts, space hosts, speakers, award nominees and volunteers the
-   team selects get a free pass with meals. Pretend Airtable, email and Blobs; no network.
+   team selects get a free pass (no meals). Pretend Airtable, email and Blobs; no network.
    Run: npm test */
 import assert from 'node:assert/strict';
 
@@ -84,7 +84,7 @@ await t('days: hosts and volunteers the whole week; a speaker their talk day + b
   assert.equal(notify.niceDays(['2027-01-23', '2027-01-24']), 'Sat 23 + Sun 24 Jan');
 });
 
-await t('the people the team selected get a row each, and one pass per email (meals for volunteers only), emailed', async function () {
+await t('the people the team selected get a row each, and one pass per email (no meals for anyone), emailed', async function () {
   var done = await RPS.syncRolePasses();
   assert.equal(done.added, 7, JSON.stringify(done));   /* host, space host, 2 speakers, 2 nominees, 1 volunteer */
   assert.ok(!rp('host/recLive2/recApp2'), 'a Draft Studio Experiment: nobody yet');
@@ -98,8 +98,8 @@ await t('the people the team selected get a row each, and one pass per email (me
   assert.equal(rp('nominee/recNom1').fields[F.rpEmail], 'tomas@example.com', 'someone else\'s project: the maker, not the nominator');
   assert.equal(rp('nominee/recNom2').fields[F.rpEmail], 'kabir@example.com', 'their own project: the nominator');
   meera = passOf('meera@example.com');
-  assert.equal(meera.kind, 'role'); assert.equal(meera.meal, false, 'hosts and speakers: no meal pass');
-  assert.equal(passOf('vik@example.com').meal, true, 'volunteers: a meal pass'); assert.equal(meera.stay, false);
+  assert.equal(meera.kind, 'role'); assert.equal(meera.meal, false, 'no meal pass');
+  assert.equal(passOf('vik@example.com').meal, false, 'volunteers: no free meals either'); assert.equal(meera.stay, false);
   assert.deepEqual(meera.roles, ['Studio Experiment host', 'Speaker'], 'one pass carries every role');
   assert.equal(meera.days.length, 7); assert.deepEqual(meera.exps, [1]);
   assert.deepEqual(passOf('zoya@example.com').days, ['2027-01-20', '2027-01-23', '2027-01-24']);
@@ -111,7 +111,7 @@ await t('the people the team selected get a row each, and one pass per email (me
   assert.equal(mails.length, 7);
   var m = mailTo('meera@example.com')[0];
   assert.match(m.subject, /Studio Experiment host \+ Speaker/); assert.match(m.text, /Days: Mon 18 to Sun 24 Jan/); assert.match(m.text, /Meals: not included/); assert.doesNotMatch(m.text, /breakfast \+ lunch/);
-  assert.match(mailTo('vik@example.com')[0].text, /Meals: breakfast \+ lunch/);
+  assert.match(mailTo('vik@example.com')[0].text, /Meals: not included \(you buy your own\)/); assert.doesNotMatch(mails.map(function (x) { return x.text + x.html; }).join(), /meal pass|meal counter|at meals/i);
   assert.equal(m.attachments[0].filename, meera.id + '.png');
   assert.equal(h[F.rpPass], meera.id); assert.ok(h[F.rpSent]);
   assert.equal(db[RP][0].fields[F.rpPass], passOf('cohost@example.com').id);
@@ -123,14 +123,14 @@ await t('nothing changed: nothing written, nobody emailed again', async function
   assert.deepEqual(done, { added: 0, changed: 0, passes: 0, emailed: 0, stopped: 0 });
 });
 
-await t('the scanner: meals and activities on the pass\'s days only; studio attendance only at the studio they host', async function () {
+await t('the scanner: activities on the pass\'s days only; studio attendance only at the studio they host', async function () {
   var J = CHK.RULES.judge, z = passOf('zoya@example.com');
   var r = J(meera, 'studio', '2027-01-19', 1); assert.equal(r.valid, true);
   r = J(meera, 'studio', '2027-01-19', 2); assert.equal(r.valid, false);
-  r = J(meera, 'lunch', '2027-01-19'); assert.equal(r.valid, true); assert.equal(r.covered, false, 'no meal pass: pays at the counter');
-  r = J(passOf('vik@example.com'), 'lunch', '2027-01-19'); assert.equal(r.valid, true); assert.equal(r.covered, true);
-  r = J(z, 'lunch', '2027-01-19'); assert.equal(r.valid, false); assert.equal(r.reason, 'Not valid on this day.');
-  r = J(z, 'lunch', '2027-01-20'); assert.equal(r.valid, true); assert.equal(r.covered, false);
+  r = J(meera, 'pm', '2027-01-19'); assert.equal(r.valid, true);
+  assert.ok(J(passOf('vik@example.com'), 'lunch', '2027-01-19').error, 'no meals to scan');
+  r = J(z, 'pm', '2027-01-19'); assert.equal(r.valid, false); assert.equal(r.reason, 'Not valid on this day.');
+  r = J(z, 'pm', '2027-01-20'); assert.equal(r.valid, true);
   r = J(z, 'entry', '2027-01-23'); assert.equal(r.valid, true); assert.equal(r.note, 'Speaker: free pass.');
   r = J(z, 'studio', '2027-01-20', 1); assert.equal(r.valid, false);
   r = J(z, 'bedin', '2027-01-20'); assert.equal(r.valid, false, 'no founder bed');
@@ -171,7 +171,7 @@ await t('a new role later: the pass gets it, with an email saying so', async fun
   db[VOL].push({ id: 'recVol3', fields: { fldNmGX9s24ji8H9c: 'Confirmed', fldDWFOyYuc7luPYV: 'Zoya Talk', fldHqoMyFRAHUW9dD: 'Zoya@example.com' } });
   await RPS.syncRolePasses();
   var z = passOf('zoya@example.com');
-  assert.deepEqual(z.roles, ['Speaker', 'Volunteer']); assert.equal(z.days.length, 7); assert.equal(z.meal, true, 'now a volunteer: a meal pass');
+  assert.deepEqual(z.roles, ['Speaker', 'Volunteer']); assert.equal(z.days.length, 7); assert.equal(z.meal, false, 'a volunteer too: still no meals');
   var m = mails[mails.length - 1];
   assert.equal(m.to, 'zoya@example.com'); assert.match(m.subject, /updated/); assert.match(m.text, /now also covers your role as Volunteer/);
 });
@@ -207,7 +207,7 @@ await t('co-hosts named on the proposal get a host pass each, for that Studio Ex
   assert.equal(rp('cohost/recLive1/recApp1/sara@example.com').fields[F.rpStatus], 'Not selected'); assert.ok(passOf('sara@example.com').void);
 });
 
-await t('free passes from the team page: admins only; the days, meals and founder bed picked; the bed counted; stopping it frees the bed', async function () {
+await t('free passes from the team page: admins only; the days and founder bed picked; the bed counted; stopping it frees the bed', async function () {
   process.env.MBC_TEAM = 'admin@example.com, staff@example.com'; process.env.MBC_ADMIN = 'admin@example.com';
   var P = await import('../lib/passes.mjs'), ST = await import('../lib/store.mjs'), FP = await import('../lib/freepass.mjs');
   var fn = (await import('../functions/team-free-passes.mjs')).default;
@@ -226,10 +226,10 @@ await t('free passes from the team page: admins only; the days, meals and founde
   var row = rp('guest/priya@example.com');
   assert.equal(row.fields[F.rpRole], 'Guest'); assert.equal(row.fields[F.rpFor], 'Partner'); assert.equal(row.fields[F.rpBy], 'Website');
   var p = passOf('priya@example.com');
-  assert.deepEqual(p.roles, ['Guest']); assert.deepEqual(p.days, ['2027-01-23', '2027-01-24']); assert.equal(p.meal, true); assert.equal(p.stay, true);
+  assert.deepEqual(p.roles, ['Guest']); assert.deepEqual(p.days, ['2027-01-23', '2027-01-24']); assert.equal(p.meal, false, 'an old page asking for meals: ignored'); assert.equal(p.stay, true);
   var J = CHK.RULES.judge;
-  assert.equal(J(p, 'entry', '2027-01-23').valid, true); assert.equal(J(p, 'lunch', '2027-01-19').valid, false, 'not one of their days');
-  assert.equal(J(p, 'lunch', '2027-01-24').covered, true); assert.equal(J(p, 'bedin', '2027-01-17').valid, true);
+  assert.equal(J(p, 'entry', '2027-01-23').valid, true); assert.equal(J(p, 'pm', '2027-01-19').valid, false, 'not one of their days');
+  assert.equal(J(p, 'pm', '2027-01-24').valid, true); assert.equal(J(p, 'bedin', '2027-01-17').valid, true);
   assert.equal(mailTo('priya@example.com').length, 1);
   assert.equal(r.body.list[0].email, 'priya@example.com'); assert.equal(r.body.list[0].pass.id, p.id);
   /* changed: all 7 days, no bed (the bed goes back) */

@@ -104,7 +104,6 @@ h1{font:700 29px/1.15 var(--sans);margin:0 0 4px}
           <div class="fp-pre"><button type="button" class="chip" data-pre="all">All 7 days</button><button type="button" class="chip" data-pre="residency">Residency · Mon–Fri</button><button type="button" class="chip" data-pre="festival">The Festival · Sat + Sun</button><button type="button" class="chip" data-pre="none">Clear</button></div>
           <div class="fp-days" id="fpDays" role="group" aria-label="Days"></div>
           <p class="fp-l">Extras</p>
-          <label class="fp-c"><input type="checkbox" name="meal"> Meals: breakfast + lunch on those days</label>
           <label class="fp-c"><input type="checkbox" name="stay"> Founder bed <span id="fpBeds" style="color:var(--ink2)"></span></label>
           <p class="hint err" id="fpMsg" aria-live="polite"></p>
           <button class="btn y" type="submit" id="fpSend">Give the free pass</button>
@@ -177,7 +176,7 @@ MBC_ADMIN_BOOT('free-passes.html', function (ctx) {
       if (body.stay && !(old && old.active && old.stay)) demo.beds.taken++;
       if (!body.stay && old && old.active && old.stay) demo.beds.taken--;
       demo.list = demo.list.filter(function (g) { return g.email !== em; });
-      demo.list.unshift({ name: body.name.trim(), email: em, phone: body.phone, note: body.note, days: body.days.slice().sort(), meal: body.meal, stay: body.stay, active: true, by: 'you', at: new Date().toISOString(), pass: { id: 'P-PREVIEW1', mailed: true } });
+      demo.list.unshift({ name: body.name.trim(), email: em, phone: body.phone, note: body.note, days: body.days.slice().sort(), stay: body.stay, active: true, by: 'you', at: new Date().toISOString(), pass: { id: 'P-PREVIEW1', mailed: true } });
     } else if (body && body.action === 'stop') {
       demo.list.forEach(function (g) { if (g.email === body.email && g.active) { g.active = false; if (g.stay) demo.beds.taken--; } });
     }
@@ -185,8 +184,8 @@ MBC_ADMIN_BOOT('free-passes.html', function (ctx) {
   }
   function startDemo() {
     demo = { beds: { cap: CFG.addons[1].bedsLeft, taken: 6 }, list: [
-      { name: 'Sample Partner', email: 'partner@example.com', phone: '+91 98200 00000', note: 'Partner', days: PRE.festival, meal: true, stay: false, active: true, by: 'admin@example.com', at: '2026-12-01T10:00:00Z', pass: { id: 'P-SAMPLE01', mailed: true } },
-      { name: 'Sample Co-host', email: 'cohost@example.com', phone: '+91 98200 00001', note: 'Co-host', days: PRE.all, meal: true, stay: true, active: true, by: 'admin@example.com', at: '2026-11-28T10:00:00Z', pass: null }] };
+      { name: 'Sample Partner', email: 'partner@example.com', phone: '+91 98200 00000', note: 'Partner', days: PRE.festival, stay: false, active: true, by: 'admin@example.com', at: '2026-12-01T10:00:00Z', pass: { id: 'P-SAMPLE01', mailed: true } },
+      { name: 'Sample Co-host', email: 'cohost@example.com', phone: '+91 98200 00001', note: 'Co-host', days: PRE.all, stay: true, active: true, by: 'admin@example.com', at: '2026-11-28T10:00:00Z', pass: null }] };
   }
   /* the day buttons */
   $('#fpDays').innerHTML = DAYS.map(function (d) { return '<button type="button" data-day="' + d + '" aria-pressed="false">' + dl(d) + '</button>'; }).join('');
@@ -202,7 +201,7 @@ MBC_ADMIN_BOOT('free-passes.html', function (ctx) {
     $('#fpList').innerHTML = !data.list.length ? '<li>None yet.</li>' : data.list.map(function (g) {
       var st = !g.active ? 'Stopped' : !g.pass ? 'Pass coming: made and emailed within 10 minutes' : g.pass.void ? 'Pass stopped (cancelled in role passes)' : (g.pass.mailed ? 'Pass emailed' : 'Pass made') + ' · ' + g.pass.id;
       return '<li' + (g.active ? '' : ' class="off"') + '><b>' + esc(g.name) + '</b>' + (g.note ? ' · ' + esc(g.note) : '') + '<br>' + esc(g.email) + ' · ' + esc(g.phone) +
-        '<br>' + esc(nice(g.days)) + (g.meal ? ' · meals' : '') + (g.stay ? ' · founder bed' : '') +
+        '<br>' + esc(nice(g.days)) + (g.stay ? ' · founder bed' : '') +
         '<span class="st">' + esc(st) + ' · by ' + esc(String(g.by || '')) + '</span>' +
         (g.active ? '<div class="acts2"><button type="button" class="chip" data-edit="' + esc(g.email) + '">Change</button><button type="button" class="chip" data-stop="' + esc(g.email) + '">Stop</button></div>'
           : '<div class="acts2"><button type="button" class="chip" data-edit="' + esc(g.email) + '">Give it again</button></div>') + '</li>';
@@ -222,7 +221,7 @@ MBC_ADMIN_BOOT('free-passes.html', function (ctx) {
   function reset() { form.reset(); picked = []; paint(); $('#fpSend').textContent = 'Give the free pass'; }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var body = { action: 'save', name: form.name.value, email: form.email.value, phone: form.phone.value, note: form.note.value, days: picked.slice(), meal: form.meal.checked, stay: form.stay.checked };
+    var body = { action: 'save', name: form.name.value, email: form.email.value, phone: form.phone.value, note: form.note.value, days: picked.slice(), stay: form.stay.checked };
     var btn = $('#fpSend'); btn.disabled = true; msg.textContent = 'Saving…';
     call(body).then(function (r) {
       btn.disabled = false;
@@ -235,7 +234,7 @@ MBC_ADMIN_BOOT('free-passes.html', function (ctx) {
     var ch = e.target.closest('[data-edit]'), stop = e.target.closest('[data-stop]');
     if (ch) {
       var g = data.list.filter(function (x) { return x.email === ch.dataset.edit; })[0]; if (!g) return;
-      form.name.value = g.name; form.email.value = g.email; form.phone.value = g.phone; form.note.value = g.note || ''; form.meal.checked = !!g.meal; form.stay.checked = !!g.stay;
+      form.name.value = g.name; form.email.value = g.email; form.phone.value = g.phone; form.note.value = g.note || ''; form.stay.checked = !!g.stay;
       picked = g.days.slice(); paint(); $('#fpSend').textContent = 'Save the free pass'; msg.textContent = 'Change what you need, then save. The pass keeps the same QR code.';
       $('#fpT').scrollIntoView({ block: 'start' });
     }

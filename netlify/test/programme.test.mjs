@@ -19,7 +19,7 @@ t('residents: 17–24 Jan with the opening ceremony and meals, still no venues',
   var v = P.view('resident');
   assert.equal(dates(v), '17 18 19 20 21 22 23 24');
   assert.equal(v[0].slots[0].what, 'Opening ceremony + welcome dinner');
-  assert.ok(v[1].slots.some(function (s) { return s.what === 'Community breakfast'; }));
+  ['Community breakfast', 'Community lunch'].forEach(function (w) { assert.match(v[1].slots.filter(function (s) { return s.what === w; })[0].note, /buy(s)? their own|buy your own/, w); });
   assert.equal(hasVenue(v), false);
 });
 

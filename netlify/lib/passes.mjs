@@ -16,7 +16,7 @@
      otp/<email>               the hashed 6-digit code, its expiry and tries
      otplock/<email>           one code check (or send) at a time per email
      revoked/<session id>      a session that logged out
-     use/<id>/<day>/<point>    one check-in (meal, activity, entry) */
+     use/<id>/<day>/<point>    one check-in (activity, entry) */
 import crypto from 'node:crypto';
 import { TICKETS, telKey, expName, oneStudio, slotsToPick } from './core.mjs';
 import { getJSON, setJSON, remove, takeLock, dropLock } from './store.mjs';

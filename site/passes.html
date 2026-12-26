@@ -172,7 +172,7 @@ MBC_ADMIN_BOOT('passes.html', function (ctx) {
     var s = shown(), tests = ALL.filter(function (p) { return p.test; }).length;
     $('#count').textContent = s.length + ' of ' + base().length + ' pass' + (base().length === 1 ? '' : 'es') + (tests && !showTests ? ' (' + tests + ' test pass' + (tests === 1 ? '' : 'es') + ' hidden)' : '');
     $('#list').innerHTML = !s.length ? '<p class="empty">No passes match.</p>' : s.map(function (p) {
-      var extras = [p.meal ? 'meal pass' : '', p.stay ? 'founder bed' : ''].filter(Boolean).join(' · ');
+      var extras = p.stay ? 'founder bed' : '';
       return '<div class="row' + (p.status === 'active' ? '' : ' off') + '">' +
         '<div><b>' + esc(p.name || '(no name)') + '</b><small>' + esc(p.email) + (p.phone ? ' · ' + esc(p.phone) : '') + '</small></div>' +
         '<div class="c2">' + p.roles.map(function (r) { return '<span class="rl' + (BOUGHT[r] ? ' buy' : '') + '">' + esc(r) + '</span>'; }).join('') +
@@ -188,8 +188,8 @@ MBC_ADMIN_BOOT('passes.html', function (ctx) {
   $('#tests').addEventListener('change', function () { showTests = this.checked; draw(); });
   $('#csv').addEventListener('click', function () {
     function c(v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
-    var rows = [['Name', 'Email', 'Phone', 'Roles', 'Studio Experiments', 'Days', 'Meal pass', 'Founder bed', 'Pass ID', 'Booking', 'Status', 'Claimed', 'Test']].concat(shown().map(function (p) {
-      return [p.name, p.email, p.phone, p.roles.join(' + '), p.exps.join(' · '), days(p.days), p.meal ? 'yes' : '', p.stay ? 'yes' : '', p.id, p.ref, p.status, p.claimed ? 'yes' : '', p.test ? 'yes' : ''];
+    var rows = [['Name', 'Email', 'Phone', 'Roles', 'Studio Experiments', 'Days', 'Founder bed', 'Pass ID', 'Booking', 'Status', 'Claimed', 'Test']].concat(shown().map(function (p) {
+      return [p.name, p.email, p.phone, p.roles.join(' + '), p.exps.join(' · '), days(p.days), p.stay ? 'yes' : '', p.id, p.ref, p.status, p.claimed ? 'yes' : '', p.test ? 'yes' : ''];
     }));
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (r) { return r.map(c).join(','); }).join('\r\n')], { type: 'text/csv' }));
@@ -200,13 +200,13 @@ MBC_ADMIN_BOOT('passes.html', function (ctx) {
     $('#demo').hidden = false;
     var D = (window.MBC_TICKETS || {}).days || [];
     return got([
-      { id: 'P-DEMO2027', kind: 'resident', roles: ['Resident'], name: 'Asha Rao', email: 'asha@example.com', phone: '+91 98200 11223', days: D, ref: 'MBC-7K2QF', test: false, status: 'active', claimed: true, meal: true, stay: false, exps: ['Experiment 02 · Textiles + soft circuits'] },
-      { id: 'P-K1DRAO01', kind: 'child', roles: ['Child'], name: 'Kabir Rao', email: '', phone: '', days: D, ref: 'MBC-7K2QF', test: false, status: 'active', claimed: false, meal: false, stay: false, exps: [] },
-      { id: 'P-R4V1SHAH', kind: 'day', roles: ['Day pass'], name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 99000 22110', days: D.slice(5, 6), ref: 'MBC-9PLMX', test: false, status: 'cancelled', claimed: false, meal: false, stay: false, exps: [] },
-      { id: 'P-H0STD3MO', kind: 'role', roles: ['Studio Experiment host', 'Space host'], name: 'Sample Host', email: 'host@example.com', phone: '+91 90000 00002', days: D, ref: 'ROLE', test: false, status: 'active', claimed: true, meal: false, stay: false, exps: ['Experiment 01 · Electronics + light'] },
-      { id: 'P-V0LUNT33', kind: 'role', roles: ['Volunteer'], name: 'Sample Volunteer', email: 'vol@example.com', phone: '+91 90000 00003', days: D, ref: 'ROLE', test: false, status: 'active', claimed: false, meal: true, stay: false, exps: [] },
-      { id: 'P-GU35TPA5', kind: 'role', roles: ['Guest'], name: 'Sample Partner', email: 'partner@example.com', phone: '+91 90000 00004', days: D.slice(5), ref: 'ROLE', test: false, status: 'stopped', claimed: false, meal: true, stay: false, exps: [] },
-      { id: 'P-TESTTEST', kind: 'day', roles: ['Day pass'], name: 'Test Person', email: 'test@example.com', phone: '', days: D.slice(6), ref: 'MBC-TEST1', test: true, status: 'active', claimed: false, meal: false, stay: false, exps: [] }]);
+      { id: 'P-DEMO2027', kind: 'resident', roles: ['Resident'], name: 'Asha Rao', email: 'asha@example.com', phone: '+91 98200 11223', days: D, ref: 'MBC-7K2QF', test: false, status: 'active', claimed: true, stay: false, exps: ['Experiment 02 · Textiles + soft circuits'] },
+      { id: 'P-K1DRAO01', kind: 'child', roles: ['Child'], name: 'Kabir Rao', email: '', phone: '', days: D, ref: 'MBC-7K2QF', test: false, status: 'active', claimed: false, stay: false, exps: [] },
+      { id: 'P-R4V1SHAH', kind: 'day', roles: ['Day pass'], name: 'Ravi Shah', email: 'ravi@example.com', phone: '+91 99000 22110', days: D.slice(5, 6), ref: 'MBC-9PLMX', test: false, status: 'cancelled', claimed: false, stay: false, exps: [] },
+      { id: 'P-H0STD3MO', kind: 'role', roles: ['Studio Experiment host', 'Space host'], name: 'Sample Host', email: 'host@example.com', phone: '+91 90000 00002', days: D, ref: 'ROLE', test: false, status: 'active', claimed: true, stay: false, exps: ['Experiment 01 · Electronics + light'] },
+      { id: 'P-V0LUNT33', kind: 'role', roles: ['Volunteer'], name: 'Sample Volunteer', email: 'vol@example.com', phone: '+91 90000 00003', days: D, ref: 'ROLE', test: false, status: 'active', claimed: false, stay: false, exps: [] },
+      { id: 'P-GU35TPA5', kind: 'role', roles: ['Guest'], name: 'Sample Partner', email: 'partner@example.com', phone: '+91 90000 00004', days: D.slice(5), ref: 'ROLE', test: false, status: 'stopped', claimed: false, stay: false, exps: [] },
+      { id: 'P-TESTTEST', kind: 'day', roles: ['Day pass'], name: 'Test Person', email: 'test@example.com', phone: '', days: D.slice(6), ref: 'MBC-TEST1', test: true, status: 'active', claimed: false, stay: false, exps: [] }]);
   }
   fetch('/.netlify/functions/team-passes', { credentials: 'same-origin' }).then(function (r) {
     return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: {} }; });

@@ -157,7 +157,7 @@ function priceText() {
   delete t.addons; delete t.addonsOnSale;
   t.checkpoints = t.checkpoints.filter(function (c) { return !c.bed; });
   t.autoOrder = t.autoOrder.filter(function (id) { return beds.indexOf(id) < 0; });
-  return JSON.stringify(t, null, 1) + '\nThe festival doesn\'t sell a place to stay or a meal plan: people arrange their own stay, and daily meals aren\'t part of a pass.';
+  return JSON.stringify(t, null, 1) + '\nThe festival doesn\'t sell a place to stay or a meal plan: people arrange their own stay. No food is sold by the festival and no pass includes daily meals, volunteers\' passes included: for community breakfast and lunch the team names a spot, everyone meets there and pays for their own food.';
 }
 
 /* builds the fixed part: rules + forms + prices + page texts. get(path) returns a page's HTML or null. */

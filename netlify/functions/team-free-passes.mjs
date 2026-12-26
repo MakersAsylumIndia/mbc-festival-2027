@@ -1,7 +1,7 @@
 /* Free passes, admins only (Netlify env MBC_ADMIN, and on the team list): the "Free passes"
    menu on team.html. freepass.mjs keeps them; rolepasses.mjs makes the pass and emails it.
    GET                                   → { ok, list: [grant + pass status], presets, days, beds }
-   POST { action: 'save', name, email, phone, days: ['2027-01-18', …], meal, stay, note }
+   POST { action: 'save', name, email, phone, days: ['2027-01-18', …], stay, note }
                                          → give a free pass (or change the one that email has)
    POST { action: 'stop', email }        → stop it (with no other role, the pass stops working)
    After a change the passes are brought up to date straight away when Airtable answers in

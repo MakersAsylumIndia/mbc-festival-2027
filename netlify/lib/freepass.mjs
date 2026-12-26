@@ -1,11 +1,11 @@
 /* Free passes an admin gives on the team page (team.html → team-free-passes.mjs): for anyone
    the team wants to invite (a partner, a guest, someone helping out).
-   Blobs: freepass/<email> { name, email, phone, days: ['2027-01-18', …], meal, stay, note,
+   Blobs: freepass/<email> { name, email, phone, days: ['2027-01-18', …], stay, note,
    by, at, edited, active, stopped }
    rolepasses.mjs turns each active one into a "Guest" row in Role passes and puts it on the
    person's pass: one pass per email, together with any other role they have. So the pass is
-   emailed, shows on My pass and works at the scanner like any role pass, with only the days,
-   meals and founder bed the admin picked.
+   emailed, shows on My pass and works at the scanner like any role pass, with only the days
+   and founder bed the admin picked.
    Founder bed: one of the beds in tickets-config.js (addons → bedsLeft). It's counted with the
    beds sold (a count/free_<tag>/… key), so it can't be sold to a buyer too; stopping the free
    pass, or unticking the bed, gives the bed back. */
@@ -26,7 +26,7 @@ export function cleanGrant(b) {
   b = b && typeof b === 'object' ? b : {};
   var g = { name: trim(b.name, 80), email: trim(b.email, 120).toLowerCase(), phone: trim(b.phone, 24), note: trim(b.note, 120),
     days: (Array.isArray(b.days) ? b.days : []).filter(function (d, i, a) { return TICKETS.days.indexOf(d) >= 0 && a.indexOf(d) === i; }).sort(),
-    meal: b.meal === true, stay: b.stay === true };
+    stay: b.stay === true };
   var e = [], dg = g.phone.replace(/\D/g, '').length;
   if (g.name.length < 2) e.push('Add their name.');
   if (!EMAIL.test(g.email)) e.push('Add a valid email.');

@@ -3,7 +3,7 @@
    space hosts, speakers, award nominees, stall holders, volunteers and guests given a free
    pass on the team page). One row per pass (a person with several roles has one pass).
    GET → { passes: [{ id, kind, roles, name, email, phone, days, ref, test, status, claimed,
-                      meal, stay, exps }] }
+                      stay, exps }] }
    kind: resident | child | day | role. status: active | cancelled | stopped (a role pass whose
    roles were all taken away). Nothing is changed here. */
 import { json, TICKETS } from '../lib/core.mjs';
@@ -22,7 +22,7 @@ export function row(p) {
   return {
     id: p.id, kind: p.kind, roles: roles, name: p.name || '', email: p.email || '', phone: p.phone || '',
     days: p.kind === 'child' ? TICKETS.days.slice() : daysFor(p), ref: p.ref || '', test: !!p.test, status: status,
-    claimed: !!p.claimedAt, meal: !!p.meal, stay: !!p.stay, exps: exps
+    claimed: !!p.claimedAt, stay: !!p.stay, exps: exps
   };
 }
 

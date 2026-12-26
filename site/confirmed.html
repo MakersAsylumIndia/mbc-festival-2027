@@ -153,7 +153,7 @@ function render(o) {
     '<p>Each resident gets their own email with the brief for each of their Studio Experiments, who leads it, what to bring, and arrival and check-in details.</p>' +
     '<p>' + list(o.residents, function (r) { return '<b>' + esc(r.name) + '</b> · ' + studiosOf(r) + '<br>'; }) + '</p>']);
   steps.push(['Each pass holder claims their QR code',
-    '<p>Every resident and day-pass holder gets an email with a personal link. They open it, enter the 6-digit code we send them, and their QR code appears on <a href="pass.html">My pass</a>' + (o.children.length ? ' (children\'s QR codes show for the adult residents and for you)' : '') + '. The team scans it at meals, activities and The Festival.</p>' +
+    '<p>Every resident and day-pass holder gets an email with a personal link. They open it, enter the 6-digit code we send them, and their QR code appears on <a href="pass.html">My pass</a>' + (o.children.length ? ' (children\'s QR codes show for the adult residents and for you)' : '') + '. The team scans it at activities and The Festival.</p>' +
     '<p>You can log in too, with your email: see everyone\'s tickets and fix a typo in an email or phone number. Names and dates of birth are locked, and passes can\'t be transferred to someone else.</p>']);
   if (day) steps.push(['Bring your QR code to the gate',
     '<p>Show the day pass QR code on your phone at the gate at Maker\'s Asylum, Moira, on ' +

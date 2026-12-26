@@ -1,5 +1,5 @@
-/* Role passes: free passes for the people the team selects. Only volunteers get a meal pass
-   with theirs; everyone else pays for meals at the counter, like a day-pass holder.
+/* Role passes: free passes for the people the team selects. None of them
+   includes meals, volunteers' included: everyone buys their own food (decided 26 Dec 2026).
    Who (read from the tables the team already uses; airtable.mjs rolePassData):
    - Studio Experiment host: the proposal linked to a Live residency (Application), and each
      co-host named on that proposal (its Co-hosts column);
@@ -11,7 +11,7 @@
    - Stall holder: a Maker Market stall whose Status is "Paid" (paid on the website) or
      "Approved-Free" (the team made it free): the contact person, and the helper named in the row
      (Helper name / email / phone), for the stall's days (Sat, Sun or both);
-   - Guest: a free pass an admin gave on the team page (freepass.mjs), with the days, meals and
+   - Guest: a free pass an admin gave on the team page (freepass.mjs), with the days and
      founder bed the admin picked.
    Each one becomes a row in "Role passes" (Added by: Website, Key says where it came from).
    The team can also add rows by hand for anyone else (an extra maker); those have no Key.
@@ -55,7 +55,7 @@ function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 export async function syncRolePasses(until) {
   until = until || function () { return true; };
   var d = await rolePassData(), now = new Date().toISOString(), done = { added: 0, changed: 0, passes: 0, emailed: 0, stopped: 0 };
-  /* free passes from the team page (admins): a Guest row each, with the grant's days, meals and bed */
+  /* free passes from the team page (admins): a Guest row each, with the grant's days and bed */
   var grantOf = {};
   (await activeGrants()).forEach(function (g) {
     var k = 'guest/' + g.email; grantOf[k] = g;
@@ -108,7 +108,7 @@ export async function syncRolePasses(until) {
     }
     var named = g.filter(function (r) { return r.name; })[0] || g[0], phoned = g.filter(function (r) { return r.phone; })[0];
     var next = Object.assign({}, p, {
-      email: email, name: named.name || email, phone: phoned ? phoned.phone : '', meal: g.some(function (r) { return r.role === ROLES.volunteer || (r.grant && r.grant.meal); }),
+      email: email, name: named.name || email, phone: phoned ? phoned.phone : '', meal: false,
       stay: g.some(function (r) { return !!(r.grant && r.grant.stay); }),
       roles: ORDER.filter(function (x) { return g.some(function (r) { return r.role === x; }); }),
       days: uniq([].concat.apply([], g.map(daysOf))).sort(),

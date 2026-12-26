@@ -57,13 +57,12 @@ export async function check(id, pointId, day, exp) {
   var j = RULES.judge(p, pointId, day, exp);
   if (j.error) return { error: j.error };
   var key = pre + p.id + '/' + j.key;
-  var r = { pass: { id: p.id, name: p.name, kind: p.kind, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay, test: !!p.test, claimed: !!p.claimedAt },
-    point: j.point, day: day, practice: !live, exp: j.point.studio ? Number(exp) : undefined, used: (await getJSON(key)) || null, valid: j.valid, covered: j.covered, key: key };
+  var r = { pass: { id: p.id, name: p.name, kind: p.kind, label: label(p), ref: p.ref, stay: !!p.stay, test: !!p.test, claimed: !!p.claimedAt },
+    point: j.point, day: day, practice: !live, exp: j.point.studio ? Number(exp) : undefined, used: (await getJSON(key)) || null, valid: j.valid, key: key };
   if (j.reason) r.reason = j.reason;
   /* the order was cancelled and refunded: this pass doesn't work any more */
   if (p.void) { r.valid = false; r.cancelled = true; r.reason = 'This pass was cancelled on ' + dayName(String(p.void.at).slice(0, 10)) + (p.kind === 'role' ? '' : ' (refunded)') + '. It doesn\u2019t work any more.'; delete r.note; return r; }
   if (j.note) r.note = j.note;
-  if (j.price) r.price = j.price;
   /* checking out a bed nobody checked in: allowed, but say so */
   if (j.valid && j.point.id === 'bedout' && !r.used && !(await getJSON(pre + p.id + '/event/bedin'))) r.note = 'No bed check-in was recorded for this pass.';
   return r;
