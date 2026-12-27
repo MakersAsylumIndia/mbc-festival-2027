@@ -1210,7 +1210,10 @@ $('#order').addEventListener('submit', function (e) {
             /* The money has gone through. If the connection drops now, keep trying for about half
                a minute; Razorpay also tells our server directly, so the order is safe either way. */
             confirmPayment(res, 0).then(function (v) {
-              if (v.ok && v.body && v.body.ok) return confirmed(v.body.ref, v.body.summary, v.body.fb);
+              if (v.ok && v.body && v.body.ok) {
+                if (window.mbcPurchase) mbcPurchase(d.amount / 100);
+                return confirmed(v.body.ref, v.body.summary, v.body.fb);
+              }
               if (v.status === 202 && v.body && v.body.busy) {
                 showDlg('Paid', 'Payment received, still confirming', 'Razorpay has your payment, so please don\'t pay again. We\'re finishing your booking and will email you within a few minutes. Order ' + d.ref + ', payment ID ' + res.razorpay_payment_id + '.');
                 return done();
@@ -1261,7 +1264,7 @@ function fx(k, el) { return window.MBCFx && el ? MBCFx[k](el) : 0; }
 function confirmed(ref, summary, fb) {
   try { sessionStorage.setItem('mbc-confirmed', JSON.stringify(Object.assign({}, summary, { fb: fb || '' }))); } catch (e) {}
   var w = fx('spark', $('#payBtn'));
-  setTimeout(function () { location.href = 'confirmed.html?ref=' + encodeURIComponent(ref); }, w);
+  setTimeout(function () { location.href = 'confirmed.html?ref=' + encodeURIComponent(ref); }, w + 400);
 }
 /* ---------- theme ---------- */
 $('#theme').addEventListener('click', function () {
