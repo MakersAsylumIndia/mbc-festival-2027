@@ -30,6 +30,8 @@
     cal: '<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     food: '<path d="M6 3v8a2 2 0 0 0 4 0V3M8 11v10M16 21V3c-2 1-3 4-3 7h3"/>',
     walk: '<circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v4M7 12l3-4 4 1 2 3"/>',
+    /* an artist's palette: "print" in Airtable's Icon list (printmaking and other art) */
+    print: '<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.2-1 2-2.2-.3-1.6.6-2.8 2.2-2.8H18a3 3 0 0 0 3-3c0-5.6-4-10-9-10z"/><circle cx="7.5" cy="12" r="1"/><circle cx="10" cy="7.8" r="1"/><circle cx="15" cy="7.8" r="1"/><circle cx="17.5" cy="11.5" r="1"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/>'
   };
   function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICON[n] || ICON.wrench) + '</svg>'; }
