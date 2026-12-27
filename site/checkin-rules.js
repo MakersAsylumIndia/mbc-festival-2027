@@ -36,7 +36,8 @@
     /* Is this pass OK at this checkpoint on this day? Doesn't look at what's been marked.
        p: { kind: resident|child|day|role, day (day passes: sat|sun|both), stay, experiment, expN (the morning residency's
             number), experiment2, expN2 (the afternoon one),
-            days and exps (role passes: the dates it covers, the Studio Experiments they host) }
+            days and exps (role passes: the dates it covers, the Studio Experiments they host),
+            attend, attendSlot (hosts: the one they attend for free) }
        exp: for studio attendance, the number of the studio the team member is at.
        Returns { error } or { valid, reason, note, point, key } where
        key says what "already marked" means: per day (studios: per morning or afternoon), or once in the whole event. */
@@ -53,12 +54,12 @@
         /* once per morning and once per afternoon: the key carries the studio's slot */
         var se = (T.experiments[Number(exp) - 1] || {}).slot, slot = se === 'pm' ? 'pm' : 'am';
         /* a residency in both slots (Slot "Both"): the resident's own group, else the time of day (from 2 PM IST, afternoon) */
-        if (se === 'both') slot = p.expN2 === Number(exp) ? 'pm' : p.expN === Number(exp) ? 'am' : new Date(Date.now() + 5.5 * 3600e3).getUTCHours() >= 14 ? 'pm' : 'am';
+        if (se === 'both') slot = p.attend === Number(exp) ? p.attendSlot : p.expN2 === Number(exp) ? 'pm' : p.expN === Number(exp) ? 'am' : new Date(Date.now() + 5.5 * 3600e3).getUTCHours() >= 14 ? 'pm' : 'am';
         r.point = Object.assign({}, c, { label: c.label + ' · ' + want, slot: slot });
         r.key = day + '/' + c.id + '-' + slot;
         if (p.kind === 'day') { r.valid = false; r.reason = 'Day passes are for The Festival only.'; }
         else if (p.kind === 'child') { r.valid = false; r.reason = 'Children come with their adult; they aren\'t booked into a studio.'; }
-        else if (p.kind === 'role') { if ((p.exps || []).indexOf(Number(exp)) < 0) { r.valid = false; r.reason = (p.exps || []).length ? 'Hosts ' + p.exps.map(R.expLabel).join(', ') + ', not this one.' : 'Not a host of this studio.'; } }
+        else if (p.kind === 'role') { if (p.attend === Number(exp)) r.note = 'A host here on their free residency.'; else if ((p.exps || []).indexOf(Number(exp)) < 0) { r.valid = false; r.reason = (p.exps || []).length ? 'Hosts ' + p.exps.map(R.expLabel).join(', ') + (p.attend ? ' and attends ' + R.expLabel(p.attend) : '') + ', not this one.' : 'Not a host of this studio.'; } }
         else {
           var am = p.expN ? p.expN === Number(exp) : p.experiment === want, pm = p.expN2 ? p.expN2 === Number(exp) : !!p.experiment2 && p.experiment2 === want;
           if (!am && !pm) {

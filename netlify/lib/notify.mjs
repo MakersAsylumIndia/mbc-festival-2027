@@ -17,7 +17,7 @@
    Without them, WhatsApp is simply skipped. Messages only go to people who opted in. */
 import QRCode from 'qrcode';
 import { qrText, siteUrl } from './passes.mjs';
-import { oneStudio, slotsToPick } from './core.mjs';
+import { TICKETS, oneStudio, slotsToPick } from './core.mjs';
 
 export function mailReady() { return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS); }
 export function whatsappReady() { return !!(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID); }
@@ -43,6 +43,20 @@ export async function sendResidencyEmail(to, name, exp, byTeam, pass) {
   return sendMail({ to: to, subject: (byTeam ? 'Your residency was updated' : 'Your residency is locked in') + ' · Make Break Create 2027',
     text: 'Hi ' + name + ',\n\n' + line + '\n\nStudio Experiment: ' + exp + '\n\nYou can see it on My pass: ' + siteUrl() + '/pass.html\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
     html: frame('Your residency', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + '</p><p><b>Studio Experiment:</b> ' + esc(exp) + '</p><p><a href="' + siteUrl() + '/pass.html">Open My pass</a></p><p>Questions? Reply to this email.</p>') });
+}
+/* a host's free residency (hostpick.mjs) is locked in, or the team changed it */
+export async function sendHostPickEmail(to, name, exp, byTeam) {
+  var line = byTeam ? 'The MBC team has set your free residency: the Studio Experiment you attend in the half of the day you don\'t host.' : 'Your free residency is locked in: the Studio Experiment you attend in the half of the day you don\'t host.';
+  return sendMail({ to: to, subject: (byTeam ? 'Your free residency was updated' : 'Your free residency is locked in') + ' · Make Break Create 2027',
+    text: 'Hi ' + name + ',\n\n' + line + '\n\n' + exp + '\n\nYou can see it on My pass: ' + siteUrl() + '/pass.html\n\nTo change it, reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Your free residency', '<p>Hi ' + esc(name) + ',</p><p>' + esc(line) + '</p><p><b>' + esc(exp) + '</b></p><p><a href="' + siteUrl() + '/pass.html">Open My pass</a></p><p>To change it, reply to this email.</p>') });
+}
+function hostOffer() { var d = String(TICKETS.residency.pickBy).split('-'); return 'As a host, you can also attend one other Studio Experiment for free, in the half of the day you don\'t host. Seats are limited. Pick yours on My pass by ' + (+d[2]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+d[1] - 1] + '.'; }
+/* hosts who already have their pass: told once about the free residency */
+export async function sendHostInvite(to, p) {
+  return sendMail({ to: to, subject: 'Pick your free residency · Make Break Create 2027',
+    text: 'Hi ' + p.name + ',\n\n' + hostOffer() + ' ' + siteUrl() + '/pass.html\nLog in with this email address. It\'s optional, and once you lock one in, only the team can change it.\n\nQuestions? Reply to this email.\n\nThe Make Break Create team, Maker\'s Asylum',
+    html: frame('Pick your free residency', '<p>Hi ' + esc(p.name) + ',</p><p>' + esc(hostOffer()) + '</p><p>Log in with this email address. It\'s optional, and once you lock one in, only the team can change it.</p><p><a href="' + siteUrl() + '/pass.html" style="display:inline-block;padding:12px 20px;background:#FFD400;color:#1C1C1C;font-weight:700;text-decoration:none;border:2px solid #1C1C1C">Pick my residency</a></p><p>Questions? Reply to this email.</p>') });
 }
 /* a reminder to pick a residency before the deadline */
 export async function sendPickReminder(to, name, by, grace, one) {
@@ -165,11 +179,13 @@ export async function sendChangeEmail(to, what) {
     html: frame('Ticket details changed', '<p style="font-size:15px;line-height:1.5">' + esc(what) + '</p><p style="font-size:13px;color:#50505C">If this wasn\'t expected, reply to this email.</p>') });
 }
 /* role passes (hosts, speakers, volunteers, award nominees): the team gives these, free; none includes meals */
-export async function sendRolePassEmail(to, p, more) {
+/* pick: also tell a host they can pick a free residency */
+export async function sendRolePassEmail(to, p, more, pick) {
   var qr = await QRCode.toBuffer(qrText(p.id), { width: 480, margin: 2, errorCorrectionLevel: 'M' });
   var roles = (p.roles || []).join(' + '), first = String(p.name || '').split(' ')[0];
   var intro = more ? 'Your pass now also covers your role as ' + roles.split(' + ').filter(function (r) { return more.indexOf(r) >= 0; }).join(' + ') + '.'
     : 'You\'re at Make Break Create 2027 as ' + roles + '. Here is your pass: it\'s free. Meals aren\'t included: everyone buys their own food, also at the community breakfasts and lunches, where we name a spot and meet.';
+  if (pick) intro += ' ' + hostOffer();
   var days = niceDays(p.days || []);
   return sendMail({ to: to, subject: (more ? 'Your MBC 2027 pass is updated' : 'Your MBC 2027 pass: ' + roles) + ' (QR code)',
     attachments: [{ filename: p.id + '.png', content: qr, cid: 'qr0@mbc' }],

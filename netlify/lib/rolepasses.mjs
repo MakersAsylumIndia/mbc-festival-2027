@@ -23,14 +23,17 @@
    hosts, space hosts and volunteers the whole week; speakers their talk day and both Festival
    days; award nominees both Festival days; stall holders their stall's days (both Festival days if
    the team added the row by hand); guests the days the admin picked. The pass is emailed when it's made, and again when
-   a role is added. A person with no Active row left: the pass stops working (void); it comes
+   a role is added. Studio Experiment hosts also get one free residency, in the half of the day they
+   don't host (hostpick.mjs). A person with no Active row left: the pass stops working (void); it comes
    back if they're selected again. */
 import { TICKETS } from './core.mjs';
-import { getJSON, setJSON, listKeys } from './store.mjs';
+import { getJSON, setJSON, listKeys, loadResidencies, queueAlert } from './store.mjs';
 import { newPassId, addToPerson } from './passes.mjs';
 import { rolePassData, writeRolePassRows, ROLES } from './airtable.mjs';
 import { activeGrants } from './freepass.mjs';
-import { sendRolePassEmail, niceDays, mailReady } from './notify.mjs';
+import { sendRolePassEmail, sendHostInvite, niceDays, mailReady } from './notify.mjs';
+import { syncHostPick, dropHostPick, copyPick, canPick, freeSlots, seen } from './hostpick.mjs';
+import { pickOpen } from './residency.mjs';
 
 var ORDER = [ROLES.host, ROLES.space, ROLES.speaker, ROLES.nominee, ROLES.stall, ROLES.volunteer, ROLES.guest];
 var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -54,6 +57,8 @@ function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
 export async function syncRolePasses(until) {
   until = until || function () { return true; };
+  await loadResidencies();
+  var marks = [];   /* hosts' free residencies: what their rows say once this run's changes are in Airtable */
   var d = await rolePassData(), now = new Date().toISOString(), done = { added: 0, changed: 0, passes: 0, emailed: 0, stopped: 0 };
   /* free passes from the team page (admins): a Guest row each, with the grant's days and bed */
   var grantOf = {};
@@ -101,7 +106,7 @@ export async function syncRolePasses(until) {
   var mail = mailReady() || globalThis.__MBC_MAIL, emails = Object.keys(groups);
   for (var i = 0; i < emails.length && until(); i++) {
     var email = emails[i], g = groups[email];
-    var link = await getJSON('rolepass/' + email), p = link && await getJSON('pass/' + link.id), fresh = !p;
+    var link = await getJSON('rolepass/' + email), p = link && await getJSON('pass/' + link.id), fresh = !p, back = !!(p && p.void);
     if (!p) {
       p = { id: newPassId(), kind: 'role', ref: 'ROLE', orderId: null, test: false, claimedAt: now, mailed: [] };
       await setJSON('rolepass/' + email, { id: p.id });
@@ -115,16 +120,36 @@ export async function syncRolePasses(until) {
       exps: uniq([].concat.apply([], g.map(function (r) { return (r.exps || []).map(function (x) { return d.nOf[x]; }).filter(Boolean); }))).sort(function (a, b) { return a - b; })
     });
     delete next.void;
+    /* the residencies they host (a space host's aren't), and their own free one */
+    var hrows = g.filter(function (r) { return r.role === ROLES.host; }).sort(function (a, b) { return a.rec < b.rec ? -1 : 1; });
+    var hosts = uniq([].concat.apply([], hrows.map(function (r) { return (r.exps || []).map(function (x) { return d.nOf[x]; }).filter(Boolean); }))).sort(function (a, b) { return a - b; });
+    if (hosts.length) next.hosts = hosts; else delete next.hosts;
+    if (hosts.length) {
+      if (!same(p.hosts, hosts)) { await setJSON('pass/' + next.id, next); p = Object.assign({}, next); done.passes++; }   /* the pick reads the saved pass */
+      var hp = await syncHostPick(next, hrows[0], d.nOf), had1 = next.attend;
+      copyPick(next, hp.pick);
+      if (hp.write) edit(hrows[0], 'attend', hp.write);
+      marks.push([next.id, hrows[0]]);
+      if (next.attend && freeSlots(next).indexOf(next.attendSlot) < 0) await clash(next);
+      if (next.attend !== had1) p = (await getJSON('pass/' + next.id)) || p;
+    } else if (p.attend) { await freeSeat(next, g); }
     if (fresh || !same(p, next)) { await setJSON('pass/' + next.id, next); done.passes++; }
-    if (fresh || p.void) await addToPerson(email, { pass: next.id, phone: next.phone });
+    if (fresh || back) await addToPerson(email, { pass: next.id, phone: next.phone });
     /* email: when it's new, or a role was added (each role once) */
     var had = p.mailed || [], added = next.roles.filter(function (x) { return had.indexOf(x) < 0; });
     var sentNow = false;
     if (added.length && mail) {
       try {
-        await sendRolePassEmail(email, next, had.length ? added : null);
+        var tell = !next.invited && invite(next);
+        await sendRolePassEmail(email, next, had.length ? added : null, tell);
+        if (tell) next.invited = true;
         next.mailed = uniq(had.concat(added)); await setJSON('pass/' + next.id, next); done.emailed++; sentNow = true;
       } catch (e) { console.error('Role pass email failed for ' + next.id + ': ' + (e && (e.code || e.name))); }
+    }
+    /* hosts whose pass went out before free residencies existed (or before their slot was set): told once */
+    else if (mail && !next.invited && invite(next)) {
+      try { await sendHostInvite(email, next); next.invited = true; await setJSON('pass/' + next.id, next); done.invited = (done.invited || 0) + 1; }
+      catch (e) { console.error('Host invite failed for ' + next.id + ': ' + (e && (e.code || e.name))); }
     }
     g.forEach(function (r) {
       edit(r, 'pass', next.id);
@@ -138,11 +163,29 @@ export async function syncRolePasses(until) {
     for (var j = 0; j < keys.length && until(); j++) {
       var em = keys[j].slice(9); if (groups[em]) continue;
       var l = await getJSON(keys[j]), q = l && await getJSON('pass/' + l.id);
-      if (q && !q.void) { q.void = { at: now, why: 'role' }; await setJSON('pass/' + q.id, q); done.stopped++; }
+      if (q && !q.void) { if (q.attend) await freeSeat(q, []); delete q.hosts; q.void = { at: now, why: 'role' }; await setJSON('pass/' + q.id, q); done.stopped++; }
     }
   }
 
   var ups = Object.keys(edits).map(function (k) { return edits[k]; });
   if (ups.length) { await writeRolePassRows([], ups); done.changed = ups.length; }
+  for (var m = 0; m < marks.length; m++) { var a0 = (marks[m][1].attend || [])[0]; if (!a0 || d.nOf[a0]) await seen(marks[m][0], marks[m][1].rec, a0 ? d.nOf[a0] : 0); }
   return done;
+
+  /* not a host any more: their free seat goes back, and the team hears about it */
+  async function freeSeat(q) {
+    var was = TICKETS.experiments[q.attend - 1];
+    await dropHostPick(q.id); copyPick(q, null);
+    rows.forEach(function (r) { if (r.pass === q.id && (r.attend || []).length) edit(r, 'attend', []); });
+    await queueAlert('MBC host\'s free residency given back', q.name + ' (' + q.id + ') isn\'t a Studio Experiment host any more, so their free seat in ' + ((was && was.name) || 'a residency') + ' is open again.');
+  }
+}
+/* tell this host they can pick one? (hostInvite in tickets-config.js switches the email off) */
+function invite(p) { return TICKETS.residency.hostInvite !== false && pickOpen() && canPick(p); }
+/* the residency they host moved into the same half of the day as their free one: tell the admins once */
+async function clash(p) {
+  if (!p.hosts.length) return;
+  var k = 'hostclash/' + p.id + '/' + p.attend + '-' + p.attendSlot; if (await getJSON(k)) return;
+  await setJSON(k, 1);
+  await queueAlert('MBC host is in two places at once', p.name + ' (' + p.id + ') hosts a Studio Experiment in the same half of the day as their free residency. Change or clear Free residency on their row in Airtable (Role passes).');
 }

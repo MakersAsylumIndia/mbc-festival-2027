@@ -16,6 +16,7 @@ import { studios, pickOpen, pickGrace } from './residency.mjs';
 import { listSubs } from './submissions.mjs';
 import { listDrafts } from './drafts.mjs';
 import { hostView } from './hosting.mjs';
+import { freeSlots, canPick } from './hostpick.mjs';
 
 var DAY = { sat: 'Saturday 23 Jan', sun: 'Sunday 24 Jan', both: 'Saturday 23 + Sunday 24 Jan' };
 
@@ -49,7 +50,9 @@ async function card(p, withQr) {
   var c = { id: p.id, kind: p.kind, name: p.name, label: label(p), ref: p.ref, meal: !!p.meal, stay: !!p.stay, adult: p.adult !== false, studios: oneStudio(p) ? 1 : 2,
     experiment: (p.expN && expName(TICKETS.experiments[p.expN - 1])) || p.experiment || '',
     experiment2: (p.expN2 && expName(TICKETS.experiments[p.expN2 - 1])) || p.experiment2 || '', day: p.day ? DAY[p.day] : '', test: !!p.test, claimedAt: p.claimedAt };
-  if (p.kind === 'role') { c.roles = p.roles || []; c.daysText = niceDays(p.days); c.experiment = ''; c.experiment2 = ''; }
+  if (p.kind === 'role') { c.roles = p.roles || []; c.daysText = niceDays(p.days); c.experiment = ''; c.experiment2 = '';
+    /* a host's free residency: what they picked, or the half of the day they can pick in */
+    if (p.attend) c.free = { name: expName(TICKETS.experiments[p.attend - 1]), slot: p.attendSlot }; else if (canPick(p)) c.freeSlots = freeSlots(p); }
   if (p.void) { c.cancelled = p.void.at; return c; }   /* cancelled and refunded: no QR code */
   if (withQr) { c.qr = await QRCode.toString(qrText(p.id), { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }); c.today = await todayUse(p); }
   return c;
@@ -79,7 +82,7 @@ export async function view(email, team) {
   /* residents booked without a residency: what they can pick, and until when */
   var needs = out.passes.some(function (p) { return p.kind === 'resident' && slotsToPick(p).length && !p.cancelled; }) ||
     out.orders.some(function (o) { return !o.cancelled && o.tickets.some(function (t) { return t.kind === 'resident' && slotsToPick({ studios: t.studios, experiment: t.exp, experiment2: t.exp2 }).length && !t.cancelled; }); });
-  if (needs) out.pick = { soft: TICKETS.residency.softBy, by: TICKETS.residency.pickBy, open: pickOpen(), grace: pickGrace(), studios: await studios() };
+  if (needs || out.passes.some(function (p) { return p.freeSlots && !p.cancelled; })) out.pick = { soft: TICKETS.residency.softBy, by: TICKETS.residency.pickBy, open: pickOpen(), grace: pickGrace(), studios: await studios() };
   return out;
 }
 

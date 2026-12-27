@@ -28,6 +28,8 @@ export async function buildHosting(until) {
   for (var i = 0; i < keys.length; i++) {
     if (!until()) return false;
     var p = await getJSON(keys[i]);
+    /* a host of another Studio Experiment, here on their free residency (hostpick.mjs) */
+    if (p && !p.void && p.kind === 'role' && p.attend) (rosters[p.attend] = rosters[p.attend] || []).push({ name: (p.name || '') + ' (host pass)', email: p.email || '', adult: true, slot: p.attendSlot });
     if (!p || p.void || p.kind !== 'resident') continue;
     /* a one-studio pass that hasn't picked could still join either half of the day */
     slotsToPick({ studios: p.studios, experiment: p.expN || p.experiment, experiment2: p.expN2 || p.experiment2 }).forEach(function (s) { undecided[s]++; });

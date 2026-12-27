@@ -18,7 +18,7 @@ export function row(p) {
   var roles = p.kind === 'role' ? (p.roles || []).slice() : [KIND[p.kind] || p.kind];
   var status = !p.void ? 'active' : p.void.why === 'role' ? 'stopped' : 'cancelled';
   var exps = p.kind === 'resident' ? [p.experiment, p.experiment2].filter(Boolean)
-    : p.kind === 'role' ? (p.exps || []).map(function (n) { var e = TICKETS.experiments[n - 1]; return e ? e.name : 'No. ' + n; }) : [];
+    : p.kind === 'role' ? (p.exps || []).concat(p.attend ? [p.attend] : []).map(function (n, i, a) { var e = TICKETS.experiments[n - 1]; return (e ? e.name : 'No. ' + n) + (p.attend && i === a.length - 1 ? ' (attending)' : ''); }) : [];
   return {
     id: p.id, kind: p.kind, roles: roles, name: p.name || '', email: p.email || '', phone: p.phone || '',
     days: p.kind === 'child' ? TICKETS.days.slice() : daysFor(p), ref: p.ref || '', test: !!p.test, status: status,

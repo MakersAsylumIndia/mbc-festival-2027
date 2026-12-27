@@ -16,7 +16,10 @@
        team assigns one to anyone who still hasn't picked.
        Reminder emails: 7 days and 1 day before softBy, and the day before pickBy (grace).
        softBy = pickBy (4 Jan) means no grace period: picking closes at the end of 4 Jan. */
-    residency: { softBy: '2027-01-04', pickBy: '2027-01-04', notChosen: 'Not chosen yet (pick by 4 Jan)' },
+    residency: { softBy: '2027-01-04', pickBy: '2027-01-04', notChosen: 'Not chosen yet (pick by 4 Jan)',
+      /* hosts get one free residency in the half of the day they don't host (netlify/lib/hostpick.mjs).
+         true: each host is emailed about it once. false: no email, they just see it on My pass. */
+      hostInvite: true },
     /* Passes nobody has claimed yet (claiming = logging in on My pass once) get a reminder
        email this many days before the pass's first day: residents from 18 Jan, day passes
        from their Festival day. After the last reminder the admins get a list. */

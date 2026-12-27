@@ -441,6 +441,7 @@ document.getElementById('theme').addEventListener('click', function () {
     var kind = p.kind === 'resident' ? 'Resident pass' : p.kind === 'child' ? 'Child · free' : role ? ((p.roles || []).length === 1 ? p.roles[0] + ' Pass' : 'Role pass') + ' · free' : 'Festival day pass';
     var rows = '';
     if (role) rows += '<dt>Role</dt><dd>' + esc((p.roles || []).join(' + ')) + '</dd>';
+    if (p.free) rows += '<dt>Free residency</dt><dd>' + esc(p.free.name) + ' · ' + (p.free.slot === 'pm' ? 'afternoons' : 'mornings') + ' · locked</dd>';
     if (p.kind === 'resident') rows += studioRows(p.experiment, p.experiment2, ' · locked', p.studios === 1);
     if (p.day) rows += '<dt>Day</dt><dd>' + esc(p.day) + '</dd>';
     else if (role) rows += '<dt>Days</dt><dd>' + esc(p.daysText) + '</dd>';
@@ -455,7 +456,7 @@ document.getElementById('theme').addEventListener('click', function () {
     }
     var today = p.today ? '<div class="today" aria-label="Used today">' + POINTS.map(function (x) { return '<span class="' + (p.today[x[0]] ? 'on' : '') + '">' + (p.today[x[0]] ? '✓ ' : '') + x[1] + '</span>'; }).join('') + '</div>' : '';
     return '<article class="pass"><div class="info"><span class="chip' + (p.kind === 'resident' ? '' : ' y') + '">' + kind + '</span>' + (p.test ? ' <span class="chip o">Test</span>' : '') +
-      '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + (p.kind === 'resident' ? pickBlock(p.id, '', p.experiment, p.experiment2, p.adult === false, p.studios === 1) : '') + today + '</div>' +
+      '<h3>' + esc(p.name) + '</h3><p class="sub">' + (p.kind === 'child' ? 'Comes with an adult resident on the same booking.' : 'Personal pass. It can\'t be transferred.') + '</p><dl>' + rows + '</dl>' + (p.kind === 'resident' ? pickBlock(p.id, '', p.experiment, p.experiment2, p.adult === false, p.studios === 1) : p.freeSlots ? hostPick(p.id, p.freeSlots) : '') + today + '</div>' +
       '<div class="qr" role="img" aria-label="QR code for pass ' + esc(p.id) + '">' + p.qr + '<code>' + esc(p.id) + '</code><small>Show this at activities<br>and The Festival</small></div></article>';
   }
   /* ---------- residencies: a resident has two, one for the mornings, one for the afternoons; or just one of them (one) ---------- */
@@ -477,7 +478,16 @@ document.getElementById('theme').addEventListener('click', function () {
         ? '<p><b>Grace period: pick ' + whose + ' ' + what + ' by ' + fmtDate(P.by) + '.</b> The deadline was ' + fmtDate(P.soft) + '. After ' + fmtDate(P.by) + ' the team chooses. Once you lock one in, it can\'t be changed.</p>'
         : '<p><b>Pick ' + whose + ' ' + what + ' by ' + fmtDate(P.soft) + '.</b> ' + (one ? 'Just one: in the mornings or in the afternoons. The other half of each day is free.' : 'One for the mornings, one for the afternoons.') + ' Once you lock one in, it can\'t be changed. If you don\'t pick, the team will choose for you.</p>') +
       (teen ? '<p>Under 18 on 18 Jan: only the Studio Experiments open to ages 13–17 can be picked.</p>' : '') +
-      open.map(function (s, i) {
+      pickSlots(P, id, name, am, pm, teen, one, open) + '</div>';
+  }
+  /* a Studio Experiment host: one other residency, free, in the half of the day they don't host. Optional. */
+  function hostPick(id, open) {
+    var P = ME && ME.pick; if (!P || !P.open) return '';
+    return '<div class="pick"><p><b>Pick your free residency by ' + fmtDate(P.by) + '.</b> As a host, you can attend one other Studio Experiment for free, in the ' + SLOTS[open[0]].word + 's, when you\'re not hosting. It\'s optional. Once you lock one in, only the team can change it.</p>' +
+      pickSlots(P, id, '', '', '', false, false, open) + '</div>';
+  }
+  function pickSlots(P, id, name, am, pm, teen, one, open) {
+    return open.map(function (s, i) {
         var S = SLOTS[s], list = P.studios.filter(function (x) { return x.slot === s; });   /* only this slot's residencies */
         return (one && i ? '<p class="k">Or</p>' : '') + '<div class="pick-slot" data-pick="' + esc(id) + '" data-name="' + esc(name) + '" data-slot="' + s + '"><p class="k">' + S.label + ' · ' + S.time + '</p>' +
           '<select data-pick-sel aria-label="' + S.word + ' Studio Experiment"><option value="">Choose ' + (s === 'am' ? 'a ' : 'an ') + S.word + ' Studio Experiment</option>' + list.map(function (x) {
@@ -485,7 +495,7 @@ document.getElementById('theme').addEventListener('click', function () {
             var adultOnly = teen && !x.teens, twice = x.both && x.label === (s === 'am' ? pm : am);
             return '<option value="' + x.n + '"' + (x.left && !adultOnly && !twice ? '' : ' disabled') + '>' + esc(x.label) + (twice ? ' · already your ' + (s === 'am' ? 'Afternoon' : 'Morning') + ' One' : adultOnly ? ' · 18+ only' : x.left ? ' · ' + x.left + ' seat' + (x.left === 1 ? '' : 's') + ' left' : ' · full') + '</option>'; }).join('') + '</select>' +
           '<div class="row"><button class="btn y sm" type="button" data-pick-review>Review my choice</button></div><p class="msg" data-pick-msg aria-live="polite"></p></div>';
-      }).join('') + '</div>';
+      }).join('');
   }
   document.addEventListener('click', function (e) {
     var box = e.target.closest('[data-pick]'); if (!box) return;
@@ -653,7 +663,7 @@ document.getElementById('theme').addEventListener('click', function () {
       var hosting = { at: new Date().toISOString(), list: [{ n: 3, name: 'Experiment 03 · Clay + fire', slot: 'am', cap: 12, teens: true, undecided: 4, pickBy: '2027-01-04', proposals: ['APP-0C1D2E3F'], residents: [
         { name: 'Asha Rao', email: 'asha.rao@example.com', adult: true }, { name: 'Dev Rao', email: 'dev.rao@example.com', adult: true },
         { name: 'Mira Iyer', email: 'mira@example.com', adult: false }] }] };
-      if (/host/.test(location.search)) return { email: 'nina@example.com', team: false, whatsapp: false, orders: [], pick: null, forms: forms.slice(2), hosting: hosting, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Nina Joshi', ref: 'ROLE', meal: false, stay: false, experiment: '', day: '', roles: ['Studio Experiment host'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] };
+      if (/host/.test(location.search)) return { email: 'nina@example.com', team: false, whatsapp: false, orders: [], pick: DEMO.picked.pm ? null : { soft: '2027-01-04', by: '2027-01-04', open: true, studios: DEMO.studios.map(function (x, i) { return { n: i + 1, label: x[0], left: x[1], slot: x[2] }; }) }, forms: forms.slice(2), hosting: hosting, passes: [{ id: 'P-ROLE2027', kind: 'role', name: 'Nina Joshi', ref: 'ROLE', meal: false, stay: false, experiment: '', day: '', free: DEMO.picked.pm ? { name: DEMO.picked.pm, slot: 'pm' } : null, freeSlots: DEMO.picked.pm ? null : ['pm'], roles: ['Studio Experiment host'], daysText: 'Mon 18 to Sun 24 Jan', qr: QR, today: {} }] };
       var drafts = [{ id: '0123456789abcdef', form: 'apply', noun: 'Studio Experiment proposal', name: 'Zineophilia', at: '2026-12-10T09:30:00Z', closes: '2026-12-31', open: true }];
       if (/forms/.test(location.search)) return { email: DEMO.email || 'nina@example.com', team: false, whatsapp: false, passes: [], orders: [], pick: null, forms: forms, drafts: drafts };
       return DEMO.role === 'buyer'

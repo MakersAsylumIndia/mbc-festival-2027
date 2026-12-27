@@ -426,7 +426,7 @@ export async function lineupRows() {
    rolepasses.mjs decides who gets one; these read the tables and write the "Role passes" rows. */
 var RP = { id: 'tblhmn2pxwDCpf51N', name: 'fldUXStnAYyc5eeSV', email: 'fldxDN814PVNymK1W', phone: 'fldUXNJUbhxgGscB0', role: 'fldFcDi4ktHJgSmba',
   status: 'fldyqbmrKw2R3gBsj', by: 'flduav8gERNtmwfHq', for: 'fldgzjgcF6nUcCL8p', talkDay: 'fldFG0awUVfa3QGsT', days: 'fldjRzxAMDVmvI4z9',
-  pass: 'fldXENThgzHd9Vfsm', sent: 'fldvskgBKDFFtEn60', key: 'fldrReoFfaTQAisf7', exps: 'fldCtMDJyDvcRncp7' };
+  pass: 'fldXENThgzHd9Vfsm', sent: 'fldvskgBKDFFtEn60', key: 'fldrReoFfaTQAisf7', exps: 'fldCtMDJyDvcRncp7', attend: 'fldCPuPPWmRNhuNVk' };
 export var ROLES = { host: 'Studio Experiment host', space: 'Space host', speaker: 'Speaker', volunteer: 'Volunteer', nominee: 'Award nominee', stall: 'Stall holder', guest: 'Guest' };
 /* a short tag for an email (in co-host photo file names): the same email always gives the same tag */
 export function picTag(email) { return crypto.createHash('sha256').update(String(email || '').trim().toLowerCase()).digest('hex').slice(0, 8); }
@@ -500,12 +500,12 @@ export async function rolePassData() {
   var rows = (await allRows(RP.id)).map(function (x) {
     var f = x.fields || {};
     return { rec: x.id, key: text(f[RP.key]).trim(), role: text(f[RP.role]), status: text(f[RP.status]), name: text(f[RP.name]).trim(), email: text(f[RP.email]).trim(),
-      phone: text(f[RP.phone]), for: text(f[RP.for]), talkDay: text(f[RP.talkDay]), days: text(f[RP.days]), pass: text(f[RP.pass]), sent: text(f[RP.sent]), exps: links(f[RP.exps]) };
+      phone: text(f[RP.phone]), for: text(f[RP.for]), talkDay: text(f[RP.talkDay]), days: text(f[RP.days]), pass: text(f[RP.pass]), sent: text(f[RP.sent]), exps: links(f[RP.exps]), attend: links(f[RP.attend]) };
   });
   return { people: people, rows: rows, nOf: nOf };
 }
 /* rows: [{ rec? , ...the same names as rolePassData's rows }]; rec set = change that row, none = a new row. Returns the new rows' ids, in order. */
-var RP_COL = { key: RP.key, role: RP.role, status: RP.status, name: RP.name, email: RP.email, phone: RP.phone, for: RP.for, talkDay: RP.talkDay, days: RP.days, pass: RP.pass, sent: RP.sent, exps: RP.exps, by: RP.by };
+var RP_COL = { key: RP.key, role: RP.role, status: RP.status, name: RP.name, email: RP.email, phone: RP.phone, for: RP.for, talkDay: RP.talkDay, days: RP.days, pass: RP.pass, sent: RP.sent, exps: RP.exps, attend: RP.attend, by: RP.by };
 async function sendRows(method, recs, table) {
   var out = [];
   for (var i = 0; i < recs.length; i += 10) {
