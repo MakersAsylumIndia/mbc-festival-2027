@@ -23,6 +23,8 @@ export default async function (req, context) {
   if (cp && cp.used) return json(409, { message: 'The coupon ' + cp.code + (cp.limit > 1 ? ' has been used as many times as it can be.' : ' has already been used.') + ' Remove it to continue, or use another code.' });
   var p = price(input, await sold(), null, cp);
   if (p.errors) return json(422, { message: p.errors[0], errors: p.errors });
+  /* a Use limit counts people: one per Resident Pass */
+  if (p.coupon && cp.limit && p.residents.length > cp.left) return json(409, { message: 'The coupon ' + cp.code + ' can cover ' + cp.left + ' more ' + (cp.left > 1 ? 'people' : 'person') + ', and this order has ' + p.residents.length + ' Resident Passes. Order fewer, or remove the coupon to continue.' });
 
   /* nobody can hold two passes: check emails and phones already on a paid order */
   var holders = p.residents.concat(p.dayPasses);

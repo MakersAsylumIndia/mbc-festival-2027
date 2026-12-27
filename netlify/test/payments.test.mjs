@@ -56,7 +56,7 @@ process.env.AIRTABLE_TOKEN = 'pat_FAKE';
 /* coupon codes as copied from the Airtable table "Coupons" (lib/coupons.mjs; its own test is coupons.test.mjs).
    Saved "in the future" so the copy isn't refreshed from Airtable here. */
 mem.set('config/coupons', JSON.stringify({ at: 9e15, codes: { SCHOOL33: { pct: 33, label: 'Schools · 33% off', limit: 0 },
-  FREE: { pct: 100, label: '', limit: 0 }, ONCE: { pct: 100, label: 'One free pass', limit: 1 } } }));
+  FREE: { pct: 100, label: '', limit: 0 }, ONCE: { pct: 100, label: 'One free pass', limit: 1 }, HOST3: { pct: 100, label: 'Residency Hosts', limit: 3 } } }));
 
 /* the Studio Experiments as copied from Airtable's Live residencies (rows recLIVE1–5) */
 mem.set('config/residencies', JSON.stringify({ at: Date.now(), list: TICKETS_CFG.experiments.map(function (e, i) { return { n: i + 1, rec: 'recLIVE' + (i + 1), name: e.name, theme: e.theme, cap: e.cap, live: true, status: 'Live', slot: e.slot, show: {} }; }), photos: {} }));
@@ -270,6 +270,18 @@ await t('a code with Use limit 1 works for one paid order, then says it has been
   assert.equal((await atTime(AFTER_EARLY, function () { return call(coupon, { code: 'ONCE' }); })).body.ok, false);
 });
 
+await t('a Use limit counts people: an order with more Resident Passes than are left is turned down', async function () {
+  function who(n, from) { return Array.from({ length: n }, function (_, i) { return Object.assign({}, cee, { name: 'Host Guest ' + (from + i), email: 'hg' + (from + i) + '@example.com', phone: '+91 986661000' + (from + i), meal: false, stay: false }); }); }
+  function buy(n, from) { return atTime(AFTER_EARLY, function () { return call(createOrder, { buyer: buyer, residents: who(n, from), coupon: 'HOST3' }); }); }
+  var r = await buy(4, 1);
+  assert.equal(r.status, 409); assert.match(r.body.message, /HOST3 can cover 3 more people, and this order has 4 Resident Passes/);
+  r = await buy(2, 1); assert.equal(r.status, 200, r.body.message);
+  assert.equal((await atTime(AFTER_EARLY, function () { return call(coupon, { code: 'HOST3' }); })).body.left, 1, 'one order used two of three');
+  r = await buy(2, 3); assert.equal(r.status, 409); assert.match(r.body.message, /can cover 1 more person, and this order has 2/);
+  r = await buy(1, 3); assert.equal(r.status, 200, r.body.message);
+  r = await buy(1, 4); assert.equal(r.status, 409); assert.match(r.body.message, /used as many times/);
+});
+
 await t('two orders paid at once for the last use of a code: the extra one is flagged Needs check', async function () {
   var { finalize } = await import('../lib/store.mjs');
   var cp = { code: 'RACE1', pct: 10, label: 'Race', limit: 1, on: 'residents' };
@@ -278,7 +290,7 @@ await t('two orders paid at once for the last use of a code: the extra one is fl
   }
   var a = await finalize('order_RACE1', 'pay_R1', 'test'), b = await finalize('order_RACE2', 'pay_R2', 'test');
   assert.ok(!(a.record.flags || []).length);
-  assert.ok(b.record.flags.some(function (f) { return /Coupon RACE1 can be used on 1 order, and this is order number 2/.test(f); }));
+  assert.ok(b.record.flags.some(function (f) { return /Coupon RACE1 can cover 1 person, and this order brings it to 2/.test(f); }));
 });
 
 await t('refunds: a coupon\'s discount is shared by the Resident Passes it came off', async function () {

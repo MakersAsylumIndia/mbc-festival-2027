@@ -8,24 +8,23 @@
    One code per order.
 
    Every paid order that used a code is recorded in Blobs (coupon-use/<CODE>/<order>, by
-   finalize() in store.mjs); refreshCoupons() counts them into "Times used" (and, for a code
-   with a Use limit, lists the orders in "Used on orders"). It runs within a minute of
+   finalize() in store.mjs) with how many people it covered: one per Resident Pass.
+   refreshCoupons() adds the people up into "Times used" (and, for a code with a Use limit,
+   lists the orders in "Used on orders"). It runs within a minute of
    someone checking a code, and every 10 minutes (reconcile.mjs).
-   Use limit empty: any number of orders. Use limit N: the code stops working once N paid
-   orders have used it (1 = single use). Two people paying with the code for its last use at
+   Use limit empty: any number of people. Use limit N: the code covers N people in all, on one
+   order or several (1 = one person). create-order.mjs turns down an order with more Resident
+   Passes than the code has left. People cancelled later still count. Two people paying with the code for its last use at
    the very same moment can both get through (Blobs has no atomic writes); the extra order is
    then flagged "Needs check" and the admins get an email. */
 import { configured, couponRows, markCouponsUsed } from './airtable.mjs';
-import { getJSON, setJSON, takeLock, dropLock, listKeys } from './store.mjs';
+import { getJSON, setJSON, takeLock, dropLock, listKeys, peopleUsed } from './store.mjs';
 import { couponUseKey } from './core.mjs';
 
 var KEY = 'config/coupons', MAX_AGE = 60e3;
 var CODE = /^[A-Z0-9_-]{2,40}$/;
 
 export function normalCode(c) { return String(c || '').trim().toUpperCase(); }
-
-/* how many paid orders used a code */
-async function useCount(code) { return (await listKeys(couponUseKey(code, ''))).length; }
 
 /* the order references that used a code, oldest first (a read each, so only when the count changed) */
 async function useRefs(code) {
@@ -43,7 +42,7 @@ export async function refreshCoupons() {
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i], code = normalCode(r.code), pct = Math.round(r.pct);
     if (!CODE.test(code)) continue;
-    var n = await useCount(code), refs = null;
+    var n = await peopleUsed(code), refs = null;
     if (r.limit && (n !== (r.times || 0) || (n && !r.usedOn))) refs = await useRefs(code);
     if (n !== (r.times || 0) || (refs != null && refs !== r.usedOn)) mark.push({ rec: r.rec, times: n, refs: refs != null && refs !== r.usedOn ? refs : null });
     if (!r.active || !(pct >= 1 && pct <= 100) || codes[code]) continue;
@@ -69,8 +68,9 @@ async function current() {
   return c || { codes: {} };
 }
 
-/* The coupon for a code: { code, pct, label, limit, used, on } or null if there's no such code.
-   limit: how many paid orders can use it (0: no limit). used: true once that many have.
+/* The coupon for a code: { code, pct, label, limit, left, used, on } or null if there's no such code.
+   limit: how many people it can cover (0: no limit). left: how many more (null: no limit).
+   used: true once none are left.
    on: what it takes money off, kept with the order so a refund splits the discount the same way. */
 export async function findCoupon(code) {
   code = normalCode(code);
@@ -78,6 +78,6 @@ export async function findCoupon(code) {
   var c = (await current()).codes[code];
   if (!c) return null;
   var limit = c.limit || (c.single ? 1 : 0);   /* single: a copy saved before Use limit */
-  var used = limit ? (await useCount(code)) >= limit : false;
-  return { code: code, pct: c.pct, label: c.label || code + ' · ' + c.pct + '% off', limit: limit, used: used, on: 'residents' };
+  var left = limit ? Math.max(0, limit - await peopleUsed(code)) : null;
+  return { code: code, pct: c.pct, label: c.label || code + ' · ' + c.pct + '% off', limit: limit, left: left, used: left === 0, on: 'residents' };
 }

@@ -45,7 +45,7 @@ await t('active rows with a code and 1-100% off work; upper or lower case; the o
     row({ [F.code]: 'has space', [F.pct]: 10 }), row({ [F.code]: 'SCHOOL33', [F.pct]: 90 })];
   fresh();
   var c = await C.findCoupon(' School33 ');
-  assert.deepEqual(c, { code: 'SCHOOL33', pct: 33, label: 'Schools · 33% off', limit: 0, used: false, on: 'residents' });
+  assert.deepEqual(c, { code: 'SCHOOL33', pct: 33, label: 'Schools · 33% off', limit: 0, left: null, used: false, on: 'residents' });
   assert.equal((await C.findCoupon('partner25')).label, 'PARTNER25 · 25% off', 'no label: the code and the percentage');
   for (var bad of ['OFF', 'ZERO', 'BIG', 'HAS SPACE', '']) assert.equal(await C.findCoupon(bad), null, bad);
 });
@@ -60,7 +60,22 @@ await t('a new row reaches the website within a minute; unticking Active stops i
   assert.equal(await C.findCoupon('NEWCODE'), null);
 });
 
-await t('"Times used" counts the paid orders with the code; a Use limit: "Used on orders", then it stops working', async function () {
+await t('a Use limit counts people, not orders', async function () {
+  rows = [row({ [F.code]: 'HOST', [F.pct]: 20, [F.limit]: 5 })];
+  fresh();
+  assert.equal((await C.findCoupon('HOST')).left, 5);
+  mem.set(couponUseKey('HOST', 'order_P'), JSON.stringify({ ref: 'MBC-PPPPP', at: 1, people: 3 }));
+  var c = await C.findCoupon('HOST');
+  assert.equal(c.left, 2, 'one order for three people'); assert.equal(c.used, false);
+  mem.set(couponUseKey('HOST', 'order_Q'), JSON.stringify({ ref: 'MBC-QQQQQ', at: 2, people: 2 }));
+  c = await C.findCoupon('HOST');
+  assert.equal(c.left, 0); assert.equal(c.used, true);
+  assert.equal(await (await import('../lib/store.mjs')).peopleUsed('HOST', 'order_Q'), 3, 'one order left out');
+  await C.refreshCoupons();
+  assert.equal(rows[0].fields[F.times], 5); assert.equal(rows[0].fields[F.usedOn], 'MBC-PPPPP, MBC-QQQQQ');
+});
+
+await t('"Times used" counts the paid uses of the code; a Use limit: "Used on orders", then it stops working', async function () {
   rows = [row({ [F.code]: 'SHARED', [F.pct]: 25 }), row({ [F.code]: 'ONEOFF', [F.pct]: 100, [F.limit]: 1 }), row({ [F.code]: 'TWICE', [F.pct]: 20, [F.limit]: 2 })];
   fresh();
   assert.equal((await C.findCoupon('ONEOFF')).used, false);

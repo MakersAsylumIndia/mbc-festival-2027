@@ -138,6 +138,14 @@ function addFlags(rec, list) {
   list.forEach(function (f) { if (rec.flags.indexOf(f) < 0) rec.flags.push(f); });
 }
 
+/* how many people a code has covered on paid orders (skip: an order to leave out). A use saved
+   without a number of people counts as one. */
+export async function peopleUsed(code, skip) {
+  var keys = (await listKeys(couponUseKey(code, ''))).filter(function (k) { return !skip || k !== couponUseKey(code, skip); });
+  var uses = await Promise.all(keys.map(function (k) { return getJSON(k); }));
+  return uses.reduce(function (n, u) { return n + (u && u.people >= 1 ? Math.floor(u.people) : 1); }, 0);
+}
+
 /* Mark an order paid. Safe to call twice or at the same moment (the browser and
    Razorpay's webhook both call it), and safe to call again after a crash half way.
    pay: what Razorpay says was paid ({ amount in paise, currency }), checked against the order. */
@@ -195,15 +203,16 @@ export async function finalize(orderId, paymentId, via, pay) {
       rec.contactsSet = true;
     }
     /* a coupon: record the use (counted into "Times used" in Airtable, lib/coupons.mjs).
-       A code with a Use limit already used that many times on other paid orders means
-       several people paid with it at the same moment. (single: orders from before Use limit.) */
+       The Use limit counts people (one per Resident Pass). Over it here means several orders
+       were paid with the code at the same moment. (single: orders from before Use limit.) */
     if (rec.coupon && rec.coupon.code && !rec.couponCounted) {
       var limit = rec.coupon.limit || (rec.coupon.single ? 1 : 0);
+      var covers = Math.max(1, (rec.residents || []).length);
       if (limit) {
-        var others = (await listKeys(couponUseKey(rec.coupon.code, ''))).filter(function (k) { return k !== couponUseKey(rec.coupon.code, orderId); });
-        if (others.length >= limit) addFlags(rec, ['Coupon ' + rec.coupon.code + ' can be used on ' + limit + ' order' + (limit > 1 ? 's' : '') + ', and this is order number ' + (others.length + 1) + ' to use it.']);
+        var before = await peopleUsed(rec.coupon.code, orderId);
+        if (before + covers > limit) addFlags(rec, ['Coupon ' + rec.coupon.code + ' can cover ' + limit + (limit > 1 ? ' people' : ' person') + ', and this order brings it to ' + (before + covers) + '.']);
       }
-      await setJSON(couponUseKey(rec.coupon.code, orderId), { ref: rec.ref, at: Date.now() });
+      await setJSON(couponUseKey(rec.coupon.code, orderId), { ref: rec.ref, at: Date.now(), people: covers });
       rec.couponCounted = true;
     }
     if (rec.flags && rec.flags.length && !rec.alerted) {

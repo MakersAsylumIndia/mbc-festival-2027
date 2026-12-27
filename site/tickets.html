@@ -828,7 +828,7 @@ function totals() {
   L.forEach(function (l) { sub += l[1] * l[2]; });
   /* a coupon takes money off the Resident Passes only (not day passes, beds or meals), after early bird */
   passes = Q.res ? people.reduce(function (s, p) { return s + resPriceOf(p.studios); }, 0) : 0;
-  var off = coupon && !early ? Math.round(passes * coupon.pct / 100) : 0;
+  var off = coupon && !early && !(coupon.left != null && Q.res > coupon.left) ? Math.round(passes * coupon.pct / 100) : 0;
   return { L: L, sub: sub, off: off, total: sub - off };
 }
 /* names under each line; blanks show as "name to come" */
@@ -841,6 +841,7 @@ function names(list) {
 }
 function renderSummary() {
   countAddons();
+  couponNote();
   var t = totals();
   $('#lines').innerHTML = t.L.length ? t.L.map(function (l) {
     return '<li><span>' + esc(l[0]) + ' × ' + l[1] + names(l[3]) + '</span><b>' + (l[2] ? inr(l[1] * l[2]) : 'Free') + '</b></li>';
@@ -1125,17 +1126,25 @@ $('#passes').addEventListener('keydown', function (e) {
 });
 
 
+/* what the applied coupon does; a code with a limit covers so many people (one per Resident Pass) */
+function couponNote() {
+  if (!coupon) return;
+  var n = coupon.left, over = n != null && Q.res > n;
+  $('#cpMsg').textContent = over
+    ? coupon.code + ' can cover ' + n + ' more ' + (n === 1 ? 'person' : 'people') + ', and you have ' + Q.res + ' Resident Passes. Choose fewer, or clear the code and press Apply to go on without it.'
+    : 'Applied: ' + coupon.label + '. It comes off Resident Passes' + (Q.res ? '.' : ': add one to see it.') + (n != null ? ' It can cover ' + n + ' more ' + (n === 1 ? 'person.' : 'people.') : '');
+}
 /* coupon: checked by the server once payments are live */
 $('#cpBtn').addEventListener('click', function () {
   var code = $('#coupon').value.trim().toUpperCase(), msg = $('#cpMsg');
-  if (!code) { msg.textContent = 'Type a coupon code first.'; return; }
+  if (!code) { msg.textContent = coupon ? 'Coupon removed.' : 'Type a coupon code first.'; coupon = null; renderSummary(); return; }
   msg.textContent = 'Checking…';
   postJSON(PAY.couponUrl, { code: code })
     .then(function (r) {
       if (r.network) { msg.textContent = 'Couldn\'t check the code: no connection. Try again.'; return; }
       if (r.preview) { msg.textContent = 'Coupons are checked on the live site. Your code ' + code + ' will be applied there.'; return; }
       var d = r.body;
-      if (d && d.ok) { coupon = { code: code, pct: d.pct, label: d.label || code + ' · ' + d.pct + '% off' }; msg.textContent = 'Applied: ' + coupon.label + '. It comes off Resident Passes' + (Q.res ? '.' : ': add one to see it.'); }
+      if (d && d.ok) { coupon = { code: code, pct: d.pct, label: d.label || code + ' · ' + d.pct + '% off', left: d.left }; }
       else { coupon = null; msg.textContent = (d && d.message) || 'That code didn\'t work.'; }
       renderSummary();
     })

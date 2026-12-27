@@ -15,5 +15,5 @@ export default async function (req, context) {
     var end = new Date(TICKETS.earlyBirdEnds).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
     return json(200, { ok: false, message: 'Coupons work once early bird pricing ends on ' + end + '. Until then, the early bird price is the best price.' });
   }
-  return json(200, { ok: true, pct: c.pct, label: c.label, on: 'residents' });
+  return json(200, { ok: true, pct: c.pct, label: c.label, left: c.left, on: 'residents' });
 }
