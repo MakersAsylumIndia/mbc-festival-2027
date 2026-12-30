@@ -5,7 +5,7 @@
                                          → give a free pass (or change the one that email has)
    POST { action: 'stop', email }        → stop it (with no other role, the pass stops working)
    After a change the passes are brought up to date straight away when Airtable answers in
-   time; otherwise role-passes.mjs does it within 10 minutes. */
+   time; otherwise role-passes.mjs does it within 30 minutes. */
 import { json, TICKETS } from '../lib/core.mjs';
 import { readSession } from '../lib/passes.mjs';
 import { isAdmin } from '../lib/checkin.mjs';

@@ -1,6 +1,6 @@
 /* Two more lists on the website, copied from Airtable the same way as the speakers
    (speakers.mjs): saved in Netlify Blobs, refreshed by reconcile.mjs every 10 minutes and by
-   the page's function when the copy is more than 3 minutes old.
+   the page's function when the copy is more than 15 minutes old.
    - Maker Awards nominees (awards.html): rows in "Award nominations" the team ticked
      "Show on website". Never the nominator's name, email or phone. Any email address or phone
      number typed into the answers (the form asks for how to reach the makers) is removed.

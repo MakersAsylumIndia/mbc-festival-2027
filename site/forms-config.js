@@ -57,7 +57,7 @@
     { name: 'Community Impact', short: 'Community', about: 'Projects that make life better for a neighbourhood, a village or a group of people, and that the people themselves helped shape.' },
     { name: 'Open Source & Open Hardware', short: 'Open source', about: 'Designs, code and files shared openly so anyone can build, fix or improve on them.' },
     { name: 'Sustainability & Repair', short: 'Repair', about: 'Things that waste less: repaired, reused, remade, or designed to last and be fixed.' },
-    { name: 'Young Maker (under 25)', short: 'Young maker', about: 'Made by someone under 25 (or a team of them): school, college or self-taught.' },
+    { name: 'Young Maker (under 19)', short: 'Young maker', about: 'Made by someone under 19 (or a team of them): school, college or self-taught.' },
     { name: 'Craft & Material Innovation', short: 'Craft', about: 'New takes on traditional crafts and materials: textiles, wood, clay, metal, bamboo, and the tools to work them.' }
   ];
   var FORMS = {

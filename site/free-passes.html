@@ -199,7 +199,7 @@ MBC_ADMIN_BOOT('free-passes.html', function (ctx) {
     var b = data.beds, left = b.cap - b.taken;
     $('#fpBeds').textContent = '(' + Math.max(0, left) + ' of ' + b.cap + ' left)';
     $('#fpList').innerHTML = !data.list.length ? '<li>None yet.</li>' : data.list.map(function (g) {
-      var st = !g.active ? 'Stopped' : !g.pass ? 'Pass coming: made and emailed within 10 minutes' : g.pass.void ? 'Pass stopped (cancelled in role passes)' : (g.pass.mailed ? 'Pass emailed' : 'Pass made') + ' · ' + g.pass.id;
+      var st = !g.active ? 'Stopped' : !g.pass ? 'Pass coming: made and emailed within 30 minutes' : g.pass.void ? 'Pass stopped (cancelled in role passes)' : (g.pass.mailed ? 'Pass emailed' : 'Pass made') + ' · ' + g.pass.id;
       return '<li' + (g.active ? '' : ' class="off"') + '><b>' + esc(g.name) + '</b>' + (g.note ? ' · ' + esc(g.note) : '') + '<br>' + esc(g.email) + ' · ' + esc(g.phone) +
         '<br>' + esc(nice(g.days)) + (g.stay ? ' · founder bed' : '') +
         '<span class="st">' + esc(st) + ' · by ' + esc(String(g.by || '')) + '</span>' +
@@ -226,7 +226,7 @@ MBC_ADMIN_BOOT('free-passes.html', function (ctx) {
     call(body).then(function (r) {
       btn.disabled = false;
       if (r.status !== 200) { msg.textContent = (r.body.errors || [r.body.message || 'That didn’t work. Try again.']).join(' '); return; }
-      msg.textContent = 'Saved. ' + (r.body.synced ? 'The pass is made and emailed to ' + body.email.trim().toLowerCase() + '.' : 'The pass will be made and emailed within 10 minutes.') + (demo ? ' (Preview: nothing was sent.)' : '');
+      msg.textContent = 'Saved. ' + (r.body.synced ? 'The pass is made and emailed to ' + body.email.trim().toLowerCase() + '.' : 'The pass will be made and emailed within 30 minutes.') + (demo ? ' (Preview: nothing was sent.)' : '');
       data = r.body; draw(); reset();
     });
   });
