@@ -27,7 +27,7 @@
    don't host (hostpick.mjs). A person with no Active row left: the pass stops working (void); it comes
    back if they're selected again. */
 import { TICKETS } from './core.mjs';
-import { getJSON, setJSON, listKeys, loadResidencies, queueAlert } from './store.mjs';
+import { getJSON, setJSON, listKeys, loadResidencies, queueAlert, takeLock, dropLock } from './store.mjs';
 import { newPassId, addToPerson } from './passes.mjs';
 import { rolePassData, writeRolePassRows, ROLES } from './airtable.mjs';
 import { activeGrants } from './freepass.mjs';
@@ -55,7 +55,15 @@ export function daysOf(row) {
 function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
 function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
+/* One run at a time: Netlify starts a slow scheduled function again while the first is still going,
+   and two at once can email the same person twice. A second run stops at once ({ busy: true }).
+   The lock outlives any run (Netlify stops them after 30 seconds). */
 export async function syncRolePasses(until) {
+  var lock = await takeLock('lock/rolepasses', 45e3);
+  if (!lock) return { busy: true };
+  try { return await sync(until); } finally { await dropLock(lock); }
+}
+async function sync(until) {
   until = until || function () { return true; };
   await loadResidencies();
   var marks = [];   /* hosts' free residencies: what their rows say once this run's changes are in Airtable */

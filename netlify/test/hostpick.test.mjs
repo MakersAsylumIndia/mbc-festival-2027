@@ -11,7 +11,7 @@ globalThis.__MBC_STORE = {
   delete: async function (k) { mem.delete(k); },
   list: async function (o) { return { blobs: [...mem.keys()].filter(function (k) { return k.indexOf(o.prefix) === 0; }).map(function (k) { return { key: k }; }) }; }
 };
-globalThis.__MBC_MAIL = async function (m) { mails.push(m); };
+globalThis.__MBC_MAIL = async function (m) { mails.push(m); await new Promise(function (r) { setTimeout(r, 10); }); };   /* a little slow, like the real thing */
 process.env.AIRTABLE_TOKEN = 'pat_FAKE'; process.env.MBC_SECRET = 'test-secret-that-is-long-enough-0123456789';
 process.env.MBC_TEAM = 'admin@example.com'; process.env.MBC_ADMIN = 'admin@example.com';
 
@@ -68,6 +68,15 @@ await t('hosts who already had their pass get one email about it; the switch tur
   var n = mailTo('amy').length; CORE.TICKETS.residency.hostInvite = false; await RPS.syncRolePasses(); assert.equal(mailTo('amy').length, n);
   CORE.TICKETS.residency.hostInvite = true; await RPS.syncRolePasses(); await RPS.syncRolePasses();
   assert.equal(mailTo('amy').length, n + 1); assert.match(mailTo('amy')[n].subject, /Pick your free residency/);
+});
+await t('three runs at once (Netlify starting a slow one again): one goes ahead, everyone is emailed once', async function () {
+  var names = ['amy', 'pam', 'coco']; names.forEach(function (n) { var p = passOf(n); delete p.invited; mem.set('pass/' + p.id, JSON.stringify(p)); });
+  var before = names.map(function (n) { return mailTo(n).length; }), first = RPS.syncRolePasses();
+  await new Promise(function (r) { setTimeout(r, 5); });
+  var all = await Promise.all([first, RPS.syncRolePasses(), RPS.syncRolePasses()]);
+  await RPS.syncRolePasses();
+  assert.deepEqual(names.map(function (n) { return mailTo(n).length; }), before.map(function (x) { return x + 1; }), JSON.stringify(all));
+  assert.ok(!mem.has('lock/rolepasses'), 'the lock is let go');
 });
 await t('My pass offers the pick to them only', async function () {
   var v = await ACC.view('amy@example.com', false); assert.deepEqual(v.passes[0].freeSlots, ['pm']); assert.ok(v.pick && v.pick.open);

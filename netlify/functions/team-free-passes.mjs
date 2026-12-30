@@ -45,7 +45,7 @@ export default async function (req) {
   var synced = false;
   if (configured()) {
     var end = Date.now() + 7000;
-    try { await syncRolePasses(function () { return Date.now() < end; }); synced = Date.now() < end; }
+    try { var run = await syncRolePasses(function () { return Date.now() < end; }); synced = !run.busy && Date.now() < end; }
     catch (e) { console.error('Free pass sync failed: ' + e.message); }
   }
   return json(200, Object.assign(await state(), { saved: r.grant.email, synced: synced }));
