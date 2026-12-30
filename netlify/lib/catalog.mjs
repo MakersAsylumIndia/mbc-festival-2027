@@ -6,7 +6,7 @@
    When the copy is refreshed:
      - by reconcile.mjs, every 10 minutes;
      - by residencies.mjs (the list the pages load), when someone opens a page and the copy
-       is more than 3 minutes old.
+       is more than 15 minutes old.
    So a change in Airtable shows on the website within a few minutes.
 
    Each row's No. (an Airtable autonumber) is its permanent number: seat counts, bookings and

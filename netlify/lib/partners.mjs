@@ -5,7 +5,7 @@
 
    This file copies the ticked rows into Netlify Blobs (config/partners); functions/partners.mjs
    serves them. Refreshed by reconcile.mjs every 10 minutes, and by partners.mjs when someone opens
-   the home page and the copy is more than 3 minutes old. Only ticked rows with a name and a logo
+   the home page and the copy is more than 15 minutes old. Only ticked rows with a name and a logo
    reach the website, and only these things: name, link, category, the two logos.
    Logos are served balanced (lib/logo-balance.mjs: trimmed and padded so the row looks even) by
    functions/partner-logo.mjs at /partner-logo/<version>.<light id>.<dark id>.<l or d>; a logo that

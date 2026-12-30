@@ -2,7 +2,7 @@
    GET → { list: [live residencies with seats taken], upcoming: [coming soon: { n, name, theme, icon, desc, slot }], all: [{ n, label, live }],
          seats: { am, pm, total, left } (seats per slot; Resident passes left = the smaller slot minus residents sold) }
    Comes from the copy of the Airtable table "Live residencies" (lib/catalog.mjs), refreshed
-   when it's more than 3 minutes old. Nothing private: no costs, no contact details. */
+   when it's more than 15 minutes old. Nothing private: no costs, no contact details. */
 import { expName, residentSeats, seatsTaken } from '../lib/core.mjs';
 import { sold } from '../lib/store.mjs';
 import { residencies } from '../lib/catalog.mjs';
@@ -10,7 +10,7 @@ import { withCrops } from '../lib/crops.mjs';
 
 export default async function (req) {
   if (req.method !== 'GET') return new Response('Use GET.', { status: 405 });
-  var c = await residencies(3 * 60e3);
+  var c = await residencies(15 * 60e3);
   if (!c) return new Response(JSON.stringify({ list: null }), { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
   var s = await sold();
   var list = c.list.filter(function (e) { return e.live; }).map(function (e) {

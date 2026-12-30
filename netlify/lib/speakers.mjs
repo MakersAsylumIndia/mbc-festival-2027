@@ -4,7 +4,7 @@
    copies the table into Netlify Blobs (config/speakers); speakers.mjs serves it to the pages.
 
    Refreshed by reconcile.mjs every 10 minutes, and by speakers.mjs when someone opens a page
-   and the copy is more than 3 minutes old. Only Live rows reach the website: never a draft,
+   and the copy is more than 15 minutes old. Only Live rows reach the website: never a draft,
    and never anything from the application except bio, photo, links and topic.
    Photos are served by residency-photo.mjs, the same way as residency photos. */
 import { configured, liveSpeakerRows } from './airtable.mjs';
