@@ -4,7 +4,7 @@
 
    They pick it on My pass until TICKETS.residency.pickBy (pick-residency.mjs). Like a resident's
    pick it's locked: only the team changes it, in Airtable (Role passes → Free residency), any time.
-   rolepasses.mjs brings the two in line every 10 minutes. It's optional: nobody is assigned one.
+   rolepasses.mjs brings the two in line every 30 minutes. It's optional: nobody is assigned one.
 
    The seat is a real one: it's counted with the seats sold (a count/hostpick_<pass id>/… key), so
    it can't be sold to a buyer too. It doesn't use up one of the Resident passes for sale.
