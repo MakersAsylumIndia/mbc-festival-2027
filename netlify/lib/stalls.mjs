@@ -1,6 +1,6 @@
 /* Maker Market stalls, after the form (market.html):
    1. The team sets the row in "Maker Market applications" to Approved.
-   2. The background job (functions/stalls.mjs, every 10 minutes) emails the contact person a
+   2. The background job (functions/stalls.mjs, every 30 minutes) emails the contact person a
       pay link (stall.html), signed with MBC_SECRET so only they have it, and notes the fee and
       the time in the row (Fee, Pay link sent).
    3. They pay on stall.html (Razorpay). The fee is the price per day in tickets-config.js
@@ -9,7 +9,7 @@
       this background job), the row turns Paid, the stall goes on The Festival page (a Live row
       in Festival line-up) and they get a receipt.
    A free stall: the team sets the row to Approved-Free instead. No pay link; the background job
-   lists it on The Festival page (within 10 minutes) and emails them that it's free and listed.
+   lists it on The Festival page (within 30 minutes) and emails them that it's free and listed.
    Its owner and helper get free passes like a paid stall (rolepasses.mjs).
    An order waiting for payment is kept in Netlify Blobs as stallorder/<Razorpay order id>. */
 import { TICKETS, hmac, sameSig, paysFor } from './core.mjs';

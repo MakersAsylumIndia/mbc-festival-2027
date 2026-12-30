@@ -7,7 +7,7 @@
    reconcile.mjs and residency-photo.mjs.
 
    Refreshed by reconcile.mjs every 10 minutes, and by people.mjs when someone opens the home
-   page and the copy is more than 3 minutes old. Only ticked rows with a name reach the website,
+   page and the copy is more than 15 minutes old. Only ticked rows with a name reach the website,
    and only these five things: name, photo, title, link, role. Photos are served by
    residency-photo.mjs, the same way as residency photos. */
 import { configured, peopleRows } from './airtable.mjs';
