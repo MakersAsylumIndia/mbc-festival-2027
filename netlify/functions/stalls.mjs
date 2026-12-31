@@ -5,7 +5,9 @@
 import { configured } from '../lib/airtable.mjs';
 import { secret } from '../lib/passes.mjs';
 import { syncStalls } from '../lib/stalls.mjs';
+import { countAs } from '../lib/usage.mjs';
 
+countAs('stalls');   /* its Airtable calls, on usage.html */
 export const config = { schedule: '5,35 * * * *' };
 
 export default async function () {

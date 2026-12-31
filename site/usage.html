@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Make Break Create 2027">
+<meta property="og:title" content="Airtable calls · MBC 2027 team">
+<meta property="og:description" content="Make Break Create, a Maker's Asylum festival. 18–24 Jan 2027, Moira, Goa.">
+<meta property="og:image" content="https://makebreakcreate.xyz/og-image.png?v=5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Make Break Create, 18–24 Jan 2027, Moira, Goa. A Maker's Asylum festival.">
+<meta name="twitter:card" content="summary_large_image">
+<title>Airtable calls · MBC 2027 team</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1A1A20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem('mbc-theme')}catch(e){}document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark')})();</script>
+<link rel="stylesheet" href="theme.css">
+<style>
+
+.mono{font-family:var(--sans)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px 16px calc(10px) 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:800 14px/1 Unbounded,sans-serif;letter-spacing:.01em}
+.brand span{background:var(--y);color:#17150f;padding:3px 6px;margin-left:6px;font-size:12.5px}
+.me{font:400 13.5px var(--sans);color:var(--ink2);text-align:right;word-break:break-all}
+.me button{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;font:inherit}
+.me a{color:var(--ink);text-decoration:underline}
+/* one line of page links: Agenda for everyone, the admin pages for admins */
+.tnav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto;justify-content:flex-end}
+.tnav a{font:600 13.5px/1.2 var(--sans);padding:7px 9px;border:1px solid var(--rule);color:var(--ink);text-decoration:none;white-space:nowrap}
+.tnav a:hover,.tnav a:focus-visible{background:var(--y);color:#17150f;border-color:transparent;outline:none}
+.tnav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media (max-width:640px){.bar-h{flex-wrap:wrap}.tnav{order:3;flex-basis:100%;justify-content:flex-start;margin-left:0}}
+.back{display:inline-flex;align-items:center;gap:6px;font:600 13.5px/1.2 var(--sans);padding:9px 11px;border:1px solid transparent;background:var(--y);color:#17150f;text-decoration:none;white-space:nowrap}
+.bar-h{max-width:1180px;margin:0 auto}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 29px/1.15 var(--sans);margin:0 0 4px}
+.sub{margin:0 0 16px;color:var(--ink2);font-size:15.5px}
+.chip{background:none;border:1px solid var(--rule);color:var(--ink);font:600 13px/1.2 var(--sans);padding:7px 9px;cursor:pointer;border-radius:4px}
+.chip[aria-pressed=true]{background:var(--y);color:#17150f;border-color:transparent}
+
+.hint{margin:8px 0 0;font:400 14.5px var(--sans);color:var(--ink2)}
+.err{color:var(--err)}
+.gate{max-width:480px;margin:48px auto;padding:0 16px}
+.gate h1{margin:0 0 10px}
+.gate p{color:var(--ink2)}
+.demo{border:1px dashed var(--fld);padding:10px 12px;margin-bottom:14px;font:400 14.5px/1.45 var(--sans);color:var(--ink2)}
+/* the day table */
+.scroll{overflow-x:auto;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font:500 15px/1.4 var(--sans)}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-weight:600;font-size:13px;color:var(--ink2);white-space:normal;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+td b{font-weight:700}
+h2{font:700 19px/1.3 var(--sans);margin:28px 0 6px}
+</style>
+</head>
+<body class="work">
+<div id="gate" class="gate" hidden></div>
+
+<div id="app" hidden>
+  <div class="bar"><div class="bar-h"><div class="brand">MBC 2027<span>Airtable calls</span></div><nav class="tnav" aria-label="Pages"><a href="team.html#agenda">Agenda</a><a href="orders.html">Orders</a><a href="passes.html">All passes</a><a href="free-passes.html">Free passes</a><a href="photos.html">Photos</a><a href="usage.html" aria-current="page">Airtable calls</a></nav><a class="back" href="team.html">&larr; Back to the scanner</a></div></div>
+  <main>
+    <h1>Airtable calls</h1>
+    <p class="sub">How many times this website called Airtable each day, India time.</p>
+    <p class="demo" id="demo" hidden>Preview: no server here, so these are sample numbers.</p>
+    <p id="msg" aria-live="polite">Loading…</p>
+    <div id="out" hidden>
+      <div class="scroll"><table id="days"></table></div>
+      <p class="hint">Today is still being counted. Counts only this website: other tools that use the base aren't included, so Airtable's own total can be higher. The monthly limit (100,000 on the Team plan) is shared by every base in the workspace.</p>
+      <h2 id="tabT"></h2>
+      <div class="scroll"><table id="tabs"></table></div>
+    </div>
+    <p class="hint" style="margin-top:30px">Logged in as <span id="who"></span> · <a href="#" id="logout" style="color:var(--ink)">log out</a></p>
+  </main>
+</div>
+<script>
+/* admin pages: who's logged in (me), and logging out */
+window.MBC_ADMIN_BOOT = function (next, start) {
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function gate(html) { $('#gate').innerHTML = html; $('#gate').hidden = false; $('#app').hidden = true; }
+  $('#logout').addEventListener('click', function (e) {
+    e.preventDefault();
+    fetch('/.netlify/functions/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(function () {}).then(function () {
+      try { localStorage.removeItem('mbc-user'); } catch (e) {} location.href = 'pass.html?next=' + next; });
+  });
+  fetch('/.netlify/functions/me', { credentials: 'same-origin' }).then(function (r) {
+    if ((r.headers.get('content-type') || '').indexOf('json') < 0) return { status: 0, body: {} };
+    return r.json().then(function (b) { return { status: r.status, body: b }; });
+  }, function () { return { status: -1, body: { message: 'No connection. Check the internet and try again.' } }; }).then(function (r) {
+    /* 0: no server (a static preview); 503: logins aren't switched on yet */
+    if (r.status === 0 || r.status === 503) { $('#who').textContent = 'preview'; $('#app').hidden = false; return start({ demo: true, gate: gate }); }
+    if (r.status === 401) { location.href = 'pass.html?next=' + next; return; }
+    if (r.status !== 200) return gate('<h1>Admins</h1><p>' + esc(r.body.message || 'Couldn’t reach the server.') + '</p><p><a class="btn" href="team.html">&larr; Back to the scanner</a></p>');
+    $('#who').textContent = r.body.me.email; $('#app').hidden = false;
+    start({ demo: false, gate: function (msg) { gate('<h1>Admins only</h1><p>You’re logged in as <b>' + esc(r.body.me.email) + '</b>. ' + msg + ' Ask the festival lead to add you to MBC_ADMIN.</p><p><a class="btn" href="team.html">&larr; Back to the scanner</a></p>'); } });
+  });
+};
+</script>
+<script>
+/* Airtable calls per day (admins only; team-usage.mjs checks again). */
+MBC_ADMIN_BOOT('usage.html', function (ctx) {
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { return (+n || 0).toLocaleString('en-IN'); }
+  function nice(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); }
+  function draw(b) {
+    var ids = Object.keys(b.jobs);
+    if (!b.days.length) { $('#msg').textContent = 'Nothing counted yet. The first numbers show within about 10 minutes of the site going live with this.'; return; }
+    $('#msg').hidden = true; $('#out').hidden = false;
+    $('#days').innerHTML = '<thead><tr><th scope="col">Day</th><th scope="col">All calls</th>' + ids.map(function (i) { return '<th scope="col">' + esc(b.jobs[i]) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      b.days.map(function (d) {
+        return '<tr><td>' + esc(nice(d.day)) + (d.day === b.today ? ' (so far)' : '') + '</td><td><b>' + num(d.total) + '</b></td>' + ids.map(function (i) { return '<td>' + num(d.jobs[i]) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody>';
+    /* the tables behind the last 7 days */
+    var t = {}, wk = b.days.slice(0, 7);
+    wk.forEach(function (d) { Object.keys(d.tables).forEach(function (k) { var x = t[k] = t[k] || { read: 0, write: 0 }; x.read += d.tables[k].read; x.write += d.tables[k].write; }); });
+    $('#tabT').textContent = 'By table, ' + (wk.length > 1 ? 'last ' + wk.length + ' days' : 'today');
+    $('#tabs').innerHTML = '<thead><tr><th scope="col">Airtable table</th><th scope="col">All calls</th><th scope="col">Reads</th><th scope="col">Writes</th></tr></thead><tbody>' +
+      Object.keys(t).sort(function (a, c) { return t[c].read + t[c].write - t[a].read - t[a].write; }).map(function (k) {
+        return '<tr><td>' + esc(k) + '</td><td><b>' + num(t[k].read + t[k].write) + '</b></td><td>' + num(t[k].read) + '</td><td>' + num(t[k].write) + '</td></tr>';
+      }).join('') + '</tbody>';
+  }
+  /* a preview with no server: sample numbers */
+  function sample() {
+    var jobs = { reconcile: 'Every 10 min (reconcile)', 'role-passes': 'Role passes', stalls: 'Stalls', website: 'Pages, forms and orders' };
+    return { today: '2027-01-03', jobs: jobs, days: ['2027-01-03', '2027-01-02', '2027-01-01'].map(function (d, i) {
+      var j = i ? { reconcile: 1296, 'role-passes': 336, stalls: 48, website: 90 + i * 30 } : { reconcile: 640, 'role-passes': 168, stalls: 24, website: 41 };
+      var all = j.reconcile + j['role-passes'] + j.stalls + j.website;
+      return { day: d, total: all, jobs: j, tables: { 'Live residencies': { read: all - 300, write: 0 }, Coupons: { read: 280, write: 0 }, Orders: { read: 0, write: 20 } } }; }) };
+  }
+  if (ctx.demo) { $('#demo').hidden = false; return draw(sample()); }
+  fetch('/.netlify/functions/team-usage', { credentials: 'same-origin' }).then(function (r) {
+    return r.json().then(function (b) { return { status: r.status, body: b }; });
+  }).catch(function () { return { status: -1, body: { message: 'Couldn’t load the numbers. Check the internet and reload.' } }; }).then(function (r) {
+    if (r.status === 401) { location.href = 'pass.html?next=usage.html'; return; }
+    if (r.status === 403) return ctx.gate('Only admins can see this.');
+    if (r.status !== 200) { $('#msg').textContent = r.body.message || 'Couldn’t load the numbers. Reload to try again.'; return; }
+    draw(r.body);
+  });
+});
+</script>
+</body>
+</html>

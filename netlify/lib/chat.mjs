@@ -25,7 +25,7 @@ export var PAGES = ['index.html', 'festival.html', 'programme.html', 'experiment
   'refunds.html', 'terms.html', 'privacy.html', 'delivery.html', 'contact.html', 'awards.html', 'speakers.html',
   'apply.html', 'host.html', 'nominate.html', 'speak.html', 'volunteer.html', 'market.html', 'stall.html', 'partner.html'];
 /* pages for the team only: never read, never linked */
-export var TEAM_PAGES = ['team.html', 'orders.html', 'passes.html', 'free-passes.html', 'photos.html'];
+export var TEAM_PAGES = ['team.html', 'orders.html', 'passes.html', 'free-passes.html', 'photos.html', 'usage.html'];
 
 export var CONTACT = 'info@makersasylum.com';
 

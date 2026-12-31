@@ -6,7 +6,9 @@
 import { configured } from '../lib/airtable.mjs';
 import { secret } from '../lib/passes.mjs';
 import { syncRolePasses } from '../lib/rolepasses.mjs';
+import { countAs } from '../lib/usage.mjs';
 
+countAs('role-passes');   /* its Airtable calls, on usage.html */
 export const config = { schedule: '7,37 * * * *' };
 
 export default async function () {
