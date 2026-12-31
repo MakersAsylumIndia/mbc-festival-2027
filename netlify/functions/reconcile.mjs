@@ -31,7 +31,9 @@ import { mailReady, sendAlert, sendPickReminder, sendClaimReminder } from '../li
 import { claimLink, daysFor, linkPhone } from '../lib/passes.mjs';
 import { markerAge } from '../lib/limit.mjs';
 import { refreshHosting } from '../lib/hosting.mjs';
+import { countAs } from '../lib/usage.mjs';
 
+countAs('reconcile');   /* its Airtable calls, on usage.html */
 export const config = { schedule: '*/10 * * * *' };
 
 var WATCH_AFTER = 15 * 60e3, FORGET_AFTER = 5 * 864e5, STUCK_AFTER = 30 * 60e3;

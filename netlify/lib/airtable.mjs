@@ -12,6 +12,7 @@
 import crypto from 'node:crypto';
 import { TICKETS, oneStudio } from './core.mjs';
 import { secret, claimLink } from './passes.mjs';
+import { airFetch } from './usage.mjs';   /* fetch(), counted per day */
 
 var BASE = 'appluoInSWbZ7x3uS';
 var T = {
@@ -71,7 +72,7 @@ export function configured() { return !!process.env.AIRTABLE_TOKEN; }
 async function upsert(table, mergeOn, rows) {
   var out = [];
   for (var i = 0; i < rows.length; i += 10) {          /* Airtable takes 10 rows per call */
-    var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table, {
+    var r = await airFetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table, {
       method: 'PATCH',
       headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN, 'Content-Type': 'application/json' },
       body: JSON.stringify({ performUpsert: { fieldsToMergeOn: mergeOn }, typecast: true, returnFieldsByFieldId: true,
@@ -150,7 +151,7 @@ export async function residentExps() {
   var out = [], offset = '', R = T.residents;
   do {
     var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + R.id + '?returnFieldsByFieldId=true&pageSize=100&fields%5B%5D=' + R.pass + '&fields%5B%5D=' + R.res + '&fields%5B%5D=' + R.res2 + (offset ? '&offset=' + encodeURIComponent(offset) : '');
-    var r = await fetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
+    var r = await airFetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
     if (!r.ok) throw new Error('Airtable ' + r.status);
     var d = await r.json();
     (d.records || []).forEach(function (x) {
@@ -287,7 +288,7 @@ export var LISTED = {
   market:   { col: 'fldqOUpUUUpw0R2ms', is: ['Approved', 'Paid', 'Approved-Free'], why: 'the team has approved your stall' }
 };
 async function oneRow(table, rec) {
-  var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table + '/' + rec + '?returnFieldsByFieldId=true',
+  var r = await airFetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table + '/' + rec + '?returnFieldsByFieldId=true',
     { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
   if (r.status === 404) return null;   /* the team deleted the row */
   if (!r.ok) throw new Error('Airtable ' + r.status);
@@ -320,7 +321,7 @@ Object.keys(FORM_TABLES).forEach(function (k) { var p = FORM_TABLES[k].photos ||
 export async function uploadAppPhoto(recordId, kind, bytes, contentType, filename) {
   var field = PHOTO_FIELD[kind];
   if (!field) throw new Error('unknown photo kind');
-  var r = await fetch('https://content.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + recordId + '/' + field + '/uploadAttachment', {
+  var r = await airFetch('https://content.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + recordId + '/' + field + '/uploadAttachment', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify({ contentType: contentType, filename: filename, file: Buffer.from(bytes).toString('base64') })
@@ -356,7 +357,7 @@ async function allRows(table, view) {
   var out = [], offset = '';
   do {
     var u = 'https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + table + '?returnFieldsByFieldId=true&pageSize=100' + (view ? '&view=' + view : '') + (offset ? '&offset=' + encodeURIComponent(offset) : '');
-    var r = await fetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
+    var r = await airFetch(u, { headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN } });
     if (!r.ok) throw new Error('Airtable ' + r.status);
     var d = await r.json();
     out = out.concat(d.records || []);
@@ -509,7 +510,7 @@ var RP_COL = { key: RP.key, role: RP.role, status: RP.status, name: RP.name, ema
 async function sendRows(method, recs, table) {
   var out = [];
   for (var i = 0; i < recs.length; i += 10) {
-    var r = await fetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + (table || RP.id), {
+    var r = await airFetch('https://api.airtable.com/v0/' + (process.env.AIRTABLE_BASE_ID || BASE) + '/' + (table || RP.id), {
       method: method, headers: { Authorization: 'Bearer ' + process.env.AIRTABLE_TOKEN, 'Content-Type': 'application/json' },
       body: JSON.stringify({ typecast: true, returnFieldsByFieldId: true, records: recs.slice(i, i + 10) }) });
     if (!r.ok) { var e = await r.json().catch(function () { return {}; }); throw new Error('Airtable ' + r.status + ' ' + String((e.error && (e.error.type || e.error)) || '').slice(0, 60)); }

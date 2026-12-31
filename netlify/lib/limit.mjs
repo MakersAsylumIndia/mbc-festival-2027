@@ -44,7 +44,8 @@ export var LIMITS = {
   'team-free':      { max: 120, min: 10 },
   'team-orders':    { max: 60,  min: 10 },
   'team-passes':    { max: 60,  min: 10 },
-  'team-photos':    { max: 400, min: 10 }
+  'team-photos':    { max: 400, min: 10 },
+  'team-usage':     { max: 60,  min: 10 }
 };
 
 export function visitor(req, context) {
